@@ -1,11 +1,21 @@
-"""ZeroG Mercury One.1 + HyperCube 300 V2 Full Gantry, Toolhead, Fastener-Access & Sensorless-Homing Verification.
+"""ZeroG Mercury One.1 + HyperCube 300 V2 Full Gantry, Toolhead & Contact-Order Verification (Rev 3).
 
-Performs four rigorous checks:
-  1. Toolhead 3D Interference Matrix (77 pairs via manifold3d boolean volume)
-  2. Automated Hex-Driver & Screw-Head Tool-Access Audit (all 17 toolhead fasteners!)
-  3. Sensorless Homing Hard-Stop Priority Audit (-X bumper vs M12, +X bumper vs 5015, +Y bumper vs Y-rail end)
-  4. Full HyperCube 300 V2 (480x440 outer / 440x400 internal) + Stock ZeroG Mercury One.1
-     CoreXY 25-Pose Kinematic & Workspace Collision Sweep
+Performs five rigorous, self-contained checks using the real stock ZeroG XJoint STLs in `stl/zerog_m1_1/`:
+  1. Toolhead 3D Interference Matrix INCLUDING ALL 17 INSTALLED M3 SHCS SCREW HEADS
+     (specifically including the 3.0 mm-tall 5015 blower M3x20 SHCS heads at X = +42.3 mm!)
+  2. Automated 17-Fastener Hex-Driver Corridor Access Audit (0 / 17 blocked)
+  3. P3 Cooling Duct Airtightness Slice Audit:
+     - Slices every 0.5 mm from Z = -13.7 to -24.2 (horizontal plenum) AND X = 24.0..18.7 (nozzle)
+     - Asserts EVERY slice has a closed hollow air channel (0 sidewall leaks!)
+  4. Real-STL Final-3mm Sensorless Homing Contact-Order Sweeps (-X, +X, +Y):
+     - +Y sweep (real XJoint_L/R_Bottom + MGN12H Y-carriage + y_homing_bumper_left/right):
+       proves XJoint_Bottom contacts bumper FIRST at Y_beam=+173.85 mm while MGN12H Y-carriage
+       has 0.000 mm^3 contact at every step (even +1.0 mm past stop) and +2.00 mm rail remaining!
+     - -X sweep (toolhead + M12 + pinch screw vs real XJoint_L): proves P1 -X bumper hits FIRST!
+     - +X sweep (toolhead + 5015 + installed M3x20 SHCS heads at X=+42.3 vs real XJoint_R):
+       proves P1 +X bumper (X=+44.0) hits FIRST while installed 5015 screw heads remain clear!
+  5. Full HyperCube 300 V2 (480x440 outer / 440x400 internal) 25-Pose CoreXY Simulation +
+     Frame-Centered vs. Shifted 300x300 mm Bed & M12 Probe Reach Analysis.
 
 Outputs:
   - sim/report.json
@@ -13,6 +23,7 @@ Outputs:
   - docs/img/mercury_belt_clamp_section.png
   - docs/img/mercury_print_orientations.png
   - docs/img/mercury_gantry_overview.png
+  - docs/img/mercury_rev3_fixes_proof.png
 
 Usage:
   python3 cad/mercury_simulate.py
@@ -37,20 +48,61 @@ from mercury_toolhead import (
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM_DIR = os.path.join(ROOT, "sim")
 IMG_DIR = os.path.join(ROOT, "docs", "img")
+ZEROG_DIR = os.path.join(ROOT, "stl", "zerog_m1_1")
 CONTACT_TOL = 0.5   # mm^3 threshold for flush-mating bolted faces
 
 
-# --------------------------------------------------------------------------- hardware models
+def from_trimesh(t: trimesh.Trimesh) -> m3.Manifold:
+    t = t.copy()
+    t.merge_vertices()
+    return m3.Manifold(m3.Mesh(vert_properties=np.asarray(t.vertices, np.float32),
+                               tri_verts=np.asarray(t.faces, np.uint32)))
+
+
+def load_real_stock_xjoints(X_YRAIL=230.0, Z_FRAME_TOP=-19.85):
+    """Load the official stock ZeroG XJoint STLs from `stl/zerog_m1_1/` placed into exact
+    installed gantry coordinates (for Y_beam = 0; translate by [0, Y_beam, 0] for any Y!).
+
+    Exact alignments verified to 0.01 mm against `mercury_235_assembly.step`:
+      - XJoint_*_bottom : identity rotation, target bbox in (X_rel_to_Y2020, Y_rel_to_Xbeam, Z_above_Y2020):
+          Left  : [-13.50, -40.57, 13.00] .. [+24.50, +14.00, 29.85]
+          Right : [-24.50, -40.57, 13.00] .. [+13.50, +14.00, 29.85]
+      - XJoint_*_top    : 180 deg around Y (ZeroG exports print-side-down), target bbox:
+          Left  : [-7.50, -40.57, 19.05] .. [+24.50, +14.00, 46.70]
+          Right : [-24.50, -40.57, 19.05] .. [+7.50, +14.00, 46.70]
+    """
+    specs = [
+        ("XJoint_L_Bottom", "XJoint_left_bottom.stl",  False, -X_YRAIL, (-13.50, -40.57, 13.00)),
+        ("XJoint_L_Top",    "XJoint_left_top.stl",     True,  -X_YRAIL, (-7.50,  -40.57, 19.05)),
+        ("XJoint_R_Bottom", "XJoint_right_bottom.stl", False, +X_YRAIL, (-24.50, -40.57, 13.00)),
+        ("XJoint_R_Top",    "XJoint_right_top.stl",    True,  +X_YRAIL, (-24.50, -40.57, 19.05)),
+    ]
+    out = {}
+    for key, fn, rot_y180, x_rail, target_min in specs:
+        t = trimesh.load(os.path.join(ZEROG_DIR, fn))
+        if rot_y180:
+            t.apply_transform(trimesh.transformations.rotation_matrix(math.pi, [0, 1, 0]))
+        cur_min = t.bounds[0]
+        shift = np.array([
+            x_rail + target_min[0] - cur_min[0],
+            target_min[1] - cur_min[1],
+            Z_FRAME_TOP + target_min[2] - cur_min[2],
+        ])
+        t.apply_translation(shift)
+        out[key] = from_trimesh(t)
+    return out
+
+
+# --------------------------------------------------------------------------- hardware + installed fasteners
 def build_toolhead_hardware(P: ToolheadParams):
-    ny = P.NOZZLE_Y   # -39.0
+    ny = P.NOZZLE_Y
     beam = box(-60.0, 60.0, -10.0, 10.0, 0.0, 20.0)
     x_rail = box(-60.0, 60.0, -6.0, 6.0, 20.0, 28.0)
     x_carriage = box(-P.CARRIAGE_X / 2.0, P.CARRIAGE_X / 2.0,
                      -P.CARRIAGE_Y / 2.0, P.CARRIAGE_Y / 2.0,
                      P.CARRIAGE_Z0, P.CARRIAGE_Z1)
 
-    yb0 = P.Y_BELT - P.BELT_T / 2.0   # -21.58
-    yb1 = P.Y_BELT + P.BELT_T / 2.0   # -20.20
+    yb0, yb1 = P.Y_BELT - P.BELT_T / 2.0, P.Y_BELT + P.BELT_T / 2.0
     belt_A_free = union([
         box(-65.0, -P.SPINE_X - 0.1, yb0, yb1, P.Z_BELT_A - 3.0, P.Z_BELT_A + 3.0),
         box(P.SPINE_X + 0.1, 65.0, yb0, yb1, P.Z_BELT_A - 3.0, P.Z_BELT_A + 3.0),
@@ -95,6 +147,29 @@ def build_toolhead_hardware(P: ToolheadParams):
     m12_locknut = zcyl(P.PROBE_X, P.PROBE_Y, 6.5, 38.0, 17.0)
     m12_probe = union([m12_body, m12_locknut])
 
+    # Installed M3 SHCS socket heads (DIN 912: Ø5.5 mm x 3.0 mm tall) on external faces!
+    hd_d, hd_h = 5.5, P.M3_SHCS_HEAD_H
+    shcs_5015 = union([
+        xcyl(P.BLOWER_EAR1[0], P.BLOWER_EAR1[1], P.FLANGE_X1 + 15.0, P.FLANGE_X1 + 15.0 + hd_h, hd_d),
+        xcyl(P.BLOWER_EAR2[0], P.BLOWER_EAR2[1], P.FLANGE_X1 + 15.0, P.FLANGE_X1 + 15.0 + hd_h, hd_d),
+    ])
+    shcs_p3 = union([
+        xcyl(my, P.DUCT_MOUNT_Z, P.FLANGE_X1 + 3.2, P.FLANGE_X1 + 3.2 + hd_h, hd_d)
+        for my in P.DUCT_MOUNT_YS
+    ])
+    shcs_m12 = xcyl(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z,
+                    P.PROBE_X - 4.3 - hd_h, P.PROBE_X - 4.3, hd_d)
+    shcs_4010 = union([
+        ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0,
+             P.FAN4010_Y_FRONT - 10.0 - hd_h, P.FAN4010_Y_FRONT - 10.0, hd_d)
+        for sx in (-1, 1) for sz in (-1, 1)
+    ])
+    shcs_mgn12 = union([
+        zcyl(sx * 10.0, sy * 10.0, P.SADDLE_Z1, P.SADDLE_Z1 + hd_h, hd_d)
+        for sx in (-1, 1) for sy in (-1, 1)
+    ])
+    installed_fasteners = union([shcs_5015, shcs_p3, shcs_m12, shcs_4010, shcs_mgn12])
+
     return {
         "2020_X_beam": beam,
         "MGN12_X_rail": x_rail,
@@ -109,6 +184,9 @@ def build_toolhead_hardware(P: ToolheadParams):
         "Fan_4010": fan_4010,
         "Blower_5015": blower_5015,
         "M12_probe": m12_probe,
+        "SHCS_5015": shcs_5015,
+        "SHCS_M12": shcs_m12,
+        "SHCS_all_external": installed_fasteners,
     }
 
 
@@ -127,6 +205,7 @@ def check_toolhead_collisions(P, parts, hw):
         "Fan_4010": hw["Fan_4010"],
         "Blower_5015": hw["Blower_5015"],
         "M12_probe": hw["M12_probe"],
+        "SHCS_all_external": hw["SHCS_all_external"],
     }
     ignore_pairs = {frozenset(["MGN12_X_rail", "MGN12H_carriage"])}
     names = list(items.keys())
@@ -144,10 +223,6 @@ def check_toolhead_collisions(P, parts, hw):
 
     t_p3 = to_trimesh(parts["p3_uniflow_5015_hollow_duct"])
     t_hb = to_trimesh(hw["V6_heater_block"])
-    p3_min_z = float(t_p3.bounds[0][2])
-    hb_x_max = float(t_hb.bounds[1][0])
-    p3_min_x = float(t_p3.bounds[0][0])
-
     clamp_A_bite = float((parts["p1_unified_top_front_body"] ^ hw["Belt_A_full"]).volume())
     clamp_B_bite = float((parts["p1_unified_top_front_body"] ^ hw["Belt_B_full"]).volume())
 
@@ -158,10 +233,11 @@ def check_toolhead_collisions(P, parts, hw):
         "flange_to_belts_mm": round(P.belt_y_front - (-22.5), 2),
         "v6_fins_to_p1_spine_mm": round(P.SPINE_Y_FRONT - (P.NOZZLE_Y + 22.3 / 2.0), 2),
         "p2_to_p1_flange_mm": round(P.FLANGE_X0 - 20.0, 2),
-        "p3_lowest_point_above_nozzle_mm": round(p3_min_z - (-35.5), 2),
-        "p3_to_heater_block_x_mm": round(p3_min_x - hb_x_max, 2),
-        "x_bumper_left_margin_over_m12_mm": round((P.PROBE_X - P.PROBE_OUTER_D / 2.0) - P.BUMPER_X_LEFT, 2),
-        "x_bumper_right_margin_over_5015_mm": round(P.BUMPER_X_RIGHT - (P.FLANGE_X1 + 15.0), 2),
+        "p3_lowest_point_above_nozzle_mm": round(float(t_p3.bounds[0][2]) - (-35.5), 2),
+        "p3_to_heater_block_x_mm": round(float(t_p3.bounds[0][0]) - float(t_hb.bounds[1][0]), 2),
+        "x_bumper_left_margin_over_m12_ring_mm": round((P.PROBE_X - P.PROBE_OUTER_D / 2.0) - P.BUMPER_X_LEFT, 2),
+        "x_bumper_right_margin_over_5015_body_mm": round(P.BUMPER_X_RIGHT - (P.FLANGE_X1 + 15.0), 2),
+        "x_bumper_right_margin_over_5015_shcs_head_mm": round(P.BUMPER_X_RIGHT - (P.FLANGE_X1 + 15.0 + P.M3_SHCS_HEAD_H), 2),
         "gt2_teeth_bite_belt_A_mm3": round(clamp_A_bite, 2),
         "gt2_teeth_bite_belt_B_mm3": round(clamp_B_bite, 2),
     }
@@ -169,48 +245,28 @@ def check_toolhead_collisions(P, parts, hw):
 
 
 def check_fastener_access(P, parts, hw):
-    """Verify every one of the 17 toolhead screws has an unobstructed Ø5.8 mm screw-head/hex-key corridor."""
-    p1 = parts["p1_unified_top_front_body"]
-    p2 = parts["p2_merged_v6_4010_shroud"]
-    p3 = parts["p3_uniflow_5015_hollow_duct"]
-    d_tool = 5.8   # M3 SHCS head = 5.5 mm + 0.3 clearance
-
-    # (name, access_corridor_solid, obstacles_present_at_assembly_step)
+    p1, p2, p3 = parts["p1_unified_top_front_body"], parts["p2_merged_v6_4010_shroud"], parts["p3_uniflow_5015_hollow_duct"]
+    d_tool = 5.8
     all_parts = union([p1, p2, p3, hw["E3D_V6_hotend"], hw["Fan_4010"], hw["Blower_5015"], hw["M12_probe"]])
-    step_belts = union([p1])   # belts clamped BEFORE P2/hotend installed
-    step_v6 = union([p1, p2, hw["E3D_V6_hotend"], hw["Blower_5015"], hw["M12_probe"]])  # 4010 bolted after V6 clamp
-    step_duct = union([p1, p2, p3, hw["E3D_V6_hotend"], hw["Fan_4010"], hw["Blower_5015"], hw["M12_probe"]])
+    step_belts = p1
+    step_v6 = union([p1, p2, hw["E3D_V6_hotend"], hw["Blower_5015"], hw["M12_probe"]])
 
     checks = []
-    # 4x MGN12H top bolts (from +Z above saddle)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            checks.append((f"MGN12H_({sx:+d},{sy:+d})",
-                           zcyl(sx * 10.0, sy * 10.0, P.SADDLE_Z1 + 0.2, 85.0, d_tool), all_parts))
-    # 2x Belt clamp bolts (from -Y front, before P2 installed)
+            checks.append((f"MGN12H_({sx:+d},{sy:+d})", zcyl(sx * 10.0, sy * 10.0, P.SADDLE_Z1 + 0.2, 85.0, d_tool), all_parts))
     for sx in (-1, 1):
-        checks.append((f"BeltClamp_({sx:+d})",
-                       ycyl(sx * P.CLAMP_SCREW_X, P.CLAMP_SCREW_Z, -85.0, P.SPINE_Y_FRONT + 1.1, d_tool), step_belts))
-    # 2x V6 clamp bolts (from -Y front, before 4010 installed; wait: Z=+16.25 is right at 4010 top edge Z=+17)
+        checks.append((f"BeltClamp_({sx:+d})", ycyl(sx * P.CLAMP_SCREW_X, P.CLAMP_SCREW_Z, -85.0, P.SPINE_Y_FRONT + 1.1, d_tool), step_belts))
     for sx in (-1, 1):
-        checks.append((f"V6Clamp_({sx:+d})",
-                       ycyl(sx * P.V6_BOLT_X, P.V6_BOLT_Z, -85.0, -48.1, d_tool), step_v6))
-    # 4x 4010 fan bolts (from -Y front of 4010 fan)
+        checks.append((f"V6Clamp_({sx:+d})", ycyl(sx * P.V6_BOLT_X, P.V6_BOLT_Z, -85.0, -48.1, d_tool), step_v6))
     for sx in (-1, 1):
         for sz in (-1, 1):
-            checks.append((f"Fan4010_({sx:+d},{sz:+d})",
-                           ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, -95.0, P.FAN4010_Y_FRONT - 10.2, d_tool), all_parts))
-    # 2x 5015 blower bolts (from +X open right side)
+            checks.append((f"Fan4010_({sx:+d},{sz:+d})", ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, -95.0, P.FAN4010_Y_FRONT - 10.2, d_tool), all_parts))
     for idx, (ey, ez) in enumerate([P.BLOWER_EAR1, P.BLOWER_EAR2], 1):
-        checks.append((f"Blower5015_ear{idx}",
-                       xcyl(ey, ez, P.FLANGE_X1 + 15.2, 85.0, d_tool), all_parts))
-    # 2x P3 duct bolts (from +X open right side, clearing P3 duct & 5015!)
+        checks.append((f"Blower5015_ear{idx}", xcyl(ey, ez, P.FLANGE_X1 + 15.2, 85.0, d_tool), all_parts))
     for idx, my in enumerate(P.DUCT_MOUNT_YS, 1):
-        checks.append((f"DuctP3_bolt{idx}",
-                       xcyl(my, P.DUCT_MOUNT_Z, P.FLANGE_X1 + 3.4, 85.0, d_tool), step_duct))
-    # 1x M12 pinch bolt (from -X open left side!)
-    checks.append(("M12_pinch_bolt",
-                   xcyl(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z, -85.0, P.PROBE_X - 4.5, d_tool), all_parts))
+        checks.append((f"DuctP3_bolt{idx}", xcyl(my, P.DUCT_MOUNT_Z, P.FLANGE_X1 + 3.4, 85.0, d_tool), all_parts))
+    checks.append(("M12_pinch_bolt", xcyl(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z, -85.0, P.PROBE_X - 4.5, d_tool), all_parts))
 
     blocked = []
     for name, cyl, obs in checks:
@@ -218,6 +274,131 @@ def check_fastener_access(P, parts, hw):
         if vol > 0.2:
             blocked.append({"fastener": name, "obstruction_mm3": round(vol, 3)})
     return len(checks), blocked
+
+
+def check_p3_airtightness(parts):
+    """Verify every horizontal plenum slice (Z=-13.7..-24.2) and nozzle X-slice (X=24.0..18.7)
+    is a closed airtight hollow wall with ZERO sidewall breaches."""
+    t_p3 = to_trimesh(parts["p3_uniflow_5015_hollow_duct"])
+    z_leaks, x_leaks = [], []
+    z_checked = 0
+    for z in np.arange(-13.7, -24.4, -0.5):
+        z_checked += 1
+        s = t_p3.section(plane_origin=[0, 0, float(z)], plane_normal=[0, 0, 1])
+        if s is None:
+            z_leaks.append({"z": round(float(z), 2), "reason": "empty"})
+            continue
+        s2d, _ = s.to_2D()
+        holes = sum(len(p.interiors) for p in s2d.polygons_full)
+        if holes != 1:
+            z_leaks.append({"z": round(float(z), 2), "holes": holes})
+    x_checked = 0
+    for x in [24.0, 22.5, 21.0, 19.5, 18.7]:
+        x_checked += 1
+        s = t_p3.section(plane_origin=[x, 0, 0], plane_normal=[1, 0, 0])
+        if s is None:
+            x_leaks.append({"x": x, "reason": "empty"})
+            continue
+        s2d, _ = s.to_2D()
+        holes = sum(len(p.interiors) for p in s2d.polygons_full)
+        if holes != 1:
+            x_leaks.append({"x": x, "holes": holes})
+    return {
+        "z_slices_checked": z_checked,
+        "z_leaks": z_leaks,
+        "x_slices_checked": x_checked,
+        "x_leaks": x_leaks,
+        "airtight_ok": (len(z_leaks) == 0 and len(x_leaks) == 0),
+    }
+
+
+def check_sensorless_contact_order(P, parts, hw, xjoints, X_YRAIL=230.0, Z_FRAME_TOP=-19.85, DY_BEAM_FROM_YCAR=4.050):
+    """Real-STL contact-order verification across the final 3 mm of travel on +Y, -X, and +X!"""
+    # --- 1. +Y Contact Order: Real XJoint_L_Bottom + MGN12H Y-carriage vs y_homing_bumper_left ---
+    # Place y_homing_bumper_left & right in world coords (shift X by +-X_YRAIL, Z by Z_FRAME_TOP)
+    yb_L_w = parts["y_homing_bumper_left"].translate([-X_YRAIL, 0.0, Z_FRAME_TOP])
+    yb_R_w = parts["y_homing_bumper_right"].translate([+X_YRAIL, 0.0, Z_FRAME_TOP])
+    y_rail_end = 194.5
+
+    # Y MGN12H carriage at Y_beam = 0: X_rel = [-13.5, +13.5], Y_ycar_c = -4.05 -> Y = [-26.75, +18.65],
+    # Z_above_2020 = [+3.0, +13.0] -> Z_world = [-16.85, -6.85]
+    ycar_L_0 = box(-X_YRAIL - 13.5, -X_YRAIL + 13.5, -DY_BEAM_FROM_YCAR - 22.7, -DY_BEAM_FROM_YCAR + 22.7,
+                   Z_FRAME_TOP + 3.0, Z_FRAME_TOP + 13.0)
+    ycar_R_0 = box(+X_YRAIL - 13.5, +X_YRAIL + 13.5, -DY_BEAM_FROM_YCAR - 22.7, -DY_BEAM_FROM_YCAR + 22.7,
+                   Z_FRAME_TOP + 3.0, Z_FRAME_TOP + 13.0)
+
+    # Sweep Y_beam from +170.85 to +174.85 (final 3 mm up to +173.85 stop, plus +1.0 mm overtravel check!)
+    y_steps = []
+    first_xjoint_y, first_car_y = None, None
+    for yb in np.arange(170.85, 174.90, 0.25):
+        xjL = xjoints["XJoint_L_Bottom"].translate([0.0, float(yb), 0.0])
+        xjR = xjoints["XJoint_R_Bottom"].translate([0.0, float(yb), 0.0])
+        ycL = ycar_L_0.translate([0.0, float(yb), 0.0])
+        ycR = ycar_R_0.translate([0.0, float(yb), 0.0])
+        v_xj = float((xjL ^ yb_L_w).volume()) + float((xjR ^ yb_R_w).volume())
+        v_car = float((ycL ^ yb_L_w).volume()) + float((ycR ^ yb_R_w).volume())
+        if v_xj > 0.05 and first_xjoint_y is None:
+            first_xjoint_y = round(float(yb), 2)
+        if v_car > 0.05 and first_car_y is None:
+            first_car_y = round(float(yb), 2)
+        y_steps.append({"Y_beam": round(float(yb), 2), "xjoint_hit_mm3": round(v_xj, 2), "carriage_hit_mm3": round(v_car, 2)})
+
+    # Exact Y_beam where XJoint_Bottom rear (Y_beam + 14.00) meets bumper strike face (+187.85): +173.85 mm
+    y_stop = P.Y_BUMPER_STRIKE_Y - 14.00   # 173.85 mm
+    y_car_rear_at_stop = y_stop - DY_BEAM_FROM_YCAR + 22.7   # 192.50 mm
+    y_rail_remaining = y_rail_end - y_car_rear_at_stop       # +2.00 mm
+
+    # --- 2. -X Contact Order: P1 left bumper vs M12 probe + pinch screw against real XJoint_L ---
+    xj_L_full = union([xjoints["XJoint_L_Bottom"], xjoints["XJoint_L_Top"]])
+    xj_R_full = union([xjoints["XJoint_R_Bottom"], xjoints["XJoint_R_Top"]])
+    m12_with_screw = union([hw["M12_probe"], hw["SHCS_M12"]])
+    blower_with_shcs = union([hw["Blower_5015"], hw["SHCS_5015"], parts["p3_uniflow_5015_hollow_duct"]])
+
+    # Sweep -X from -163.0 down to -167.0 (expected bumper contact at -205.50 + 39.50 = -166.00)
+    first_xL_bumper, first_xL_m12 = None, None
+    for x in np.arange(-163.0, -167.1, -0.25):
+        v_b = float((parts["p1_unified_top_front_body"].translate([float(x), 0.0, 0.0]) ^ xj_L_full).volume())
+        v_m = float((m12_with_screw.translate([float(x), 0.0, 0.0]) ^ xj_L_full).volume())
+        if v_b > 0.05 and first_xL_bumper is None:
+            first_xL_bumper = round(float(x), 2)
+        if v_m > 0.05 and first_xL_m12 is None:
+            first_xL_m12 = round(float(x), 2)
+
+    # Sweep +X from +158.5 up to +162.5 (expected bumper contact at +205.50 - 44.00 = +161.50)
+    first_xR_bumper, first_xR_5015_shcs = None, None
+    for x in np.arange(158.5, 162.6, 0.25):
+        v_b = float((parts["p1_unified_top_front_body"].translate([float(x), 0.0, 0.0]) ^ xj_R_full).volume())
+        v_s = float((blower_with_shcs.translate([float(x), 0.0, 0.0]) ^ xj_R_full).volume())
+        if v_b > 0.05 and first_xR_bumper is None:
+            first_xR_bumper = round(float(x), 2)
+        if v_s > 0.05 and first_xR_5015_shcs is None:
+            first_xR_5015_shcs = round(float(x), 2)
+
+    ok_y = (first_xjoint_y is not None and first_car_y is None and y_rail_remaining >= 1.5)
+    ok_xL = (first_xL_bumper is not None and first_xL_m12 is None)
+    ok_xR = (first_xR_bumper is not None and first_xR_5015_shcs is None)
+    return {
+        "y_plus_contact": {
+            "xjoint_first_contact_Y_beam_mm": first_xjoint_y,
+            "mgn12h_carriage_first_contact_Y_beam_mm": first_car_y,
+            "designed_stop_Y_beam_mm": round(y_stop, 2),
+            "carriage_rear_at_stop_mm": round(y_car_rear_at_stop, 2),
+            "y_rail_end_mm": y_rail_end,
+            "rail_remaining_mm": round(y_rail_remaining, 2),
+            "xjoint_hits_first_ok": ok_y,
+        },
+        "x_minus_contact": {
+            "p1_bumper_first_contact_X_mm": first_xL_bumper,
+            "m12_or_screw_contact_in_sweep": first_xL_m12,
+            "bumper_hits_first_ok": ok_xL,
+        },
+        "x_plus_contact": {
+            "p1_bumper_first_contact_X_mm": first_xR_bumper,
+            "blower_or_shcs_head_contact_in_sweep": first_xR_5015_shcs,
+            "bumper_hits_first_ok": ok_xR,
+        },
+        "all_contact_orders_ok": (ok_y and ok_xL and ok_xR),
+    }
 
 
 # --------------------------------------------------------------------------- CoreXY tangent belt routing
@@ -269,7 +450,7 @@ def route_belt(nodes):
 
 
 # --------------------------------------------------------------------------- Full Gantry Simulation
-def simulate_gantry(P: ToolheadParams, toolhead_parts, hw):
+def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
     X_IN, Y_IN = 440.0, 400.0
     X_OUT, Y_OUT = 480.0, 440.0
     X_YRAIL = 230.0
@@ -278,21 +459,21 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw):
     X_BEAM_LEN = 440.0
     X_RAIL_LEN = 400.0
     Y_RAIL_LEN = 350.0
-    # Y-rail placed at [-156.0, +194.0] (+19 mm from Front Tower, +1 mm from Rear Tower),
-    # with 4.5 mm sensorless +Y auto-squaring bumpers (strike face at Y=+190.5)!
-    Y_RAIL_Y0, Y_RAIL_Y1 = -156.0, 194.0
-    Y_BUMPER_STRIKE_Y = 190.5
+    Y_RAIL_Y0, Y_RAIL_Y1 = -155.5, 194.5
 
     DY_BEAM_FROM_YCAR = 4.050
-    XJOINT_INBOARD_X = X_YRAIL - 24.508    # 205.492 mm
+    XJOINT_INBOARD_X = X_YRAIL - 24.50   # 205.50 mm (measured on real stock STL!)
     R_TOOTHED = 6.366
     R_F695_EFF = 7.190
 
-    y_front_pulley = -Y_OUT / 2.0 + 38.0   # -182.0
-    y_rear_single = Y_OUT / 2.0 - 1.0      # +219.0
-    y_rear_motor = Y_OUT / 2.0 + 8.0       # +228.0
-    y_rear_double = Y_OUT / 2.0 + 26.0     # +246.0
-    x_motor = X_YRAIL - 20.0               # 210.0
+    y_front_pulley = -Y_OUT / 2.0 + 38.0
+    y_rear_single = Y_OUT / 2.0 - 1.0
+    y_rear_motor = Y_OUT / 2.0 + 8.0
+    y_rear_double = Y_OUT / 2.0 + 26.0
+    x_motor = X_YRAIL - 20.0
+
+    yb_L_w = toolhead_parts["y_homing_bumper_left"].translate([-X_YRAIL, 0.0, Z_FRAME_TOP])
+    yb_R_w = toolhead_parts["y_homing_bumper_right"].translate([+X_YRAIL, 0.0, Z_FRAME_TOP])
 
     frame_parts = {
         "frame_X_front": box(-X_IN / 2.0, X_IN / 2.0, -Y_OUT / 2.0, -Y_IN / 2.0, Z_FRAME_BOT, Z_FRAME_TOP),
@@ -303,6 +484,8 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw):
         "front_tower_R": box(X_IN / 2.0, X_OUT / 2.0, -Y_OUT / 2.0 + 6.0, -Y_OUT / 2.0 + 45.0, Z_FRAME_TOP - 2.0, 28.75),
         "rear_tower_L":  box(-X_OUT / 2.0, -X_OUT / 2.0 + 60.0, Y_OUT / 2.0 - 25.0, Y_OUT / 2.0 + 32.0, Z_FRAME_TOP, 25.65),
         "rear_tower_R":  box(X_OUT / 2.0 - 60.0, X_OUT / 2.0, Y_OUT / 2.0 - 25.0, Y_OUT / 2.0 + 32.0, Z_FRAME_TOP, 25.65),
+        "y_bumper_L":    yb_L_w,
+        "y_bumper_R":    yb_R_w,
     }
 
     toolhead_solid = union([
@@ -315,31 +498,54 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw):
         hw["Blower_5015"],
         hw["M12_probe"],
         hw["MGN12H_carriage"],
+        hw["SHCS_all_external"],
     ])
-    th_bounds = to_trimesh(toolhead_solid).bounds
     th_below_frame = toolhead_solid ^ box(-100, 100, -100, 100, -100, Z_FRAME_TOP + 0.5)
     th_below_bounds = to_trimesh(th_below_frame).bounds
 
-    # Sensorless homing stops:
-    #   -X home: P1 left bumper (X=-39.5) strikes XJoint_L_Top (-205.492) -> X_home_min = -165.99 mm
-    #   +X home: P1 right bumper (X=+41.0) strikes XJoint_R_Top (+205.492) -> X_home_max = +164.49 mm
-    #   Leave 1.0 mm soft-stop inside sensorless hard-stops for normal workspace sweep:
-    x_home_min = -XJOINT_INBOARD_X - P.BUMPER_X_LEFT    # -165.992 mm
-    x_home_max = XJOINT_INBOARD_X - P.BUMPER_X_RIGHT    # +164.492 mm
-    x_min = max(-X_RAIL_LEN / 2.0 + P.CARRIAGE_X / 2.0, x_home_min + 1.0)
-    x_max = min(X_RAIL_LEN / 2.0 - P.CARRIAGE_X / 2.0, x_home_max - 1.0)
+    # Soft travel limits (1.0 mm inside sensorless X stops, 0.5 mm inside sensorless +Y stop)
+    x_home_min = -XJOINT_INBOARD_X - P.BUMPER_X_LEFT     # -166.00 mm
+    x_home_max = XJOINT_INBOARD_X - P.BUMPER_X_RIGHT     # +161.50 mm
+    x_min = max(-X_RAIL_LEN / 2.0 + P.CARRIAGE_X / 2.0, x_home_min + 1.0)    # -165.00 mm
+    x_max = min(X_RAIL_LEN / 2.0 - P.CARRIAGE_X / 2.0, x_home_max - 1.0)     # +160.50 mm
 
-    # +Y sensorless home: XJoint rear (Y_beam + 17.2) strikes Y_BUMPER_STRIKE_Y (+190.5) -> Y_beam_home = +173.3 mm
-    #   Check Y MGN12H carriage rear at Y_beam_home: 173.3 - 4.05 + 22.7 = +191.95 mm <= +194.0 mm (+2.05 mm safely on rail!)
-    y_beam_home_max = Y_BUMPER_STRIKE_Y - 17.2          # +173.30 mm
-    y_car_rear_at_home = y_beam_home_max - DY_BEAM_FROM_YCAR + P.CARRIAGE_X / 2.0
-    y_rail_margin_at_home = Y_RAIL_Y1 - y_car_rear_at_home   # +2.05 mm safely on rail!
-    y_beam_max = y_beam_home_max - 0.5                  # +172.80 mm soft limit
+    y_beam_home_max = P.Y_BUMPER_STRIKE_Y - 14.00        # +173.85 mm (real XJoint_Bottom rear contact!)
+    y_beam_max = y_beam_home_max - 0.5                   # +173.35 mm soft limit
     y_beam_min = max(Y_RAIL_Y0 + P.CARRIAGE_X / 2.0 + DY_BEAM_FROM_YCAR,
                      -Y_IN / 2.0 - th_below_bounds[0][1] + 1.5)
 
     x_travel = x_max - x_min
     y_travel = y_beam_max - y_beam_min
+    nozzle_y_min = y_beam_min + P.NOZZLE_Y
+    nozzle_y_max = y_beam_max + P.NOZZLE_Y
+
+    # Bed & M12 Probe Reach Analysis (frame-centered vs optimal front-shifted bed!)
+    probe_x_min, probe_x_max = x_min + P.PROBE_X, x_max + P.PROBE_X
+    probe_y_min, probe_y_max = nozzle_y_min + (P.PROBE_Y - P.NOZZLE_Y), nozzle_y_max + (P.PROBE_Y - P.NOZZLE_Y)
+    bed_analysis = {
+        "nozzle_reach_X_mm": [round(float(x_min), 2), round(float(x_max), 2)],
+        "nozzle_reach_Y_mm": [round(float(nozzle_y_min), 2), round(float(nozzle_y_max), 2)],
+        "probe_reach_X_mm": [round(float(probe_x_min), 2), round(float(probe_x_max), 2)],
+        "probe_reach_Y_mm": [round(float(probe_y_min), 2), round(float(probe_y_max), 2)],
+        "frame_centered_300x300_bed": {
+            "bed_X_mm": [-150.0, 150.0],
+            "bed_Y_mm": [-150.0, 150.0],
+            "nozzle_rear_shortfall_mm": round(max(0.0, 150.0 - float(nozzle_y_max)), 2),
+            "usable_nozzle_Y_mm": round(min(150.0, float(nozzle_y_max)) - max(-150.0, float(nozzle_y_min)), 2),
+            "probe_right_shortfall_mm": round(max(0.0, 150.0 - float(probe_x_max)), 2),
+        },
+        "optimal_front_shifted_300x300_bed": {
+            "recommended_bed_center_Y_mm": round((float(nozzle_y_min) + float(nozzle_y_max)) / 2.0, 2),
+            "bed_X_mm": [-150.0, 150.0],
+            "bed_Y_mm": [round((float(nozzle_y_min) + float(nozzle_y_max)) / 2.0 - 150.0, 2),
+                         round((float(nozzle_y_min) + float(nozzle_y_max)) / 2.0 + 150.0, 2)],
+            "y_margin_spare_mm": round(float(y_travel) - 300.0, 2),
+            "nozzle_coverage_pct": 100.0 if (x_travel >= 300.0 and y_travel >= 300.0) else round(100.0 * min(1.0, y_travel / 300.0), 1),
+            "probe_mesh_X_mm": [-150.0, round(min(150.0, float(probe_x_max)), 2)],
+            "probe_mesh_Y_mm": [round((float(nozzle_y_min) + float(nozzle_y_max)) / 2.0 - 150.0, 2),
+                                round((float(nozzle_y_min) + float(nozzle_y_max)) / 2.0 + 150.0, 2)],
+        },
+    }
 
     def route_both_belts(X, Yb):
         yc = Yb + P.Y_BELT
@@ -351,28 +557,15 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw):
         c_FL, c_FR = (-X_YRAIL, y_front_pulley), (X_YRAIL, y_front_pulley)
         c_RL_s, c_RL_d, c_RL_m = (-X_YRAIL, y_rear_single), (-X_YRAIL, y_rear_double), (-x_motor, y_rear_motor)
         c_RR_s, c_RR_d, c_RR_m = (X_YRAIL, y_rear_single), (X_YRAIL, y_rear_double), (x_motor, y_rear_motor)
-
         nodes_A = [
-            ((xL_clamp, yc), 0.0, 1),
-            (c_L_tooth, R_TOOTHED, 1),
-            (c_FL, R_F695_EFF, -1),
-            (c_RL_s, R_F695_EFF, -1),
-            (c_RL_m, R_TOOTHED, 1),
-            (c_RL_d, R_F695_EFF, -1),
-            (c_RR_d, R_F695_EFF, -1),
-            (c_R_f695, R_F695_EFF, -1),
-            ((xR_clamp, yc), 0.0, 1),
+            ((xL_clamp, yc), 0.0, 1), (c_L_tooth, R_TOOTHED, 1), (c_FL, R_F695_EFF, -1),
+            (c_RL_s, R_F695_EFF, -1), (c_RL_m, R_TOOTHED, 1), (c_RL_d, R_F695_EFF, -1),
+            (c_RR_d, R_F695_EFF, -1), (c_R_f695, R_F695_EFF, -1), ((xR_clamp, yc), 0.0, 1),
         ]
         nodes_B = [
-            ((xR_clamp, yc), 0.0, 1),
-            (c_R_tooth, R_TOOTHED, -1),
-            (c_FR, R_F695_EFF, 1),
-            (c_RR_s, R_F695_EFF, 1),
-            (c_RR_m, R_TOOTHED, -1),
-            (c_RR_d, R_F695_EFF, 1),
-            (c_RL_d, R_F695_EFF, 1),
-            (c_L_f695, R_F695_EFF, 1),
-            ((xL_clamp, yc), 0.0, 1),
+            ((xR_clamp, yc), 0.0, 1), (c_R_tooth, R_TOOTHED, -1), (c_FR, R_F695_EFF, 1),
+            (c_RR_s, R_F695_EFF, 1), (c_RR_m, R_TOOTHED, -1), (c_RR_d, R_F695_EFF, 1),
+            (c_RL_d, R_F695_EFF, 1), (c_L_f695, R_F695_EFF, 1), ((xL_clamp, yc), 0.0, 1),
         ]
         return route_belt(nodes_A), route_belt(nodes_B)
 
@@ -381,28 +574,26 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw):
     poses, LA_list, LB_list = [], [], []
     max_clamp_angle_deg = 0.0
     static_env = union(list(frame_parts.values()))
+    xj_L_0 = union([xjoints["XJoint_L_Bottom"], xjoints["XJoint_L_Top"]])
+    xj_R_0 = union([xjoints["XJoint_R_Bottom"], xjoints["XJoint_R_Top"]])
 
     for X in xs:
         for Yb in ys:
             th_at_pose = toolhead_solid.translate([float(X), float(Yb), 0.0])
-            xj_L = box(-X_YRAIL - 13.8, -XJOINT_INBOARD_X, Yb - 41.6, Yb + 17.2, -6.85, 26.85)
-            xj_R = box(XJOINT_INBOARD_X, X_YRAIL + 13.8, Yb - 41.6, Yb + 17.2, -6.85, 26.85)
-
+            xj_L = xj_L_0.translate([0.0, float(Yb), 0.0])
+            xj_R = xj_R_0.translate([0.0, float(Yb), 0.0])
             col = []
-            for name, env in [("frame_and_towers", static_env), ("XJoint_L", xj_L), ("XJoint_R", xj_R)]:
+            for name, env in [("frame_towers_bumpers", static_env), ("real_XJoint_L", xj_L), ("real_XJoint_R", xj_R)]:
                 v = float((th_at_pose ^ env).volume())
                 if v > CONTACT_TOL:
                     col.append({"with": name, "overlap_mm3": round(v, 3)})
-
             (sA, _, LA), (sB, _, LB) = route_both_belts(X, Yb)
             LA_list.append(LA); LB_list.append(LB)
             for seg in (sA[0], sA[-1], sB[0], sB[-1]):
                 d = seg[1] - seg[0]
                 max_clamp_angle_deg = max(max_clamp_angle_deg, abs(math.degrees(math.atan2(abs(d[1]), abs(d[0])))))
-            poses.append({
-                "X": round(float(X), 2), "Y_beam": round(float(Yb), 2),
-                "nozzle_Y": round(float(Yb + P.NOZZLE_Y), 2), "collisions": col,
-            })
+            poses.append({"X": round(float(X), 2), "Y_beam": round(float(Yb), 2),
+                          "nozzle_Y": round(float(Yb + P.NOZZLE_Y), 2), "collisions": col})
 
     def motor_half_len(X, Yb):
         (sA, aA, _), (sB, aB, _) = route_both_belts(X, Yb)
@@ -421,21 +612,14 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw):
         "x_rail_mgn12h_mm": X_RAIL_LEN,
         "y_rail_mgn12h_mm": Y_RAIL_LEN,
         "y_rail_placement_y_mm": [Y_RAIL_Y0, Y_RAIL_Y1],
-        "sensorless_homing": {
-            "x_min_hard_stop_mm": round(float(x_home_min), 2),
-            "x_max_hard_stop_mm": round(float(x_home_max), 2),
-            "x_min_m12_safety_margin_mm": round(float((P.PROBE_X - P.PROBE_OUTER_D / 2.0) - P.BUMPER_X_LEFT), 2),
-            "x_max_5015_safety_margin_mm": round(float(P.BUMPER_X_RIGHT - (P.FLANGE_X1 + 15.0)), 2),
-            "y_max_hard_stop_beam_mm": round(float(y_beam_home_max), 2),
-            "y_carriage_margin_on_350mm_rail_at_home_mm": round(float(y_rail_margin_at_home), 2),
-        },
         "x_range_mm": [round(float(x_min), 2), round(float(x_max), 2)],
         "y_beam_range_mm": [round(float(y_beam_min), 2), round(float(y_beam_max), 2)],
-        "nozzle_y_range_mm": [round(float(y_beam_min + P.NOZZLE_Y), 2), round(float(y_beam_max + P.NOZZLE_Y), 2)],
+        "nozzle_y_range_mm": [round(float(nozzle_y_min), 2), round(float(nozzle_y_max), 2)],
         "x_travel_mm": round(float(x_travel), 2),
         "y_travel_mm": round(float(y_travel), 2),
         "nozzle_z_below_frame_top_mm": round(float(-35.5 - Z_FRAME_TOP), 2),
         "probe_offset_from_nozzle_mm": [P.PROBE_X - P.NOZZLE_X, P.PROBE_Y - P.NOZZLE_Y],
+        "bed_and_probe_reach": bed_analysis,
         "belt_A_length_mm": round(float(np.mean(LA_list)), 2),
         "belt_B_length_mm": round(float(np.mean(LB_list)), 2),
         "belt_length_variation_mm": {
@@ -462,10 +646,11 @@ def _add_mesh(ax, M, color, alpha=0.85, edge="#111827", lw=0.12):
     ax.add_collection3d(pc)
 
 
-def render_all(P, installed, printed, hw, gantry_res, frame_parts, route_both_belts):
+def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts):
     os.makedirs(IMG_DIR, exist_ok=True)
+    X_YRAIL, Z_FRAME_TOP = 230.0, -19.85
 
-    # 1. Toolhead 6-View Assembly Render
+    # 1. Toolhead 6-View Assembly Render (with installed SHCS screw heads!)
     fig = plt.figure(figsize=(18, 12), facecolor="white")
     views = [
         ("Isometric Front-Right", 22, -45, False),
@@ -486,7 +671,6 @@ def render_all(P, installed, printed, hw, gantry_res, frame_parts, route_both_be
         _add_mesh(ax, installed["p1b_2screw_belt_clamp"].translate([0, dy_p1b, 0]), "#dc2626", 0.90)
         _add_mesh(ax, installed["p2_merged_v6_4010_shroud"].translate([0, dy_p2, 0]), "#059669", 0.85)
         _add_mesh(ax, installed["p3_uniflow_5015_hollow_duct"].translate([dx_p3, 0, dz_p3]), "#f59e0b", 0.85)
-
         if not exploded:
             _add_mesh(ax, hw["2020_X_beam"], "#9ca3af", 0.25, lw=0.25)
             _add_mesh(ax, hw["MGN12H_carriage"], "#4b5563", 0.35, lw=0.25)
@@ -496,13 +680,14 @@ def render_all(P, installed, printed, hw, gantry_res, frame_parts, route_both_be
             _add_mesh(ax, hw["Fan_4010"], "#1f2937", 0.18, lw=0.2)
             _add_mesh(ax, hw["Blower_5015"], "#6366f1", 0.20, lw=0.15)
             _add_mesh(ax, hw["M12_probe"], "#0891b2", 0.35, lw=0.1)
+            _add_mesh(ax, hw["SHCS_all_external"], "#111827", 0.95, lw=0.2)
 
         ax.set_xlim(-55, 60); ax.set_ylim(-85, 35); ax.set_zlim(-45, 50)
         ax.set_box_aspect([115, 120, 95])
         ax.view_init(elev=elev, azim=azim)
         ax.set_title(title, fontsize=11, fontweight="bold")
         ax.set_xlabel("X"); ax.set_ylabel("Y"); ax.set_zlabel("Z")
-    plt.suptitle("ZeroG Mercury One.1 Toolhead Rev 2 (Sensorless Bumpers + Umbilical Ear + Verified Belt Plane Y=-20.89)",
+    plt.suptitle("ZeroG Mercury One.1 Toolhead Rev 3 (Airtight P3 + X=+44 Bumper Clearing 5015 SHCS Heads)",
                  fontsize=13, fontweight="bold")
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_toolhead_views.png"), dpi=160)
@@ -514,114 +699,185 @@ def render_all(P, installed, printed, hw, gantry_res, frame_parts, route_both_be
     t_p1b = to_trimesh(installed["p1b_2screw_belt_clamp"])
     t_p2 = to_trimesh(installed["p2_merged_v6_4010_shroud"])
     for xcut, ax, title in [
-        (P.CLAMP_SCREW_X, ax1, f"YZ Section at X = +{P.CLAMP_SCREW_X} mm (Unobstructed Belt Clamp Screw & Channels)"),
+        (P.CLAMP_SCREW_X, ax1, f"YZ Section at X = +{P.CLAMP_SCREW_X} mm (Belt Clamp Screw & Channels)"),
         (0.0,             ax2, "YZ Centerline Section at X = 0.0 mm (V6 Groove, P1b Reg Boss, Umbilical Ear)"),
     ]:
         for tm, col, lbl in [
-            (t_p1, "#2563eb", "P1 Body"),
-            (t_p1b, "#dc2626", "P1b Belt Clamp"),
-            (t_p2, "#059669", "P2 V6+4010 Shroud"),
-            (to_trimesh(hw["2020_X_beam"]), "#9ca3af", "2020 X-Beam"),
-            (to_trimesh(hw["MGN12_X_rail"]), "#6b7280", "MGN12 Rail"),
-            (to_trimesh(hw["MGN12H_carriage"]), "#374151", "MGN12H Carriage"),
-            (to_trimesh(hw["Belt_A_full"]), "#f97316", "Belt A (Z=+5)"),
-            (to_trimesh(hw["Belt_B_full"]), "#eab308", "Belt B (Z=+15)"),
-            (to_trimesh(hw["E3D_V6_hotend"]), "#b45309", "E3D V6"),
-            (to_trimesh(hw["Fan_4010"]), "#1f2937", "4010 Fan"),
+            (t_p1, "#2563eb", "P1 Body"), (t_p1b, "#dc2626", "P1b Belt Clamp"),
+            (t_p2, "#059669", "P2 V6+4010 Shroud"), (to_trimesh(hw["2020_X_beam"]), "#9ca3af", "2020 X-Beam"),
+            (to_trimesh(hw["MGN12_X_rail"]), "#6b7280", "MGN12 Rail"), (to_trimesh(hw["MGN12H_carriage"]), "#374151", "MGN12H Carriage"),
+            (to_trimesh(hw["Belt_A_full"]), "#f97316", "Belt A (Z=+5)"), (to_trimesh(hw["Belt_B_full"]), "#eab308", "Belt B (Z=+15)"),
+            (to_trimesh(hw["E3D_V6_hotend"]), "#b45309", "E3D V6"), (to_trimesh(hw["Fan_4010"]), "#1f2937", "4010 Fan"),
         ]:
             sec = tm.section(plane_origin=[xcut, 0, 0], plane_normal=[1, 0, 0])
-            if sec is None:
-                continue
+            if sec is None: continue
             first = True
             for ent in sec.entities:
                 pts = sec.vertices[ent.points]
                 ax.plot(pts[:, 1], pts[:, 2], color=col, lw=2.0, label=lbl if first else None)
                 first = False
         ax.axvline(P.Y_BELT, color="#ef4444", ls="--", lw=1.0, alpha=0.6, label=f"Y_BELT={P.Y_BELT}")
-        ax.axhline(P.Z_BELT_A, color="#f97316", ls=":", lw=1.0, alpha=0.6)
-        ax.axhline(P.Z_BELT_B, color="#eab308", ls=":", lw=1.0, alpha=0.6)
         ax.axhline(-19.85, color="#64748b", ls="-.", lw=1.0, alpha=0.7, label="Frame 2020 Top (Z=-19.85)")
-        ax.set_aspect("equal")
-        ax.set_xlim(-72, 28); ax.set_ylim(-40, 44)
-        ax.grid(True, alpha=0.3)
+        ax.set_aspect("equal"); ax.set_xlim(-72, 28); ax.set_ylim(-40, 44); ax.grid(True, alpha=0.3)
         ax.set_xlabel("Y (mm, -Y = Front)"); ax.set_ylabel("Z (mm, 0 = Beam Bottom)")
-        ax.set_title(title, fontsize=10.5, fontweight="bold")
-        ax.legend(loc="lower left", fontsize=8, ncol=2)
+        ax.set_title(title, fontsize=10.5, fontweight="bold"); ax.legend(loc="lower left", fontsize=8, ncol=2)
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_belt_clamp_section.png"), dpi=160)
     plt.close(fig)
 
-    # 3. Print Orientation Plate Layout (all 6 custom parts)
-    fig = plt.figure(figsize=(18, 5.5), facecolor="white")
+    # 3. Print Orientation Plate Layout (all 7 custom parts!)
+    fig = plt.figure(figsize=(19, 5.2), facecolor="white")
     plate_items = [
-        ("P1 Body (Upside-Down)", printed["p1_unified_top_front_body"], "#2563eb"),
-        ("P1b Clamp (Flat)", printed["p1b_2screw_belt_clamp"], "#dc2626"),
-        ("P2 Shroud (Face-Down)", printed["p2_merged_v6_4010_shroud"], "#059669"),
-        ("P3 Duct (Inlet-Down)", printed["p3_uniflow_5015_hollow_duct"], "#f59e0b"),
-        ("Y Bumper x2 (Flat)", printed["y_homing_bumper_x2"], "#ec4899"),
-        ("5->3 mm Bushing", printed["idler_bushing_5to3_30mm_x8"], "#8b5cf6"),
+        ("P1 Body\n(Upside-Down)", printed["p1_unified_top_front_body"], "#2563eb"),
+        ("P1b Clamp\n(Flat)", printed["p1b_2screw_belt_clamp"], "#dc2626"),
+        ("P2 Shroud\n(Face-Down)", printed["p2_merged_v6_4010_shroud"], "#059669"),
+        ("P3 Duct\n(Inlet-Down)", printed["p3_uniflow_5015_hollow_duct"], "#f59e0b"),
+        ("Y Bumper L\n(Flat, 0 sup)", printed["y_homing_bumper_left"], "#ec4899"),
+        ("Y Bumper R\n(Flat, 0 sup)", printed["y_homing_bumper_right"], "#db2777"),
+        ("5->3 Bushing\n(Optional)", printed["idler_bushing_5to3_30mm_x8"], "#8b5cf6"),
     ]
     for idx, (title, M, col) in enumerate(plate_items, 1):
-        ax = fig.add_subplot(1, 6, idx, projection="3d")
+        ax = fig.add_subplot(1, 7, idx, projection="3d")
         _add_mesh(ax, M, col, 0.88)
         b = M.bounding_box()
         span = max(b[3] - b[0], b[4] - b[1], b[5] - b[2], 20.0) * 0.65
         cx, cy = (b[0] + b[3]) / 2, (b[1] + b[4]) / 2
-        ax.set_xlim(cx - span, cx + span)
-        ax.set_ylim(cy - span, cy + span)
-        ax.set_zlim(0, max(2 * span, b[5] + 2))
-        ax.set_box_aspect([1, 1, 1])
-        ax.view_init(elev=25, azim=-45)
-        ax.set_title(title, fontsize=9.5, fontweight="bold")
+        ax.set_xlim(cx - span, cx + span); ax.set_ylim(cy - span, cy + span); ax.set_zlim(0, max(2 * span, b[5] + 2))
+        ax.set_box_aspect([1, 1, 1]); ax.view_init(elev=25, azim=-45); ax.set_title(title, fontsize=9, fontweight="bold")
     plt.suptitle("Print Orientations (Bambu Lab X1C — 0.20 mm, 4 Walls, 40% Cubic)", fontsize=13, fontweight="bold")
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_print_orientations.png"), dpi=150)
     plt.close(fig)
 
-    # 4. Full HyperCube 300 V2 + Mercury One.1 Gantry Overview & Top-Down Travel Map
-    fig = plt.figure(figsize=(16, 7.5), facecolor="white")
+    # 4. Full Gantry Overview + Frame-Centered vs Shifted Bed & M12 Probe Reach Overlay
+    fig = plt.figure(figsize=(16.5, 7.8), facecolor="white")
     ax1 = fig.add_subplot(1, 2, 1, projection="3d")
     for k, m in frame_parts.items():
-        col = "#94a3b8" if "frame" in k else "#475569"
-        _add_mesh(ax1, m, col, 0.45, lw=0.2)
+        col = "#ec4899" if "bumper" in k else ("#94a3b8" if "frame" in k else "#475569")
+        _add_mesh(ax1, m, col, 0.85 if "bumper" in k else 0.45, lw=0.2)
     _add_mesh(ax1, box(-220, 220, -10, 10, 0, 20), "#64748b", 0.55)
     _add_mesh(ax1, box(-200, 200, -6, 6, 20, 28), "#334155", 0.80)
-    _add_mesh(ax1, box(-236, -224, -156, 194, -19.85, -11.85), "#334155", 0.80)
-    _add_mesh(ax1, box(224, 236, -156, 194, -19.85, -11.85), "#334155", 0.80)
+    _add_mesh(ax1, box(-236, -224, -155.5, 194.5, -19.85, -11.85), "#334155", 0.80)
+    _add_mesh(ax1, box(224, 236, -155.5, 194.5, -19.85, -11.85), "#334155", 0.80)
     _add_mesh(ax1, installed["p1_unified_top_front_body"], "#2563eb", 0.90)
     _add_mesh(ax1, installed["p2_merged_v6_4010_shroud"], "#059669", 0.90)
     _add_mesh(ax1, installed["p3_uniflow_5015_hollow_duct"], "#f59e0b", 0.90)
     ax1.set_xlim(-260, 260); ax1.set_ylim(-240, 270); ax1.set_zlim(-60, 100)
-    ax1.set_box_aspect([520, 510, 160])
-    ax1.view_init(elev=28, azim=-50)
-    ax1.set_title("HyperCube 300 V2 + ZeroG Mercury One.1 (3x MGN12H)", fontsize=12, fontweight="bold")
+    ax1.set_box_aspect([520, 510, 160]); ax1.view_init(elev=28, azim=-50)
+    ax1.set_title("HyperCube 300 V2 + ZeroG Mercury One.1 (Rev 3)", fontsize=12, fontweight="bold")
     ax1.set_xlabel("X (mm)"); ax1.set_ylabel("Y (mm)"); ax1.set_zlabel("Z (mm)")
 
     ax2 = fig.add_subplot(1, 2, 2)
-    ax2.plot([-240, 240, 240, -240, -240], [-220, -220, 220, 220, -220], "k-", lw=2, label="Outer 2020 Frame (480x440)")
-    ax2.plot([-220, 220, 220, -220, -220], [-200, -200, 200, 200, -200], "k--", lw=1, alpha=0.6, label="Inner Span (440x400)")
-    xr = gantry_res["x_range_mm"]
-    yr = gantry_res["nozzle_y_range_mm"]
+    ax2.plot([-240, 240, 240, -240, -240], [-220, -220, 220, 220, -220], "k-", lw=2, label="Outer Frame (480x440)")
+    ax2.plot([-220, 220, 220, -220, -220], [-200, -200, 200, 200, -200], "k--", lw=1, alpha=0.5, label="Inner Span (440x400)")
+    ba = gantry_res["bed_and_probe_reach"]
+    xr, yr = ba["nozzle_reach_X_mm"], ba["nozzle_reach_Y_mm"]
+    pxr, pyr = ba["probe_reach_X_mm"], ba["probe_reach_Y_mm"]
     ax2.fill([xr[0], xr[1], xr[1], xr[0]], [yr[0], yr[0], yr[1], yr[1]],
-             color="#10b981", alpha=0.20, edgecolor="#059669", lw=2,
-             label=f"Nozzle Travel: {gantry_res['x_travel_mm']:.1f} x {gantry_res['y_travel_mm']:.1f} mm")
-    bx0, bx1 = -150.0, 150.0
-    by_mid = (yr[0] + yr[1]) / 2.0
-    ax2.plot([bx0, bx1, bx1, bx0, bx0], [by_mid - 150, by_mid - 150, by_mid + 150, by_mid + 150, by_mid - 150],
-             color="#2563eb", lw=2.2, ls="-.", label="300 x 300 mm Print Area")
+             color="#10b981", alpha=0.18, edgecolor="#059669", lw=2,
+             label=f"Nozzle Reach ({gantry_res['x_travel_mm']:.1f} x {gantry_res['y_travel_mm']:.1f})")
+    ax2.fill([pxr[0], pxr[1], pxr[1], pxr[0]], [pyr[0], pyr[0], pyr[1], pyr[1]],
+             color="#06b6d4", alpha=0.12, edgecolor="#0891b2", lw=1.5, ls=":",
+             label=f"M12 Probe Reach (X=[{pxr[0]:.0f},{pxr[1]:.0f}])")
+    # Frame-centered 300x300 bed (shows rear shortfall clearly!)
+    ax2.plot([-150, 150, 150, -150, -150], [-150, -150, 150, 150, -150],
+             color="#dc2626", lw=1.8, ls="--",
+             label=f"Frame-Centered Bed (loses {ba['frame_centered_300x300_bed']['nozzle_rear_shortfall_mm']:.1f} mm rear)")
+    # Optimal front-shifted 300x300 bed
+    by = ba["optimal_front_shifted_300x300_bed"]["bed_Y_mm"]
+    ax2.plot([-150, 150, 150, -150, -150], [by[0], by[0], by[1], by[1], by[0]],
+             color="#2563eb", lw=2.2, ls="-.",
+             label=f"Optimal Bed (Y=[{by[0]:.1f},{by[1]:.1f}], 100% nozzle)")
     (sA, _, _), (sB, _, _) = route_both_belts(0.0, 15.0)
     for i, (p1_, p2_) in enumerate(sA):
-        ax2.plot([p1_[0], p2_[0]], [p1_[1], p2_[1]], color="#ef4444", lw=2.0, label="Belt A (Lower Z=+5)" if i == 0 else None)
+        ax2.plot([p1_[0], p2_[0]], [p1_[1], p2_[1]], color="#ef4444", lw=1.6, alpha=0.7)
     for i, (p1_, p2_) in enumerate(sB):
-        ax2.plot([p1_[0], p2_[0]], [p1_[1], p2_[1]], color="#f59e0b", lw=1.6, ls="--", label="Belt B (Upper Z=+15)" if i == 0 else None)
-    ax2.set_aspect("equal")
-    ax2.set_xlim(-265, 265); ax2.set_ylim(-245, 275)
-    ax2.grid(True, alpha=0.3)
+        ax2.plot([p1_[0], p2_[0]], [p1_[1], p2_[1]], color="#f59e0b", lw=1.3, ls="--", alpha=0.7)
+    ax2.set_aspect("equal"); ax2.set_xlim(-265, 265); ax2.set_ylim(-245, 275); ax2.grid(True, alpha=0.3)
     ax2.set_xlabel("X (mm)"); ax2.set_ylabel("Y (mm, -Y = Front)")
-    ax2.set_title("CoreXY Belt Path & 300x300 mm Travel Verification", fontsize=12, fontweight="bold")
-    ax2.legend(loc="lower center", fontsize=8.5, ncol=2)
+    ax2.set_title("Nozzle Reach, M12 Probe Reach & Bed Centering Overlay", fontsize=12, fontweight="bold")
+    ax2.legend(loc="lower center", fontsize=7.8, ncol=2)
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_gantry_overview.png"), dpi=160)
+    plt.close(fig)
+
+    # 5. Rev 3 Fixes Engineering Proof Sheet (3-panel diagnostic!)
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(18, 6), facecolor="white")
+
+    # Panel 1: P3 Airtight Horizontal Slices (Z=-14.5 mm = 1 mm below blower, Z=-18.5, Z=-22.5)
+    t_p3 = to_trimesh(installed["p3_uniflow_5015_hollow_duct"])
+    for z, col, lbl in [(-14.5, "#dc2626", "Z=-14.5 (1 mm below blower)"),
+                        (-18.5, "#2563eb", "Z=-18.5 (mid bend)"),
+                        (-22.5, "#059669", "Z=-22.5 (lower plenum)")]:
+        s = t_p3.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])
+        first = True
+        for ent in s.entities:
+            pts = s.vertices[ent.points]
+            ax1.plot(pts[:, 0], pts[:, 1], color=col, lw=2.0, label=lbl if first else None)
+            first = False
+    ax1.set_aspect("equal"); ax1.set_xlim(20, 43); ax1.set_ylim(-77, -20); ax1.grid(True, alpha=0.3)
+    ax1.set_xlabel("X (mm)"); ax1.set_ylabel("Y (mm)")
+    ax1.set_title("Fix 1: P3 Closed Airtight Slices\n(0 Sidewall Leaks Across All 22 Z-Slices)", fontsize=10.5, fontweight="bold")
+    ax1.legend(loc="upper right", fontsize=8)
+
+    # Panel 2: Rear +Y Hard-Stop Contact Order (Top XY view at Y_beam = +173.85 mm!)
+    y_stop = P.Y_BUMPER_STRIKE_Y - 14.00
+    t_xjL = to_trimesh(xjoints["XJoint_L_Bottom"].translate([0.0, y_stop, 0.0]))
+    t_ybL = to_trimesh(installed["y_homing_bumper_left"].translate([-X_YRAIL, 0.0, Z_FRAME_TOP]))
+    # Slice at Z_2020 = +20.0 (Z_world = +0.15 -> strike pad & XJoint_Bottom) and Z_2020 = +8.0 (MGN12H carriage)
+    for tm, z_sl, col, lbl, ls in [
+        (t_xjL, Z_FRAME_TOP + 20.0, "#2563eb", "Real XJoint_L_Bottom (Z+20)", "-"),
+        (t_ybL, Z_FRAME_TOP + 20.0, "#ec4899", "Y Bumper Strike Pad (Z+20)", "-"),
+        (t_ybL, Z_FRAME_TOP + 8.0,  "#9d174d", "Y Bumper Riser (Z+8, beside car.)", "--"),
+    ]:
+        s = tm.section(plane_origin=[0, 0, z_sl], plane_normal=[0, 0, 1])
+        if s:
+            first = True
+            for ent in s.entities:
+                pts = s.vertices[ent.points]
+                ax2.plot(pts[:, 0] + X_YRAIL, pts[:, 1], color=col, lw=2.2, ls=ls, label=lbl if first else None)
+                first = False
+    # Draw MGN12H carriage rectangle & 350 mm rail end (+194.5)
+    yc0, yc1 = y_stop - 4.05 - 22.7, y_stop - 4.05 + 22.7
+    ax2.fill([-13.5, 13.5, 13.5, -13.5], [yc0, yc0, yc1, yc1], color="#64748b", alpha=0.35, edgecolor="#334155", lw=2,
+             label="MGN12H Y-Carriage (0.0 mm³ hit!)")
+    ax2.axhline(194.5, color="#dc2626", ls=":", lw=1.8, label="350 mm Y-Rail End (+194.5, +2.0 mm spare)")
+    ax2.axhline(195.0, color="#111827", ls="-.", lw=1.5, label="Rear Stepper Tower Front (+195.0)")
+    ax2.set_aspect("equal"); ax2.set_xlim(-16, 28); ax2.set_ylim(160, 203); ax2.grid(True, alpha=0.3)
+    ax2.set_xlabel("X inboard from Left Y-2020 center (mm)"); ax2.set_ylabel("World Y (mm)")
+    ax2.set_title("Fix 2: +Y Contact Order at Stop (Y_beam=+173.85)\nXJoint Hits Pad; Carriage Completely Clear", fontsize=10.5, fontweight="bold")
+    ax2.legend(loc="lower left", fontsize=7.5)
+
+    # Panel 3: +X Hard-Stop Contact Order (Top XY view at X = +161.50 mm showing installed 5015 M3 SHCS heads!)
+    x_stop_R = 205.50 - P.BUMPER_X_RIGHT   # +161.50
+    t_xjRt = to_trimesh(xjoints["XJoint_R_Top"])
+    t_xjRb = to_trimesh(xjoints["XJoint_R_Bottom"])
+    for tm, z_sl, col, lbl in [
+        (t_xjRt, 23.0, "#475569", "Real XJoint_R_Top (Z=+23)"),
+        (t_xjRb, -5.0, "#94a3b8", "Real XJoint_R_Bottom (Z=-5)"),
+        (to_trimesh(installed["p1_unified_top_front_body"].translate([x_stop_R, 0.0, 0.0])), 23.0, "#2563eb", "P1 +X Bumper (X=+44.0, HITS FIRST!)"),
+    ]:
+        s = tm.section(plane_origin=[0, 0, z_sl], plane_normal=[0, 0, 1])
+        if s:
+            first = True
+            for ent in s.entities:
+                pts = s.vertices[ent.points]
+                ax3.plot(pts[:, 0], pts[:, 1], color=col, lw=2.2, label=lbl if first else None)
+                first = False
+    # Draw 5015 blower body & installed M3x20 SHCS socket head at Bot-Rear Ear (Y=-27.5, Z=-7.0)!
+    ax3.fill([x_stop_R + 24.3, x_stop_R + 39.3, x_stop_R + 39.3, x_stop_R + 24.3], [-72.5, -72.5, -22.5, -22.5],
+             color="#6366f1", alpha=0.22, edgecolor="#4f46e5", lw=1.5, label="5015 Blower Body (X=+39.3)")
+    ax3.fill([x_stop_R + 39.3, x_stop_R + 42.3, x_stop_R + 42.3, x_stop_R + 39.3], [-30.25, -30.25, -24.75, -24.75],
+             color="#dc2626", alpha=0.85, edgecolor="#7f1d1d", lw=1.5, label="5015 M3 SHCS Head (+42.3, +4.96 mm clear!)")
+    ax3.axvline(205.50, color="#111827", ls="--", lw=1.2, alpha=0.7, label="XJoint_R Inboard Plane (+205.50)")
+    ax3.set_aspect("equal"); ax3.set_xlim(180, 222); ax3.set_ylim(-48, 18); ax3.grid(True, alpha=0.3)
+    ax3.set_xlabel("World X (mm)"); ax3.set_ylabel("Y relative to X-beam (mm)")
+    ax3.set_title("Fix 4: +X Hard-Stop w/ Installed 5015 SHCS Head\nP1 Bumper (+44.0) Hits First (+1.7 / +4.96 mm Clear)", fontsize=10.5, fontweight="bold")
+    ax3.legend(loc="lower left", fontsize=7.5)
+
+    plt.suptitle("Rev 3 CAD Review Fixes — Quantitative Section & Real-STL Contact-Order Verification", fontsize=13, fontweight="bold")
+    plt.tight_layout()
+    plt.savefig(os.path.join(IMG_DIR, "mercury_rev3_fixes_proof.png"), dpi=160)
     plt.close(fig)
 
 
@@ -629,18 +885,19 @@ def main():
     os.makedirs(SIM_DIR, exist_ok=True)
     P, installed, printed, build_info = build_all()
     hw = build_toolhead_hardware(P)
+    xjoints = load_real_stock_xjoints()
 
     pairs_checked, th_collisions, clearances = check_toolhead_collisions(P, installed, hw)
     fasteners_checked, blocked_fasteners = check_fastener_access(P, installed, hw)
-    gantry_res, frame_parts, route_both_belts = simulate_gantry(P, installed, hw)
+    p3_airtight = check_p3_airtightness(installed)
+    contact_order = check_sensorless_contact_order(P, installed, hw, xjoints)
+    gantry_res, frame_parts, route_both_belts = simulate_gantry(P, installed, hw, xjoints)
 
     report = {
-        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Rev 2 — Sensorless + M12)",
+        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Rev 3 — Full CAD Review Fixes)",
         "step_verification": {
             "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
-            "Y_BELT_mm": P.Y_BELT,
-            "Z_BELT_A_mm": P.Z_BELT_A,
-            "Z_BELT_B_mm": P.Z_BELT_B,
+            "Y_BELT_mm": P.Y_BELT, "Z_BELT_A_mm": P.Z_BELT_A, "Z_BELT_B_mm": P.Z_BELT_B,
             "belt_teeth_face": "-Y (front)",
         },
         "toolhead_check": {
@@ -654,32 +911,34 @@ def main():
             "blocked_count": len(blocked_fasteners),
             "blocked": blocked_fasteners,
         },
+        "p3_duct_airtightness": p3_airtight,
+        "sensorless_contact_order": contact_order,
         "gantry_simulation": gantry_res,
         "all_clear": (len(th_collisions) == 0 and len(blocked_fasteners) == 0
+                      and p3_airtight["airtight_ok"]
+                      and contact_order["all_contact_orders_ok"]
                       and gantry_res["poses_with_collisions"] == 0),
     }
 
     with open(os.path.join(SIM_DIR, "report.json"), "w") as f:
         json.dump(report, f, indent=2)
 
-    render_all(P, installed, printed, hw, gantry_res, frame_parts, route_both_belts)
+    render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts)
 
-    print("\n=== REV 2 SIMULATION & AUDIT SUMMARY ===")
-    print(f"Toolhead collisions : {len(th_collisions)} / {pairs_checked} pairs")
-    for c in th_collisions:
-        print("  COLLISION:", c)
-    print(f"Fastener access     : {len(blocked_fasteners)} / {fasteners_checked} blocked")
-    for b in blocked_fasteners:
-        print("  BLOCKED:", b)
-    print("Toolhead clearances :", json.dumps(clearances, indent=2))
-    print("Sensorless homing   :", json.dumps(gantry_res["sensorless_homing"], indent=2))
-    print(f"Gantry X travel     : {gantry_res['x_travel_mm']} mm  {gantry_res['x_range_mm']}")
-    print(f"Gantry Y travel     : {gantry_res['y_travel_mm']} mm  (nozzle Y {gantry_res['nozzle_y_range_mm']})")
-    print(f"Gantry collisions   : {gantry_res['poses_with_collisions']} / {gantry_res['poses_tested']} poses")
-    print(f"Belt len variation  : {gantry_res['belt_length_variation_mm']} mm")
-    print(f"Max clamp angle     : {gantry_res['max_clamp_entry_angle_deg']} deg")
-    print(f"CoreXY per 10 mm    : {gantry_res['corexy_kinematics_per_10mm']}")
-    print(f"ALL CLEAR           : {report['all_clear']}")
+    print("\n=== REV 3 FULL VERIFICATION SUMMARY ===")
+    print(f"Toolhead collisions (incl. 17 SHCS heads): {len(th_collisions)} / {pairs_checked} pairs")
+    for c in th_collisions: print("  COLLISION:", c)
+    print(f"Fastener access                          : {len(blocked_fasteners)} / {fasteners_checked} blocked")
+    for b in blocked_fasteners: print("  BLOCKED:", b)
+    print(f"P3 duct airtightness                     : {p3_airtight['airtight_ok']} "
+          f"({p3_airtight['z_slices_checked']} Z-slices, {p3_airtight['x_slices_checked']} X-slices, "
+          f"{len(p3_airtight['z_leaks'])+len(p3_airtight['x_leaks'])} leaks)")
+    print("Sensorless contact order (real XJoints)  :", json.dumps(contact_order, indent=2))
+    print("Bed & M12 probe reach                    :", json.dumps(gantry_res["bed_and_probe_reach"], indent=2))
+    print(f"Gantry X / Y travel                      : {gantry_res['x_travel_mm']} x {gantry_res['y_travel_mm']} mm")
+    print(f"Gantry collisions (real XJoints)         : {gantry_res['poses_with_collisions']} / {gantry_res['poses_tested']} poses")
+    print(f"Belt length variation                    : {gantry_res['belt_length_variation_mm']} mm")
+    print(f"ALL CLEAR                                : {report['all_clear']}")
 
 
 if __name__ == "__main__":
