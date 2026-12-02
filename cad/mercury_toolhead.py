@@ -204,7 +204,9 @@ def xcyl(y, z, x0, x1, d, seg=SEG):
 def hex_prism_y(x, z, y0, y1, af, flat_top=True):
     r = af / math.sqrt(3.0)
     c = m3.Manifold.cylinder(y1 - y0, r, r, 6)
-    if flat_top:
+    # cylinder(6) already has flats at Y=+-af/2; rotate(-90 around X) maps Y -> -Z,
+    # giving true horizontal flats at Z=+-af/2 when flat_top=True!
+    if not flat_top:
         c = c.rotate([0, 0, 30])
     return c.rotate([-90, 0, 0]).translate([x, y0, z])
 
@@ -418,10 +420,11 @@ def build_p1(P: ToolheadParams):
 
     for sgn in (-1, 1):
         vx = sgn * P.V6_BOLT_X
-        cuts.append(teardrop_y(vx, P.V6_BOLT_Z, y_split_rear - 1.0, -25.5, P.M3_CLEAR_D, up_z=-1.0))
+        cuts.append(teardrop_y(vx, P.V6_BOLT_Z, y_split_rear - 1.0, -24.5, P.M3_CLEAR_D, up_z=-1.0))
         y_nut0, y_nut1 = -30.5, -30.5 + P.M3_NUT_H + 0.2
         cuts.append(hex_prism_y(vx, P.V6_BOLT_Z, y_nut0, y_nut1, P.M3_NUT_AF, flat_top=True))
-        xa, xb = sorted([vx, sgn * (P.V6_CLAMP_X + 1.0)])
+        x_out_slot = (P.FLANGE_X1 + 1.0) if sgn > 0 else -(P.V6_CLAMP_X + 1.0)
+        xa, xb = sorted([vx, x_out_slot])
         cuts.append(box(xa, xb, y_nut0, y_nut1, P.V6_BOLT_Z - P.M3_NUT_AF / 2.0, P.V6_BOLT_Z + P.M3_NUT_AF / 2.0))
 
     for (ey, ez) in [P.BLOWER_EAR1, P.BLOWER_EAR2,
@@ -458,12 +461,27 @@ def build_p1b(P: ToolheadParams):
 
 # --------------------------------------------------------------------------- P2: Merged V6 + 4010 Shroud
 def build_p2(P: ToolheadParams):
+    """P2 (Rev 5): Merged E3D V6 Front Clamp + 4010 Heatsink Shroud.
+
+    Fastener separation along Y (order-independent assembly — ZERO clashes!):
+      - V6 clamp M3x25 SHCS heads (Ø5.5 x 3.0 mm) seat forward at Y = -54.4 .. -51.4
+        (0.1 mm recessed behind Y=-54.5 faceplate so 4010 fan sits flat).
+      - 0.90 mm solid wall separates V6 screw seats (-51.4) from 4010 nut pockets (-50.5).
+      - All 4x 4010 captive M3 nuts (5.5 AF x 2.4 mm) sit rearward at Y = -50.5 .. -47.9
+        in true flat-top side-entry slots (horizontal flats Z = fz +- AF/2) so nuts slide
+        straight in from +-X without corner interference AND V6 M3x25 bolts insert/seat
+        completely clear of seated 4010 nuts!
+    """
     yf = P.FAN4010_Y_FRONT
     yb_fp = yf + P.FAN4010_THICK
     ny = P.NOZZLE_Y
     y_split_front = ny - P.V6_SPLIT_GAP / 2.0
     zc = P.FAN4010_Z_CTR
     z_fp0, z_fp1 = zc - 20.0, zc + 20.0
+
+    y_v6_seat = -51.4         # Seated V6 M3x25 SHCS head: Y = -54.4 .. -51.4
+    y_fn_nut0 = -50.5         # 4010 captive M3 nut pocket: Y = -50.5 .. -47.9 (2.6 mm for 2.4 mm nut)
+    y_fn_nut1 = -47.9
 
     faceplate = box(-20.0, 20.0, yf, yb_fp, z_fp0, z_fp1)
     merge_collar = box(-P.V6_CLAMP_X, P.V6_CLAMP_X, yf, -45.5, 16.2, P.V6_COLLAR_TOP_Z1)
@@ -478,8 +496,11 @@ def build_p2(P: ToolheadParams):
     for sx in (-1, 1):
         for sz in (-1, 1):
             fz = zc + sz * P.FAN4010_HOLE_DXY / 2.0
-            xa, xb = sorted([sx * 12.1, sx * 20.0])
-            fan_pads.append(box(xa, xb, yb_fp - 0.01, -48.8, fz - 3.9, fz + 3.9))
+            # Lower pads stop at Y=-47.0 (clear in front of heater block); upper pads extend to -46.5
+            y_pad_back = -46.5 if sz > 0 else -47.0
+            x_in = 12.1 if sz > 0 else 12.5
+            xa, xb = sorted([sx * x_in, sx * 20.0])
+            fan_pads.append(box(xa, xb, yb_fp - 0.01, y_pad_back, fz - 3.9, fz + 3.9))
 
     solid = union([faceplate, merge_collar, v6_front_block, v6_bridge, side_L, side_R, baffle_bot] + fan_pads)
 
@@ -494,16 +515,16 @@ def build_p2(P: ToolheadParams):
     for sgn in (-1, 1):
         vx = sgn * P.V6_BOLT_X
         cuts.append(ycyl(vx, P.V6_BOLT_Z, yf - 1.0, y_split_front + 1.0, P.M3_CLEAR_D))
-        cuts.append(ycyl(vx, P.V6_BOLT_Z, yf - 1.0, -48.0, P.M3_HEAD_D))
+        cuts.append(ycyl(vx, P.V6_BOLT_Z, yf - 1.0, y_v6_seat, P.M3_HEAD_D))
 
     for sx in (-1, 1):
         for sz in (-1, 1):
             fx = sx * P.FAN4010_HOLE_DXY / 2.0
             fz = zc + sz * P.FAN4010_HOLE_DXY / 2.0
-            cuts.append(ycyl(fx, fz, yf - 1.0, -47.5, P.M3_CLEAR_D))
-            cuts.append(hex_prism_y(fx, fz, -52.5, -49.7, P.M3_NUT_AF, flat_top=True))
+            cuts.append(ycyl(fx, fz, yf - 1.0, -45.5, P.M3_CLEAR_D))
+            cuts.append(hex_prism_y(fx, fz, y_fn_nut0, y_fn_nut1, P.M3_NUT_AF, flat_top=True))
             xa, xb = sorted([fx, sx * 21.0])
-            cuts.append(box(xa, xb, -52.5, -49.7, fz - P.M3_NUT_AF / 2.0, fz + P.M3_NUT_AF / 2.0))
+            cuts.append(box(xa, xb, y_fn_nut0, y_fn_nut1, fz - P.M3_NUT_AF / 2.0, fz + P.M3_NUT_AF / 2.0))
 
     P2 = solid - union(cuts)
     return P2 ^ box(-25.0, 25.0, yf - 1.0, y_split_front, -25.0, 25.0)

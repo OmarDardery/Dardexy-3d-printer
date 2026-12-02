@@ -105,9 +105,9 @@
   },
   "parts": {
     "p1_unified_top_front_body": {
-      "volume_cm3": 43.23,
+      "volume_cm3": 43.16,
       "watertight": true,
-      "genus": 18,
+      "genus": 19,
       "bounds_installed_min": [
         -39.5,
         -73.0,
@@ -145,9 +145,9 @@
       ]
     },
     "p2_merged_v6_4010_shroud": {
-      "volume_cm3": 6.22,
+      "volume_cm3": 6.55,
       "watertight": true,
-      "genus": 14,
+      "genus": 12,
       "bounds_installed_min": [
         -20.0,
         -54.5,

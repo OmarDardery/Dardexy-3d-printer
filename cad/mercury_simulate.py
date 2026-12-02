@@ -42,7 +42,7 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 sys.path.insert(0, os.path.dirname(__file__))
 from mercury_toolhead import (
-    ToolheadParams, box, zcyl, ycyl, xcyl, union, to_trimesh, build_all
+    ToolheadParams, box, zcyl, ycyl, xcyl, hex_prism_y, hex_prism_x, union, to_trimesh, build_all
 )
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -147,8 +147,9 @@ def build_toolhead_hardware(P: ToolheadParams):
     m12_locknut = zcyl(P.PROBE_X, P.PROBE_Y, 6.5, 38.0, 17.0)
     m12_probe = union([m12_body, m12_locknut])
 
-    # Installed M3 SHCS socket heads (DIN 912: Ø5.5 mm x 3.0 mm tall) on external faces!
+    # Installed M3 SHCS socket heads (DIN 912: Ø5.5 mm x 3.0 mm tall) — BOTH external AND recessed + all 13 captive M3 nuts (5.5 AF x 2.4 mm)!
     hd_d, hd_h = 5.5, P.M3_SHCS_HEAD_H
+    nut_af, nut_t = 5.5, 2.4
     shcs_5015 = union([
         xcyl(P.BLOWER_EAR1[0], P.BLOWER_EAR1[1], P.FLANGE_X1 + 15.0, P.FLANGE_X1 + 15.0 + hd_h, hd_d),
         xcyl(P.BLOWER_EAR2[0], P.BLOWER_EAR2[1], P.FLANGE_X1 + 15.0, P.FLANGE_X1 + 15.0 + hd_h, hd_d),
@@ -170,6 +171,43 @@ def build_toolhead_hardware(P: ToolheadParams):
     ])
     installed_fasteners = union([shcs_5015, shcs_p3, shcs_m12, shcs_4010, shcs_mgn12])
 
+    # Recessed SHCS heads + full M3 shanks (Ø3.0 mm)
+    shcs_v6_rec = union([
+        union([
+            ycyl(sgn * P.V6_BOLT_X, P.V6_BOLT_Z, -54.4, -51.4, hd_d),
+            ycyl(sgn * P.V6_BOLT_X, P.V6_BOLT_Z, -51.4, -26.4, 3.0),   # M3x25 SHCS
+        ])
+        for sgn in (-1, 1)
+    ])
+    shcs_belt_rec = union([
+        union([
+            ycyl(sgn * P.CLAMP_SCREW_X, P.CLAMP_SCREW_Z, P.SPINE_Y_FRONT + 1.2 - hd_h, P.SPINE_Y_FRONT + 1.2, hd_d),
+            ycyl(sgn * P.CLAMP_SCREW_X, P.CLAMP_SCREW_Z, P.SPINE_Y_FRONT + 1.2, P.SPINE_Y_FRONT + 1.2 + 12.0, 3.0),
+        ])
+        for sgn in (-1, 1)
+    ])
+
+    # All 13 nominal captive M3 hex nuts (DIN 934: 5.5 mm AF x 2.4 mm thick, flat-top aligned!)
+    nuts_p2_4010 = union([
+        hex_prism_y(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, -50.5, -50.5 + nut_t, nut_af, flat_top=True)
+        for sx in (-1, 1) for sz in (-1, 1)
+    ])
+    nuts_p1_v6 = union([
+        hex_prism_y(sgn * P.V6_BOLT_X, P.V6_BOLT_Z, -30.5, -30.5 + nut_t, nut_af, flat_top=True)
+        for sgn in (-1, 1)
+    ])
+    nuts_p1b_belt = union([
+        hex_prism_y(sgn * P.CLAMP_SCREW_X, P.CLAMP_SCREW_Z, P.CLAMP_Y_BACK - nut_t, P.CLAMP_Y_BACK, nut_af, flat_top=True)
+        for sgn in (-1, 1)
+    ])
+    nuts_p1_flange = union([
+        hex_prism_x(ey, ez, P.FLANGE_X0 - 1.5, P.FLANGE_X0 - 1.5 + nut_t, nut_af, flat_top=True)
+        for (ey, ez) in [P.BLOWER_EAR1, P.BLOWER_EAR2,
+                         (P.DUCT_MOUNT_YS[0], P.DUCT_MOUNT_Z), (P.DUCT_MOUNT_YS[1], P.DUCT_MOUNT_Z)]
+    ])
+    nut_p1_m12 = hex_prism_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z,
+                             P.PROBE_X + 5.7 - nut_t, P.PROBE_X + 5.7, nut_af, flat_top=True)
+
     return {
         "2020_X_beam": beam,
         "MGN12_X_rail": x_rail,
@@ -187,6 +225,13 @@ def build_toolhead_hardware(P: ToolheadParams):
         "SHCS_5015": shcs_5015,
         "SHCS_M12": shcs_m12,
         "SHCS_all_external": installed_fasteners,
+        "SHCS_V6_recessed": shcs_v6_rec,
+        "SHCS_BeltClamp_recessed": shcs_belt_rec,
+        "Nuts_P2_4010": nuts_p2_4010,
+        "Nuts_P1_V6": nuts_p1_v6,
+        "Nuts_P1b_BeltClamp": nuts_p1b_belt,
+        "Nuts_P1_Flange": nuts_p1_flange,
+        "Nut_P1_M12": nut_p1_m12,
     }
 
 
@@ -206,8 +251,20 @@ def check_toolhead_collisions(P, parts, hw):
         "Blower_5015": hw["Blower_5015"],
         "M12_probe": hw["M12_probe"],
         "SHCS_all_external": hw["SHCS_all_external"],
+        "SHCS_V6_recessed": hw["SHCS_V6_recessed"],
+        "SHCS_BeltClamp_recessed": hw["SHCS_BeltClamp_recessed"],
+        "Nuts_P2_4010": hw["Nuts_P2_4010"],
+        "Nuts_P1_V6": hw["Nuts_P1_V6"],
+        "Nuts_P1b_BeltClamp": hw["Nuts_P1b_BeltClamp"],
+        "Nuts_P1_Flange": hw["Nuts_P1_Flange"],
+        "Nut_P1_M12": hw["Nut_P1_M12"],
     }
-    ignore_pairs = {frozenset(["MGN12_X_rail", "MGN12H_carriage"])}
+    # Only ignore self-mating screw shank <-> its own nut and rail <-> carriage!
+    ignore_pairs = {
+        frozenset(["MGN12_X_rail", "MGN12H_carriage"]),
+        frozenset(["SHCS_V6_recessed", "Nuts_P1_V6"]),
+        frozenset(["SHCS_BeltClamp_recessed", "Nuts_P1b_BeltClamp"]),
+    }
     names = list(items.keys())
     collisions = []
     pairs_checked = 0
@@ -218,7 +275,9 @@ def check_toolhead_collisions(P, parts, hw):
                 continue
             pairs_checked += 1
             vol = (items[a] ^ items[b]).volume()
-            if vol > CONTACT_TOL:
+            # Stricter 0.05 mm^3 tolerance whenever a recessed fastener or nut is checked!
+            tol = 0.05 if ("Nut" in a or "Nut" in b or "SHCS_" in a or "SHCS_" in b) else CONTACT_TOL
+            if vol > tol:
                 collisions.append({"a": a, "b": b, "overlap_mm3": round(float(vol), 3)})
 
     t_p3 = to_trimesh(parts["p3_uniflow_5015_hollow_duct"])
@@ -233,6 +292,7 @@ def check_toolhead_collisions(P, parts, hw):
         "flange_to_belts_mm": round(P.belt_y_front - (-22.5), 2),
         "v6_fins_to_p1_spine_mm": round(P.SPINE_Y_FRONT - (P.NOZZLE_Y + 22.3 / 2.0), 2),
         "p2_to_p1_flange_mm": round(P.FLANGE_X0 - 20.0, 2),
+        "p2_v6_head_to_4010_nut_y_gap_mm": round(-50.5 - (-51.4), 2),
         "p3_lowest_point_above_nozzle_mm": round(float(t_p3.bounds[0][2]) - (-35.5), 2),
         "p3_to_heater_block_x_mm": round(float(t_p3.bounds[0][0]) - float(t_hb.bounds[1][0]), 2),
         "x_bumper_left_margin_over_m12_ring_mm": round((P.PROBE_X - P.PROBE_OUTER_D / 2.0) - P.BUMPER_X_LEFT, 2),
@@ -258,7 +318,7 @@ def check_fastener_access(P, parts, hw):
     for sx in (-1, 1):
         checks.append((f"BeltClamp_({sx:+d})", ycyl(sx * P.CLAMP_SCREW_X, P.CLAMP_SCREW_Z, -85.0, P.SPINE_Y_FRONT + 1.1, d_tool), step_belts))
     for sx in (-1, 1):
-        checks.append((f"V6Clamp_({sx:+d})", ycyl(sx * P.V6_BOLT_X, P.V6_BOLT_Z, -85.0, -48.1, d_tool), step_v6))
+        checks.append((f"V6Clamp_({sx:+d})", ycyl(sx * P.V6_BOLT_X, P.V6_BOLT_Z, -85.0, -51.5, d_tool), step_v6))
     for sx in (-1, 1):
         for sz in (-1, 1):
             checks.append((f"Fan4010_({sx:+d},{sz:+d})", ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, -95.0, P.FAN4010_Y_FRONT - 10.2, d_tool), all_parts))
@@ -274,6 +334,83 @@ def check_fastener_access(P, parts, hw):
         if vol > 0.2:
             blocked.append({"fastener": name, "obstruction_mm3": round(vol, 3)})
     return len(checks), blocked
+
+
+def check_fastener_insertion_and_seating(P, hw):
+    """Swept-motion assembly audit directly on the exported P1 & P2 installed STLs:
+      1. Slide all 4x nominal M3 nuts (5.5 AF x 2.4 mm, flat-top) straight into P2's
+         side-entry slots with both V6 M3x25 SHCS already fully seated (0.000 mm^3 clash!).
+      2. Slide both nominal M3 nuts straight into P1's V6 side-entry slots (0.000 mm^3!).
+      3. Insert & seat both V6 M3x25 SHCS (head + shank) through P2+P1 with all 4x P2
+         4010 nuts ALREADY seated (order-independent assembly: 0.000 mm^3 clash!).
+      4. Insert & seat all 4x 4010 M3x16 SHCS into P2 with both V6 screws seated (0.000 mm^3!).
+    """
+    p1_stl = from_trimesh(trimesh.load(os.path.join(ROOT, "stl", "toolhead", "p1_unified_top_front_body_installed.stl")))
+    p2_stl = from_trimesh(trimesh.load(os.path.join(ROOT, "stl", "toolhead", "p2_merged_v6_4010_shroud_installed.stl")))
+
+    nut_af, nut_t = 5.5, 2.4
+    hd_d, hd_h = 5.5, P.M3_SHCS_HEAD_H
+    issues = []
+    sweeps = {}
+
+    # 1. P2 4010 side-entry nut slide-in (all 4 corners) with V6 screws seated
+    obs_p2_nut = union([p2_stl, hw["SHCS_V6_recessed"]])
+    max_p2_nut = 0.0
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            fx = sx * 16.0
+            fz = P.FAN4010_Z_CTR + sz * 16.0
+            nut0 = hex_prism_y(fx, fz, -50.5, -50.5 + nut_t, nut_af, flat_top=True)
+            for dx in np.linspace(0.0, 8.0, 17):
+                v = float((nut0.translate([sx * float(dx), 0.0, 0.0]) ^ obs_p2_nut).volume())
+                max_p2_nut = max(max_p2_nut, v)
+    sweeps["p2_4010_nuts_slide_in_max_mm3"] = round(max_p2_nut, 4)
+    if max_p2_nut > 0.01:
+        issues.append(f"P2 4010 nut slide-in clash: {max_p2_nut:.3f} mm3")
+
+    # 2. P1 V6 side-entry nut slide-in (both sides — sweeping all the way outside X=+24.3 flange!)
+    max_p1_nut = 0.0
+    for sgn in (-1, 1):
+        nut0 = hex_prism_y(sgn * P.V6_BOLT_X, P.V6_BOLT_Z, -30.5, -30.5 + nut_t, nut_af, flat_top=True)
+        for dx in np.linspace(0.0, 16.0, 33):
+            v = float((nut0.translate([sgn * float(dx), 0.0, 0.0]) ^ p1_stl).volume())
+            max_p1_nut = max(max_p1_nut, v)
+    sweeps["p1_v6_nuts_slide_in_max_mm3"] = round(max_p1_nut, 4)
+    if max_p1_nut > 0.01:
+        issues.append(f"P1 V6 nut slide-in clash: {max_p1_nut:.3f} mm3")
+
+    # 3. V6 M3x25 SHCS full insertion & seating with ALL 4x P2 4010 nuts already seated!
+    obs_v6_ins = union([p1_stl, p2_stl, hw["Nuts_P2_4010"]])
+    max_v6_ins = 0.0
+    for dy in np.linspace(-25.0, 0.0, 26):
+        v = float((hw["SHCS_V6_recessed"].translate([0.0, float(dy), 0.0]) ^ obs_v6_ins).volume())
+        max_v6_ins = max(max_v6_ins, v)
+    sweeps["v6_m3x25_insertion_with_4010_nuts_seated_max_mm3"] = round(max_v6_ins, 4)
+    if max_v6_ins > 0.01:
+        issues.append(f"V6 M3x25 insertion clash: {max_v6_ins:.3f} mm3")
+
+    # 4. 4010 M3x16 SHCS insertion & seating (head+shank) vs P2 + V6 screws
+    shcs_4010_full = union([
+        union([
+            ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, P.FAN4010_Y_FRONT - 10.0 - hd_h, P.FAN4010_Y_FRONT - 10.0, hd_d),
+            ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, P.FAN4010_Y_FRONT - 10.0, P.FAN4010_Y_FRONT - 10.0 + 16.0, 3.0),
+        ])
+        for sx in (-1, 1) for sz in (-1, 1)
+    ])
+    obs_4010_ins = union([p2_stl, hw["SHCS_V6_recessed"]])
+    max_4010_ins = 0.0
+    for dy in np.linspace(-16.0, 0.0, 17):
+        v = float((shcs_4010_full.translate([0.0, float(dy), 0.0]) ^ obs_4010_ins).volume())
+        max_4010_ins = max(max_4010_ins, v)
+    sweeps["fan4010_m3x16_insertion_max_mm3"] = round(max_4010_ins, 4)
+    if max_4010_ins > 0.01:
+        issues.append(f"4010 M3x16 insertion clash: {max_4010_ins:.3f} mm3")
+
+    return {
+        "sweeps": sweeps,
+        "issues": issues,
+        "insertion_ok": (len(issues) == 0),
+    }
 
 
 def check_p3_airtightness(P, parts):
@@ -1021,12 +1158,13 @@ def main():
 
     pairs_checked, th_collisions, clearances = check_toolhead_collisions(P, installed, hw)
     fasteners_checked, blocked_fasteners = check_fastener_access(P, installed, hw)
+    fastener_insertion = check_fastener_insertion_and_seating(P, hw)
     p3_airtight = check_p3_airtightness(P, installed)
     contact_order = check_sensorless_contact_order(P, installed, hw, xjoints)
     gantry_res, frame_parts, route_both_belts = simulate_gantry(P, installed, hw, xjoints)
 
     report = {
-        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Rev 4 — Sealed P3 Elbow & 25 deg Aim)",
+        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Rev 5 — Full Installed-Hardware & P2 Nut-Slot Audit)",
         "step_verification": {
             "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
             "Y_BELT_mm": P.Y_BELT, "Z_BELT_A_mm": P.Z_BELT_A, "Z_BELT_B_mm": P.Z_BELT_B,
@@ -1043,10 +1181,12 @@ def main():
             "blocked_count": len(blocked_fasteners),
             "blocked": blocked_fasteners,
         },
+        "fastener_insertion_and_seating": fastener_insertion,
         "p3_duct_airtightness": p3_airtight,
         "sensorless_contact_order": contact_order,
         "gantry_simulation": gantry_res,
         "all_clear": (len(th_collisions) == 0 and len(blocked_fasteners) == 0
+                      and fastener_insertion["insertion_ok"]
                       and p3_airtight["airtight_ok"]
                       and contact_order["all_contact_orders_ok"]
                       and gantry_res["poses_with_collisions"] == 0),
@@ -1057,11 +1197,13 @@ def main():
 
     render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts)
 
-    print("\n=== REV 4 FULL VERIFICATION SUMMARY ===")
-    print(f"Toolhead collisions (incl. 17 SHCS heads): {len(th_collisions)} / {pairs_checked} pairs")
+    print("\n=== REV 5 FULL VERIFICATION SUMMARY ===")
+    print(f"Toolhead collisions (all SHCS + 13 nuts) : {len(th_collisions)} / {pairs_checked} pairs")
     for c in th_collisions: print("  COLLISION:", c)
     print(f"Fastener access                          : {len(blocked_fasteners)} / {fasteners_checked} blocked")
     for b in blocked_fasteners: print("  BLOCKED:", b)
+    print(f"Fastener insertion & nut-slide sweeps    : {fastener_insertion['insertion_ok']} {fastener_insertion['sweeps']}")
+    for iss in fastener_insertion["issues"]: print("  ISSUE:", iss)
     print(f"P3 3D plugged-cavity + aim audit         : {p3_airtight['airtight_ok']} "
           f"(sealed_cavities={p3_airtight['plugged_3d_cavity_count']}, vol={p3_airtight['plugged_3d_cavity_vol_cm3']} cm3, "
           f"wall min/med={p3_airtight['wall_min_mm']}/{p3_airtight['wall_median_mm']} mm, "

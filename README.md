@@ -9,32 +9,33 @@ Converts the existing **HyperCube 300 V2** (`440 × 400 mm` internal / `480 × 4
 
 ---
 
-## Rev 3 / Rev 4 CAD Review Fixes (Verified Against Real Stock ZeroG STLs + Installed Hardware)
+## Rev 3 / Rev 4 / Rev 5 CAD Review Fixes (Verified Against Real Stock ZeroG STLs + Full Installed Hardware)
 
-Every finding from two full CAD section reviews (`11f7a4b` & `8299bd7`) was resolved and verified directly against the **actual stock ZeroG `XJoint_*` STLs** (aligned to `0.01 mm` vs. `mercury_235_assembly.step`), **all 17 installed M3 SHCS screw heads** (`Ø5.5 × 3.0 mm`), and a **3D volumetric plugged-cavity airtightness + exported-STL ray-aim audit** on [`p3_uniflow_5015_hollow_duct_installed.stl`](stl/toolhead/p3_uniflow_5015_hollow_duct_installed.stl):
+Every finding from three full CAD section reviews (`11f7a4b`, `8299bd7`, `a09b44a`) was resolved and verified directly against the **actual stock ZeroG `XJoint_*` STLs**, **all installed external & recessed SHCS bolts + all 13 captive M3 hex nuts (`5.5 mm AF × 2.4 mm`)**, a **swept nut-slide & screw-insertion audit on exported STLs**, and a **3D volumetric plugged-cavity airtightness + exported-STL ray-aim audit** on P3:
 
 | # | Review Finding | Engineering Fix | Automated Verification (`sim/report.json`) |
 | :---: | :--- | :--- | :--- |
-| **1a** | **P3 Duct Neck & Elbow Openings** — Inlet sidewalls leaked in Rev 2; elbow at `Z = -26.5 mm` still opened at a coplanar nozzle/plenum cap in Rev 3 | Rebuilt [`build_p3()`](cad/mercury_toolhead.py) (Rev 4) with a `2.0 mm` straight vertical neck, **slope-compensated outer walls** (`w · √(1 + (dwall/dz)²)`), and the nozzle outer loft starting `+1.6 mm` behind the inner cavity (`X = 34.6` vs. `33.0`) so no coplanar endcap can ever open | **3D Plugged-Cavity Test** (inlet & outlet capped on exported STL): **`1` single watertight enclosed air volume (`3.689 cm³`)**, **0 leaks anywhere in 3D**; `min / median` wall **`1.18 / 1.60 mm`** (`6,000` interior samples); **`27 / 27` Z-slices** (incl. `Z = -26.5`) + **`6 / 6` X-slices** = **0 leaks** |
-| **1b** | **P3 Outlet Aim** — Rev 3 exit sloped only `~1.5°`, projecting onto the heater block `~1.3 mm` above its bottom face | Added a strictly linear `7.5 mm` **`25.0°` downward converging aiming chute** (`X = 23.5 → 16.0`, `16.0 × 3.6 mm` perpendicular exit, `~58 mm²`) | Exported-STL centroid fit: **`25.0°` downward**; centerline passes **`1.14 mm` below** heater block bottom (`Z = -31.64` vs. `-30.50` at `X = 11.5`) and focuses **`1.50 mm` below** nozzle tip (`Z = -37.00` vs. `-35.50` at `X = 0`); lowest outer lip **`+2.21 mm`** above nozzle (`Z = -33.29`), **`+4.50 mm`** clear of heater block |
-| **2** | **Rear Y Stop Contact Order** — Arch bumper at `Y = 190.50` overlapped the MGN12H Y-carriage (`Y = 191.95`) before the X-joint rear face touched | Replaced with mirror-pair **[`y_homing_bumper_left.stl`](stl/toolhead/y_homing_bumper_left.stl)** & **[`y_homing_bumper_right.stl`](stl/toolhead/y_homing_bumper_right.stl)**: mounts into the **inboard Y-2020 side T-slot** (`M5×10 + M5 T-nut`, strictly below carriage), rises **beside** (`x_inboard = +14.5 .. +23.0`, `+1.0 mm` clear of `±13.5` carriage) and **above** (`Z = +14.5 .. +26.5`, `+1.5 mm` clear) the MGN12H block, braced against the Rear Stepper Tower (`Y = +195.0`) with strike pad at **`Y = +187.85 mm`** (`7.15 mm` thick) | Real-STL final-3 mm sweep: stock `XJoint_Bottom` strikes bumper first at **`Y_beam = +173.85 mm`**; MGN12H carriage contact = **`None` (`0.000 mm³` even `+1.0 mm` past stop)**; **`+2.00 mm`** of `350 mm` Y-rail remaining (`192.50` vs `194.50`); **`0.0 mm²` support** |
-| **3** | **Bed Centering & Probe Reach** — Frame-centered `300 × 300 mm` bed loses rear Y travel and lacked an explicit nozzle + M12 probe reach overlay | Computed exact frame-referenced nozzle & M12 probe envelopes and plotted both **frame-centered** vs. **front-shifted** `300 × 300 mm` bed overlays on [`mercury_gantry_overview.png`](docs/img/mercury_gantry_overview.png) | See **Bed Centering & M12 Probe Reach** table below (`15.65 mm` rear loss if frame-centered; **100% nozzle coverage** with `2.10 mm` spare if bed center is shifted to **`Y = -16.70 mm`**) |
-| **4** | **`+X` Bumper vs. 5015 SHCS Heads** — Installed `3.0 mm`-tall M3 SHCS heads on the 5015 outer face (`X = +39.3`) reached `X = +42.3 mm`, exceeding the old `X = +41.0` bumper by `1.3 mm` | Extended `P1` `+X` rigid saddle bumper to **`X = +44.0 mm`** and aligned both `-X` (`-39.5`) & `+X` (`+44.0`) bumpers to `Y = [-15.5, -7.0], Z = [+21.0, +38.0]` squarely opposing the stock `XJoint_Top` flat inboard wall (`X = ±205.50`) | Real-STL `+X` & `-X` sweeps with all 17 SHCS heads: **`+X` bumper strikes first at `X = +161.75 mm`** (`+1.70 mm` plane margin over 5015 SHCS heads at `X = +42.3`, `+4.96 mm` local clearance to tapered `XJoint_R_Bottom`); **`-X` bumper strikes first at `X = -166.25 mm`** (`+2.00 mm` over M12 probe ring) |
+| **1a** | **P3 Duct Neck & Elbow Openings** — Inlet sidewalls leaked in Rev 2; elbow at `Z = -26.5 mm` still opened at a coplanar cap in Rev 3 | Rebuilt [`build_p3()`](cad/mercury_toolhead.py) (Rev 4) with a `2.0 mm` straight vertical neck, **slope-compensated outer walls** (`w · √(1 + (dwall/dz)²)`), and the nozzle outer loft starting `+1.6 mm` behind the inner cavity (`X = 34.6` vs. `33.0`) | **3D Plugged-Cavity Test** (inlet & outlet capped on exported STL): **`1` single watertight enclosed air volume (`3.689 cm³`)**, **0 leaks anywhere in 3D**; `min / median` wall **`1.18 / 1.60 mm`**; **`27 / 27` Z-slices** (incl. `Z = -26.5`) + **`6 / 6` X-slices** = **0 leaks** |
+| **1b** | **P3 Outlet Aim** — Rev 3 exit sloped only `~1.5°`, projecting onto the heater block | Added a strictly linear `7.5 mm` **`25.0°` downward converging aiming chute** (`X = 23.5 → 16.0`, `16.0 × 3.6 mm` perpendicular exit, `~58 mm²`) | Exported-STL centroid fit: **`25.0°` downward**; centerline passes **`1.14 mm` below** heater block bottom (`Z = -31.64` vs. `-30.50` at `X = 11.5`) and focuses **`1.50 mm` below** nozzle tip (`Z = -37.00` vs. `-35.50` at `X = 0`); lowest outer lip **`+2.21 mm`** above nozzle (`Z = -33.29`), **`+4.50 mm`** clear of heater block |
+| **2** | **Rear Y Stop Contact Order** — Arch bumper at `Y = 190.50` overlapped the MGN12H Y-carriage before the X-joint touched | Replaced with mirror-pair **[`y_homing_bumper_left.stl`](stl/toolhead/y_homing_bumper_left.stl)** & **[`y_homing_bumper_right.stl`](stl/toolhead/y_homing_bumper_right.stl)** bolted to the inboard Y-2020 side T-slot (`M5×10 + M5 T-nut`), rising beside (`+1.0 mm` clear) & above (`+1.5 mm` clear) the MGN12H carriage with strike pad at **`Y = +187.85 mm`** | Real-STL final-3 mm sweep: stock `XJoint_Bottom` strikes bumper first at **`Y_beam = +173.85 mm`**; MGN12H carriage contact = **`None` (`0.000 mm³` even `+1.0 mm` past stop)**; **`+2.00 mm`** of `350 mm` Y-rail remaining; **`0.0 mm²` support** |
+| **3** | **Bed Centering & Probe Reach** — Frame-centered `300 × 300 mm` bed loses rear Y travel and lacked an explicit nozzle + probe overlay | Computed exact frame-referenced nozzle & M12 probe envelopes and plotted both **frame-centered** vs. **front-shifted** `300 × 300 mm` bed overlays on [`mercury_gantry_overview.png`](docs/img/mercury_gantry_overview.png) | See **Bed Centering & M12 Probe Reach** table below (`15.65 mm` rear loss if centered; **100% nozzle coverage** with `2.10 mm` spare if bed center is shifted to **`Y = -16.70 mm`**) |
+| **4** | **`+X` Bumper vs. 5015 SHCS Heads** — Installed `3.0 mm` M3 SHCS heads at `X = +42.3 mm` exceeded the old `X = +41.0` bumper | Extended `P1` `+X` rigid saddle bumper to **`X = +44.0 mm`** aligned squarely with stock `XJoint_Top` flat inboard wall (`X = ±205.50`) | Real-STL `+X` & `-X` sweeps with all SHCS heads: **`+X` bumper strikes first at `X = +161.75 mm`** (`+1.70 mm` plane margin, `+4.96 mm` local clearance); **`-X` bumper strikes first at `X = -166.25 mm`** (`+2.00 mm` over M12 probe ring) |
+| **5** | **P2 Upper 4010 Nut vs. V6 Screw Head Clash & Rotated Side-Entry Nut Slots** — Upper 4010 M3 nuts overlapped V6 screw heads by `0.73 mm³`, and `hex_prism_y` was rotated `30°` relative to horizontal side-entry slots (also caught `P1`'s right V6 nut slot blocked by the 5015 flange!) | Fixed [`hex_prism_y()`](cad/mercury_toolhead.py) to true flat-top (`Z = ±AF/2`); separated V6 `M3×25` heads forward (`Y = -54.4 .. -51.4`) from 4010 captive M3 nut slots rearward (`Y = -50.5 .. -47.9`, **`+0.90 mm` solid plastic wall** between them); extended `P1`'s `+X` V6 nut slot cleanly through the right flange face (`X = +24.3`) | Full **`0 / 207` pairs** interference matrix (incl. all external + recessed SHCS + all 13 captive M3 nuts @ `0.05 mm³` tol); swept insertion on exported STLs: **`0.000 mm³`** sliding all 4× `P2` 4010 nuts, **`0.000 mm³`** sliding both `P1` V6 nuts, **`0.000 mm³`** inserting V6 `M3×25` screws with 4010 nuts already seated (order-independent!) |
 
 ![rev4 fixes proof](docs/img/mercury_rev3_fixes_proof.png)
 
-> **Recommended First Fit Check:** Before printing the full gantry, print one [`y_homing_bumper_left.stl`](stl/toolhead/y_homing_bumper_left.stl) and one [`XJoint_left_bottom.stl`](stl/zerog_m1_1/XJoint_left_bottom.stl), mount them on a 2020 extrusion with an MGN12H rail & carriage, and slide the carriage to the stop by hand to physically verify the `XJoint_Bottom` strikes first while the MGN12H carriage clears by `≥1 mm` on every face. *(Note: `P1`, `P1b`, `P2`, `y_homing_bumper_left/right`, and stock gantry STLs are identical between Rev 3 and Rev 4 — only `p3_uniflow_5015_hollow_duct.stl` changed in Rev 4.)*
+> **Recommended First Fit Check:** Before printing the full gantry, print one [`y_homing_bumper_left.stl`](stl/toolhead/y_homing_bumper_left.stl) and one [`XJoint_left_bottom.stl`](stl/zerog_m1_1/XJoint_left_bottom.stl), mount them on a 2020 extrusion with an MGN12H rail & carriage, and slide the carriage to the stop by hand to physically verify the `XJoint_Bottom` strikes first while the MGN12H carriage clears by `≥1 mm` on every face. *(Note: `P3`, `y_homing_bumper_left/right`, and stock gantry STLs are unchanged from Rev 4 — only `P1`, `P1b`, and `P2` updated in Rev 5 for the fastener separation & flat-top nut slots.)*
 
 ---
 
 ## Core Datum Verification (STEP Ground Truth)
 
-Every datum was extracted from ZeroG's official STEP assembly (`ZeroGDesign/docs`, branch `gh-pages`, `docs/assets/stl/m1_1/mercury_235_assembly.step`, cross-checked against `mercury_370_assembly.step`) and verified with an automated **90-pair 3D interference matrix (incl. all 17 SHCS heads)**, **17-fastener hex-driver access audit**, **3D plugged-cavity + ray-aim P3 audit**, **real-STL sensorless contact-order sweeps**, and **25-pose CoreXY workspace simulator**:
+Every datum was extracted from ZeroG's official STEP assembly (`ZeroGDesign/docs`, branch `gh-pages`, `docs/assets/stl/m1_1/mercury_235_assembly.step`, cross-checked against `mercury_370_assembly.step`) and verified with an automated **207-pair 3D interference matrix (all external + recessed SHCS + all 13 captive M3 hex nuts)**, **17-fastener hex-driver access audit**, **swept nut-slide & screw-insertion audit**, **3D plugged-cavity + ray-aim P3 audit**, **real-STL sensorless contact-order sweeps**, and **25-pose CoreXY workspace simulator**:
 
 - **Belt Y-Plane (`Y_BELT`):** **`Y = -20.890 mm`** (`-21.58 .. -20.20`, all 4 ends teeth facing `-Y`), `Z_BELT_A = +5.0 mm`, `Z_BELT_B = +15.0 mm`. `P1` has carved GT2 2 mm-pitch comb teeth, center alignment boss, and `P1b` press-fit (`5.55 mm AF`) nut traps at `X = ±17.2, Z = +10.0`.
 - **2020 X-Beam Cut Length:** **`440 mm`** (`= X_in`, NOT `430 mm`, so the top M5 X-Joint T-nut engages fully).
 - **Linear Rails (Top-Mounted `MGN12H`):** **`1× 400 mm` X-rail** (`411 mm` clear between X-Joints) + **`2× 350 mm` Y-rails** placed at **`Y = -155.5 .. +194.5 mm`** (`+19.5 mm` from Front Tower `-175`, `+0.5 mm` from Rear Stepper Tower `+195`).
-- **Toolhead Serviceability & Access:** All `17 / 17` fasteners use captive M3 hex nuts (zero heat-sets on toolhead) with unobstructed hex-key access, open side-entry 4010 nut slots on `P2`, open-air rear mounting tab on `P3`, and a rear umbilical strain-relief ear on `P1` paired with ZeroG's bundled [`RearSplitloomArm_V1-1-0.stl`](stl/zerog_m1_1/RearSplitloomArm_V1-1-0.stl).
+- **Toolhead Serviceability & Access:** All `17 / 17` fasteners use captive M3 hex nuts (zero heat-sets on toolhead) with unobstructed hex-key access, order-independent straight-in flat-top nut slots on `P1` & `P2`, open-air rear mounting tab on `P3`, and a rear umbilical strain-relief ear on `P1` paired with ZeroG's bundled [`RearSplitloomArm_V1-1-0.stl`](stl/zerog_m1_1/RearSplitloomArm_V1-1-0.stl).
 
 ![belt clamp cross section](docs/img/mercury_belt_clamp_section.png)
 
@@ -49,12 +50,12 @@ All frame-referenced coordinates use **`(0, 0)` at the center of the `440 × 400
 | **Frame 2020 Internal / Outer (X × Y)** | **`440 × 400 mm`** / **`480 × 440 mm`** | Existing HyperCube 300 V2 frame (`500 mm` Z verticals) |
 | **2020 X-Gantry Beam** | **`440 mm`** × 1 | `X = [-220, +220]`, bottom face `19.85 mm` above top of frame 2020s |
 | **Linear Rails (`MGN12H`)** | **`1× 400 mm` X + `2× 350 mm` Y** | Y-rails at `Y = [-155.5, +194.5] mm` |
-| **Collision-Free Nozzle Reach (Frame Coords)** | **`X = [-165.0, +160.5]`**, **`Y = [-167.75, +134.35]`** | **`325.5 × 302.1 mm`** verified travel (`0 / 25` poses colliding; physical `+Y` stop at nozzle `Y = +134.85`) |
+| **Collision-Free Nozzle Reach (Frame Coords)** | **`X = [-165.0, +160.5]`**, **`Y = [-167.75, +134.35]`** | **`325.5 × 302.1 mm`** soft travel (`0 / 25` poses); physical hard stops at **`X = -166.0 / +161.5`**, **`Y_nozzle = +134.85`** |
 | **Nozzle Local Datum** | `X = 0.0, Y = -39.0, Z = -35.5 mm` | Nozzle tip sits `15.65 mm` below top face of frame 2020s |
 | **M12 Probe Offset (Klipper)** | **`x_offset: -28.0, y_offset: 0.0`** | Probe reach in frame coords: **`X = [-193.0, +132.5]`**, **`Y = [-167.75, +134.35]`** |
 | **Part-Cooling Duct Clearances & Aim** | **`+2.21 mm`** above nozzle / **`+4.50 mm`** from heater block / **`25.0°` aim** | `1` sealed 3D cavity (`3.689 cm³`), `1.18 / 1.60 mm` min/median wall, aims `1.50 mm` below nozzle (`1.14 mm` below block) |
 | **CoreXY Belt Constancy** | **`±0.0031 mm`** | Verified across 25 poses (`+10/+10` & `-10/+10` per `10 mm` move) |
-| **Verification Audits** | **`0 / 90` pairs · `0 / 17` screws · `1` sealed 3D duct cavity · `3 / 3` contact orders · `0 / 25` poses** | Full JSON in [`sim/report.json`](sim/report.json) |
+| **Verification Audits** | **`0 / 207` pairs · `0 / 17` screws · `0.0 mm³` nut/screw sweeps · `1` sealed 3D cavity · `3 / 3` stops · `0 / 25` poses** | Full JSON in [`sim/report.json`](sim/report.json) |
 
 ### Bed Centering & M12 Probe Reach Comparison (`300 × 300 mm` Bed)
 
@@ -63,7 +64,7 @@ Because the nozzle sits `39.0 mm` forward of the X-beam center (`Y_nozzle = Y_be
 | Bed Placement Option | Bed Corners (Frame Coords) | Nozzle Coverage | M12 Probe Reach on Bed | Trade-off |
 | :--- | :--- | :--- | :--- | :--- |
 | **Option A — Existing Frame-Centered Bed** | `X = [-150.0, +150.0]`<br>`Y = [-150.0, +150.0]` | **`300.0 × 284.35 mm`**<br>(`15.65 mm` rear shortfall at `Y = +134.35 .. +150.0`) | `X = [-150.0, +132.5]` (`17.50 mm` right edge inset)<br>`Y = [-150.0, +134.35]` | Zero Z-bed frame rework; physical `+Y` stop sits at bed `Y ≈ 284.85 mm` |
-| **Option B — Front-Shifted Bed (Recommended)** | `X = [-150.0, +150.0]`<br>`Y = [-166.70, +133.30]`<br>*(bed center shifted `16.70 mm` toward front)* | **`300.0 × 300.0 mm` (100%)**<br>(`2.10 mm` total Y spare: `1.05 mm` front & rear) | `X = [-150.0, +132.5]` (`17.50 mm` right edge inset)<br>`Y = [-166.70, +133.30]` (100% of bed Y) | Full `300 × 300 mm` print area; physical `+Y` stop (`Y_nozzle = +134.85`) sits at bed **`Y ≈ 301.55 mm`** |
+| **Option B — Front-Shifted Bed (Recommended)** | `X = [-150.0, +150.0]`<br>`Y = [-166.70, +133.30]`<br>*(bed center shifted `16.70 mm` toward front)* | **`300.0 × 300.0 mm` (100%)**<br>(`2.10 mm` total Y spare: `1.05 mm` front & rear) | `X = [-150.0, +132.5]` (`17.50 mm` right edge inset)<br>`Y = [-166.70, +133.30]` (100% of bed Y) | Full `300 × 300 mm` print area; physical stops sit at bed **`X ≈ -16.0`**, **`Y ≈ 301.55 mm`** |
 
 ---
 
@@ -79,7 +80,7 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 | :--- | :---: | :---: | :--- | :--- |
 | [`p1_unified_top_front_body.stl`](stl/toolhead/p1_unified_top_front_body.stl) | 1 | 43.2 cm³ | **Upside-down** (saddle, bumpers, umbilical ear & flange top flat on bed, `2637 mm²` contact) | Minimal tree support under M12 probe ring (`2.8 cm²`) |
 | [`p1b_2screw_belt_clamp.stl`](stl/toolhead/p1b_2screw_belt_clamp.stl) | 1 | 4.7 cm³ | **Flat on clamping face** (press-fit M3 nut traps facing up) | **None** (`0.0 mm²`) |
-| [`p2_merged_v6_4010_shroud.stl`](stl/toolhead/p2_merged_v6_4010_shroud.stl) | 1 | 6.2 cm³ | **Front 4010 face flat on bed** (all M3 bolt holes vertical) | Single pop-out column **from bed** inside front V6 groove collar (`2.8 cm²`) |
+| [`p2_merged_v6_4010_shroud.stl`](stl/toolhead/p2_merged_v6_4010_shroud.stl) | 1 | 6.6 cm³ | **Front 4010 face flat on bed** (all M3 bolt holes vertical) | Single pop-out column **from bed** inside front V6 groove collar (`2.8 cm²`; `3.1 mm²` on part) |
 | [`p3_uniflow_5015_hollow_duct.stl`](stl/toolhead/p3_uniflow_5015_hollow_duct.stl) | 1 | 3.5 cm³ | **Inlet-down** (flat straight-neck top inlet & rear tab on bed, `215 mm²` contact) | Optional touch-bed-only support under external nozzle lip (`1.2 cm²` from bed, `7.6 mm²` on part — **never internal**) |
 | [`y_homing_bumper_left.stl`](stl/toolhead/y_homing_bumper_left.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
 | [`y_homing_bumper_right.stl`](stl/toolhead/y_homing_bumper_right.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
@@ -115,9 +116,9 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 | Location | Fasteners | Notes |
 | :--- | :--- | :--- |
 | **MGN12H Top Mount (`P1`)** | `4× M3×8 SHCS` | `20 × 20 mm` pattern (`X=±10, Y=±10`), 100% unobstructed from top |
-| **2-Screw Belt Clamp (`P1` ↔ `P1b`)** | `2× M3×12 SHCS` + `2× M3 hex nuts` | `X = ±17.2, Z = +10.0`; press-fit nuts in `P1b`, center alignment boss |
-| **E3D V6 Groove Clamp (`P2` ↔ `P1`)** | `2× M3×20 SHCS` + `2× M3 hex nuts` | `X = ±12.0, Z = +16.25`; drop-in side nut slots in `P1` (`+6.1 mm` ahead of Belt B) |
-| **4010 Heatsink Fan (`P2`)** | `4× M3×14 SHCS` + `4× M3 hex nuts` | `32 × 32 mm` pattern; open side-entry captive nut slots on all 4 corners |
+| **2-Screw Belt Clamp (`P1` ↔ `P1b`)** | `2× M3×12 SHCS` + `2× M3 hex nuts` | `X = ±17.2, Z = +10.0`; press-fit flat-top nuts in `P1b`, center alignment boss |
+| **E3D V6 Groove Clamp (`P2` ↔ `P1`)** | **`2× M3×25 SHCS`** + `2× M3 hex nuts` | `X = ±12.0, Z = +16.25`; heads seat forward (`Y=-54.4..-51.4`), `+0.90 mm` clear ahead of 4010 nuts; straight-in side nut slots in `P1` (right slot passes cleanly through flange face) |
+| **4010 Heatsink Fan (`P2`)** | **`4× M3×16` (or `M3×18`) SHCS** + `4× M3 hex nuts` | `32 × 32 mm` pattern; flat-top side-entry nut slots at `Y=-50.5..-47.9` (`0.0 mm³` slide-in clash with V6 screws already seated!) |
 | **Mirrored 5015 Blower (`P1` Flange)** | `2× M3×20 SHCS` + `2× M3 hex nuts` | Ears at `(Y=-67.5, Z=+32.0)` & `(Y=-27.5, Z=-7.0)`; intake faces `+X`; `3 mm` SHCS heads at `X=+42.3` sit `1.7 mm` inside `+X` bumper (`+44.0`) |
 | **Uniflow 5015 Duct (`P3` ↔ `P1`)** | `2× M3×8 SHCS` + `2× M3 hex nuts` | Open-air rear tab `(Y=-33.0 / -25.5, Z=-15.5)`; full `+X` hex-key access |
 | **M12 Probe Pinch (`P1`)** | `1× M3×12 SHCS` + `1× M3 hex nut` | Front pinch ears (`Y=-51.0, Z=0.0`); bolt enters from open `-X` side |
@@ -126,13 +127,13 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 
 ## Klipper Reference Config (Sensorless X/Y Homing + M12 Probe)
 
-> **Commissioning note:** Always measure your **actual physical `+Y` and `-X` hard-stop positions relative to your bed's real front-left corner `(0, 0)`** before printing near the edges. On the modeled **Option B front-shifted bed (`Y = [-166.70, +133.30]`)**, the physical `+Y` stop (`Y_beam = +173.85`, `Y_nozzle = +134.85`) lies **`301.55 mm`** behind the bed front edge — so setting `position_endstop: 300` would shift the nominal bed origin by `1.55 mm`. Match `position_endstop` to your measured physical stop distance (`~301.5` for Option B, or `~284.8` for a frame-centered Option A bed).
+> **Commissioning note:** Always measure BOTH your **actual physical `-X` and `+Y` hard-stop positions relative to your bed's real front-left corner `(0, 0)`** before printing near the edges. On the modeled **Option B front-shifted bed (`X = [-150.0, +150.0]`, `Y = [-166.70, +133.30]`)**, the physical `-X` stop (`frame X = -166.0`) lies at **`bed X = -16.0 mm`** and the physical `+Y` stop (`frame Y_nozzle = +134.85`) lies at **`bed Y = 301.55 mm`**. Set `position_endstop` from your real measured stop distances so nominal `(0, 0)` matches the true bed corner.
 
 ```ini
 [stepper_x]
-position_min: -15            # Homing to -X strikes P1's X=-39.5 bumper (frame X=-165.0; 15 mm left of bed X=0)
-position_endstop: -15
-position_max: 310            # Frame X=+160.5 (10.5 mm right of bed X=300; +1.7 mm clear of 5015 SHCS heads)
+position_min: -16.0          # Physical -X stop (frame X=-166.0 -> 16.0 mm left of bed X=0 at frame -150.0)
+position_endstop: -16.0      # Measure actual stop relative to your bed left edge before relying on edge coords!
+position_max: 310.5          # Soft limit 1.0 mm shy of +X physical stop (frame X=+161.5 -> bed X=311.5)
 homing_retract_dist: 0       # Required for TMC2209 StallGuard sensorless homing
 
 [stepper_y]
@@ -148,7 +149,7 @@ y_offset: 0.0
 
 [bed_mesh]
 mesh_min: 10, 10
-mesh_max: 278, 290           # Max probe X = 310 + (-28) = 282 mm on bed (18 mm inset from right bed edge)
+mesh_max: 278, 290           # Max probe X = 310.5 + (-28) = 282.5 mm on bed (17.5 mm inset from right bed edge)
 probe_count: 5, 5
 ```
 
@@ -159,6 +160,6 @@ probe_count: 5, 5
 ```bash
 pip install manifold3d trimesh numpy scipy pillow matplotlib shapely networkx rtree
 python3 cad/mercury_toolhead.py   # generates stl/toolhead/*.stl + build_info.json
-python3 cad/mercury_simulate.py   # runs 90-pair + 17-screw + 3D plugged-cavity & aim P3 + real-STL contact-order + 25-pose audit
+python3 cad/mercury_simulate.py   # runs 207-pair + 17-screw + swept nut/screw + 3D plugged-cavity P3 + real-STL stop + 25-pose audit
 python3 cad/printcheck.py stl/toolhead/*.stl
 ```
