@@ -13,10 +13,23 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      pages_enabled: ${{ steps.pages.outputs.enabled }}
     defaults:
       run:
         working-directory: viewer
     steps:
+      - name: Check if GitHub Pages is enabled
+        id: pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: repository } = await github.rest.repos.get(context.repo);
+            core.setOutput('enabled', String(repository.has_pages));
+            if (!repository.has_pages) {
+              core.notice('Viewer deployment skipped. Enable GitHub Pages with GitHub Actions as the source in Settings → Pages, then run this workflow again.');
+            }
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -32,12 +45,12 @@ jobs:
       - run: npm ci
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main'
+        if: steps.pages.outputs.enabled == 'true'
         with:
           path: viewer/site
 
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: needs.build.outputs.pages_enabled == 'true'
     needs: build
     runs-on: ubuntu-latest
     permissions:

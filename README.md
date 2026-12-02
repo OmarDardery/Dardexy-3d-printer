@@ -171,7 +171,7 @@ python3 cad/printcheck.py stl/toolhead/*.stl
 
 ## CAD Viewer Build
 
-GitHub Actions builds the viewer from the checked-in CAD assets and publishes it to GitHub Pages on `main`. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** when enabling Pages for a fork.
+GitHub Actions builds the viewer from the checked-in CAD assets. To publish it from `main`, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**, then run the **CAD viewer** workflow. Builds report a notice and skip deployment while Pages is disabled.
 
 ```bash
 cd viewer
