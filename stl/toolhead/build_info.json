@@ -72,6 +72,7 @@
     "BLOWER_OUT_X_CTR": 31.8,
     "BLOWER_OUT_Y_CTR": -62.5,
     "BLOWER_OUT_Z": -13.5,
+    "HOTEND_VOLCANO_DROP": 8.5,
     "DUCT_WALL": 1.6,
     "DUCT_INLET_W": 15.4,
     "DUCT_INLET_L": 20.4,
@@ -79,8 +80,8 @@
     "DUCT_OUT_X": 16.0,
     "DUCT_OUT_Y": -39.0,
     "DUCT_OUT_PITCH_DEG": 25.0,
-    "DUCT_AIM_Z": -37.0,
-    "DUCT_OUT_Z": -29.54,
+    "DUCT_AIM_Z": -45.5,
+    "DUCT_OUT_Z": -38.04,
     "DUCT_OUT_W": 16.0,
     "DUCT_OUT_H": 3.6,
     "DUCT_MOUNT_Z": -15.5,
@@ -165,13 +166,13 @@
       ]
     },
     "p3_uniflow_5015_hollow_duct": {
-      "volume_cm3": 3.54,
+      "volume_cm3": 4.06,
       "watertight": true,
       "genus": 3,
       "bounds_installed_min": [
         16.0,
         -74.8,
-        -33.29
+        -41.79
       ],
       "bounds_installed_max": [
         41.11,
@@ -181,7 +182,7 @@
       "extents_print": [
         25.11,
         52.3,
-        19.79
+        28.29
       ]
     },
     "y_homing_bumper_left": {

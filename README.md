@@ -55,9 +55,9 @@ All frame-referenced coordinates use **`(0, 0)` at the center of the `440 × 400
 | **2020 X-Gantry Beam** | **`440 mm`** × 1 | `X = [-220, +220]`, bottom face `19.85 mm` above top of frame 2020s |
 | **Linear Rails (`MGN12H`)** | **`1× 400 mm` X + `2× 350 mm` Y** | Y-rails at `Y = [-155.5, +194.5] mm` |
 | **Collision-Free Nozzle Reach (Frame Coords)** | **`X = [-165.0, +160.5]`**, **`Y = [-167.75, +134.35]`** | **`325.5 × 302.1 mm`** soft travel (`0 / 25` poses); physical hard stops at **`X = -166.0 / +161.5`**, **`Y_nozzle = +134.85`** |
-| **Nozzle Local Datum** | `X = 0.0, Y = -39.0, Z = -35.5 mm` | Nozzle tip sits `15.65 mm` below top face of frame 2020s |
-| **M12 Probe Offset (Klipper)** | **`x_offset: -28.0, y_offset: 0.0`** | Probe reach in frame coords: **`X = [-193.0, +132.5]`**, **`Y = [-167.75, +134.35]`** |
-| **Part-Cooling Duct Clearances & Aim** | **`+2.21 mm`** above nozzle / **`+4.50 mm`** from heater block / **`25.0°` aim** | `1` sealed 3D cavity (`3.689 cm³`), `1.18 / 1.60 mm` min/median wall, aims `1.50 mm` below nozzle (`1.14 mm` below block) |
+| **Nozzle Local Datum (E3D Volcano)** | `X = 0.0, Y = -39.0, Z = -44.0 mm` | Volcano nozzle tip (`-8.5 mm` lower than V6) sits `24.15 mm` below top face of frame 2020s |
+| **M12 Probe Offset (Klipper)** | **`x_offset: -28.0, y_offset: 0.0`** | Probe reach in frame coords: **`X = [-193.0, +132.5]`**, **`Y = [-167.75, +134.35]`** (slide M12 probe `8.5 mm` lower in `P1` split clamp) |
+| **Part-Cooling Duct Clearances & Aim (Volcano)** | **`+2.21 mm`** above Volcano nozzle / **`+4.50 mm`** from block / **`25.0°` aim** | `1` sealed 3D cavity (`4.42 cm³`), `1.09 / 1.60 mm` min/median wall (`44Z/6X` slices, `0` leaks), aims `1.50 mm` below Volcano nozzle (`Z=-45.50`, `1.14 mm` below block) |
 | **CoreXY Belt Constancy** | **`±0.0031 mm`** | Verified across 25 poses (`+10/+10` & `-10/+10` per `10 mm` move) |
 | **Verification Audits** | **`0 / 207` pairs · `0 / 17` screws · `0.0 mm³` nut/screw sweeps · `1` sealed 3D cavity · `3 / 3` stops · `0 / 25` poses** | Full JSON in [`sim/report.json`](sim/report.json) |
 
@@ -85,7 +85,7 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 | [`p1_unified_top_front_body.stl`](stl/toolhead/p1_unified_top_front_body.stl) | 1 | 43.2 cm³ | **Upside-down** (saddle, bumpers, umbilical ear & flange top flat on bed, `2637 mm²` contact) | Minimal tree support under M12 probe ring (`2.8 cm²`) |
 | [`p1b_2screw_belt_clamp.stl`](stl/toolhead/p1b_2screw_belt_clamp.stl) | 1 | 4.7 cm³ | **Flat on clamping face** (press-fit M3 nut traps facing up) | **None** (`0.0 mm²`) |
 | [`p2_merged_v6_4010_shroud.stl`](stl/toolhead/p2_merged_v6_4010_shroud.stl) | 1 | 6.6 cm³ | **Front 4010 face flat on bed** (all M3 bolt holes vertical) | Single pop-out column **from bed** inside front V6 groove collar (`2.8 cm²`; `3.1 mm²` on part) |
-| [`p3_uniflow_5015_hollow_duct.stl`](stl/toolhead/p3_uniflow_5015_hollow_duct.stl) | 1 | 3.5 cm³ | **Inlet-down** (flat straight-neck top inlet & rear tab on bed, `215 mm²` contact) | Optional touch-bed-only support under external nozzle lip (`1.2 cm²` from bed, `7.6 mm²` on part — **never internal**) |
+| [`p3_uniflow_5015_hollow_duct.stl`](stl/toolhead/p3_uniflow_5015_hollow_duct.stl) | 1 | 4.1 cm³ | **Inlet-down** (Volcano `-8.5 mm` drop; flat straight-neck top inlet & rear tab on bed) | Optional touch-bed-only support under external nozzle lip (**never internal**) |
 | [`y_homing_bumper_left.stl`](stl/toolhead/y_homing_bumper_left.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
 | [`y_homing_bumper_right.stl`](stl/toolhead/y_homing_bumper_right.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
 | [`idler_bushing_5to3_30mm_x8.stl`](stl/toolhead/idler_bushing_5to3_30mm_x8.stl) | 0 or 8 | 0.3 cm³ | Upright (optional — **only** if reusing HyperCube `3 mm`-bore idlers) | **None** (`0.0 mm²`) |

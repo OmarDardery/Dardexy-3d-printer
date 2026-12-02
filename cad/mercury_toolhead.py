@@ -139,16 +139,17 @@ class ToolheadParams:
     BLOWER_OUT_Y_CTR: float = -62.5      # -47.5 - 15.0 (20 mm wide: -72.5 .. -52.5)
     BLOWER_OUT_Z: float = -13.5
 
-    # --- P3 Uniflow Hollow 5015 Duct (Rev 4: 3D-sealed elbow, slope-compensated walls & 25 deg aim!) ---
+    # --- P3 Uniflow Hollow 5015 Duct (Volcano -8.5 mm drop: 3D-sealed elbow, slope-compensated walls & 25 deg aim!) ---
+    HOTEND_VOLCANO_DROP: float = 8.5 # Volcano heater block is 8.5 mm longer than standard V6 (tip Z=-44.0 vs -35.5)
     DUCT_WALL: float = 1.60         # 4 perimeters @ 0.40 mm line width (slope-compensated perpendicular)
     DUCT_INLET_W: float = 15.4      # X inner width (15.0 blower + 0.4)
     DUCT_INLET_L: float = 20.4      # Y inner length (20.0 blower + 0.4)
     DUCT_NECK_H: float = 2.0        # Straight vertical neck Z = -13.5 .. -15.5 (100% continuous inlet wall)
     DUCT_OUT_X: float = 16.0        # +4.5 mm thermal clearance from heater block (+3.0 mm w/ silicone sock)
     DUCT_OUT_Y: float = -39.0       # Aligned with nozzle Y
-    DUCT_OUT_PITCH_DEG: float = 25.0 # Straight aiming chute pitch (hits Z=-37.0 = 1.5 mm below nozzle tip!)
-    DUCT_AIM_Z: float = -37.0       # Target centerline Z at X=0 (nozzle tip Z=-35.5; heater block bot Z=-30.5)
-    DUCT_OUT_Z: float = -29.54      # Exit inner centerline Z = DUCT_AIM_Z + DUCT_OUT_X * tan(25 deg)
+    DUCT_OUT_PITCH_DEG: float = 25.0 # Straight aiming chute pitch (hits Z=-45.5 = 1.5 mm below Volcano nozzle tip!)
+    DUCT_AIM_Z: float = -45.5       # Target centerline Z at X=0 (Volcano tip Z=-44.0; Volcano block bot Z=-39.0)
+    DUCT_OUT_Z: float = -38.04      # Exit inner centerline Z = DUCT_AIM_Z + DUCT_OUT_X * tan(25 deg)
     DUCT_OUT_W: float = 16.0        # Converging slot width along Y
     DUCT_OUT_H: float = 3.6         # Converging slot height perpendicular to 25 deg flow (~58 mm^2 exit area)
     DUCT_MOUNT_Z: float = -15.5     # 2x M3x8 bolts below 5015 body (Z=-13.5) and above front 2020 (Z=-19.85)
@@ -595,7 +596,8 @@ def build_p3(P: ToolheadParams):
     """
     z_top = P.BLOWER_OUT_Z                        # -13.5
     z_neck = z_top - P.DUCT_NECK_H                # -15.5 (straight 2.0 mm vertical collar)
-    z_plen_bot_in = -26.8                         # inner elbow floor
+    z_y_done = -26.8                              # Y-sweep completes here (preserves front-2020 clearance & tab bridge)
+    z_plen_bot_in = z_y_done - P.HOTEND_VOLCANO_DROP  # -35.3 inner elbow floor (-8.5 mm Volcano drop)
     w = P.DUCT_WALL                               # 1.60 mm
     tan_p = math.tan(math.radians(P.DUCT_OUT_PITCH_DEG))
     cos_p = math.cos(math.radians(P.DUCT_OUT_PITCH_DEG))
@@ -615,7 +617,7 @@ def build_p3(P: ToolheadParams):
         else:
             tx = np.clip((z_neck - z) / 3.5, 0.0, 1.0)
             sx = 3 * tx**2 - 2 * tx**3
-            ty = np.clip((z_neck - z) / (z_neck - z_plen_bot_in), 0.0, 1.0)
+            ty = np.clip((z_neck - z) / (z_neck - z_y_done), 0.0, 1.0)
             sy = 0.45 * ty + 0.55 * (3 * ty**2 - 2 * ty**3)
         x0 = (1.0 - sx) * (P.BLOWER_OUT_X_CTR - P.DUCT_INLET_W / 2.0) + sx * 26.2
         x1 = (1.0 - sy) * (P.BLOWER_OUT_X_CTR + P.DUCT_INLET_W / 2.0) + sy * x_elbow
@@ -626,7 +628,9 @@ def build_p3(P: ToolheadParams):
 
     def plenum_rings(offset_wall, extend_top=0.0):
         z_bot = z_plen_bot_in - offset_wall
-        zs = list(np.linspace(z_top, z_neck, 4, endpoint=False)) + list(np.linspace(z_neck, z_bot, 28))
+        zs = (list(np.linspace(z_top, z_neck, 4, endpoint=False))
+              + list(np.linspace(z_neck, z_y_done, 24, endpoint=False))
+              + list(np.linspace(z_y_done, z_bot, 12)))
         rings = []
         eps = 0.05
         for idx, z in enumerate(zs):
@@ -669,7 +673,7 @@ def build_p3(P: ToolheadParams):
             if x >= x_straight:
                 u = np.clip((x_elbow - x) / (x_elbow - x_straight), 0.0, 1.0)
                 s = 3 * u**2 - 2 * u**3
-                z0, z1 = -23.6, z_chute(x_straight)
+                z0, z1 = -23.6 - P.HOTEND_VOLCANO_DROP, z_chute(x_straight)
                 m1 = -tan_p * (x_elbow - x_straight)
                 cz = (2 * u**3 - 3 * u**2 + 1) * z0 + (-2 * u**3 + 3 * u**2) * z1 + (u**3 - u**2) * m1
                 dz = (1.0 - s) * 6.4 + s * (4.6 / cos_p)

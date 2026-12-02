@@ -228,8 +228,8 @@ def build_toolhead_hardware(P: ToolheadParams):
     ])
     v6_heatsink = zcyl(0.0, ny, -16.0, 10.0, 22.3)
     v6_heatbreak = zcyl(0.0, ny, -19.0, -16.0, 3.5)
-    v6_heater_block = box(-11.5, 11.5, ny - 8.0, ny + 8.0, -30.5, -19.0)
-    v6_nozzle = m3.Manifold.cylinder(5.0, 0.6, 3.5, 48).translate([0.0, ny, -35.5])
+    v6_heater_block = box(-11.5, 11.5, ny - 8.0, ny + 8.0, -30.5 - P.HOTEND_VOLCANO_DROP, -19.0)
+    v6_nozzle = m3.Manifold.cylinder(5.0, 0.6, 3.5, 48).translate([0.0, ny, -35.5 - P.HOTEND_VOLCANO_DROP])
     v6_collet = zcyl(0.0, ny, 22.7, 45.0, 8.0)
     e3d_v6 = union([v6_groove, v6_heatsink, v6_heatbreak, v6_heater_block, v6_nozzle, v6_collet])
 
@@ -244,8 +244,8 @@ def build_toolhead_hardware(P: ToolheadParams):
     ear2 = xcyl(P.BLOWER_EAR2[0], P.BLOWER_EAR2[1], P.FLANGE_X1, P.FLANGE_X1 + 15.0, 8.0)
     blower_5015 = union([blower_scroll, blower_chute, ear1, ear2])
 
-    m12_body = zcyl(P.PROBE_X, P.PROBE_Y, -33.5, 38.0, 12.0)
-    m12_locknut = zcyl(P.PROBE_X, P.PROBE_Y, 6.5, 38.0, 17.0)
+    m12_body = zcyl(P.PROBE_X, P.PROBE_Y, -33.5 - P.HOTEND_VOLCANO_DROP, 38.0 - P.HOTEND_VOLCANO_DROP, 12.0)
+    m12_locknut = zcyl(P.PROBE_X, P.PROBE_Y, 6.5, 38.0 - P.HOTEND_VOLCANO_DROP, 17.0)
     m12_probe = union([m12_body, m12_locknut])
 
     # Installed M3 SHCS socket heads (DIN 912: Ø5.5 mm x 3.0 mm tall) — BOTH external AND recessed + all 13 captive M3 nuts (5.5 AF x 2.4 mm)!
@@ -537,12 +537,15 @@ def check_p3_airtightness(P, parts):
                                tri_verts=np.asarray(t_p3.faces, np.uint32)))
 
     # 1. 3D Volumetric Plugged-Cavity Airtightness Test
+    drop = P.HOTEND_VOLCANO_DROP
+    z_block_bot = -30.5 - drop
+    z_nozzle_tip = -35.5 - drop
     x_out = P.DUCT_OUT_X
     inlet_plug = box(22.0, 42.0, -75.5, -50.0, P.BLOWER_OUT_Z - 0.05, P.BLOWER_OUT_Z + 1.5)
-    outlet_plug = box(x_out - 2.0, x_out + 0.15, -50.0, -28.0, -35.0, -23.0)
+    outlet_plug = box(x_out - 2.0, x_out + 0.15, -50.0, -28.0, -35.0 - drop, -23.0 - drop)
     bolt_plug = box(23.5, 29.0, -37.0, -22.0, -19.5, -13.0)
     plugged = union([p3_m, inlet_plug, outlet_plug, bolt_plug])
-    env = box(0.0, 50.0, -85.0, -15.0, -45.0, -5.0) - plugged
+    env = box(0.0, 50.0, -85.0, -15.0, -48.0 - drop, -5.0) - plugged
     shells = to_trimesh(env).split(only_watertight=False)
     inner_shells = [s for s in shells if s.volume > 0 and s.bounds[0][0] > 1.0]
     ext_shells = [s for s in shells if s.volume < 0]
@@ -578,10 +581,10 @@ def check_p3_airtightness(P, parts):
 
     wall_ok = (wall_min_mm >= 1.00 and wall_median_mm >= 1.50)
 
-    # 3. Dense Z-slices (Z=-13.7..-26.7 incl. Z=-26.5 elbow!) & X-slices (X=23.0..16.2)
+    # 3. Dense Z-slices (Z=-13.7..-35.2 incl. lower Volcano elbow!) & X-slices (X=23.0..16.2)
     z_leaks, x_leaks = [], []
     z_checked = 0
-    for z in np.arange(-13.7, -26.8, -0.5):
+    for z in np.arange(-13.7, -26.8 - drop, -0.5):
         z_checked += 1
         s = t_p3.section(plane_origin=[0, 0, float(z)], plane_normal=[0, 0, 1])
         if s is None:
@@ -619,7 +622,8 @@ def check_p3_airtightness(P, parts):
     pitch_deg = round(math.degrees(math.atan(slope)), 2)
     z_at_block = round(zs_c[-1] - slope * (xs_aim[-1] - 11.5), 2)
     z_at_nozzle = round(zs_c[-1] - slope * (xs_aim[-1] - 0.0), 2)
-    aim_ok = (pitch_deg >= 20.0 and z_at_block <= -31.0 and -38.5 <= z_at_nozzle <= -36.0)
+    aim_ok = (pitch_deg >= 20.0 and z_at_block <= z_block_bot - 0.5
+              and (z_nozzle_tip - 3.0) <= z_at_nozzle <= (z_nozzle_tip - 0.5))
 
     return {
         "plugged_3d_cavity_count": len(inner_shells),
@@ -642,11 +646,11 @@ def check_p3_airtightness(P, parts):
             "channel_area_mm2": areas_c,
             "measured_exit_pitch_deg": pitch_deg,
             "projected_Z_at_heater_block_X11_5_mm": z_at_block,
-            "heater_block_bottom_Z_mm": -30.5,
-            "clearance_below_heater_block_mm": round(-30.5 - z_at_block, 2),
+            "heater_block_bottom_Z_mm": z_block_bot,
+            "clearance_below_heater_block_mm": round(z_block_bot - z_at_block, 2),
             "projected_Z_at_nozzle_X0_mm": z_at_nozzle,
-            "nozzle_tip_Z_mm": -35.5,
-            "distance_below_nozzle_tip_mm": round(-35.5 - z_at_nozzle, 2),
+            "nozzle_tip_Z_mm": z_nozzle_tip,
+            "distance_below_nozzle_tip_mm": round(z_nozzle_tip - z_at_nozzle, 2),
             "aim_ok": aim_ok,
         },
         "airtight_ok": (cavity_ok and wall_ok and aim_ok and len(z_leaks) == 0 and len(x_leaks) == 0),
@@ -980,7 +984,7 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
         "nozzle_y_range_mm": [round(float(nozzle_y_min), 2), round(float(nozzle_y_max), 2)],
         "x_travel_mm": round(float(x_travel), 2),
         "y_travel_mm": round(float(y_travel), 2),
-        "nozzle_z_below_frame_top_mm": round(float(-35.5 - Z_FRAME_TOP), 2),
+        "nozzle_z_below_frame_top_mm": round(float(-35.5 - P.HOTEND_VOLCANO_DROP - Z_FRAME_TOP), 2),
         "probe_offset_from_nozzle_mm": [P.PROBE_X - P.NOZZLE_X, P.PROBE_Y - P.NOZZLE_Y],
         "bed_and_probe_reach": bed_analysis,
         "belt_pulley_axes_mm": {
@@ -1194,11 +1198,15 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     # 5. Rev 4 Fixes Engineering Proof Sheet (2x2 diagnostic: P3 Elbow Seal, P3 Hotend Aim, +Y Stop, +X Stop)
     fig, ((ax1, ax_aim), (ax2, ax3)) = plt.subplots(2, 2, figsize=(15, 11.5), facecolor="white")
 
-    # Panel 1 (Top-Left): P3 Airtight Horizontal Slices incl. Z=-14.5 (neck), Z=-20.5 (bend), Z=-26.5 (elbow!)
+    # Panel 1 (Top-Left): P3 Airtight Horizontal Slices incl. Z=-14.5 (neck), Z=-26.5 (drop), Z=-35.0 (Volcano elbow!)
+    drop = P.HOTEND_VOLCANO_DROP
+    z_block_bot = -30.5 - drop
+    z_nozzle_tip = -35.5 - drop
+    z_elbow_sl = round(-26.5 - drop, 1)
     t_p3 = to_trimesh(installed["p3_uniflow_5015_hollow_duct"])
     for z, col, lbl in [(-14.5, "#dc2626", "Z=-14.5 (1 mm below blower)"),
                         (-20.5, "#2563eb", "Z=-20.5 (mid plenum)"),
-                        (-26.5, "#059669", "Z=-26.5 (elbow — 100% sealed!)")]:
+                        (z_elbow_sl, "#059669", f"Z={z_elbow_sl} (Volcano elbow — 100% sealed!)")]:
         s = t_p3.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])
         first = True
         for ent in s.entities:
@@ -1207,13 +1215,13 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
             first = False
     ax1.set_aspect("equal"); ax1.set_xlim(18, 43); ax1.set_ylim(-77, -20); ax1.grid(True, alpha=0.3)
     ax1.set_xlabel("X (mm)"); ax1.set_ylabel("Y (mm)")
-    ax1.set_title("Fix 1a: P3 Neck & Elbow Z-Slices (Incl. Z=-26.5)\n3D Plugged-Cavity Verified: 1 Sealed Air Volume, 0 Leaks", fontsize=10.5, fontweight="bold")
+    ax1.set_title(f"Fix 1a: P3 Neck & Volcano Elbow Z-Slices (Incl. Z={z_elbow_sl})\n3D Plugged-Cavity Verified: 1 Sealed Air Volume, 0 Leaks", fontsize=10.5, fontweight="bold")
     ax1.legend(loc="upper right", fontsize=8)
 
-    # Panel 2 (Top-Right): XZ Section Through E3D V6 Hotend & P3 Outlet at Y = -39.0 mm (Nozzle Plane!)
+    # Panel 2 (Top-Right): XZ Section Through E3D Volcano Hotend & P3 Outlet at Y = -39.0 mm (Nozzle Plane!)
     t_v6 = to_trimesh(hw["E3D_V6_hotend"])
-    for tm, col, lbl, lw in [(t_v6, "#475569", "E3D V6 Hotend (block bot Z=-30.5, tip Z=-35.5)", 2.0),
-                             (t_p3, "#d97706", "P3 Hollow Duct Wall Section (Y=-39.0)", 2.3)]:
+    for tm, col, lbl, lw in [(t_v6, "#475569", f"E3D Volcano Hotend (block bot Z={z_block_bot:.1f}, tip Z={z_nozzle_tip:.1f})", 2.0),
+                             (t_p3, "#d97706", "P3 Volcano Duct Wall Section (Y=-39.0)", 2.3)]:
         s = tm.section(plane_origin=[0, P.NOZZLE_Y, 0], plane_normal=[0, 1, 0])
         if s:
             first = True
@@ -1227,19 +1235,20 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     xs_ray = np.linspace(23.5, -3.0, 40)
     zs_ray = P.DUCT_AIM_Z + xs_ray * tan_p
     half_z = (P.DUCT_OUT_H / 2.0) / cos_p
+    z_at_blk_ray = P.DUCT_AIM_Z + 11.5 * tan_p
     ax_aim.fill_between(xs_ray, zs_ray - half_z, zs_ray + half_z, color="#06b6d4", alpha=0.18,
                         label="Projected Jet Core (3.6 mm height)")
     ax_aim.plot(xs_ray, zs_ray, color="#0891b2", lw=2.2, ls="--",
-                label="25.0° Centerline (Z=-31.64 at block, Z=-37.00 at nozzle)")
-    ax_aim.scatter([0.0, 0.0], [-35.5, P.DUCT_AIM_Z], c=["#dc2626", "#059669"], s=55, zorder=6)
-    ax_aim.annotate("Nozzle tip\n(0, -35.5)", (0.0, -35.5), xytext=(-10.5, -34.2), fontsize=8, color="#dc2626",
+                label=f"25.0° Centerline (Z={z_at_blk_ray:.2f} at block, Z={P.DUCT_AIM_Z:.2f} at nozzle)")
+    ax_aim.scatter([0.0, 0.0], [z_nozzle_tip, P.DUCT_AIM_Z], c=["#dc2626", "#059669"], s=55, zorder=6)
+    ax_aim.annotate(f"Volcano tip\n(0, {z_nozzle_tip:.1f})", (0.0, z_nozzle_tip), xytext=(-12.0, z_nozzle_tip + 1.5), fontsize=8, color="#dc2626",
                     arrowprops=dict(arrowstyle="->", color="#dc2626", lw=1.0))
-    ax_aim.annotate("Aim focus\n(0, -37.0 = 1.5 mm below)", (0.0, P.DUCT_AIM_Z), xytext=(2.5, -40.5), fontsize=8, color="#059669",
+    ax_aim.annotate(f"Aim focus\n(0, {P.DUCT_AIM_Z:.1f} = 1.5 mm below)", (0.0, P.DUCT_AIM_Z), xytext=(2.5, P.DUCT_AIM_Z - 3.5), fontsize=8, color="#059669",
                     arrowprops=dict(arrowstyle="->", color="#059669", lw=1.0))
-    ax_aim.axhline(-35.5, color="#dc2626", ls=":", lw=1.1, alpha=0.6)
-    ax_aim.set_aspect("equal"); ax_aim.set_xlim(-14, 38); ax_aim.set_ylim(-42, -12); ax_aim.grid(True, alpha=0.3)
+    ax_aim.axhline(z_nozzle_tip, color="#dc2626", ls=":", lw=1.1, alpha=0.6)
+    ax_aim.set_aspect("equal"); ax_aim.set_xlim(-14, 38); ax_aim.set_ylim(P.DUCT_AIM_Z - 5.5, -12); ax_aim.grid(True, alpha=0.3)
     ax_aim.set_xlabel("X (mm)"); ax_aim.set_ylabel("Z (mm)")
-    ax_aim.set_title("Fix 1b: XZ Section Through Hotend (Y=-39.0)\n25.0° Chute Clears Heater Block & Aims 1.5 mm Below Nozzle", fontsize=10.5, fontweight="bold")
+    ax_aim.set_title("Fix 1b: XZ Section Through Volcano Hotend (Y=-39.0)\n25.0° Chute (-8.5 mm Lower) Clears Block & Aims 1.5 mm Below Nozzle", fontsize=10.5, fontweight="bold")
     ax_aim.legend(loc="upper right", fontsize=7.5)
 
     # Panel 3 (Bottom-Left): Rear +Y Hard-Stop Contact Order (Top XY view at Y_beam = +173.85 mm!)
