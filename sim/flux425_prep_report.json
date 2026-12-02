@@ -1,0 +1,111 @@
+{
+  "m5_idler_shims": {
+    "id_mm": 5.199,
+    "od_mm": 7.998,
+    "height_mm": 1.0,
+    "grid_extents_mm": [
+      92.0,
+      44.0,
+      1.0
+    ],
+    "grid_shells": 32
+  },
+  "flux425_sleeved_parts": [
+    {
+      "file": "XJoint_left_bottom_flux425.stl",
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "volume_cm3": 14.56,
+      "bores": [
+        {
+          "xy": [
+            0.0,
+            -30.54
+          ],
+          "heatset_id_mm": 3.799,
+          "throat_id_mm": 3.386
+        },
+        {
+          "xy": [
+            0.0,
+            5.35
+          ],
+          "heatset_id_mm": 3.799,
+          "throat_id_mm": 3.386
+        },
+        {
+          "xy": [
+            18.0,
+            -9.55
+          ],
+          "heatset_id_mm": 3.799,
+          "throat_id_mm": 3.386
+        }
+      ]
+    },
+    {
+      "file": "XJoint_right_bottom_flux425.stl",
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "volume_cm3": 14.56,
+      "bores": [
+        {
+          "xy": [
+            35.02,
+            39.78
+          ],
+          "heatset_id_mm": 3.799,
+          "throat_id_mm": 3.386
+        },
+        {
+          "xy": [
+            53.02,
+            18.8
+          ],
+          "heatset_id_mm": 3.799,
+          "throat_id_mm": 3.386
+        },
+        {
+          "xy": [
+            53.02,
+            54.68
+          ],
+          "heatset_id_mm": 3.799,
+          "throat_id_mm": 3.386
+        }
+      ]
+    },
+    {
+      "file": "a_front_tower_left_flux425.stl",
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "volume_cm3": 24.05,
+      "bores": [
+        {
+          "xz": [
+            -4.0,
+            -10.0
+          ],
+          "heatset_id_mm": 3.799,
+          "throat_id_mm": 3.294
+        }
+      ]
+    },
+    {
+      "file": "a_front_tower_right_flux425.stl",
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "volume_cm3": 24.05,
+      "bores": [
+        {
+          "xz": [
+            4.0,
+            -10.0
+          ],
+          "heatset_id_mm": 3.799,
+          "throat_id_mm": 3.294
+        }
+      ]
+    }
+  ]
+}

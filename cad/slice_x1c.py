@@ -116,20 +116,20 @@ def write_x1c_profiles():
         "top_shell_layers": "5",
         "bottom_shell_layers": "5",
         "sparse_infill_density": "40%",
-        "sparse_infill_pattern": "cubic",
+        "sparse_infill_pattern": "gyroid",
         "curr_bed_type": "Textured PEI Plate",
         "elefant_foot_compensation": "0.15",
         "precise_outer_wall": "1",
     })
 
-    # Variant A: No supports, no brim (Plate 1 — large flat towers)
+    # Variant A: No supports, no brim (Plate 1 — large flat towers + 32x M5 shims @ 100% solid walls, 0 brim!)
     p_nosup_nobrim = dict(base_proc)
     p_nosup_nobrim.update({
         "enable_support": "0",
         "brim_type": "no_brim",
     })
 
-    # Variant B: No supports, 4 mm outer-only brim (Plate 2 small spacers & Plate 4 Volcano P3 duct)
+    # Variant B: No supports, 4 mm outer-only brim (Plate 2 small spacers & Volcano P3 duct)
     p_nosup_brim = dict(base_proc)
     p_nosup_brim.update({
         "enable_support": "0",
@@ -165,8 +165,8 @@ def write_x1c_profiles():
 PLATES = [
     {
         "id": 1,
-        "name": "print1_rear_mounts_bumpers_tools_petg_hs.gcode.3mf",
-        "title": "Print 1: Rear Stepper Mounts, Tension Plates, Bumpers & Tools (0 Supports)",
+        "name": "print1_rear_mounts_bumpers_tools_shims_petg_hs.gcode.3mf",
+        "title": "Print 1: Rear Mounts, Plates, Bumpers, Tools & 32x M5 Shims (0 Sup, 0 Brim)",
         "process": "nosup_nobrim",
         "stls": [
             "stl/zerog_m1_1/a_stepper_mount_bottom_left.stl",
@@ -182,19 +182,20 @@ PLATES = [
             "stl/zerog_m1_1/left_pulley_alignment_tool.stl",
             "stl/zerog_m1_1/right_pulley_alignment_tool.stl",
             "stl/zerog_m1_1/front_tower_tool.stl",
+            "stl/toolhead/m5_idler_shims_x32.stl",
         ],
     },
     {
         "id": 2,
-        "name": "print2_front_towers_xjoints_spacers_p1b_p3_petg_hs.gcode.3mf",
-        "title": "Print 2: Front Towers, X-Joints, Spacers, P1b & Volcano P3 (0 Supports, 4mm Brim)",
+        "name": "print2_front_towers_xjoints_flux425_p1b_p3_petg_hs.gcode.3mf",
+        "title": "Print 2: Flux425 Front Towers & X-Joints, Spacers, P1b & Volcano P3 (0 Sup, 4mm Brim)",
         "process": "nosup_brim",
         "stls": [
-            "stl/zerog_m1_1/a_front_tower_left.stl",
-            "stl/zerog_m1_1/a_front_tower_right.stl",
-            "stl/zerog_m1_1/XJoint_left_bottom.stl",
+            "stl/zerog_m1_1/a_front_tower_left_flux425.stl",
+            "stl/zerog_m1_1/a_front_tower_right_flux425.stl",
+            "stl/zerog_m1_1/XJoint_left_bottom_flux425.stl",
             "stl/zerog_m1_1/XJoint_left_top.stl",
-            "stl/zerog_m1_1/XJoint_right_bottom.stl",
+            "stl/zerog_m1_1/XJoint_right_bottom_flux425.stl",
             "stl/zerog_m1_1/XJoint_right_top.stl",
             "stl/zerog_m1_1/a_FlangeSpacer_pair.stl",
             "stl/zerog_m1_1/a_Xjoint_8mm_Idler_Spacers.stl",
@@ -359,13 +360,13 @@ def render_preview(summaries):
             col = palette[idx % len(palette)]
             w, h = pl["x1"] - pl["x0"], pl["y1"] - pl["y0"]
             ax.add_patch(Rectangle((pl["x0"], pl["y0"]), w, h, fc=col, ec="#0f172a", lw=1.2, alpha=0.35))
-            short = pl["name"].replace(".stl", "").replace("a_stepper_mount_", "stp_").replace("a_front_tower_", "ft_").replace("front_tension_plate_", "ftp_").replace("y_homing_bumper_", "yb_").replace("p1_unified_top_front_body", "P1 Body").replace("p1b_2screw_belt_clamp", "P1b Clamp").replace("p2_merged_v6_4010_shroud", "P2 Shroud").replace("p3_uniflow_5015_hollow_duct", "P3 Volcano Duct")
+            short = pl["name"].replace(".stl", "").replace("a_stepper_mount_", "stp_").replace("a_front_tower_", "ft_").replace("front_tension_plate_", "ftp_").replace("y_homing_bumper_", "yb_").replace("p1_unified_top_front_body", "P1 Body").replace("p1b_2screw_belt_clamp", "P1b Clamp").replace("p2_merged_v6_4010_shroud", "P2 Shroud").replace("p3_uniflow_5015_hollow_duct", "P3 Volcano Duct").replace("m5_idler_shims_x32", "32x M5 Shims").replace("_flux425", " [F425]")
             ax.text(pl["x0"] + w / 2, pl["y0"] + h / 2, short, ha="center", va="center", fontsize=6.5, fontweight="bold", color="#0f172a")
         ax.grid(True, alpha=0.25)
         ax.set_xlabel("X (mm)"); ax.set_ylabel("Y (mm)")
         sup_lbl = "Tree Slim (Bed Only)" if s["support_used"] else "No Supports"
-        ax.set_title(f"{s['title']}\n{s['parts_count']} parts · {s['estimated_time']} · {s['filament_g']:.1f} g PETG-HS · {sup_lbl}", fontsize=8.8, fontweight="bold")
-    fig.suptitle("Bambu Lab X1 Carbon — 3 University Prints (0.4 mm · Textured PEI · PETG-HS @ 245°C/70°C · 4 Walls · 40% Cubic)", fontsize=12, fontweight="bold")
+        ax.set_title(f"{s['title']}\n{s['parts_count']} parts · {s['estimated_time']} · {s['filament_g']:.1f} g PETG-HS · {sup_lbl}", fontsize=8.4, fontweight="bold")
+    fig.suptitle("Bambu Lab X1 Carbon — 3 University Prints (0.4 mm · Textured PEI · PETG-HS @ 245°C/70°C · 4 Walls · 40% Gyroid · Flux425)", fontsize=11.5, fontweight="bold")
     plt.tight_layout(rect=[0, 0, 1, 0.93])
     out_png = os.path.join(ROOT, "docs", "img", "x1c_sliced_plates_preview.png")
     plt.savefig(out_png, dpi=150)
@@ -398,7 +399,7 @@ def main():
         "printer": "Bambu Lab X1 Carbon (0.4 mm nozzle, BL-P001)",
         "build_plate": "Bambu Textured PEI Plate (70 C)",
         "filament": "PETG-HS (245 C / 235 C 1st layer, 18 mm3/s max volumetric flow)",
-        "process": "0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40% Cubic infill",
+        "process": "0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40% Gyroid infill, 0.15 mm elephant-foot comp",
         "total_parts": sum(s["parts_count"] for s in summaries),
         "total_filament_g": tot_g,
         "total_time_str": f"{tot_h}h {tot_m:02d}m",
