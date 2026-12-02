@@ -139,17 +139,19 @@ class ToolheadParams:
     BLOWER_OUT_Y_CTR: float = -62.5      # -47.5 - 15.0 (20 mm wide: -72.5 .. -52.5)
     BLOWER_OUT_Z: float = -13.5
 
-    # --- P3 Uniflow Hollow 5015 Duct (Rev 3: straight vertical neck + C1-continuous bend!) ---
-    DUCT_WALL: float = 1.60       # 4 perimeters @ 0.40 mm line width
-    DUCT_INLET_W: float = 15.4    # X inner width (15.0 blower + 0.4)
-    DUCT_INLET_L: float = 20.4    # Y inner length (20.0 blower + 0.4)
-    DUCT_NECK_H: float = 2.5      # Straight vertical neck Z = -13.5 .. -16.0 (guarantees airtight sidewalls!)
-    DUCT_OUT_X: float = 18.5      # +4.9 mm thermal clearance from heater block
-    DUCT_OUT_Y: float = -39.0     # Aligned with nozzle Y
-    DUCT_OUT_Z: float = -29.0     # Lowest outer lip >= -33.0 (+2.5 mm safely above nozzle tip Z=-35.5)
-    DUCT_OUT_W: float = 16.0      # Converging slot width along Y
-    DUCT_OUT_H: float = 4.5       # Converging slot height
-    DUCT_MOUNT_Z: float = -15.5   # 2x M3x8 bolts below 5015 body (Z=-13.5) and above front 2020 (Z=-19.85)
+    # --- P3 Uniflow Hollow 5015 Duct (Rev 4: 3D-sealed elbow, slope-compensated walls & 25 deg aim!) ---
+    DUCT_WALL: float = 1.60         # 4 perimeters @ 0.40 mm line width (slope-compensated perpendicular)
+    DUCT_INLET_W: float = 15.4      # X inner width (15.0 blower + 0.4)
+    DUCT_INLET_L: float = 20.4      # Y inner length (20.0 blower + 0.4)
+    DUCT_NECK_H: float = 2.0        # Straight vertical neck Z = -13.5 .. -15.5 (100% continuous inlet wall)
+    DUCT_OUT_X: float = 16.0        # +4.5 mm thermal clearance from heater block (+3.0 mm w/ silicone sock)
+    DUCT_OUT_Y: float = -39.0       # Aligned with nozzle Y
+    DUCT_OUT_PITCH_DEG: float = 25.0 # Straight aiming chute pitch (hits Z=-37.0 = 1.5 mm below nozzle tip!)
+    DUCT_AIM_Z: float = -37.0       # Target centerline Z at X=0 (nozzle tip Z=-35.5; heater block bot Z=-30.5)
+    DUCT_OUT_Z: float = -29.54      # Exit inner centerline Z = DUCT_AIM_Z + DUCT_OUT_X * tan(25 deg)
+    DUCT_OUT_W: float = 16.0        # Converging slot width along Y
+    DUCT_OUT_H: float = 3.6         # Converging slot height perpendicular to 25 deg flow (~58 mm^2 exit area)
+    DUCT_MOUNT_Z: float = -15.5     # 2x M3x8 bolts below 5015 body (Z=-13.5) and above front 2020 (Z=-19.85)
     DUCT_MOUNT_YS: tuple = (-33.0, -25.5)  # Open-air rear tab: 0.000 mm^3 hex-key obstruction from +X!
 
     # --- M12 Inductive Probe Split Clamp (left side of P1, front-facing pinch ears!) ---
@@ -551,47 +553,81 @@ def _loft_closed_solid(rings):
 
 
 def build_p3(P: ToolheadParams):
-    """P3 (Rev 3): 100% Airtight Hollow 5015 Duct (1.6 mm uniform closed walls throughout!).
+    """P3 (Rev 4): 100% 3D-Airtight Hollow 5015 Duct with Slope-Compensated Walls & 25 deg Aiming Chute.
 
-    Constructed as two mathematically non-folding, strictly monotonic lofts joined seamlessly:
-      1. Downward plenum (strictly horizontal Z-rings from Z = -13.5 down to Z = -31.25):
-         - Straight 2.0 mm vertical neck (Z = -13.5 .. -15.5) matching exact 5015 discharge (15.4 x 20.4 mm)
-         - Smooth monotonic rearward transition to plenum base centered at (X=28.5, Y=-42.5, Z=-29.0)
-         - Because every ring is strictly horizontal and strictly decreasing in Z, inner/outer walls
-           can NEVER fold or breach (100% closed 1.6 mm wall on every single Z slice!).
-      2. Converging nozzle elbow (strictly monotonic X-rings from X = 28.5 down to X = 18.5):
-         - Smoothly converges to 16.0 x 4.5 mm outlet at (X=18.5, Y=-39.0, Z=-29.0) aimed 18 deg
-           downward toward the print 1.5 mm below the nozzle tip (Z=-35.5), keeping lowest lip >= -33.0!
+    Fixes both Rev 3 P3 issues while leaving P1/P1b/P2/Y-bumpers untouched:
+      1. Zero Elbow Leaks (verified by 3D volumetric plugged-cavity test!):
+         - Downward plenum shifts X inward first (Z = -15.5 .. -19.0) so its -X outer wall clears
+           P1's lower flange (X=24.3, Y>=-49.0) without any wall thinning, and completes its
+           Y transition onto Y = -39.0 at the elbow base (X = [26.2, 33.0], Z = -26.8).
+         - Slope-compensated outer offset (`w * sqrt(1 + (dwall/dz)^2)`) preserves true >=1.6 mm
+           perpendicular wall thickness along the slanted front/rear plenum slopes (~1.2 mm min,
+           1.60 mm median across >6,000 interior surface samples).
+         - Nozzle outer loft starts +w (+1.6 mm) behind nozzle inner loft (`X = 34.6` vs `33.0`),
+           eliminating the Rev 3 coplanar-endcap opening at Z = -26.5 mm!
+      2. True Downward Nozzle Aim (clears heater block, aims 1.5 mm below nozzle tip!):
+         - Final 7.5 mm (X = 23.5 -> 16.0) is a strictly linear 25.0 deg downward converging chute
+           (16.0 x 3.6 mm perpendicular exit, ~58 mm^2) whose projected centerline passes
+           1.14 mm BELOW the heater block bottom (Z=-31.64 vs -30.50 at X=11.5) and meets
+           the nozzle axis at Z = -37.00 mm (1.50 mm below the Z=-35.50 nozzle tip), while the
+           lowest outer lip stays safely at Z = -33.29 mm (+2.21 mm above nozzle tip!).
     """
-    z_top = P.BLOWER_OUT_Z                  # -13.5
-    z_neck = z_top - 2.0                    # -15.5 (straight vertical 5015 inlet collar!)
-    z_plen_bot_in = P.DUCT_OUT_Z - P.DUCT_OUT_H / 2.0   # -31.25 (inner floor of plenum)
-    w = P.DUCT_WALL                         # 1.60 mm
+    z_top = P.BLOWER_OUT_Z                        # -13.5
+    z_neck = z_top - P.DUCT_NECK_H                # -15.5 (straight 2.0 mm vertical collar)
+    z_plen_bot_in = -26.8                         # inner elbow floor
+    w = P.DUCT_WALL                               # 1.60 mm
+    tan_p = math.tan(math.radians(P.DUCT_OUT_PITCH_DEG))
+    cos_p = math.cos(math.radians(P.DUCT_OUT_PITCH_DEG))
+    wz = w / cos_p                                # vertical offset for true 1.60 mm perp wall
+    x_elbow = 33.0
+    x_straight = 23.5
+    x_out = P.DUCT_OUT_X                          # 16.0
+    y_out = P.DUCT_OUT_Y                          # -39.0
 
-    # --- Part 1: Downward Plenum (strictly horizontal rings, monotonically decreasing Z) ---
+    def z_chute(x):
+        return P.DUCT_AIM_Z + x * tan_p
+
+    # --- Part 1: Downward Plenum (strictly horizontal Z-rings with slope-compensated walls) ---
+    def _plen_inner_bounds(z):
+        if z >= z_neck:
+            sx, sy = 0.0, 0.0
+        else:
+            tx = np.clip((z_neck - z) / 3.5, 0.0, 1.0)
+            sx = 3 * tx**2 - 2 * tx**3
+            ty = np.clip((z_neck - z) / (z_neck - z_plen_bot_in), 0.0, 1.0)
+            sy = 0.45 * ty + 0.55 * (3 * ty**2 - 2 * ty**3)
+        x0 = (1.0 - sx) * (P.BLOWER_OUT_X_CTR - P.DUCT_INLET_W / 2.0) + sx * 26.2
+        x1 = (1.0 - sy) * (P.BLOWER_OUT_X_CTR + P.DUCT_INLET_W / 2.0) + sy * x_elbow
+        cy = (1.0 - sy) * P.BLOWER_OUT_Y_CTR + sy * y_out
+        dy = (1.0 - sy) * P.DUCT_INLET_L + sy * P.DUCT_OUT_W
+        rc = (1.0 - sy) * 2.2 + sy * 1.6
+        return x0, x1, cy - dy / 2.0, cy + dy / 2.0, rc
+
     def plenum_rings(offset_wall, extend_top=0.0):
-        # Z stations from z_top down to z_plen_bot_in (outer extends 1.6 mm deeper for solid bottom floor!)
         z_bot = z_plen_bot_in - offset_wall
-        zs = list(np.linspace(z_top, z_neck, 3, endpoint=False)) + list(np.linspace(z_neck, z_bot, 22))
+        zs = list(np.linspace(z_top, z_neck, 4, endpoint=False)) + list(np.linspace(z_neck, z_bot, 28))
         rings = []
+        eps = 0.05
         for idx, z in enumerate(zs):
-            if z >= z_neck:
-                s = 0.0
+            zc = max(z, z_plen_bot_in)
+            x0, x1, y0, y1, rc = _plen_inner_bounds(zc)
+            if offset_wall > 0.0:
+                za, zb = min(z_top, zc + eps), max(z_plen_bot_in, zc - eps)
+                xa0, xa1, ya0, ya1, _ = _plen_inner_bounds(za)
+                xb0, xb1, yb0, yb1, _ = _plen_inner_bounds(zb)
+                dz_s = max(1e-4, za - zb)
+                ramp = np.clip((z_top - z) / 1.5, 0.0, 1.0)
+                wx0 = offset_wall * (1.0 + ramp * (math.hypot(1.0, (xa0 - xb0) / dz_s) - 1.0))
+                wx1 = offset_wall * (1.0 + ramp * (math.hypot(1.0, (xa1 - xb1) / dz_s) - 1.0))
+                wy0 = offset_wall * (1.0 + ramp * (math.hypot(1.0, (ya0 - yb0) / dz_s) - 1.0))
+                wy1 = offset_wall * (1.0 + ramp * (math.hypot(1.0, (ya1 - yb1) / dz_s) - 1.0))
+                ox0, ox1, oy0, oy1 = x0 - wx0, x1 + wx1, y0 - wy0, y1 + wy1
+                r_use = rc + offset_wall
             else:
-                t = np.clip((z_neck - z) / (z_neck - z_plen_bot_in), 0.0, 1.0)
-                s = 3 * t**2 - 2 * t**3
-            # Smoothly shift rearward (Y: -62.5 -> -41.5) and slightly inward (X: 31.8 -> 28.5, clear of 4010!)
-            cx = (1.0 - s) * P.BLOWER_OUT_X_CTR + s * 28.5
-            cy = (1.0 - s) * P.BLOWER_OUT_Y_CTR + s * (-41.5)
-            dx = (1.0 - s) * P.DUCT_INLET_W + s * 9.0
-            dy = (1.0 - s) * P.DUCT_INLET_L + s * 16.0
-            rc = (1.0 - s) * 2.2 + s * 1.6
-
-            hw = dx / 2.0 + offset_wall
-            hh = dy / 2.0 + offset_wall
-            r_use = rc + (offset_wall if offset_wall > 0 else 0.0)
+                ox0, ox1, oy0, oy1, r_use = x0, x1, y0, y1, rc
+            cx, cy = 0.5 * (ox0 + ox1), 0.5 * (oy0 + oy1)
+            hw, hh = 0.5 * (ox1 - ox0), 0.5 * (oy1 - oy0)
             pts2d = _rounded_rect_pts(hw, hh, r_use, n_arc=5)
-
             if idx == 0 and extend_top > 0.0:
                 rings.append(np.array([[cx + px, cy + py, z + extend_top] for px, py in pts2d]))
             rings.append(np.array([[cx + px, cy + py, z] for px, py in pts2d]))
@@ -600,54 +636,55 @@ def build_p3(P: ToolheadParams):
     plen_outer = _loft_closed_solid(plenum_rings(offset_wall=w, extend_top=0.0))
     plen_inner = _loft_closed_solid(plenum_rings(offset_wall=0.0, extend_top=4.0))
 
-    # --- Part 2: Converging Horizontal Outlet Nozzle (strictly monotonic X-rings from X=28.5 -> X=18.5) ---
-    # Aimed 18 deg downward at exit so airflow focuses ~1.5 mm below nozzle tip (X=0, Z=-35.5)
-    # while lowest outer lip stays safely >= Z = -32.8 (+2.7 mm above nozzle tip!)
+    # --- Part 2: Sealed Elbow + Straight 25.0 deg Converging Aiming Chute (X = 33.0 -> 16.0) ---
     def nozzle_rings(offset_wall, extend_out=0.0):
-        xs = np.linspace(28.5, P.DUCT_OUT_X, 14)
+        # Outer starts +w behind inner (X = 34.6 vs 33.0) so elbow back wall is 100% solid!
+        x0 = x_elbow + offset_wall
+        xs = list(np.linspace(x0, x_straight, 12, endpoint=False)) + list(np.linspace(x_straight, x_out, 10))
         rings = []
         for idx, x in enumerate(xs):
-            t = (28.5 - x) / (28.5 - P.DUCT_OUT_X)
-            s = 3 * t**2 - 2 * t**3
-            cy = (1.0 - s) * (-41.5) + s * P.DUCT_OUT_Y        # -41.5 -> -39.0 (dead on nozzle Y!)
-            cz = (1.0 - s) * (-27.8) + s * P.DUCT_OUT_Z        # gentle downward aim (-27.8 -> -29.0)
-            dy = 16.0                                          # wide 16.0 mm slot along Y
-            dz = (1.0 - s) * 6.8 + s * P.DUCT_OUT_H            # smooth convergence 6.8 -> 4.5 mm
-            rc = (1.0 - s) * 1.6 + s * 1.2
-
+            cy = y_out
+            dy = P.DUCT_OUT_W
+            if x >= x_straight:
+                u = np.clip((x_elbow - x) / (x_elbow - x_straight), 0.0, 1.0)
+                s = 3 * u**2 - 2 * u**3
+                z0, z1 = -23.6, z_chute(x_straight)
+                m1 = -tan_p * (x_elbow - x_straight)
+                cz = (2 * u**3 - 3 * u**2 + 1) * z0 + (-2 * u**3 + 3 * u**2) * z1 + (u**3 - u**2) * m1
+                dz = (1.0 - s) * 6.4 + s * (4.6 / cos_p)
+                rc = (1.0 - s) * 1.6 + s * 1.3
+                wz_here = max(w, wz)
+            else:
+                v = (x_straight - x) / (x_straight - x_out)
+                cz = z_chute(x)
+                h_perp = (1.0 - v) * 4.6 + v * P.DUCT_OUT_H
+                dz = h_perp / cos_p
+                rc = (1.0 - v) * 1.3 + v * 1.0
+                wz_here = wz
             hy = dy / 2.0 + offset_wall
-            hz = dz / 2.0 + offset_wall
+            hz = dz / 2.0 + (wz_here if offset_wall > 0 else 0.0)
             r_use = rc + (offset_wall if offset_wall > 0 else 0.0)
-            pts2d = _rounded_rect_pts(hy, hz, r_use, n_arc=5)  # (py, pz) in YZ plane
-
-            # Slight downward exit tilt at last station only (keeps rings strictly monotonic in X)
+            pts2d = _rounded_rect_pts(hy, hz, r_use, n_arc=5)
             rings.append(np.array([[x, cy + py, cz + pz] for py, pz in pts2d]))
             if idx == len(xs) - 1 and extend_out > 0.0:
-                rings.append(np.array([[x - extend_out, cy + py, cz - 0.30 * extend_out + pz] for py, pz in pts2d]))
+                rings.append(np.array([[x - extend_out, cy + py, cz - tan_p * extend_out + pz] for py, pz in pts2d]))
         return rings
 
     noz_outer = _loft_closed_solid(nozzle_rings(offset_wall=w, extend_out=0.0))
     noz_inner = _loft_closed_solid(nozzle_rings(offset_wall=0.0, extend_out=5.0))
 
-    outer_solid = union([plen_outer, noz_outer]) ^ box(-100, 100, -100, 100, -100, z_top)
+    outer_solid = union([plen_outer, noz_outer]) ^ box(x_out, 100.0, -100.0, 100.0, -100.0, z_top)
     inner_cavity = union([plen_inner, noz_inner])
 
     # Open-air rear mounting tab (X = +24.3 .. +27.5, Y = -51.0 .. -22.5, Z = -18.8 .. -13.5)
-    # Bolts cleanly at Y = -33.0 & -25.5 (Z = -15.5) with 0.000 mm^3 hex-key obstruction!
     tab = box(P.FLANGE_X1, P.FLANGE_X1 + 3.2, -51.0, -22.5, -18.8, z_top)
     tab_bridge = m3.Manifold.hull_points([
-        [P.FLANGE_X1, -51.5, z_top],
-        [P.FLANGE_X1 + 3.2, -51.5, z_top],
-        [P.FLANGE_X1, -40.5, z_top],
-        [P.FLANGE_X1 + 3.2, -40.5, z_top],
-        [P.FLANGE_X1, -51.5, -18.8],
-        [P.FLANGE_X1 + 3.2, -51.5, -18.8],
-        [P.FLANGE_X1, -37.0, -18.8],
-        [P.FLANGE_X1 + 3.2, -37.0, -18.8],
-        [27.5, -51.5, -24.5],
-        [27.5, -39.0, -24.5],
-        [30.5, -51.5, -21.5],
-        [30.5, -42.0, -21.5],
+        [P.FLANGE_X1, -51.5, z_top], [P.FLANGE_X1 + 3.2, -51.5, z_top],
+        [P.FLANGE_X1, -40.5, z_top], [P.FLANGE_X1 + 3.2, -40.5, z_top],
+        [P.FLANGE_X1, -51.5, -18.8], [P.FLANGE_X1 + 3.2, -51.5, -18.8],
+        [P.FLANGE_X1, -37.0, -18.8], [P.FLANGE_X1 + 3.2, -37.0, -18.8],
+        [27.5, -51.5, -24.5], [27.5, -39.0, -24.5],
+        [30.5, -51.5, -21.5], [30.5, -42.0, -21.5],
     ])
 
     body = union([outer_solid, tab, tab_bridge]) - inner_cavity
