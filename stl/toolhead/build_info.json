@@ -1,0 +1,191 @@
+{
+  "params": {
+    "BEAM_H": 20.0,
+    "BEAM_W": 20.0,
+    "CARRIAGE_X": 45.4,
+    "CARRIAGE_Y": 27.0,
+    "CARRIAGE_Z0": 23.0,
+    "CARRIAGE_Z1": 33.0,
+    "CARRIAGE_HOLE_DX": 20.0,
+    "CARRIAGE_HOLE_DY": 20.0,
+    "Y_BELT": -20.89,
+    "BELT_T": 1.38,
+    "BELT_W": 6.0,
+    "Z_BELT_A": 5.0,
+    "Z_BELT_B": 15.0,
+    "BELT_SQUEEZE": 0.15,
+    "M3_CLEAR_D": 3.3,
+    "M3_HEAD_D": 6.1,
+    "M3_NUT_AF": 5.7,
+    "M3_NUT_H": 2.6,
+    "SADDLE_Z1": 38.0,
+    "SADDLE_X": 23.0,
+    "SADDLE_Y_BACK": 15.0,
+    "SPINE_Y_FRONT": -26.6,
+    "SPINE_X": 22.0,
+    "SPINE_Z_BOT": -6.0,
+    "CLAMP_Y_BACK": -14.7,
+    "CLAMP_Z0": 0.0,
+    "CLAMP_Z1": 20.0,
+    "CLAMP_SCREW_X": 16.0,
+    "CLAMP_SCREW_Z": 10.0,
+    "NOZZLE_X": 0.0,
+    "NOZZLE_Y": -39.0,
+    "V6_COLLAR_BOT_Z0": 10.0,
+    "V6_NECK_Z0": 13.0,
+    "V6_NECK_Z1": 19.0,
+    "V6_COLLAR_TOP_Z1": 22.7,
+    "V6_COLLAR_D": 16.3,
+    "V6_NECK_D": 12.3,
+    "V6_CLAMP_X": 16.0,
+    "V6_BOLT_X": 12.0,
+    "V6_BOLT_Z": 16.25,
+    "V6_SPLIT_GAP": 0.4,
+    "FAN4010_Y_FRONT": -54.5,
+    "FAN4010_THICK": 3.0,
+    "FAN4010_Z_CTR": -3.0,
+    "FAN4010_BORE_D": 38.0,
+    "FAN4010_HOLE_DXY": 32.0,
+    "BAFFLE_Z0": -18.8,
+    "BAFFLE_Z1": -16.8,
+    "HEATBREAK_CUTOUT_D": 14.0,
+    "FLANGE_X0": 20.8,
+    "FLANGE_X1": 24.3,
+    "BLOWER_Y_CTR": -47.5,
+    "BLOWER_Z_CTR": 11.5,
+    "BLOWER_EAR1": [
+      -67.5,
+      32.0
+    ],
+    "BLOWER_EAR2": [
+      -27.5,
+      -7.0
+    ],
+    "BLOWER_OUT_X_CTR": 31.8,
+    "BLOWER_OUT_Y_CTR": -62.5,
+    "BLOWER_OUT_Z": -13.5,
+    "DUCT_WALL": 1.6,
+    "DUCT_INLET_W": 15.4,
+    "DUCT_INLET_L": 20.4,
+    "DUCT_OUT_X": 18.5,
+    "DUCT_OUT_Y": -39.0,
+    "DUCT_OUT_Z": -29.0,
+    "DUCT_OUT_W": 16.0,
+    "DUCT_OUT_H": 4.5,
+    "DUCT_MOUNT_Z": -15.5,
+    "DUCT_MOUNT_YS": [
+      -44.0,
+      -31.0
+    ],
+    "PROBE_X": -28.0,
+    "PROBE_Y": -39.0,
+    "PROBE_BORE_D": 12.3,
+    "PROBE_OUTER_D": 19.0,
+    "PROBE_Z0": -6.0,
+    "PROBE_Z1": 6.0,
+    "PROBE_PINCH_X": -39.5,
+    "PROBE_PINCH_Z": 0.0
+  },
+  "parts": {
+    "p1_unified_top_front_body": {
+      "volume_cm3": 37.01,
+      "watertight": true,
+      "genus": 14,
+      "bounds_installed_min": [
+        -43.0,
+        -73.0,
+        -20.3
+      ],
+      "bounds_installed_max": [
+        24.3,
+        15.0,
+        38.0
+      ],
+      "extents_print": [
+        67.3,
+        88.0,
+        58.3
+      ]
+    },
+    "p1b_2screw_belt_clamp": {
+      "volume_cm3": 4.77,
+      "watertight": true,
+      "genus": 2,
+      "bounds_installed_min": [
+        -22.0,
+        -20.35,
+        0.0
+      ],
+      "bounds_installed_max": [
+        22.0,
+        -14.7,
+        20.0
+      ],
+      "extents_print": [
+        44.0,
+        20.0,
+        5.65
+      ]
+    },
+    "p2_merged_v6_4010_shroud": {
+      "volume_cm3": 6.19,
+      "watertight": true,
+      "genus": 14,
+      "bounds_installed_min": [
+        -20.0,
+        -54.5,
+        -23.0
+      ],
+      "bounds_installed_max": [
+        20.0,
+        -39.2,
+        22.7
+      ],
+      "extents_print": [
+        40.0,
+        45.7,
+        15.3
+      ]
+    },
+    "p3_uniflow_5015_hollow_duct": {
+      "volume_cm3": 2.6,
+      "watertight": true,
+      "genus": 1,
+      "bounds_installed_min": [
+        16.48,
+        -74.3,
+        -32.99
+      ],
+      "bounds_installed_max": [
+        41.42,
+        -27.0,
+        -13.5
+      ],
+      "extents_print": [
+        24.94,
+        47.3,
+        19.49
+      ]
+    },
+    "idler_bushing_5to3_30mm_x8": {
+      "volume_cm3": 0.33,
+      "watertight": true,
+      "genus": 1,
+      "bounds_installed_min": [
+        -2.47,
+        -2.47,
+        0.0
+      ],
+      "bounds_installed_max": [
+        2.47,
+        2.47,
+        30.0
+      ],
+      "extents_print": [
+        4.95,
+        4.95,
+        30.0
+      ]
+    }
+  }
+}

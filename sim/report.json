@@ -1,717 +1,235 @@
 {
- "params": {
-  "ROD_DZ": 40.0,
-  "ROD_DX": 0.0,
-  "LEFT_A_LEVEL": "upper",
-  "Y_RAIL_SPACING": 448.0,
-  "FRAME_Y_INNER": 400.0,
-  "Y_RAIL_LEN": 350.0,
-  "Y_RAIL_ZC": -10.0,
-  "LEVEL_HALF_GAP": 7.25,
-  "IDLER_A": [
-   21.0,
-   -7.0
-  ],
-  "IDLER_B": [
-   34.0,
-   7.0
-  ],
-  "IDLER_PITCH_R": 6.37,
-  "POCKET_D": 20.5,
-  "POCKET_H": 8.0,
-  "BELT_W": 6.0,
-  "BELT_T": 1.38,
-  "MGN12H_W": 27.0,
-  "MGN12H_L": 45.4,
-  "MGN12_H": 13.0,
-  "MGN12_H1": 3.0,
-  "MGN12_RAIL_W": 12.0,
-  "MGN12_RAIL_H": 8.0,
-  "MGN12H_B": 20.0,
-  "MGN12H_C": 20.0,
-  "MGN9H_W": 20.0,
-  "MGN9H_L": 39.9,
-  "MGN9_H": 10.0,
-  "MGN9_H1": 2.0,
-  "MGN9_RAIL_W": 9.0,
-  "MGN9_RAIL_H": 6.5,
-  "MGN9H_B": 15.0,
-  "MGN9H_C": 16.0,
-  "BEAM_Y": 15.0,
-  "BEAM_END_X": -12.0,
-  "SEAT_T": 7.0,
-  "JOINER_HALF_W": 16.5,
-  "CHEEK_T": 5.0,
-  "PAD_T": 5.0,
-  "COL_Z0": 3.5,
-  "JOINT_L": 42.0,
-  "X_RAIL_LEN": 350.0,
-  "CARRIER_HALF_W": 27.0,
-  "CLAMP_LEN": 16.0,
-  "CLAMP_X0": 11.0,
-  "CLAMP_Z0": 22.5,
-  "CAP_T": 6.0
- },
- "carrier_x_range": [
-  77.35648345947266,
-  378.2629699707031
- ],
- "gantry_y_range": [
-  47.70001411437988,
-  352.2999858856201
- ],
- "x_travel": 300.90648651123047,
- "y_travel": 304.59997177124023,
- "nozzle_z": -9.349999999999994,
- "nozzle_y_from_mgn9h_face": -18.15,
- "probe_offset_from_nozzle": [
-  -23.87,
-  -1.6000000000000014
- ],
- "poses": [
-  {
-   "X": 77.85648345947266,
-   "Y": 48.20001411437988,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.04530618004727671
+  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame",
+  "step_verification": {
+    "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
+    "Y_BELT_mm": -20.89,
+    "Z_BELT_A_mm": 5.0,
+    "Z_BELT_B_mm": 15.0,
+    "belt_teeth_face": "-Y (front)"
   },
-  {
-   "X": 77.85648345947266,
-   "Y": 124.10000705718994,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.05890277622225426
+  "toolhead_check": {
+    "pairs_checked": 77,
+    "collisions_count": 0,
+    "collisions": [],
+    "clearances": {
+      "p1b_to_2020_beam_mm": 4.7,
+      "p1b_to_mgn12h_carriage_mm": 1.2,
+      "blower_5015_to_belts_mm": 0.92,
+      "flange_to_belts_mm": 0.92,
+      "v6_fins_to_p1_spine_mm": 1.25,
+      "p2_to_p1_flange_mm": 0.8,
+      "p3_lowest_point_above_nozzle_mm": 2.51,
+      "p3_to_heater_block_x_mm": 4.98,
+      "gt2_teeth_bite_belt_A_mm3": 41.18,
+      "gt2_teeth_bite_belt_B_mm3": 41.18
+    }
   },
-  {
-   "X": 77.85648345947266,
-   "Y": 200.0,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
+  "gantry_simulation": {
+    "frame_internal_mm": [
+      440.0,
+      400.0
     ],
-    [
-     "left-lower",
-     0.0
+    "frame_outer_mm": [
+      480.0,
+      440.0
     ],
-    [
-     "right-upper",
-     0.0
+    "x_gantry_beam_2020_mm": 440.0,
+    "x_rail_mgn12h_mm": 400.0,
+    "y_rail_mgn12h_mm": 350.0,
+    "y_rail_placement_y_mm": [
+      -157.0,
+      193.0
     ],
-    [
-     "right-lower",
-     0.0
+    "x_range_mm": [
+      -160.49,
+      162.07
+    ],
+    "y_beam_range_mm": [
+      -128.26,
+      174.35
+    ],
+    "nozzle_y_range_mm": [
+      -167.26,
+      135.35
+    ],
+    "x_travel_mm": 322.56,
+    "y_travel_mm": 302.61,
+    "nozzle_z_below_frame_top_mm": -15.65,
+    "probe_offset_from_nozzle_mm": [
+      -28.0,
+      0.0
+    ],
+    "belt_A_length_mm": 1840.59,
+    "belt_B_length_mm": 1840.59,
+    "belt_length_variation_mm": {
+      "belt_A": 0.00282,
+      "belt_B": 0.00287
+    },
+    "max_clamp_entry_angle_deg": 0.468,
+    "corexy_kinematics_per_10mm": {
+      "belt_A_left_motor": {
+        "dL_dX": 10.0,
+        "dL_dY": 10.0
+      },
+      "belt_B_right_motor": {
+        "dL_dX": -10.0,
+        "dL_dY": 10.0
+      }
+    },
+    "poses_tested": 25,
+    "poses_with_collisions": 0,
+    "poses": [
+      {
+        "X": -160.49,
+        "Y_beam": -128.26,
+        "nozzle_Y": -167.26,
+        "collisions": []
+      },
+      {
+        "X": -160.49,
+        "Y_beam": -52.61,
+        "nozzle_Y": -91.61,
+        "collisions": []
+      },
+      {
+        "X": -160.49,
+        "Y_beam": 23.05,
+        "nozzle_Y": -15.95,
+        "collisions": []
+      },
+      {
+        "X": -160.49,
+        "Y_beam": 98.7,
+        "nozzle_Y": 59.7,
+        "collisions": []
+      },
+      {
+        "X": -160.49,
+        "Y_beam": 174.35,
+        "nozzle_Y": 135.35,
+        "collisions": []
+      },
+      {
+        "X": -79.85,
+        "Y_beam": -128.26,
+        "nozzle_Y": -167.26,
+        "collisions": []
+      },
+      {
+        "X": -79.85,
+        "Y_beam": -52.61,
+        "nozzle_Y": -91.61,
+        "collisions": []
+      },
+      {
+        "X": -79.85,
+        "Y_beam": 23.05,
+        "nozzle_Y": -15.95,
+        "collisions": []
+      },
+      {
+        "X": -79.85,
+        "Y_beam": 98.7,
+        "nozzle_Y": 59.7,
+        "collisions": []
+      },
+      {
+        "X": -79.85,
+        "Y_beam": 174.35,
+        "nozzle_Y": 135.35,
+        "collisions": []
+      },
+      {
+        "X": 0.79,
+        "Y_beam": -128.26,
+        "nozzle_Y": -167.26,
+        "collisions": []
+      },
+      {
+        "X": 0.79,
+        "Y_beam": -52.61,
+        "nozzle_Y": -91.61,
+        "collisions": []
+      },
+      {
+        "X": 0.79,
+        "Y_beam": 23.05,
+        "nozzle_Y": -15.95,
+        "collisions": []
+      },
+      {
+        "X": 0.79,
+        "Y_beam": 98.7,
+        "nozzle_Y": 59.7,
+        "collisions": []
+      },
+      {
+        "X": 0.79,
+        "Y_beam": 174.35,
+        "nozzle_Y": 135.35,
+        "collisions": []
+      },
+      {
+        "X": 81.43,
+        "Y_beam": -128.26,
+        "nozzle_Y": -167.26,
+        "collisions": []
+      },
+      {
+        "X": 81.43,
+        "Y_beam": -52.61,
+        "nozzle_Y": -91.61,
+        "collisions": []
+      },
+      {
+        "X": 81.43,
+        "Y_beam": 23.05,
+        "nozzle_Y": -15.95,
+        "collisions": []
+      },
+      {
+        "X": 81.43,
+        "Y_beam": 98.7,
+        "nozzle_Y": 59.7,
+        "collisions": []
+      },
+      {
+        "X": 81.43,
+        "Y_beam": 174.35,
+        "nozzle_Y": 135.35,
+        "collisions": []
+      },
+      {
+        "X": 162.07,
+        "Y_beam": -128.26,
+        "nozzle_Y": -167.26,
+        "collisions": []
+      },
+      {
+        "X": 162.07,
+        "Y_beam": -52.61,
+        "nozzle_Y": -91.61,
+        "collisions": []
+      },
+      {
+        "X": 162.07,
+        "Y_beam": 23.05,
+        "nozzle_Y": -15.95,
+        "collisions": []
+      },
+      {
+        "X": 162.07,
+        "Y_beam": 98.7,
+        "nozzle_Y": 59.7,
+        "collisions": []
+      },
+      {
+        "X": 162.07,
+        "Y_beam": 174.35,
+        "nozzle_Y": 135.35,
+        "collisions": []
+      }
     ]
-   ],
-   "max_strand_angle_deg": 0.0841587826161998
   },
-  {
-   "X": 77.85648345947266,
-   "Y": 275.89999294281006,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.147323993730339
-  },
-  {
-   "X": 77.85648345947266,
-   "Y": 351.7999858856201,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.5895920955536553
-  },
-  {
-   "X": 152.83310508728027,
-   "Y": 48.20001411437988,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.04530618004727671
-  },
-  {
-   "X": 152.83310508728027,
-   "Y": 124.10000705718994,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.05890277622225426
-  },
-  {
-   "X": 152.83310508728027,
-   "Y": 200.0,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.0841587826161998
-  },
-  {
-   "X": 152.83310508728027,
-   "Y": 275.89999294281006,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.147323993730339
-  },
-  {
-   "X": 152.83310508728027,
-   "Y": 351.7999858856201,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.5895920955536553
-  },
-  {
-   "X": 227.8097267150879,
-   "Y": 48.20001411437988,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.04530618004727671
-  },
-  {
-   "X": 227.8097267150879,
-   "Y": 124.10000705718994,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.05890277622225426
-  },
-  {
-   "X": 227.8097267150879,
-   "Y": 200.0,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.0841587826161998
-  },
-  {
-   "X": 227.8097267150879,
-   "Y": 275.89999294281006,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.147323993730339
-  },
-  {
-   "X": 227.8097267150879,
-   "Y": 351.7999858856201,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.5895920955536553
-  },
-  {
-   "X": 302.7863483428955,
-   "Y": 48.20001411437988,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.04530618004727671
-  },
-  {
-   "X": 302.7863483428955,
-   "Y": 124.10000705718994,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.05890277622225426
-  },
-  {
-   "X": 302.7863483428955,
-   "Y": 200.0,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.0841587826161998
-  },
-  {
-   "X": 302.7863483428955,
-   "Y": 275.89999294281006,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.147323993730339
-  },
-  {
-   "X": 302.7863483428955,
-   "Y": 351.7999858856201,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.5895920955536553
-  },
-  {
-   "X": 377.7629699707031,
-   "Y": 48.20001411437988,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.04530618004727671
-  },
-  {
-   "X": 377.7629699707031,
-   "Y": 124.10000705718994,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.05890277622225426
-  },
-  {
-   "X": 377.7629699707031,
-   "Y": 200.0,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.0841587826161998
-  },
-  {
-   "X": 377.7629699707031,
-   "Y": 275.89999294281006,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.147323993730339
-  },
-  {
-   "X": 377.7629699707031,
-   "Y": 351.7999858856201,
-   "part_collisions": [],
-   "belt_hits": [],
-   "clamp_fit": [
-    [
-     "left-upper",
-     0.0
-    ],
-    [
-     "left-lower",
-     0.0
-    ],
-    [
-     "right-upper",
-     0.0
-    ],
-    [
-     "right-lower",
-     0.0
-    ]
-   ],
-   "max_strand_angle_deg": 0.5895920955536553
-  }
- ],
- "belt_length_variation_mm": {
-  "belt1 (left-A level)": 0.0012361137007701473,
-  "belt2 (left-B level)": 0.0012361137007701473
- },
- "belt_length_mm": {
-  "belt1 (left-A level)": 1527.0362557289807,
-  "belt2 (left-B level)": 1527.0362557289807
- },
- "all_clear": true,
- "corexy_kinematics_per_10mm": {
-  "belt1 (left-A level)": {
-   "dL_per_dX": 10.0,
-   "dL_per_dY": 10.0
-  },
-  "belt2 (left-B level)": {
-   "dL_per_dX": -10.0,
-   "dL_per_dY": 10.0
-  }
- }
+  "all_clear": true
 }
