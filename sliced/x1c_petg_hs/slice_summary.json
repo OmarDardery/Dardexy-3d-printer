@@ -1,0 +1,126 @@
+{
+  "printer": "Bambu Lab X1 Carbon (0.4 mm nozzle, BL-P001)",
+  "build_plate": "Bambu Textured PEI Plate (70 C)",
+  "filament": "PETG-HS (245 C / 235 C 1st layer, 18 mm3/s max volumetric flow)",
+  "process": "0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40% Cubic infill",
+  "total_parts": 27,
+  "total_filament_g": 285.0,
+  "total_time_str": "12h 30m",
+  "plates": [
+    {
+      "plate_id": 1,
+      "file": "plate1_gantry_towers_petg_hs.gcode.3mf",
+      "title": "Plate 1: Gantry Rear Stepper & Front Tension Towers (0 Supports)",
+      "parts_count": 9,
+      "parts": [
+        "a_stepper_mount_bottom_left.stl",
+        "a_stepper_mount_bottom_right.stl",
+        "a_stepper_mount_top_left.stl",
+        "RearSplitloomArm_V1-1-0.stl",
+        "a_front_tower_left.stl",
+        "a_front_tower_right.stl",
+        "a_stepper_mount_top_right.stl",
+        "front_tension_plate_t-nut_1.stl",
+        "front_tension_plate_t-nut_2.stl"
+      ],
+      "layers": 202,
+      "estimated_time": "5h 50m 51s",
+      "prediction_sec": 21051,
+      "filament_g": 149.41,
+      "filament_m": 48.53,
+      "support_used": false,
+      "outside_bed": false,
+      "printer_model_id": "BL-P001",
+      "checks": {
+        "official_pei_z_offset": true,
+        "bed_70c": true,
+        "nozzle_245c": true,
+        "all_inside_bed": true
+      }
+    },
+    {
+      "plate_id": 2,
+      "file": "plate2_xjoints_bumpers_spacers_tools_petg_hs.gcode.3mf",
+      "title": "Plate 2: X-Joints, Y Homing Bumpers, Spacers & Tools (0 Supports, 4mm Outer Brim)",
+      "parts_count": 14,
+      "parts": [
+        "XJoint_left_bottom.stl",
+        "XJoint_right_bottom.stl",
+        "XJoint_left_top.stl",
+        "XJoint_right_top.stl",
+        "left_pulley_alignment_tool.stl",
+        "rail_alignment_tool.stl",
+        "right_pulley_alignment_tool.stl",
+        "y_homing_bumper_left.stl",
+        "y_homing_bumper_right.stl",
+        "a_Xjoint_8mm_Idler_Spacers.stl",
+        "a_Xjoint_9mm_Idler_Spacers.stl",
+        "a_Xjoint_10mm_Idler_Spacers.stl",
+        "front_tower_tool.stl",
+        "a_FlangeSpacer_pair.stl"
+      ],
+      "layers": 138,
+      "estimated_time": "3h 34m 24s",
+      "prediction_sec": 12864,
+      "filament_g": 76.05,
+      "filament_m": 24.7,
+      "support_used": false,
+      "outside_bed": false,
+      "printer_model_id": "BL-P001",
+      "checks": {
+        "official_pei_z_offset": true,
+        "bed_70c": true,
+        "nozzle_245c": true,
+        "all_inside_bed": true
+      }
+    },
+    {
+      "plate_id": 3,
+      "file": "plate3_toolhead_p1_p2_petg_hs.gcode.3mf",
+      "title": "Plate 3: Toolhead Body (P1) & V6/4010 Shroud (P2) (Tree Slim Build-Plate Supports)",
+      "parts_count": 2,
+      "parts": [
+        "p1_unified_top_front_body.stl",
+        "p2_merged_v6_4010_shroud.stl"
+      ],
+      "layers": 417,
+      "estimated_time": "2h 21m 5s",
+      "prediction_sec": 8465,
+      "filament_g": 49.99,
+      "filament_m": 16.24,
+      "support_used": true,
+      "outside_bed": false,
+      "printer_model_id": "BL-P001",
+      "checks": {
+        "official_pei_z_offset": true,
+        "bed_70c": true,
+        "nozzle_245c": true,
+        "all_inside_bed": true
+      }
+    },
+    {
+      "plate_id": 4,
+      "file": "plate4_toolhead_p1b_p3_volcano_petg_hs.gcode.3mf",
+      "title": "Plate 4: Belt Clamp (P1b) & Volcano -8.5mm Duct (P3) (0 Supports, 4mm Outer Brim)",
+      "parts_count": 2,
+      "parts": [
+        "p3_uniflow_5015_hollow_duct.stl",
+        "p1b_2screw_belt_clamp.stl"
+      ],
+      "layers": 141,
+      "estimated_time": "43m 53s",
+      "prediction_sec": 2633,
+      "filament_g": 9.56,
+      "filament_m": 3.11,
+      "support_used": false,
+      "outside_bed": false,
+      "printer_model_id": "BL-P001",
+      "checks": {
+        "official_pei_z_offset": true,
+        "bed_70c": true,
+        "nozzle_245c": true,
+        "all_inside_bed": true
+      }
+    }
+  ]
+}

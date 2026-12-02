@@ -1,0 +1,431 @@
+"""Slice all HyperCube 300 V2 + ZeroG Mercury One.1 (Volcano) parts for Bambu Lab X1 Carbon.
+
+Produces 4 ready-to-print Bambu Studio `.gcode.3mf` plates tuned for:
+  - Printer   : Bambu Lab X1 Carbon (0.4 mm nozzle, 256 x 256 mm)
+  - BuildPlate: Bambu Textured PEI Plate (70 C, official -0.04 mm Z-offset start G-code)
+  - Filament  : PETG-HS (based on Bambu PETG HF @BBL X1C: 245 C nozzle / 235 C 1st layer / 70 C bed / 18 mm3/s)
+  - Process   : ZeroG Mercury One.1 Spec (0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom, 40% Cubic)
+
+Plates:
+  1. plate1_gantry_towers_petg_hs.gcode.3mf              (0 supports, 0 brim)
+  2. plate2_xjoints_bumpers_spacers_tools_petg_hs.gcode.3mf (0 supports, 4 mm outer brim for small spacers)
+  3. plate3_toolhead_p1_p2_petg_hs.gcode.3mf             (Tree Slim build-plate-only supports for P1 M12 ring & P2 V6 collar)
+  4. plate4_toolhead_p1b_p3_volcano_petg_hs.gcode.3mf    (0 supports -> 100% clear hollow P3 duct! 4 mm outer brim)
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import xml.etree.ElementTree as ET
+import zipfile
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+import trimesh
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BAMBU_ROOT = "/tmp/bambu_cli/squashfs-root"
+BAMBU_RUN = os.path.join(BAMBU_ROOT, "AppRun")
+PROF_ROOT = os.path.join(BAMBU_ROOT, "resources", "profiles", "BBL")
+CFG_DIR = "/tmp/x1c_cfg"
+OUT_DIR = os.path.join(ROOT, "sliced", "x1c_petg_hs")
+DIST_ZIP = os.path.join(ROOT, "dist", "hypercube_300v2_x1c_petg_hs_sliced.zip")
+ARTIFACT_DIR = "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/2fd4ae12-42b6-4b10-a2ec-85ff565a317f"
+
+
+def _find_profile(kind, name):
+    base_dir = os.path.join(PROF_ROOT, kind)
+    for r, _, files in os.walk(base_dir):
+        for f in files:
+            if f == f"{name}.json":
+                return os.path.join(r, f)
+    raise FileNotFoundError(f"Profile not found: {kind}/{name}")
+
+
+def resolve_profile(kind, name, seen=None):
+    """Recursively resolve both `inherits` and `include` chains in Bambu Studio JSON profiles."""
+    seen = set() if seen is None else seen
+    key = (kind, name)
+    if key in seen:
+        return {}
+    seen.add(key)
+
+    path = _find_profile(kind, name)
+    with open(path, "r", encoding="utf-8") as fp:
+        raw = json.load(fp)
+
+    merged = {}
+    if raw.get("inherits"):
+        merged.update(resolve_profile(kind, raw["inherits"], seen))
+    for inc in raw.get("include", []) or []:
+        try:
+            merged.update(resolve_profile(kind, inc, seen))
+        except FileNotFoundError:
+            pass
+    merged.update(raw)
+    merged.pop("include", None)
+    return merged
+
+
+def write_x1c_profiles():
+    os.makedirs(CFG_DIR, exist_ok=True)
+
+    # 1. Machine: Official Bambu Lab X1 Carbon 0.4 nozzle (with full official start/end G-code!)
+    mach = resolve_profile("machine", "Bambu Lab X1 Carbon 0.4 nozzle")
+    mach["curr_bed_type"] = "Textured PEI Plate"
+    mach["printer_model"] = "Bambu Lab X1 Carbon"
+    assert "Textured PEI Plate" in mach.get("machine_start_gcode", ""), "Missing official X1C start G-code!"
+    mach_path = os.path.join(CFG_DIR, "machine_x1c.json")
+    with open(mach_path, "w", encoding="utf-8") as f:
+        json.dump(mach, f, indent=2)
+
+    # 2. Filament: PETG-HS tuned from Bambu PETG HF @BBL X1C
+    fila = resolve_profile("filament", "Bambu PETG HF @BBL X1C")
+    fila["name"] = "PETG-HS @BBL X1C"
+    fila["nozzle_temperature"] = ["245"]
+    fila["nozzle_temperature_initial_layer"] = ["235"]
+    fila["textured_plate_temp"] = ["70"]
+    fila["textured_plate_temp_initial_layer"] = ["70"]
+    fila["filament_max_volumetric_speed"] = ["18"]
+    fila["filament_flow_ratio"] = ["0.95"]
+    # Collapse dual-extruder arrays to single-extruder X1C arrays where needed
+    for k, v in list(fila.items()):
+        if isinstance(v, list) and len(v) == 2 and k not in ("compatible_printers", "default_filament_colour"):
+            fila[k] = [v[0]]
+    fila_path = os.path.join(CFG_DIR, "filament_petg_hs.json")
+    with open(fila_path, "w", encoding="utf-8") as f:
+        json.dump(fila, f, indent=2)
+
+    # 3. Process base: ZeroG Mercury One.1 Structural Spec on 0.4 mm nozzle
+    base_proc = resolve_profile("process", "0.20mm Strength @BBL X1C")
+    base_proc.update({
+        "name": "0.20mm ZeroG Mercury One.1 @BBL X1C",
+        "layer_height": "0.2",
+        "initial_layer_print_height": "0.2",
+        "line_width": "0.4",
+        "outer_wall_line_width": "0.4",
+        "inner_wall_line_width": "0.4",
+        "top_surface_line_width": "0.4",
+        "sparse_infill_line_width": "0.4",
+        "internal_solid_infill_line_width": "0.4",
+        "initial_layer_line_width": "0.42",
+        "wall_loops": "4",
+        "top_shell_layers": "5",
+        "bottom_shell_layers": "5",
+        "sparse_infill_density": "40%",
+        "sparse_infill_pattern": "cubic",
+        "curr_bed_type": "Textured PEI Plate",
+        "elefant_foot_compensation": "0.15",
+        "precise_outer_wall": "1",
+    })
+
+    # Variant A: No supports, no brim (Plate 1 — large flat towers)
+    p_nosup_nobrim = dict(base_proc)
+    p_nosup_nobrim.update({
+        "enable_support": "0",
+        "brim_type": "no_brim",
+    })
+
+    # Variant B: No supports, 4 mm outer-only brim (Plate 2 small spacers & Plate 4 Volcano P3 duct)
+    p_nosup_brim = dict(base_proc)
+    p_nosup_brim.update({
+        "enable_support": "0",
+        "brim_type": "outer_only",
+        "brim_width": "4",
+        "brim_object_gap": "0.15",
+    })
+
+    # Variant C: Tree Slim build-plate-only supports (Plate 3 — P1 M12 probe ring & P2 V6 front collar)
+    p_tree = dict(base_proc)
+    p_tree.update({
+        "enable_support": "1",
+        "support_type": "tree(auto)",
+        "support_style": "tree_slim",
+        "support_on_build_plate_only": "1",
+        "support_threshold_angle": "30",
+        "support_top_z_distance": "0.2",
+        "support_bottom_z_distance": "0.2",
+        "support_interface_top_layers": "2",
+        "support_interface_spacing": "0.5",
+        "brim_type": "no_brim",
+    })
+
+    paths = {"machine": mach_path, "filament": fila_path}
+    for tag, d in [("nosup_nobrim", p_nosup_nobrim), ("nosup_brim", p_nosup_brim), ("tree", p_tree)]:
+        p = os.path.join(CFG_DIR, f"process_{tag}.json")
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(d, f, indent=2)
+        paths[tag] = p
+    return paths
+
+
+PLATES = [
+    {
+        "id": 1,
+        "name": "plate1_gantry_towers_petg_hs.gcode.3mf",
+        "title": "Plate 1: Gantry Rear Stepper & Front Tension Towers (0 Supports)",
+        "process": "nosup_nobrim",
+        "stls": [
+            "stl/zerog_m1_1/a_stepper_mount_bottom_left.stl",
+            "stl/zerog_m1_1/a_stepper_mount_bottom_right.stl",
+            "stl/zerog_m1_1/a_stepper_mount_top_left.stl",
+            "stl/zerog_m1_1/a_stepper_mount_top_right.stl",
+            "stl/zerog_m1_1/a_front_tower_left.stl",
+            "stl/zerog_m1_1/a_front_tower_right.stl",
+            "stl/zerog_m1_1/front_tension_plate_t-nut_1.stl",
+            "stl/zerog_m1_1/front_tension_plate_t-nut_2.stl",
+            "stl/zerog_m1_1/RearSplitloomArm_V1-1-0.stl",
+        ],
+    },
+    {
+        "id": 2,
+        "name": "plate2_xjoints_bumpers_spacers_tools_petg_hs.gcode.3mf",
+        "title": "Plate 2: X-Joints, Y Homing Bumpers, Spacers & Tools (0 Supports, 4mm Outer Brim)",
+        "process": "nosup_brim",
+        "stls": [
+            "stl/zerog_m1_1/XJoint_left_bottom.stl",
+            "stl/zerog_m1_1/XJoint_left_top.stl",
+            "stl/zerog_m1_1/XJoint_right_bottom.stl",
+            "stl/zerog_m1_1/XJoint_right_top.stl",
+            "stl/toolhead/y_homing_bumper_left.stl",
+            "stl/toolhead/y_homing_bumper_right.stl",
+            "stl/zerog_m1_1/a_FlangeSpacer_pair.stl",
+            "stl/zerog_m1_1/a_Xjoint_8mm_Idler_Spacers.stl",
+            "stl/zerog_m1_1/a_Xjoint_9mm_Idler_Spacers.stl",
+            "stl/zerog_m1_1/a_Xjoint_10mm_Idler_Spacers.stl",
+            "stl/zerog_m1_1/rail_alignment_tool.stl",
+            "stl/zerog_m1_1/left_pulley_alignment_tool.stl",
+            "stl/zerog_m1_1/right_pulley_alignment_tool.stl",
+            "stl/zerog_m1_1/front_tower_tool.stl",
+        ],
+    },
+    {
+        "id": 3,
+        "name": "plate3_toolhead_p1_p2_petg_hs.gcode.3mf",
+        "title": "Plate 3: Toolhead Body (P1) & V6/4010 Shroud (P2) (Tree Slim Build-Plate Supports)",
+        "process": "tree",
+        "stls": [
+            "stl/toolhead/p1_unified_top_front_body.stl",
+            "stl/toolhead/p2_merged_v6_4010_shroud.stl",
+        ],
+    },
+    {
+        "id": 4,
+        "name": "plate4_toolhead_p1b_p3_volcano_petg_hs.gcode.3mf",
+        "title": "Plate 4: Belt Clamp (P1b) & Volcano -8.5mm Duct (P3) (0 Supports, 4mm Outer Brim)",
+        "process": "nosup_brim",
+        "stls": [
+            "stl/toolhead/p1b_2screw_belt_clamp.stl",
+            "stl/toolhead/p3_uniflow_5015_hollow_duct.stl",
+        ],
+    },
+]
+
+
+def slice_plate(plate, cfg_paths):
+    os.makedirs(OUT_DIR, exist_ok=True)
+    cmd = [
+        "xvfb-run", "-a", BAMBU_RUN,
+        "--load-settings", f"{cfg_paths['machine']};{cfg_paths[plate['process']]}",
+        "--load-filaments", cfg_paths["filament"],
+        "--arrange", "1",
+        "--avoid-extrusion-cali-region",
+        "--ensure-on-bed",
+        "--slice", "0",
+        "--export-3mf", plate["name"],
+        "--outputdir", OUT_DIR,
+    ] + [os.path.join(ROOT, s) for s in plate["stls"]]
+
+    env = os.environ.copy()
+    env["XDG_RUNTIME_DIR"] = "/tmp"
+    res = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    out_3mf = os.path.join(OUT_DIR, plate["name"])
+    if res.returncode != 0 or not os.path.exists(out_3mf):
+        raise RuntimeError(f"Slicing failed for {plate['name']} (rc={res.returncode}):\n{res.stdout[-1200:]}\n{res.stderr[-1200:]}")
+
+    # Inject official X1C model_id BL-P001 into slice_info.config if blank so X1C/Bambu Handy recognizes natively
+    with zipfile.ZipFile(out_3mf, "r") as zin:
+        names = zin.namelist()
+        data = {n: zin.read(n) for n in names}
+
+    slice_xml = data["Metadata/slice_info.config"].decode("utf-8")
+    if 'key="printer_model_id" value=""' in slice_xml:
+        slice_xml = slice_xml.replace('key="printer_model_id" value=""', 'key="printer_model_id" value="BL-P001"')
+        data["Metadata/slice_info.config"] = slice_xml.encode("utf-8")
+        with zipfile.ZipFile(out_3mf, "w", zipfile.ZIP_DEFLATED) as zout:
+            for n in names:
+                zout.writestr(n, data[n])
+
+    # Parse slice_info.config + verify G-code & bounds
+    root_el = ET.fromstring(slice_xml)
+    plate_el = root_el.find("plate")
+    meta = {m.attrib["key"]: m.attrib["value"] for m in plate_el.findall("metadata")}
+    objs = [o.attrib["name"] for o in plate_el.findall("object")]
+    fil = plate_el.find("filament")
+    gcode = data["Metadata/plate_1.gcode"].decode("utf-8", errors="ignore")
+
+    # Verify official X1C start G-code + Textured PEI -0.04 mm offset + PETG-HS temps
+    has_pei_offset = "G29.1 Z{-0.04}" in gcode or "G29.1 Z-0.04" in gcode
+    has_bed_70 = "M140 S70" in gcode or "M190 S70" in gcode
+    has_noz_245 = "M104 S245" in gcode or "M109 S245" in gcode
+    m_time = re.search(r"total estimated time:\s*([^\n]+)", gcode)
+    est_time_str = m_time.group(1).strip() if m_time else f"{int(meta.get('prediction', 0))//60}m"
+    m_layers = re.search(r"total layer number:\s*(\d+)", gcode)
+    layers = int(m_layers.group(1)) if m_layers else 0
+
+    # Extract 2D footprint positions from 3D/3dmodel.model for visual verification
+    model_xml = data["3D/3dmodel.model"].decode("utf-8")
+    placements = []
+    mroot = ET.fromstring(model_xml)
+    ns = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
+    # Also read Metadata/model_settings.config for object names
+    obj_names = {}
+    if "Metadata/model_settings.config" in data:
+        ms_root = ET.fromstring(data["Metadata/model_settings.config"].decode("utf-8"))
+        for oel in ms_root.findall("object"):
+            oid = oel.attrib.get("id")
+            for mel in oel.findall("metadata"):
+                if mel.attrib.get("key") == "name":
+                    obj_names[oid] = mel.attrib.get("value")
+
+    def _parse_tf(tf_str):
+        tf = [float(x) for x in tf_str.split()]
+        return np.array([
+            [tf[0], tf[3], tf[6], tf[9]],
+            [tf[1], tf[4], tf[7], tf[10]],
+            [tf[2], tf[5], tf[8], tf[11]],
+            [0, 0, 0, 1],
+        ])
+
+    for item in mroot.findall(".//m:build/m:item", ns):
+        oid = item.attrib["objectid"]
+        M = _parse_tf(item.attrib.get("transform", "1 0 0 0 1 0 0 0 1 0 0 0"))
+        pts = []
+        obj_el = mroot.find(f".//m:resources/m:object[@id='{oid}']", ns)
+        comp_el = obj_el.find(".//m:components/m:component", ns) if obj_el is not None else None
+        if comp_el is not None:
+            M_comp = _parse_tf(comp_el.attrib.get("transform", "1 0 0 0 1 0 0 0 1 0 0 0"))
+            M = M @ M_comp
+            cpath = comp_el.attrib.get("{http://schemas.microsoft.com/3dmanufacturing/production/2015/06}path", "").lstrip("/")
+            if cpath in data:
+                croot = ET.fromstring(data[cpath].decode("utf-8"))
+                for v in croot.findall(".//m:vertex", ns):
+                    pts.append([float(v.attrib["x"]), float(v.attrib["y"]), float(v.attrib["z"])])
+        if pts:
+            P_arr = np.asarray(pts)
+            P_h = np.hstack([P_arr, np.ones((len(P_arr), 1))])
+            P_w = (M @ P_h.T).T[:, :3]
+            placements.append({
+                "name": obj_names.get(oid, f"obj_{oid}"),
+                "x0": float(P_w[:, 0].min()), "x1": float(P_w[:, 0].max()),
+                "y0": float(P_w[:, 1].min()), "y1": float(P_w[:, 1].max()),
+                "z0": float(P_w[:, 2].min()), "z1": float(P_w[:, 2].max()),
+            })
+
+    summary = {
+        "plate_id": plate["id"],
+        "file": plate["name"],
+        "title": plate["title"],
+        "parts_count": len(objs),
+        "parts": objs,
+        "layers": layers,
+        "estimated_time": est_time_str,
+        "prediction_sec": int(meta.get("prediction", 0)),
+        "filament_g": float(meta.get("weight", 0.0)),
+        "filament_m": float(fil.attrib.get("used_m", 0.0)) if fil is not None else 0.0,
+        "support_used": meta.get("support_used") == "true",
+        "outside_bed": meta.get("outside") == "true",
+        "printer_model_id": meta.get("printer_model_id", ""),
+        "checks": {
+            "official_pei_z_offset": has_pei_offset,
+            "bed_70c": has_bed_70,
+            "nozzle_245c": has_noz_245,
+            "all_inside_bed": meta.get("outside") == "false",
+        },
+        "placements": placements,
+    }
+    assert not summary["outside_bed"], f"Parts outside bed on {plate['name']}!"
+    assert has_bed_70 and has_noz_245 and has_pei_offset, f"G-code check failed on {plate['name']}: {summary['checks']}"
+    return summary
+
+
+def render_preview(summaries):
+    fig, axes = plt.subplots(2, 2, figsize=(13, 12), facecolor="white")
+    palette = ["#2563eb", "#059669", "#d97706", "#7c3aed", "#dc2626", "#0891b2", "#db2777", "#4f46e5"]
+    for ax, s in zip(axes.flat, summaries):
+        ax.set_xlim(0, 256); ax.set_ylim(0, 256); ax.set_aspect("equal")
+        ax.set_facecolor("#f8fafc")
+        # X1C cutter exclusion (0..18, 0..28) & front lidar calibration band (Y=0..22)
+        ax.add_patch(Rectangle((0, 0), 18, 28, fc="#fecaca", ec="#ef4444", lw=1, alpha=0.65, label="Cutter Exclude"))
+        ax.add_patch(Rectangle((18, 0), 238, 18, fc="#fef3c7", ec="#f59e0b", lw=0.8, alpha=0.45, label="Lidar Calib"))
+        for idx, pl in enumerate(s["placements"]):
+            col = palette[idx % len(palette)]
+            w, h = pl["x1"] - pl["x0"], pl["y1"] - pl["y0"]
+            ax.add_patch(Rectangle((pl["x0"], pl["y0"]), w, h, fc=col, ec="#0f172a", lw=1.2, alpha=0.35))
+            short = pl["name"].replace(".stl", "").replace("a_stepper_mount_", "stp_").replace("a_front_tower_", "ft_").replace("front_tension_plate_", "ftp_").replace("y_homing_bumper_", "yb_").replace("p1_unified_top_front_body", "P1 Body").replace("p1b_2screw_belt_clamp", "P1b Clamp").replace("p2_merged_v6_4010_shroud", "P2 Shroud").replace("p3_uniflow_5015_hollow_duct", "P3 Volcano Duct")
+            ax.text(pl["x0"] + w / 2, pl["y0"] + h / 2, short, ha="center", va="center", fontsize=6.8, fontweight="bold", color="#0f172a")
+        ax.grid(True, alpha=0.25)
+        ax.set_xlabel("X (mm)"); ax.set_ylabel("Y (mm)")
+        sup_lbl = "Tree Slim (Bed Only)" if s["support_used"] else "No Supports"
+        ax.set_title(f"{s['title']}\n{s['parts_count']} parts · {s['estimated_time']} · {s['filament_g']:.1f} g PETG-HS · {sup_lbl}", fontsize=9.2, fontweight="bold")
+    fig.suptitle("Bambu Lab X1 Carbon (0.4 mm · Textured PEI · PETG-HS @ 245°C/70°C · 4 Walls · 40% Cubic)", fontsize=12, fontweight="bold")
+    plt.tight_layout(rect=[0, 0, 1, 0.96])
+    out_png = os.path.join(ROOT, "docs", "img", "x1c_sliced_plates_preview.png")
+    plt.savefig(out_png, dpi=150)
+    plt.close(fig)
+    return out_png
+
+
+def main():
+    cfg_paths = write_x1c_profiles()
+    summaries = []
+    for pl in PLATES:
+        print(f"Slicing {pl['name']} ({len(pl['stls'])} parts)...")
+        s = slice_plate(pl, cfg_paths)
+        summaries.append(s)
+        print(f"  OK: {s['parts_count']} parts | {s['layers']} layers | {s['estimated_time']} | {s['filament_g']:.1f} g | sup={s['support_used']} | checks={s['checks']}")
+
+    tot_g = round(sum(s["filament_g"] for s in summaries), 1)
+    tot_sec = sum(s["prediction_sec"] for s in summaries)
+    tot_h, tot_m = divmod(tot_sec // 60, 60)
+
+    png = render_preview(summaries)
+    print(f"Rendered plate layout preview: {png}")
+
+    # Save summary JSON
+    report = {
+        "printer": "Bambu Lab X1 Carbon (0.4 mm nozzle, BL-P001)",
+        "build_plate": "Bambu Textured PEI Plate (70 C)",
+        "filament": "PETG-HS (245 C / 235 C 1st layer, 18 mm3/s max volumetric flow)",
+        "process": "0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40% Cubic infill",
+        "total_parts": sum(s["parts_count"] for s in summaries),
+        "total_filament_g": tot_g,
+        "total_time_str": f"{tot_h}h {tot_m:02d}m",
+        "plates": [{k: v for k, v in s.items() if k != "placements"} for s in summaries],
+    }
+    rep_path = os.path.join(OUT_DIR, "slice_summary.json")
+    with open(rep_path, "w", encoding="utf-8") as f:
+        json.dump(report, f, indent=2)
+
+    # Package downloadable zip in dist/ + artifact directory
+    os.makedirs(os.path.dirname(DIST_ZIP), exist_ok=True)
+    with zipfile.ZipFile(DIST_ZIP, "w", zipfile.ZIP_DEFLATED) as zf:
+        for s in summaries:
+            p = os.path.join(OUT_DIR, s["file"])
+            zf.write(p, s["file"])
+        zf.write(rep_path, "slice_summary.json")
+        zf.write(png, "x1c_sliced_plates_preview.png")
+
+    if os.path.isdir(ARTIFACT_DIR):
+        shutil.copy2(DIST_ZIP, os.path.join(ARTIFACT_DIR, os.path.basename(DIST_ZIP)))
+
+    print(f"\n=== ALL 4 X1C PLATES SLICED SUCCESSFULLY ===")
+    print(f"Total: {report['total_parts']} parts | {tot_g} g PETG-HS | {report['total_time_str']}")
+    print(f"Zip  : {DIST_ZIP} ({os.path.getsize(DIST_ZIP)/1e6:.2f} MB)")
+
+
+if __name__ == "__main__":
+    main()
