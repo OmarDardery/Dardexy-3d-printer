@@ -1,0 +1,13 @@
+{
+  "name": "hypercube-cad-viewer",
+  "private": true,
+  "scripts": {
+    "build": "python3 build.py site && esbuild viewer.js --bundle --minify --format=esm --target=es2022 --legal-comments=external --outfile=site/viewer.js"
+  },
+  "dependencies": {
+    "three": "0.160.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

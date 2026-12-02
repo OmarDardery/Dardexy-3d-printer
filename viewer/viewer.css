@@ -1,0 +1,41 @@
+:root {
+  color-scheme: light dark;
+  font: 15px/1.45 system-ui, sans-serif;
+  --background: light-dark(#f5f7fa, #101822);
+  --foreground: light-dark(#18232f, #e5eff9);
+  --muted-foreground: light-dark(#506174, #a2b4c7);
+  --secondary-foreground: light-dark(#485968, #7e92a4);
+  --line: light-dark(#c9d4df, #3a4d61);
+  --stage: light-dark(#eaf0f6, #192634);
+  --blue: light-dark(#437db2, #568cc3);
+  --orange: light-dark(#c67336, #e28e51);
+  --purple: light-dark(#816ba5, #a491c7);
+  --green: light-dark(#2d817b, #449e93);
+  --yellow: light-dark(#b48e3a, #c9a951);
+  background: var(--background);
+  color: var(--foreground);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+h1, p { margin: 0; }
+h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.1; letter-spacing: -.035em; }
+.text-small { font-size: .88rem; }
+.text-muted, a { color: var(--muted-foreground); }
+#cad-viewer { max-width: 1280px; padding: clamp(12px, 3vw, 32px); margin: auto; display: grid; gap: 13px; }
+.hc-header, .hc-understage, .viz-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.hc-header, .hc-understage { justify-content: space-between; }
+.hc-header p { margin-top: .35em; }
+.hc-stage { position: relative; height: clamp(310px, 65vh, 650px); background: var(--stage); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.hc-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.hc-stage canvas:active { cursor: grabbing; }
+.hc-stage-label { position: absolute; left: 14px; top: 10px; color: var(--muted-foreground); font-size: .88rem; pointer-events: none; }
+.hc-status { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 12px; pointer-events: none; }
+.hc-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); align-items: start; gap: 10px 16px; }
+button, select { min-height: 38px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--background); color: var(--foreground); font: inherit; }
+button { cursor: pointer; }
+button[aria-pressed="true"] { background: var(--foreground); border-color: var(--foreground); color: var(--background); }
+.form-label { min-width: 0; }
+.form-label select, .form-label input { display: block; width: 100%; margin: 4px 0 0; }
+.form-label input { min-height: 30px; accent-color: var(--blue); }
+output { margin-inline-start: .25em; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }

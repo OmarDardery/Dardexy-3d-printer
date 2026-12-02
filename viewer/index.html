@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Interactive CAD viewer for the HyperCube 300 V2 Mercury One.1 conversion.">
+  <title>HyperCube 300 V2 · CAD viewer</title>
+  <link rel="stylesheet" href="./viewer.css">
+  <script type="module" src="./viewer.js"></script>
+</head>
+<body>
+<main id="cad-viewer">
+  <header class="hc-header">
+    <div><h1>HyperCube 300 V2</h1><p class="text-small text-muted">Mercury One.1 conversion</p></div>
+    <div class="viz-row" role="group" aria-label="Assembly view">
+      <button type="button" class="btn" data-scene="tool" aria-pressed="false">Toolhead</button>
+      <button type="button" class="btn" data-scene="gantry" aria-pressed="true">Gantry</button>
+      <button type="button" class="btn" data-scene="tensioners" aria-pressed="false">Tensioners</button>
+    </div>
+  </header>
+  <div class="hc-stage" aria-label="Interactive three-dimensional assembly">
+    <canvas aria-label="Three-dimensional CAD model"></canvas>
+    <div class="hc-stage-label" aria-live="polite"></div>
+    <span class="hc-status text-small" role="status">Loading CAD…</span>
+  </div>
+  <div class="hc-understage text-small text-muted">
+    <span>Drag to orbit · Shift-drag to pan · Scroll or pinch to zoom</span>
+    <span>Installed STLs · Purchased hardware shown schematically</span>
+  </div>
+  <div class="hc-controls">
+    <label class="form-label" data-tool>Part
+      <select class="form-select" data-control="part">
+        <option value="">All toolhead parts</option>
+        <option value="P1">P1 · Main body</option>
+        <option value="P1b">P1b · Belt clamp</option>
+        <option value="P2">P2 · Fan shroud</option>
+        <option value="P3">P3 · Cooling duct</option>
+        <option value="hotend">E3D V6 hotend</option>
+        <option value="fan">4010 heatsink fan</option>
+        <option value="blower">5015 blower</option>
+        <option value="probe">M12 probe</option>
+        <option value="fasteners">Fasteners</option>
+      </select>
+    </label>
+    <label class="form-label" data-tension hidden>Side
+      <select class="form-select" data-control="side">
+        <option value="Left">Front left</option>
+        <option value="Right">Front right</option>
+      </select>
+    </label>
+    <label class="form-label" data-tension hidden>Part
+      <select class="form-select" data-control="tensionPart">
+        <option value="">All tensioner parts</option>
+        <option value="tower">Tower</option>
+        <option value="plate">Tension plate</option>
+        <option value="idler">Idler stack</option>
+        <option value="screw">Adjuster hardware</option>
+      </select>
+    </label>
+    <label class="form-label">Camera
+      <select class="form-select" data-control="camera">
+        <option value="iso">Isometric</option>
+        <option value="reverse">Rear isometric</option>
+        <option value="front">Front</option>
+        <option value="right">Right</option>
+        <option value="top">Top</option>
+        <option value="custom" hidden>Free orbit</option>
+      </select>
+    </label>
+    <label class="form-label" data-explode>Explode <output data-read="explode">0%</output>
+      <input class="form-range" type="range" data-control="explode" min="0" max="100" value="0">
+    </label>
+    <label class="form-label">Zoom <output data-read="zoom">100%</output>
+      <input class="form-range" type="range" data-control="zoom" min="50" max="320" value="100">
+    </label>
+    <label class="form-label" data-gantry hidden>Nozzle X <output data-read="x"></output>
+      <input class="form-range" type="range" data-control="x" step="0.01" value="0">
+    </label>
+    <label class="form-label" data-gantry hidden>Nozzle Y <output data-read="y"></output>
+      <input class="form-range" type="range" data-control="y" step="0.01" value="-39">
+    </label>
+  </div>
+  <footer class="hc-understage text-small text-muted">
+    <span data-note></span>
+    <a data-source href="https://github.com/OmarDardery/hypercube-reimagined">CAD source</a>
+  </footer>
+</main>
+</body>
+</html>

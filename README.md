@@ -4,6 +4,10 @@ Converts the existing **HyperCube 300 V2** (`440 × 400 mm` internal / `480 × 4
 
 **Direct print-ready STL bundle:** [`dist/hypercube_300v2_mercury_one1_stls.zip`](https://github.com/OmarDardery/hypercube-reimagined/raw/main/dist/hypercube_300v2_mercury_one1_stls.zip)
 
+**[Open the interactive CAD viewer](https://omardardery.github.io/hypercube-reimagined/)** · **[Exploded front tensioners](https://omardardery.github.io/hypercube-reimagined/#tensioners)**
+
+The stock Mercury One.1 belt tensioners mount at the front-left and front-right corners of the upper frame. In **Gantry**, the towers are orange. In **Tensioners**, choose either corner, isolate a part, and use **Explode** to inspect the tower, T-nut tension plate, F695 idlers, shims, pin, and adjuster. The tower and plate use the bundled STL meshes with placement referenced to the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). Purchased hardware is schematic. The exploded positions are for inspection.
+
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 ![toolhead views](docs/img/mercury_toolhead_views.png)
 
@@ -162,4 +166,17 @@ pip install manifold3d trimesh numpy scipy pillow matplotlib shapely networkx rt
 python3 cad/mercury_toolhead.py   # generates stl/toolhead/*.stl + build_info.json
 python3 cad/mercury_simulate.py   # runs 207-pair + 17-screw + swept nut/screw + 3D plugged-cavity P3 + real-STL stop + 25-pose audit
 python3 cad/printcheck.py stl/toolhead/*.stl
+```
+
+
+## CAD Viewer Build
+
+GitHub Actions builds the viewer from the checked-in CAD assets and publishes it to GitHub Pages on `main`. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** when enabling Pages for a fork.
+
+```bash
+cd viewer
+python3 -m pip install -r requirements.txt
+npm ci
+npm run build
+python3 -m http.server --directory site 3000
 ```
