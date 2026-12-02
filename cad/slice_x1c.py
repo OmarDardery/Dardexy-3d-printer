@@ -165,37 +165,19 @@ def write_x1c_profiles():
 PLATES = [
     {
         "id": 1,
-        "name": "plate1_gantry_towers_petg_hs.gcode.3mf",
-        "title": "Plate 1: Gantry Rear Stepper & Front Tension Towers (0 Supports)",
+        "name": "print1_rear_mounts_bumpers_tools_petg_hs.gcode.3mf",
+        "title": "Print 1: Rear Stepper Mounts, Tension Plates, Bumpers & Tools (0 Supports)",
         "process": "nosup_nobrim",
         "stls": [
             "stl/zerog_m1_1/a_stepper_mount_bottom_left.stl",
             "stl/zerog_m1_1/a_stepper_mount_bottom_right.stl",
             "stl/zerog_m1_1/a_stepper_mount_top_left.stl",
             "stl/zerog_m1_1/a_stepper_mount_top_right.stl",
-            "stl/zerog_m1_1/a_front_tower_left.stl",
-            "stl/zerog_m1_1/a_front_tower_right.stl",
             "stl/zerog_m1_1/front_tension_plate_t-nut_1.stl",
             "stl/zerog_m1_1/front_tension_plate_t-nut_2.stl",
             "stl/zerog_m1_1/RearSplitloomArm_V1-1-0.stl",
-        ],
-    },
-    {
-        "id": 2,
-        "name": "plate2_xjoints_bumpers_spacers_tools_petg_hs.gcode.3mf",
-        "title": "Plate 2: X-Joints, Y Homing Bumpers, Spacers & Tools (0 Supports, 4mm Outer Brim)",
-        "process": "nosup_brim",
-        "stls": [
-            "stl/zerog_m1_1/XJoint_left_bottom.stl",
-            "stl/zerog_m1_1/XJoint_left_top.stl",
-            "stl/zerog_m1_1/XJoint_right_bottom.stl",
-            "stl/zerog_m1_1/XJoint_right_top.stl",
             "stl/toolhead/y_homing_bumper_left.stl",
             "stl/toolhead/y_homing_bumper_right.stl",
-            "stl/zerog_m1_1/a_FlangeSpacer_pair.stl",
-            "stl/zerog_m1_1/a_Xjoint_8mm_Idler_Spacers.stl",
-            "stl/zerog_m1_1/a_Xjoint_9mm_Idler_Spacers.stl",
-            "stl/zerog_m1_1/a_Xjoint_10mm_Idler_Spacers.stl",
             "stl/zerog_m1_1/rail_alignment_tool.stl",
             "stl/zerog_m1_1/left_pulley_alignment_tool.stl",
             "stl/zerog_m1_1/right_pulley_alignment_tool.stl",
@@ -203,23 +185,33 @@ PLATES = [
         ],
     },
     {
+        "id": 2,
+        "name": "print2_front_towers_xjoints_spacers_p1b_p3_petg_hs.gcode.3mf",
+        "title": "Print 2: Front Towers, X-Joints, Spacers, P1b & Volcano P3 (0 Supports, 4mm Brim)",
+        "process": "nosup_brim",
+        "stls": [
+            "stl/zerog_m1_1/a_front_tower_left.stl",
+            "stl/zerog_m1_1/a_front_tower_right.stl",
+            "stl/zerog_m1_1/XJoint_left_bottom.stl",
+            "stl/zerog_m1_1/XJoint_left_top.stl",
+            "stl/zerog_m1_1/XJoint_right_bottom.stl",
+            "stl/zerog_m1_1/XJoint_right_top.stl",
+            "stl/zerog_m1_1/a_FlangeSpacer_pair.stl",
+            "stl/zerog_m1_1/a_Xjoint_8mm_Idler_Spacers.stl",
+            "stl/zerog_m1_1/a_Xjoint_9mm_Idler_Spacers.stl",
+            "stl/zerog_m1_1/a_Xjoint_10mm_Idler_Spacers.stl",
+            "stl/toolhead/p1b_2screw_belt_clamp.stl",
+            "stl/toolhead/p3_uniflow_5015_hollow_duct.stl",
+        ],
+    },
+    {
         "id": 3,
-        "name": "plate3_toolhead_p1_p2_petg_hs.gcode.3mf",
-        "title": "Plate 3: Toolhead Body (P1) & V6/4010 Shroud (P2) (Tree Slim Build-Plate Supports)",
+        "name": "print3_toolhead_p1_p2_petg_hs.gcode.3mf",
+        "title": "Print 3: Toolhead Body (P1) & V6/4010 Shroud (P2) (Tree Slim Supports)",
         "process": "tree",
         "stls": [
             "stl/toolhead/p1_unified_top_front_body.stl",
             "stl/toolhead/p2_merged_v6_4010_shroud.stl",
-        ],
-    },
-    {
-        "id": 4,
-        "name": "plate4_toolhead_p1b_p3_volcano_petg_hs.gcode.3mf",
-        "title": "Plate 4: Belt Clamp (P1b) & Volcano -8.5mm Duct (P3) (0 Supports, 4mm Outer Brim)",
-        "process": "nosup_brim",
-        "stls": [
-            "stl/toolhead/p1b_2screw_belt_clamp.stl",
-            "stl/toolhead/p3_uniflow_5015_hollow_duct.stl",
         ],
     },
 ]
@@ -353,9 +345,11 @@ def slice_plate(plate, cfg_paths):
 
 
 def render_preview(summaries):
-    fig, axes = plt.subplots(2, 2, figsize=(13, 12), facecolor="white")
+    fig, axes = plt.subplots(1, len(summaries), figsize=(6.2 * len(summaries), 6.5), facecolor="white")
+    if len(summaries) == 1:
+        axes = [axes]
     palette = ["#2563eb", "#059669", "#d97706", "#7c3aed", "#dc2626", "#0891b2", "#db2777", "#4f46e5"]
-    for ax, s in zip(axes.flat, summaries):
+    for ax, s in zip(axes, summaries):
         ax.set_xlim(0, 256); ax.set_ylim(0, 256); ax.set_aspect("equal")
         ax.set_facecolor("#f8fafc")
         # X1C cutter exclusion (0..18, 0..28) & front lidar calibration band (Y=0..22)
@@ -366,13 +360,13 @@ def render_preview(summaries):
             w, h = pl["x1"] - pl["x0"], pl["y1"] - pl["y0"]
             ax.add_patch(Rectangle((pl["x0"], pl["y0"]), w, h, fc=col, ec="#0f172a", lw=1.2, alpha=0.35))
             short = pl["name"].replace(".stl", "").replace("a_stepper_mount_", "stp_").replace("a_front_tower_", "ft_").replace("front_tension_plate_", "ftp_").replace("y_homing_bumper_", "yb_").replace("p1_unified_top_front_body", "P1 Body").replace("p1b_2screw_belt_clamp", "P1b Clamp").replace("p2_merged_v6_4010_shroud", "P2 Shroud").replace("p3_uniflow_5015_hollow_duct", "P3 Volcano Duct")
-            ax.text(pl["x0"] + w / 2, pl["y0"] + h / 2, short, ha="center", va="center", fontsize=6.8, fontweight="bold", color="#0f172a")
+            ax.text(pl["x0"] + w / 2, pl["y0"] + h / 2, short, ha="center", va="center", fontsize=6.5, fontweight="bold", color="#0f172a")
         ax.grid(True, alpha=0.25)
         ax.set_xlabel("X (mm)"); ax.set_ylabel("Y (mm)")
         sup_lbl = "Tree Slim (Bed Only)" if s["support_used"] else "No Supports"
-        ax.set_title(f"{s['title']}\n{s['parts_count']} parts · {s['estimated_time']} · {s['filament_g']:.1f} g PETG-HS · {sup_lbl}", fontsize=9.2, fontweight="bold")
-    fig.suptitle("Bambu Lab X1 Carbon (0.4 mm · Textured PEI · PETG-HS @ 245°C/70°C · 4 Walls · 40% Cubic)", fontsize=12, fontweight="bold")
-    plt.tight_layout(rect=[0, 0, 1, 0.96])
+        ax.set_title(f"{s['title']}\n{s['parts_count']} parts · {s['estimated_time']} · {s['filament_g']:.1f} g PETG-HS · {sup_lbl}", fontsize=8.8, fontweight="bold")
+    fig.suptitle("Bambu Lab X1 Carbon — 3 University Prints (0.4 mm · Textured PEI · PETG-HS @ 245°C/70°C · 4 Walls · 40% Cubic)", fontsize=12, fontweight="bold")
+    plt.tight_layout(rect=[0, 0, 1, 0.93])
     out_png = os.path.join(ROOT, "docs", "img", "x1c_sliced_plates_preview.png")
     plt.savefig(out_png, dpi=150)
     plt.close(fig)
@@ -380,6 +374,10 @@ def render_preview(summaries):
 
 
 def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    for old in os.listdir(OUT_DIR):
+        if old.endswith(".gcode.3mf"):
+            os.remove(os.path.join(OUT_DIR, old))
     cfg_paths = write_x1c_profiles()
     summaries = []
     for pl in PLATES:
