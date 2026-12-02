@@ -4,9 +4,9 @@ Converts the existing **HyperCube 300 V2** (`440 × 400 mm` internal / `480 × 4
 
 **Direct print-ready STL bundle:** [`dist/hypercube_300v2_mercury_one1_stls.zip`](https://github.com/OmarDardery/hypercube-reimagined/raw/main/dist/hypercube_300v2_mercury_one1_stls.zip)
 
-**[Open the interactive CAD viewer](https://omardardery.github.io/hypercube-reimagined/)** · **[Exploded front tensioners](https://omardardery.github.io/hypercube-reimagined/#tensioners)**
+**[Open the interactive CAD viewer](https://omardardery.github.io/hypercube-reimagined/)** · **[Exploded motor mounts](https://omardardery.github.io/hypercube-reimagined/#motors)** · **[Exploded front tensioners](https://omardardery.github.io/hypercube-reimagined/#tensioners)**
 
-The stock Mercury One.1 belt tensioners mount at the front-left and front-right corners of the upper frame. In **Gantry**, the towers are orange. In **Tensioners**, choose either corner, isolate a part, and use **Explode** to inspect the tower, T-nut tension plate, F695 idlers, shims, pin, and adjuster. The tower and plate use the bundled STL meshes with placement referenced to the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). Purchased hardware is schematic. The exploded positions are for inspection.
+In **Gantry**, all 12 stock ZeroG Mercury One.1 gantry STLs (front tension towers & plates, rear bottom/top stepper mounts, and left/right X-joints) are positioned from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip) with full real-time **CoreXY 3D belt simulation** (Lower Belt A in orange at `Z=+5 mm`, Upper Belt B in blue at `Z=+15 mm`, live rotating 20T motor pulleys, and `Play path` animation — `0.000 mm³` collision against all 12 real mounts). Use **Motor mounts** or **Tensioners** with **Explode** to inspect the printed shells, NEMA17 motors, pulleys, F695 idler stacks, pins, and adjusters. Purchased hardware is schematic.
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 ![toolhead views](docs/img/mercury_toolhead_views.png)

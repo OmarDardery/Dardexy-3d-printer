@@ -1,5 +1,5 @@
 {
-  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Rev 5 \u2014 Full Installed-Hardware & P2 Nut-Slot Audit)",
+  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Rev 5 \u2014 Real Motor/Idler Mounts & Full 3D Belt Sim)",
   "step_verification": {
     "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
     "Y_BELT_mm": -20.89,
@@ -59,10 +59,10 @@
       ]
     ],
     "plugged_3d_cavity_sealed_ok": true,
-    "wall_thickness_samples": 4688,
+    "wall_thickness_samples": 4673,
     "wall_min_mm": 1.177,
-    "wall_p05_mm": 1.443,
-    "wall_median_mm": 1.603,
+    "wall_p05_mm": 1.435,
+    "wall_median_mm": 1.602,
     "wall_thickness_ok": true,
     "z_slices_checked": 27,
     "z_leaks": [],
@@ -213,13 +213,69 @@
         ]
       }
     },
-    "belt_A_length_mm": 1838.19,
-    "belt_B_length_mm": 1838.19,
-    "belt_length_variation_mm": {
-      "belt_A": 0.00306,
-      "belt_B": 0.00289
+    "belt_pulley_axes_mm": {
+      "front_idler_L": [
+        -230.0,
+        -182.0
+      ],
+      "front_idler_R": [
+        230.0,
+        -182.0
+      ],
+      "rear_single_L": [
+        -230.0,
+        219.0
+      ],
+      "rear_single_R": [
+        230.0,
+        219.0
+      ],
+      "rear_double_L": [
+        -230.0,
+        246.0
+      ],
+      "rear_double_R": [
+        230.0,
+        246.0
+      ],
+      "motor_pulley_L": [
+        -210.0,
+        228.0
+      ],
+      "motor_pulley_R": [
+        210.0,
+        228.0
+      ],
+      "xjoint_toothed_offset_L": [
+        -216.76,
+        -26.94
+      ],
+      "xjoint_f695_offset_L": [
+        -230.0,
+        -13.7
+      ],
+      "xjoint_toothed_offset_R": [
+        216.76,
+        -26.94
+      ],
+      "xjoint_f695_offset_R": [
+        230.0,
+        -13.7
+      ]
     },
-    "max_clamp_entry_angle_deg": 0.524,
+    "belt_A_length_mm": 1828.59,
+    "belt_B_length_mm": 1828.59,
+    "belt_length_variation_mm": {
+      "belt_A": 0.00329,
+      "belt_B": 0.00307
+    },
+    "belt_3d_clearance_vs_real_mounts": {
+      "poses_tested": 5,
+      "collisions_count": 0,
+      "collisions": [],
+      "belt_3d_clear_ok": true
+    },
+    "max_clamp_entry_angle_deg": 0.609,
     "corexy_kinematics_per_10mm": {
       "belt_A_left_motor": {
         "dL_dX": 10.0,

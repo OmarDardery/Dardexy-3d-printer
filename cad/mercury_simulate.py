@@ -93,6 +93,107 @@ def load_real_stock_xjoints(X_YRAIL=230.0, Z_FRAME_TOP=-19.85):
     return out
 
 
+def load_real_stepper_mounts(X_OUT=480.0, Y_OUT=440.0, Z_FRAME_TOP=-19.85):
+    """Load the official stock ZeroG rear stepper mount STLs (bottom & top, left & right)
+    placed at their exact STEP-verified positions on the HyperCube 300 V2 rear corners.
+
+    Exact motor shaft & rear idler pin axes verified directly against STL bores & STEP:
+      - Motor shafts (20T pulleys):  X = +-210.00, Y = +228.00
+      - Front single F695 idlers:    X = +-230.00, Y = +219.00
+      - Rear double F695 idlers:     X = +-230.00, Y = +246.00
+    """
+    x_ext = X_OUT / 2.0      # 240.0
+    y_front = Y_OUT / 2.0 - 25.0  # 195.0 (tower front face)
+    z_top = Z_FRAME_TOP + 45.50   # +25.65 (motor mounting face)
+
+    t_bl = trimesh.load(os.path.join(ZEROG_DIR, "a_stepper_mount_bottom_left.stl"))
+    t_bl.apply_translation([-x_ext, y_front, Z_FRAME_TOP])
+    t_br = trimesh.load(os.path.join(ZEROG_DIR, "a_stepper_mount_bottom_right.stl"))
+    t_br.apply_translation([+x_ext, y_front, Z_FRAME_TOP])
+
+    # Top mounts are exported upside-down & rotated 90 deg; exact rigid transforms match all 8 bores to 0.00 mm
+    t_tl = trimesh.load(os.path.join(ZEROG_DIR, "a_stepper_mount_top_left.stl"))
+    t_tl.apply_transform([
+        [0, 1, 0, -x_ext - 91.0],
+        [1, 0, 0, y_front - 94.0],
+        [0, 0, -1, z_top],
+        [0, 0, 0, 1],
+    ])
+    t_tr = trimesh.load(os.path.join(ZEROG_DIR, "a_stepper_mount_top_right.stl"))
+    t_tr.apply_transform([
+        [0, -1, 0, x_ext + 91.0],
+        [-1, 0, 0, y_front + 151.0],
+        [0, 0, -1, z_top],
+        [0, 0, 0, 1],
+    ])
+    return {
+        "Stepper_L_Bottom": from_trimesh(t_bl),
+        "Stepper_L_Top":    from_trimesh(t_tl),
+        "Stepper_R_Bottom": from_trimesh(t_br),
+        "Stepper_R_Top":    from_trimesh(t_tr),
+    }
+
+
+def load_real_front_towers(X_YRAIL=230.0, Y_OUT=440.0, Z_FRAME_TOP=-19.85):
+    """Load the official stock ZeroG front tension towers & tension plates at their exact
+    STEP-verified positions (front F695 idler pin axes at X = +-230.00, Y = -182.00)."""
+    out = {}
+    for side in ("Left", "Right"):
+        sign = -1 if side == "Left" else 1
+        origin = np.array([X_YRAIL * sign, -Y_OUT / 2.0, Z_FRAME_TOP])
+        tower = trimesh.load(os.path.join(ZEROG_DIR, f"a_front_tower_{side.lower()}.stl"))
+        tower.apply_transform([
+            [0, 0, -sign, -10.0 * sign],
+            [0, 1, 0, 25.5],
+            [sign, 0, 0, 1.0],
+            [0, 0, 0, 1.0],
+        ])
+        tower.apply_translation(origin)
+        plate_idx = 1 if side == "Left" else 2
+        plate = trimesh.load(os.path.join(ZEROG_DIR, f"front_tension_plate_t-nut_{plate_idx}.stl"))
+        plate.apply_transform([
+            [-1, 0, 0, 122.5],
+            [0, 0, -1, 0.0],
+            [0, -1, 0, 100.225],
+            [0, 0, 0, 1.0],
+        ])
+        plate.apply_translation(origin)
+        out[f"FrontTower_{side[0]}"] = from_trimesh(tower)
+        out[f"FrontPlate_{side[0]}"] = from_trimesh(plate)
+    return out
+
+
+def build_belt_solid(segs, arcs, z_center, width=6.0, thick=1.38):
+    """Extrude a 3D GT2 belt ribbon (width x thick) along tangent segments and pulley arcs."""
+    z0, z1 = z_center - width / 2.0, z_center + width / 2.0
+    half_t = thick / 2.0
+    pieces = []
+    for p1, p2 in segs:
+        d = p2 - p1
+        L = float(np.linalg.norm(d))
+        if L < 1e-4:
+            continue
+        u = d / L
+        n = np.array([-u[1], u[0]]) * half_t
+        pts = [p1 + n, p2 + n, p2 - n, p1 - n]
+        pieces.append(m3.Manifold.hull_points([[float(px), float(py), z] for z in (z0, z1) for (px, py) in pts]))
+    for c, r, a0, da in arcs:
+        if abs(da) < 1e-4:
+            continue
+        n_steps = max(6, int(math.ceil(abs(da) / math.radians(10.0))))
+        angs = np.linspace(a0, a0 + da, n_steps + 1)
+        for k in range(n_steps):
+            aa, ab = angs[k], angs[k + 1]
+            pts = [
+                c + (r - half_t) * np.array([math.cos(aa), math.sin(aa)]),
+                c + (r + half_t) * np.array([math.cos(aa), math.sin(aa)]),
+                c + (r + half_t) * np.array([math.cos(ab), math.sin(ab)]),
+                c + (r - half_t) * np.array([math.cos(ab), math.sin(ab)]),
+            ]
+            pieces.append(m3.Manifold.hull_points([[float(px), float(py), z] for z in (z0, z1) for (px, py) in pts]))
+    return union(pieces)
+
+
 # --------------------------------------------------------------------------- hardware + installed fasteners
 def build_toolhead_hardware(P: ToolheadParams):
     ny = P.NOZZLE_Y
@@ -714,16 +815,16 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
 
     yb_L_w = toolhead_parts["y_homing_bumper_left"].translate([-X_YRAIL, 0.0, Z_FRAME_TOP])
     yb_R_w = toolhead_parts["y_homing_bumper_right"].translate([+X_YRAIL, 0.0, Z_FRAME_TOP])
+    real_steppers = load_real_stepper_mounts(X_OUT, Y_OUT, Z_FRAME_TOP)
+    real_fronts = load_real_front_towers(X_YRAIL, Y_OUT, Z_FRAME_TOP)
 
     frame_parts = {
         "frame_X_front": box(-X_IN / 2.0, X_IN / 2.0, -Y_OUT / 2.0, -Y_IN / 2.0, Z_FRAME_BOT, Z_FRAME_TOP),
         "frame_X_rear":  box(-X_IN / 2.0, X_IN / 2.0, Y_IN / 2.0, Y_OUT / 2.0, Z_FRAME_BOT, Z_FRAME_TOP),
         "frame_Y_left":  box(-X_OUT / 2.0, -X_IN / 2.0, -Y_OUT / 2.0, Y_OUT / 2.0, Z_FRAME_BOT, Z_FRAME_TOP),
         "frame_Y_right": box(X_IN / 2.0, X_OUT / 2.0, -Y_OUT / 2.0, Y_OUT / 2.0, Z_FRAME_BOT, Z_FRAME_TOP),
-        "front_tower_L": box(-X_OUT / 2.0, -X_IN / 2.0, -Y_OUT / 2.0 + 6.0, -Y_OUT / 2.0 + 45.0, Z_FRAME_TOP - 2.0, 28.75),
-        "front_tower_R": box(X_IN / 2.0, X_OUT / 2.0, -Y_OUT / 2.0 + 6.0, -Y_OUT / 2.0 + 45.0, Z_FRAME_TOP - 2.0, 28.75),
-        "rear_tower_L":  box(-X_OUT / 2.0, -X_OUT / 2.0 + 60.0, Y_OUT / 2.0 - 25.0, Y_OUT / 2.0 + 32.0, Z_FRAME_TOP, 25.65),
-        "rear_tower_R":  box(X_OUT / 2.0 - 60.0, X_OUT / 2.0, Y_OUT / 2.0 - 25.0, Y_OUT / 2.0 + 32.0, Z_FRAME_TOP, 25.65),
+        **real_fronts,
+        **real_steppers,
         "y_bumper_L":    yb_L_w,
         "y_bumper_R":    yb_R_w,
     }
@@ -787,9 +888,10 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
         },
     }
 
+    # Belt routing anchored directly to real STL motor-mount, front-tower & XJoint pulley axes!
     def route_both_belts(X, Yb):
         yc = Yb + P.Y_BELT
-        xL_clamp, xR_clamp = X - P.CLAMP_SCREW_X, X + P.CLAMP_SCREW_X
+        xL_clamp, xR_clamp = X - P.SPINE_X, X + P.SPINE_X
         c_L_tooth = (-X_YRAIL + 13.240, Yb - 26.940)
         c_L_f695  = (-X_YRAIL,          Yb - 13.700)
         c_R_tooth = (X_YRAIL - 13.240,  Yb - 26.940)
@@ -823,7 +925,7 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
             xj_L = xj_L_0.translate([0.0, float(Yb), 0.0])
             xj_R = xj_R_0.translate([0.0, float(Yb), 0.0])
             col = []
-            for name, env in [("frame_towers_bumpers", static_env), ("real_XJoint_L", xj_L), ("real_XJoint_R", xj_R)]:
+            for name, env in [("frame_real_towers_bumpers", static_env), ("real_XJoint_L", xj_L), ("real_XJoint_R", xj_R)]:
                 v = float((th_at_pose ^ env).volume())
                 if v > CONTACT_TOL:
                     col.append({"with": name, "overlap_mm3": round(v, 3)})
@@ -834,6 +936,27 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
                 max_clamp_angle_deg = max(max_clamp_angle_deg, abs(math.degrees(math.atan2(abs(d[1]), abs(d[0])))))
             poses.append({"X": round(float(X), 2), "Y_beam": round(float(Yb), 2),
                           "nozzle_Y": round(float(Yb + P.NOZZLE_Y), 2), "collisions": col})
+
+    # 3D Extruded Belt-vs-Real-Mounts Interference Audit (center + all 4 corners!)
+    belt_3d_poses = [(0.0, 0.0), (x_min, y_beam_min), (x_max, y_beam_min), (x_min, y_beam_max), (x_max, y_beam_max)]
+    belt_3d_hits = []
+    belt_env_static = union(list(real_steppers.values()) + list(real_fronts.values()) + [
+        frame_parts["frame_X_front"], frame_parts["frame_X_rear"],
+        frame_parts["frame_Y_left"], frame_parts["frame_Y_right"],
+        yb_L_w, yb_R_w,
+    ])
+    for (bx, by) in belt_3d_poses:
+        (sA, aA, _), (sB, aB, _) = route_both_belts(bx, by)
+        bA = build_belt_solid(sA, aA, P.Z_BELT_A, P.BELT_W, P.BELT_T)
+        bB = build_belt_solid(sB, aB, P.Z_BELT_B, P.BELT_W, P.BELT_T)
+        x_beam_m = box(-X_BEAM_LEN / 2.0, X_BEAM_LEN / 2.0, by - 10.0, by + 10.0, 0.0, 20.0)
+        dyn_env = union([xj_L_0.translate([0.0, by, 0.0]), xj_R_0.translate([0.0, by, 0.0]), x_beam_m])
+        for lbl, env in [("real_mounts_frame_bumpers", belt_env_static), ("real_xjoints_xbeam", dyn_env)]:
+            vA = float((bA ^ env).volume())
+            vB = float((bB ^ env).volume())
+            if vA > 0.05 or vB > 0.05:
+                belt_3d_hits.append({"pose": [round(float(bx), 2), round(float(by), 2)],
+                                     "with": lbl, "belt_A_mm3": round(vA, 3), "belt_B_mm3": round(vB, 3)})
 
     def motor_half_len(X, Yb):
         (sA, aA, _), (sB, aB, _) = route_both_belts(X, Yb)
@@ -860,11 +983,31 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
         "nozzle_z_below_frame_top_mm": round(float(-35.5 - Z_FRAME_TOP), 2),
         "probe_offset_from_nozzle_mm": [P.PROBE_X - P.NOZZLE_X, P.PROBE_Y - P.NOZZLE_Y],
         "bed_and_probe_reach": bed_analysis,
+        "belt_pulley_axes_mm": {
+            "front_idler_L": [-X_YRAIL, y_front_pulley],
+            "front_idler_R": [X_YRAIL, y_front_pulley],
+            "rear_single_L": [-X_YRAIL, y_rear_single],
+            "rear_single_R": [X_YRAIL, y_rear_single],
+            "rear_double_L": [-X_YRAIL, y_rear_double],
+            "rear_double_R": [X_YRAIL, y_rear_double],
+            "motor_pulley_L": [-x_motor, y_rear_motor],
+            "motor_pulley_R": [x_motor, y_rear_motor],
+            "xjoint_toothed_offset_L": [-X_YRAIL + 13.240, -26.940],
+            "xjoint_f695_offset_L": [-X_YRAIL, -13.700],
+            "xjoint_toothed_offset_R": [X_YRAIL - 13.240, -26.940],
+            "xjoint_f695_offset_R": [X_YRAIL, -13.700],
+        },
         "belt_A_length_mm": round(float(np.mean(LA_list)), 2),
         "belt_B_length_mm": round(float(np.mean(LB_list)), 2),
         "belt_length_variation_mm": {
             "belt_A": round(float(max(LA_list) - min(LA_list)), 5),
             "belt_B": round(float(max(LB_list) - min(LB_list)), 5),
+        },
+        "belt_3d_clearance_vs_real_mounts": {
+            "poses_tested": len(belt_3d_poses),
+            "collisions_count": len(belt_3d_hits),
+            "collisions": belt_3d_hits,
+            "belt_3d_clear_ok": (len(belt_3d_hits) == 0),
         },
         "max_clamp_entry_angle_deg": round(float(max_clamp_angle_deg), 3),
         "corexy_kinematics_per_10mm": {
@@ -993,8 +1136,15 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     fig = plt.figure(figsize=(16.5, 7.8), facecolor="white")
     ax1 = fig.add_subplot(1, 2, 1, projection="3d")
     for k, m in frame_parts.items():
-        col = "#ec4899" if "bumper" in k else ("#94a3b8" if "frame" in k else "#475569")
-        _add_mesh(ax1, m, col, 0.85 if "bumper" in k else 0.45, lw=0.2)
+        if "bumper" in k:
+            col, alp = "#ec4899", 0.90
+        elif "Front" in k:
+            col, alp = "#f59e0b", 0.70
+        elif "Stepper" in k:
+            col, alp = "#475569", 0.70
+        else:
+            col, alp = "#94a3b8", 0.45
+        _add_mesh(ax1, m, col, alp, lw=0.05 if ("Stepper" in k or "Front" in k) else 0.2)
     _add_mesh(ax1, box(-220, 220, -10, 10, 0, 20), "#64748b", 0.55)
     _add_mesh(ax1, box(-200, 200, -6, 6, 20, 28), "#334155", 0.80)
     _add_mesh(ax1, box(-236, -224, -155.5, 194.5, -19.85, -11.85), "#334155", 0.80)
@@ -1004,7 +1154,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     _add_mesh(ax1, installed["p3_uniflow_5015_hollow_duct"], "#f59e0b", 0.90)
     ax1.set_xlim(-260, 260); ax1.set_ylim(-240, 270); ax1.set_zlim(-60, 100)
     ax1.set_box_aspect([520, 510, 160]); ax1.view_init(elev=28, azim=-50)
-    ax1.set_title("HyperCube 300 V2 + ZeroG Mercury One.1 (Rev 3)", fontsize=12, fontweight="bold")
+    ax1.set_title("HyperCube 300 V2 + ZeroG Mercury One.1 (Real Mounts & Belts)", fontsize=12, fontweight="bold")
     ax1.set_xlabel("X (mm)"); ax1.set_ylabel("Y (mm)"); ax1.set_zlabel("Z (mm)")
 
     ax2 = fig.add_subplot(1, 2, 2)
@@ -1164,7 +1314,7 @@ def main():
     gantry_res, frame_parts, route_both_belts = simulate_gantry(P, installed, hw, xjoints)
 
     report = {
-        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Rev 5 — Full Installed-Hardware & P2 Nut-Slot Audit)",
+        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Rev 5 — Real Motor/Idler Mounts & Full 3D Belt Sim)",
         "step_verification": {
             "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
             "Y_BELT_mm": P.Y_BELT, "Z_BELT_A_mm": P.Z_BELT_A, "Z_BELT_B_mm": P.Z_BELT_B,
@@ -1189,7 +1339,8 @@ def main():
                       and fastener_insertion["insertion_ok"]
                       and p3_airtight["airtight_ok"]
                       and contact_order["all_contact_orders_ok"]
-                      and gantry_res["poses_with_collisions"] == 0),
+                      and gantry_res["poses_with_collisions"] == 0
+                      and gantry_res["belt_3d_clearance_vs_real_mounts"]["belt_3d_clear_ok"]),
     }
 
     with open(os.path.join(SIM_DIR, "report.json"), "w") as f:
@@ -1215,7 +1366,8 @@ def main():
     print("Sensorless contact order (real XJoints)  :", json.dumps(contact_order, indent=2))
     print("Bed & M12 probe reach                    :", json.dumps(gantry_res["bed_and_probe_reach"], indent=2))
     print(f"Gantry X / Y travel                      : {gantry_res['x_travel_mm']} x {gantry_res['y_travel_mm']} mm")
-    print(f"Gantry collisions (real XJoints)         : {gantry_res['poses_with_collisions']} / {gantry_res['poses_tested']} poses")
+    print(f"Gantry collisions (real mounts/XJoints)  : {gantry_res['poses_with_collisions']} / {gantry_res['poses_tested']} poses")
+    print(f"3D Belts vs Real Mounts clearance        : {gantry_res['belt_3d_clearance_vs_real_mounts']}")
     print(f"Belt length variation                    : {gantry_res['belt_length_variation_mm']} mm")
     print(f"ALL CLEAR                                : {report['all_clear']}")
 

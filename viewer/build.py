@@ -33,7 +33,7 @@ def pack(mesh):
     mesh.merge_vertices(digits_vertex=5)
     positions = np.rint(mesh.vertices * 100)
     if len(positions) >= 65536 or np.abs(positions).max() > 32767:
-        raise ValueError("Viewer mesh exceeds the 16-bit geometry format")
+        raise ValueError(f"Viewer mesh exceeds 16-bit format: verts={len(positions)}, max={np.abs(positions).max()}")
     blob = (
         np.asarray([len(positions)], dtype="<u4").tobytes()
         + positions.astype("<i2").tobytes()
@@ -42,12 +42,52 @@ def pack(mesh):
     return base64.b64encode(gzip.compress(blob, mtime=0)).decode("ascii")
 
 
-def front_tensioner(side, meshes):
-    """Position stock meshes from the upstream Mercury 235 STEP datums.
+def _f695_pair(x, y, z_base):
+    """Build two back-to-back F695-2RS flanged bearings + three 5x10x1 shims."""
+    bearings = []
+    for idx, z in enumerate((z_base, z_base + 5.0)):
+        flange_z0 = z if idx else z + 3.2
+        flange_z1 = z + 0.8 if idx else z + 4.0
+        b = union([zcyl(x, y, z, z + 4.0, 13.0, 40), zcyl(x, y, flange_z0, flange_z1, 15.0, 40)])
+        bearings.append(b - zcyl(x, y, z - 0.5, z + 4.5, 5.0, 24))
+    shims = [
+        zcyl(x, y, z, z + 1.0, 10.0, 28) - zcyl(x, y, z - 0.5, z + 1.5, 5.0, 20)
+        for z in (z_base - 1.0, z_base + 4.0, z_base + 9.0)
+    ]
+    return union(bearings), union(shims)
 
-    Local origin is the center of the side extrusion at its front top edge.
-    STEP reference origins are (±195, -205, 440) mm. The HyperCube frame uses
-    (±230, -220, -19.85) mm for the corresponding corners.
+
+def _pulley_20t(x, y, z0, hub_top=True, bore=5.0, with_notch=False):
+    """Nominal 20T GT2 pulley (16 mm total height, Ø12.73 belt waist, Ø16 flanges)."""
+    parts = [
+        zcyl(x, y, z0, z0 + 16.0, 12.73, 40),
+        zcyl(x, y, z0 + (8.5 if hub_top else 0.0), z0 + (16.0 if hub_top else 7.5), 16.0, 40),
+        zcyl(x, y, z0 + (0.0 if hub_top else 7.5), z0 + (1.0 if hub_top else 8.5), 16.0, 40),
+        zcyl(x, y, z0 + (7.5 if hub_top else 15.0), z0 + (8.5 if hub_top else 16.0), 16.0, 40),
+    ]
+    solid = union(parts) - zcyl(x, y, z0 - 1.0, z0 + 17.0, bore, 24)
+    if with_notch:
+        # Small radial set-screw flat/mark on hub so CoreXY pulley rotation is visible in 3D!
+        hz = z0 + (12.2 if hub_top else 3.8)
+        solid = solid - ycyl(x, hz, y + 4.5, y + 10.0, 3.0, 16)
+    return solid
+
+
+def _toothed_idler_20t(x, y, z0, h=9.0):
+    """Nominal GT2 20T 5mm-bore toothed idler (Ø18 flanges, Ø12.73 toothed waist, 9 mm tall)."""
+    parts = [
+        zcyl(x, y, z0, z0 + h, 12.73, 40),
+        zcyl(x, y, z0, z0 + 1.1, 18.0, 40),
+        zcyl(x, y, z0 + h - 1.1, z0 + h, 18.0, 40),
+    ]
+    return union(parts) - zcyl(x, y, z0 - 1.0, z0 + h + 1.0, 5.0, 24)
+
+
+def front_tensioner(side, meshes):
+    """Position stock front tensioner meshes from the upstream Mercury 235 STEP datums.
+
+    Local origin is the center of the side extrusion at its front top edge:
+    (±230, -220, -19.85) mm. Front F695 idler pin sits at local (0, 38) -> world (±230, -182).
     """
     sign = -1 if side == "Left" else 1
     stock = REPO / "stl" / "zerog_m1_1"
@@ -76,32 +116,121 @@ def front_tensioner(side, meshes):
     ])
     add("Plate", plate, "plate", "shroud", [0, -31, 0])
 
-    # The left bearing stack serves the lower belt, the right the upper belt.
-    # Purchased hardware is drawn from nominal profiles at the STEP locations.
+    # Left stack serves Lower Belt A (Z=+5); Right stack serves Upper Belt B (Z=+15).
     y_idler = 38
     shift = 0 if side == "Left" else 10
     for index, z in enumerate([20.4 + shift, 25.4 + shift]):
         bearing = union([
-            zcyl(0, y_idler, z, z + 4, 13, 48),
-            zcyl(0, y_idler, z if index else z + 3.2, z + .8 if index else z + 4, 15, 48),
-        ]) - zcyl(0, y_idler, z - 1, z + 5, 5, 32)
+            zcyl(0, y_idler, z, z + 4, 13, 40),
+            zcyl(0, y_idler, z if index else z + 3.2, z + .8 if index else z + 4, 15, 40),
+        ]) - zcyl(0, y_idler, z - 1, z + 5, 5, 24)
         add(f"Bearing{index}", to_trimesh(bearing), "idler", "metal", [30 * sign, 7, 9 + 9 * index])
     for index, z in enumerate([19.4 + shift, 24.4 + shift, 29.4 + shift]):
-        shim = zcyl(0, y_idler, z, z + 1, 10, 32) - zcyl(0, y_idler, z - 1, z + 2, 5, 24)
+        shim = zcyl(0, y_idler, z, z + 1, 10, 28) - zcyl(0, y_idler, z - 1, z + 2, 5, 20)
         add(f"Shim{index}", to_trimesh(shim), "idler", "bright", [30 * sign, 7, 5 + 9 * index])
-    pin = zcyl(0, y_idler, 16.6, 46.6, 5, 32)
+    pin = zcyl(0, y_idler, 16.6, 46.6, 5, 28)
     add("Pin", to_trimesh(pin), "idler", "bright", [30 * sign, 7, 43])
 
-    adjuster = ycyl(0, 5, -7, -4, 5.5, 32) + ycyl(0, 5, -4, 12, 3, 32)
+    adjuster = ycyl(0, 5, -7, -4, 5.5, 28) + ycyl(0, 5, -4, 12, 3, 24)
     add("Adjuster", to_trimesh(adjuster), "screw", "bright", [0, -48, 0])
-    insert = ycyl(0, 5, 6.5, 10.5, 5, 32) - ycyl(0, 5, 5.5, 11.5, 3, 24)
+    insert = ycyl(0, 5, 6.5, 10.5, 5, 28) - ycyl(0, 5, 5.5, 11.5, 3, 20)
     add("Insert", to_trimesh(insert), "screw", "probe", [0, -11, 0])
     plate_screws = union([
-        ycyl(0, z, -9, -4, 8.5, 32) + ycyl(0, z, -4, 4, 5, 24)
+        ycyl(0, z, -9, -4, 8.5, 28) + ycyl(0, z, -4, 4, 5, 20)
         for z in (-44.8, -29.8)
     ])
     add("PlateScrews", to_trimesh(plate_screws), "screw", "metal", [0, -44, 0])
     return {"origin": [230 * sign, -220, -19.85], "parts": parts}
+
+
+def stepper_mount(side, meshes):
+    """Position the actual stock ZeroG rear stepper mounts (bottom + top STLs), NEMA17 motor,
+    20T motor pulley, and front/rear F695 idler stacks from exact Mercury 235 STEP datums.
+
+    Local origin is the outer rear corner at front tower face & frame top: (±240, +195, -19.85).
+      - Motor shaft:        local (∓30, 33) -> world (±210, +228)
+      - Front single idler: local (∓10, 24) -> world (±230, +219)
+      - Rear double idler:  local (∓10, 51) -> world (±230, +246)
+    """
+    sign = -1 if side == "Left" else 1
+    stock = REPO / "stl" / "zerog_m1_1"
+    parts = []
+
+    def add(name, mesh, kind, material, explode, pivot=None):
+        key = f"Motor{side}{name}"
+        meshes[key] = pack(mesh)
+        entry = {"mesh": key, "part": kind, "material": material, "explode": explode}
+        if pivot is not None:
+            entry["pivot"] = pivot
+        parts.append(entry)
+
+    bot = trimesh.load_mesh(stock / f"a_stepper_mount_bottom_{side.lower()}.stl")
+    add("Bottom", bot, "mount", "main", [0, 0, 0])
+
+    top = trimesh.load_mesh(stock / f"a_stepper_mount_top_{side.lower()}.stl")
+    if sign < 0:
+        top.apply_transform([[0, 1, 0, -91.0], [1, 0, 0, -94.0], [0, 0, -1, 45.50], [0, 0, 0, 1]])
+    else:
+        top.apply_transform([[0, -1, 0, 91.0], [-1, 0, 0, 151.0], [0, 0, -1, 45.50], [0, 0, 0, 1]])
+    add("Top", top, "mount", "clamp", [0, 0, 28])
+
+    # NEMA17 48 mm stepper motor (body Z_loc = 45.5..93.5, shaft extends down to Z_loc = 21.5)
+    mx, my = -30.0 * sign, 33.0
+    nema_body = union([
+        box(mx - 21.15, mx + 21.15, my - 21.15, my + 21.15, 45.5, 93.5),
+        zcyl(mx, my, 43.5, 45.5, 22.0, 36),
+        zcyl(mx, my, 21.5, 45.5, 5.0, 24),
+    ])
+    add("Nema17", to_trimesh(nema_body), "motor", "plastic", [0, 0, 62])
+
+    # 20T GT2 motor pulley centered at (0, 0, z) with explicit pivot so JS rotates it live!
+    pulley_z0 = 20.15 if sign < 0 else 23.55
+    pulley = _pulley_20t(0.0, 0.0, pulley_z0, hub_top=(sign < 0), bore=5.0, with_notch=True)
+    add("Pulley", to_trimesh(pulley), "pulley", "bright", [0, 0, 16], pivot=[mx, my, 0.0])
+
+    # Front Single F695 Idler Stack at local (∓10, 24) -> Left serves Belt A, Right serves Belt B
+    ix, iy_s, iy_d = -10.0 * sign, 24.0, 51.0
+    shift = 0.0 if sign < 0 else 10.0
+    b_s, sh_s = _f695_pair(ix, iy_s, 20.35 + shift)
+    add("SingleBearings", to_trimesh(b_s), "idler", "metal", [24 * sign, -14, 14])
+    add("SingleShims", to_trimesh(sh_s), "idler", "bright", [24 * sign, -14, 10])
+    add("SinglePin", to_trimesh(zcyl(ix, iy_s, 15.05, 45.05, 5.0, 24)), "idler", "bright", [24 * sign, -14, 42])
+
+    # Back Double F695 Idler Stack at local (∓10, 51) -> serves BOTH Belt A & Belt B
+    b_d1, sh_d1 = _f695_pair(ix, iy_d, 20.35)
+    b_d2, sh_d2 = _f695_pair(ix, iy_d, 30.35)
+    add("DoubleBearings", to_trimesh(union([b_d1, b_d2])), "idler", "metal", [24 * sign, 18, 16])
+    add("DoubleShims", to_trimesh(union([sh_d1, sh_d2])), "idler", "bright", [24 * sign, 18, 12])
+    add("DoublePin", to_trimesh(zcyl(ix, iy_d, 15.05, 45.05, 5.0, 24)), "idler", "bright", [24 * sign, 18, 44])
+
+    return {"origin": [240.0 * sign, 195.0, -19.85], "parts": parts}
+
+
+def xjoint_idlers(meshes):
+    """Build the four moving X-Joint idler stacks (2x 20T toothed + 2x F695 smooth) in X-beam coords."""
+    bearings, pins, spacers = [], [], []
+    # Left X-Joint: toothed @ (-216.76, -26.94) Belt A; F695 @ (-230.00, -13.70) Belt B
+    # Right X-Joint: toothed @ (+216.76, -26.94) Belt B; F695 @ (+230.00, -13.70) Belt A
+    for sign in (-1, 1):
+        xt, yt = 216.76 * sign, -26.94
+        xf, yf = 230.00 * sign, -13.70
+        pins.append(zcyl(xt, yt, -5.00, 25.00, 5.0, 24))
+        pins.append(zcyl(xf, yf, -5.00, 25.00, 5.0, 24))
+        zt = 0.60 if sign < 0 else 10.25
+        bearings.append(_toothed_idler_20t(xt, yt, zt, 9.0))
+        spacers.append(zcyl(xt, yt, -2.2, zt, 9.0, 24) - zcyl(xt, yt, -3.0, zt + 0.5, 5.0, 20))
+        spacers.append(zcyl(xt, yt, zt + 9.0, 22.2, 9.0, 24) - zcyl(xt, yt, zt + 8.5, 23.0, 5.0, 20))
+
+        zf = 10.52 if sign < 0 else 0.52
+        bf, shf = _f695_pair(xf, yf, zf)
+        bearings.append(bf)
+        pins.append(shf)
+        sp_z0, sp_z1 = (-0.6, 9.45) if sign < 0 else (10.55, 20.6)
+        spacers.append(zcyl(xf, yf, sp_z0, sp_z1, 10.0, 24) - zcyl(xf, yf, sp_z0 - 0.5, sp_z1 + 0.5, 5.0, 20))
+
+    meshes["XJointIdlers"] = pack(to_trimesh(union(bearings)))
+    meshes["XJointPins"] = pack(to_trimesh(union(pins)))
+    meshes["XJointSpacers"] = pack(to_trimesh(union(spacers)))
 
 
 def build(destination):
@@ -132,16 +261,33 @@ def build(destination):
         meshes[name] = pack(to_trimesh(hardware[name]))
     for name, solid in load_real_stock_xjoints().items():
         meshes[name] = pack(to_trimesh(solid))
+    xjoint_idlers(meshes)
 
     tensioners = {side: front_tensioner(side, meshes) for side in ("Left", "Right")}
+    motors = {side: stepper_mount(side, meshes) for side in ("Left", "Right")}
+
     report = json.loads((REPO / "sim" / "report.json").read_text())["gantry_simulation"]
     travel = {key: report[key] for key in ("x_range_mm", "bed_and_probe_reach")}
+    belt_routing = {
+        "y_belt": params.Y_BELT,
+        "z_belt_A": params.Z_BELT_A,
+        "z_belt_B": params.Z_BELT_B,
+        "belt_width": params.BELT_W,
+        "belt_thick": params.BELT_T,
+        "clamp_half_x": params.SPINE_X,
+        "r_toothed": 6.366,
+        "r_f695": 7.190,
+        "axes": report["belt_pulley_axes_mm"],
+    }
+
     destination.mkdir(parents=True, exist_ok=True)
     (destination / "assembly.json").write_text(
         json.dumps({
             "meshes": meshes,
             "tensioners": tensioners,
+            "motors": motors,
             "travel": travel,
+            "beltRouting": belt_routing,
             "revision": os.getenv("GITHUB_SHA", ""),
         }, separators=(",", ":")),
         encoding="utf-8",
