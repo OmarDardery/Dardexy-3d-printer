@@ -2,6 +2,8 @@
 
 Converts the existing **HyperCube 300 V2** (`440 × 400 mm` internal / `480 × 440 mm` outer 2020 V-slot frame) from linear rods to a **ZeroG Mercury One.1 CoreXY linear-rail gantry** using **3× MGN12H** linear rails, official stock ZeroG printed gantry towers & X-joints, **sensorless X/Y homing** with auto-squaring hard-stops, and a finalized custom **E3D V6 + 4010 + Mirrored 5015 + M12 Probe** toolhead.
 
+> **Building it? Start with [`BUILD_KIT.md`](BUILD_KIT.md)**, which has the 3 ready-sliced X1C prints and a priced Cairo shopping list (Flux / 3duino).
+
 **Direct print-ready STL bundle:** [`dist/hypercube_300v2_mercury_one1_stls.zip`](https://github.com/OmarDardery/hypercube-reimagined/raw/main/dist/hypercube_300v2_mercury_one1_stls.zip)
 
 **[Open the interactive CAD viewer](https://omardardery.github.io/hypercube-reimagined/)** · **[Exploded motor mounts](https://omardardery.github.io/hypercube-reimagined/#motors)** · **[Exploded front tensioners](https://omardardery.github.io/hypercube-reimagined/#tensioners)**
