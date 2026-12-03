@@ -169,10 +169,10 @@ PLATES = [
     _plate(1, "tools", "Rail & Pulley Alignment Tools (0 Sup, 0 Brim)", "nosup_nobrim",
            [Z + "rail_alignment_tool.stl", Z + "rail_alignment_tool.stl", Z + "left_pulley_alignment_tool.stl",
             Z + "right_pulley_alignment_tool.stl", Z + "front_tower_tool.stl"]),
-    _plate(2, "rear_corners", "Rear Stepper Mounts + 36 M5 Shims (0 Sup, 0 Brim)", "nosup_nobrim",
+    # Idler shims are bought (Uge-One 0.9 mm M5 washers), not printed; m5_idler_shims_*.stl kept as a fallback.
+    _plate(2, "rear_corners", "Rear Stepper Mounts (0 Sup, 0 Brim)", "nosup_nobrim",
            [Z + "a_stepper_mount_bottom_left.stl", Z + "a_stepper_mount_bottom_right.stl",
-            Z + "a_stepper_mount_top_left.stl", Z + "a_stepper_mount_top_right.stl",
-            T + "m5_idler_shims_x32.stl", T + "m5_idler_shims_x4_extra.stl"]),
+            Z + "a_stepper_mount_top_left.stl", Z + "a_stepper_mount_top_right.stl"]),
     _plate(3, "front_corners", "Front Towers (Flux 4.25 inserts) + Tension Plates (0 Sup, 4mm Brim)", "nosup_brim",
            [Z + "a_front_tower_left_flux425.stl", Z + "a_front_tower_right_flux425.stl",
             Z + "front_tension_plate_t-nut_1.stl", Z + "front_tension_plate_t-nut_2.stl"]),

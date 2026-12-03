@@ -13,14 +13,14 @@ Print the batches in order: each one holds the parts for the next build stage, s
 | Batch | File | Build stage / contents | Time | Filament |
 |---|---|---|---|---|
 | 1 | `batch1_tools_petg_hs.gcode.3mf` | **Tools:** 2× rail alignment tool, left + right pulley tools, front tower tool | 39m | 12 g |
-| 2 | `batch2_rear_corners_petg_hs.gcode.3mf` | **Rear corners:** 4 stepper mounts, 36 M5 idler shims (1.0 mm) | 4h 02m | 84 g |
+| 2 | `batch2_rear_corners_petg_hs.gcode.3mf` | **Rear corners:** 4 stepper mounts | 3h 58m | 83 g |
 | 3 | `batch3_front_corners_petg_hs.gcode.3mf` | **Front corners:** 2 front towers (sleeved for Flux 4.25 mm inserts), 2 tension plates | 2h 06m | 50 g |
 | 4 | `batch4_xjoints_petg_hs.gcode.3mf` | **X-joints:** 4 X-joint halves (bottoms sleeved for Flux inserts), 8/9/10 mm idler spacers, flange spacers | 3h 04m | 59 g |
 | 5 | `batch5_toolhead_body_petg_hs.gcode.3mf` | **Toolhead body:** P1 body, P2 V6/4010 shroud (tree supports, build plate only) | 2h 36m | 50 g |
 | 6 | `batch6_toolhead_small_petg_hs.gcode.3mf` | **Toolhead small parts:** P1b belt clamp, P3 Volcano duct, 2 Y homing bumpers | 1h 06m | 17 g |
 | 7 | `batch7_extras_petg_hs.gcode.3mf` | **Extras:** rear split-loom arm, nozzle brush base + holder | 2h 10m | 50 g |
 
-**Total: about 15.7 h and 321 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
+**Total: about 15.6 h and 320 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
 
 - Batch 4 includes all three idler spacer sizes. Measure your 20T toothed idler's height and keep the matching set (1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm).
 - Prefer ASA or ABS for P2 and P3 if you have it, since they sit next to the hotend. PETG-HS works but can soften near the heater block.
@@ -66,17 +66,23 @@ Prices are live from the stores' online catalogs (3 Dec 2026) and may change.
 |---:|---|---:|---:|
 | 5 m | GT2 6 mm open belt, **rubber**, cut to length | 45 /m | 225 |
 
+### Uge-One (uge-one.com)
+| Qty | Item | SKU | Unit | Total |
+|---:|---|---|---:|---:|
+| 40 | M5 flat washer **5.4 × 10 × 0.9 mm** (idler shims: 32 + spares) | B4-8-M5 | 0.57 | ≈ 23 |
+
 ### Ampere / LampaTronics (counter purchase, not listed online)
 | Qty | Item |
 |---:|---|
 | 1 pack | M3×16 SHCS (Flux has none). Used for the tension towers (2) and 4010 fan (4) |
 
-**Grand total: ≈ 5,740 EGP**
+**Grand total: ≈ 5,765 EGP**
 
 ### Check at the counter
 - **M5×60:** needs **≥ 30 mm of smooth, unthreaded shank**. Reject fully threaded bolts, and prefer 8.8 grade (12.9 is very hard to cut). Every pin must let an F695 slide on without forcing.
 - **20T idler (B01D32S1):** the listing says "teeth: 0". Confirm it has 20 teeth and an internal bearing.
 - **V6 Bowden heatsink:** confirm it includes the PC4 push-fit collet. If not, add a PC4 collet (27221, 15 EGP) and clip (27222, 3 EGP).
+- **M5 shim washers:** must be **0.9-1.0 mm** thick. Flux's M5 washers (25384) are 1.25 mm and **won't fit** the idler pockets.
 - **Belt:** do **not** substitute Flux's PU steel-core belt (22899 / 23804).
 
 ### Reused from the HyperCube
@@ -89,7 +95,10 @@ Not reused: the old belts (2× 1,778 mm is too short) and the CR-10 heatsink and
 1. **Cutting rails:** cut 500 → 400 mm (1×) and 500 → 350 mm (2×) with a cut-off disc, keeping the carriage off the rail. Deburr, then clean with IPA. The hole pitch is 25 mm, so cutting at 400 / 350 leaves 12.5 mm end distances.
 2. **Loading carriages:** slide each MGN12H block straight from its plastic dummy rail onto the steel rail, end to end. Never let the block come off a rail without one inside it, or the balls fall out. Grease after loading.
 3. **Inserts:** only 8 are needed, in the sleeved X-joint bottoms (3 each) and front towers (1 each). The toolhead uses captive M3 nuts.
-4. **Shims:** each single idler stack is 3 shims + 2 bearings; each double stack is 5 shims + 4 bearings. Use the printed 1.00 mm shims, not the stores' 1.25 mm washers.
+4. **Shims:** each single idler stack is 3 washers + 2 bearings (10.7 mm in an 11.2 mm pocket); each double stack is 5 washers + 4 bearings (20.5 mm in 21.2 mm). Use the Uge-One **0.9 mm** M5 washers.
+   - That leaves 0.5-0.7 mm of float, which is normal; tighten the pin so the stack can't rattle, and check that both bearings still spin freely.
+   - The washers' 10 mm OD covers part of the bearing shields. If a bearing drags, swap that washer for a printed one: `stl/toolhead/m5_idler_shims_x32.stl` (1.0 mm, 8 mm OD) is still in the repo.
+   - **Don't use 1.25 mm washers** (Flux 25384): 3 of them + 2 bearings is 11.75 mm, which won't fit the 11.2 mm pocket.
 5. **M12 probe:** with the Volcano, the probe sits 8.5 mm lower in P1's clamp, so check it has enough thread. Klipper offset: `x_offset: -28.0`, `y_offset: 0.0`.
 6. **Homing:** the Y bumpers in Batch 6 are the sensorless hard stops. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
 7. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.
