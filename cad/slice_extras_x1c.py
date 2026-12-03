@@ -13,7 +13,7 @@ assert prof, "Bambu Studio flatpak profiles not found"
 S.PROF_ROOT = prof[0]
 WRAP = "/tmp/claude_bambu_run.sh"
 with open(WRAP, "w") as f:
-    f.write('#!/bin/sh\nexec flatpak run --user --command=bambu-studio com.bambulab.BambuStudio "$@"\n')
+    f.write('#!/bin/sh\nmkdir -p /tmp/claude-0/xdg; chmod 700 /tmp/claude-0/xdg; export XDG_RUNTIME_DIR=/tmp/claude-0/xdg\nexec dbus-run-session -- flatpak run --filesystem=/home --filesystem=/tmp --user --command=bambu-studio com.bambulab.BambuStudio "$@"\n')
 os.chmod(WRAP, 0o755)
 S.BAMBU_RUN = WRAP
 

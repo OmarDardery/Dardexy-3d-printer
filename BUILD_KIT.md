@@ -6,16 +6,16 @@ Toolhead: this repo's own V6 toolhead (P1/P1b/P2/P3), used with a **V6 Bowden he
 
 ## 1. Print (Bambu X1C, PETG-HS)
 
-Ready-sliced: [`dist/hypercube_300v2_x1c_petg_hs_sliced.zip`](dist/hypercube_300v2_x1c_petg_hs_sliced.zip). Open each `.gcode.3mf` in Bambu Studio and send it to the printer.
+Ready-sliced: [`dist/hypercube_300v2_x1c_petg_hs_sliced.zip`](dist/hypercube_300v2_x1c_petg_hs_sliced.zip). Open each `.gcode.3mf` in Bambu Studio (or Bambu Handy) and send it to the printer. Map the filament slot to your PETG-HS spool when asked.
 
 | # | File | Contents | Time | Filament |
 |---|---|---|---|---|
 | 1 | `print1_rear_mounts_bumpers_tools_shims_petg_hs.gcode.3mf` | 4 stepper mounts, cable arm, tension plates, Y bumpers, alignment tools, 32 M5 shims | 5h 46m | 125 g |
 | 2 | `print2_front_towers_xjoints_flux425_p1b_p3_petg_hs.gcode.3mf` | Front towers + X-joints (sleeved for Flux 4.25 mm inserts), idler spacers 8/9/10 mm, flange spacers, P1b belt clamp, P3 Volcano duct | 5h 06m | 110 g |
 | 3 | `print3_toolhead_p1_p2_petg_hs.gcode.3mf` | P1 toolhead body, P2 V6/4010 shroud | 2h 36m | 50 g |
-| 4 | [`stl/toolhead/m5_idler_shims_x4_extra.stl`](stl/toolhead/m5_idler_shims_x4_extra.stl) | 4 spare shims (36 in total). Drag into Bambu Studio and slice at 0.20 mm | ~10 min | <1 g |
+| 4 | `print4_spare_rail_tool_extra_shims_petg_hs.gcode.3mf` | 2nd rail alignment tool (ZeroG's manual calls for 2) + 4 spare shims (36 in total) | 17m | 3 g |
 
-**Total: about 13.5 h and 285 g.**
+**Total: about 13.8 h and 287 g.** All 4 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
 
 - Print 2 includes all three idler spacer sizes. Measure your 20T toothed idler's height and keep the matching set (1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm).
 - Prefer ASA or ABS for P2 and P3 if you have it, since they sit next to the hotend. PETG-HS works but can soften near the heater block.

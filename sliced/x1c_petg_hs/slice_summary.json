@@ -3,9 +3,9 @@
   "build_plate": "Bambu Textured PEI Plate (70 C)",
   "filament": "PETG-HS (245 C / 235 C 1st layer, 18 mm3/s max volumetric flow)",
   "process": "0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40% Gyroid infill, 0.15 mm elephant-foot comp",
-  "total_parts": 28,
-  "total_filament_g": 284.4,
-  "total_time_str": "13h 27m",
+  "total_parts": 30,
+  "total_filament_g": 287.22,
+  "total_time_str": "13h 44m",
   "plates": [
     {
       "plate_id": 1,
@@ -100,6 +100,23 @@
         "nozzle_245c": true,
         "all_inside_bed": true
       }
+    },
+    {
+      "plate_id": 4,
+      "file": "print4_spare_rail_tool_extra_shims_petg_hs.gcode.3mf",
+      "title": "Print 4: 2nd Rail Alignment Tool + 4 Extra M5 Shims (0 Sup, 0 Brim)",
+      "parts_count": 2,
+      "parts": [
+        "rail_alignment_tool.stl",
+        "m5_idler_shims_x4_extra.stl"
+      ],
+      "layers": 40,
+      "estimated_time": "16m 40s",
+      "prediction_sec": 1000,
+      "filament_g": 2.86,
+      "support_used": false,
+      "outside_bed": false,
+      "printer_model_id": "BL-P001"
     }
   ]
 }
