@@ -3,9 +3,9 @@
   "build_plate": "Bambu Textured PEI Plate (70 C)",
   "filament": "PETG-HS (245 C / 235 C 1st layer, 18 mm3/s max volumetric flow)",
   "process": "0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40% Gyroid infill, 0.15 mm elephant-foot comp",
-  "total_parts": 30,
-  "total_filament_g": 319.9,
-  "total_time_str": "15h 38m",
+  "total_parts": 47,
+  "total_filament_g": 791.8,
+  "total_time_str": "35h 01m",
   "plates": [
     {
       "plate_id": 1,
@@ -20,8 +20,8 @@
         "front_tower_tool.stl"
       ],
       "layers": 51,
-      "estimated_time": "38m 52s",
-      "prediction_sec": 2332,
+      "estimated_time": "38m 53s",
+      "prediction_sec": 2333,
       "filament_g": 11.85,
       "filament_m": 3.85,
       "support_used": false,
@@ -46,8 +46,8 @@
         "a_stepper_mount_top_right.stl"
       ],
       "layers": 202,
-      "estimated_time": "3h 57m 34s",
-      "prediction_sec": 14254,
+      "estimated_time": "3h 57m 37s",
+      "prediction_sec": 14257,
       "filament_g": 82.67,
       "filament_m": 26.85,
       "support_used": false,
@@ -72,8 +72,8 @@
         "front_tension_plate_t-nut_2.stl"
       ],
       "layers": 100,
-      "estimated_time": "2h 6m 23s",
-      "prediction_sec": 7583,
+      "estimated_time": "2h 6m 24s",
+      "prediction_sec": 7584,
       "filament_g": 49.93,
       "filament_m": 16.22,
       "support_used": false,
@@ -126,8 +126,8 @@
         "p2_merged_v6_4010_shroud.stl"
       ],
       "layers": 417,
-      "estimated_time": "2h 35m 57s",
-      "prediction_sec": 9357,
+      "estimated_time": "2h 35m 58s",
+      "prediction_sec": 9358,
       "filament_g": 49.87,
       "filament_m": 16.2,
       "support_used": true,
@@ -152,8 +152,8 @@
         "y_homing_bumper_right.stl"
       ],
       "layers": 147,
-      "estimated_time": "1h 5m 58s",
-      "prediction_sec": 3958,
+      "estimated_time": "1h 5m 59s",
+      "prediction_sec": 3959,
       "filament_g": 16.81,
       "filament_m": 5.46,
       "support_used": false,
@@ -177,10 +177,115 @@
         "RearSplitloomArm_V1-1-0.stl"
       ],
       "layers": 230,
-      "estimated_time": "2h 9m 46s",
-      "prediction_sec": 7786,
+      "estimated_time": "2h 9m 50s",
+      "prediction_sec": 7790,
       "filament_g": 49.51,
       "filament_m": 16.08,
+      "support_used": false,
+      "outside_bed": false,
+      "printer_model_id": "BL-P001",
+      "checks": {
+        "official_pei_z_offset": true,
+        "bed_70c": true,
+        "nozzle_245c": true,
+        "all_inside_bed": true
+      }
+    },
+    {
+      "plate_id": 8,
+      "file": "batch8_z_bed_holder_petg_hs.gcode.3mf",
+      "title": "Batch 8: Z Bed Holder - PRINT THIS PLATE TWICE (0 Sup, 4mm Brim)",
+      "parts_count": 1,
+      "parts": [
+        "z_bed_holder.stl"
+      ],
+      "layers": 315,
+      "estimated_time": "5h 36m 40s",
+      "prediction_sec": 20200,
+      "filament_g": 137.89,
+      "filament_m": 44.79,
+      "support_used": false,
+      "outside_bed": false,
+      "printer_model_id": "BL-P001",
+      "checks": {
+        "official_pei_z_offset": true,
+        "bed_70c": true,
+        "nozzle_245c": true,
+        "all_inside_bed": true
+      }
+    },
+    {
+      "plate_id": 9,
+      "file": "batch9_z_bottom_petg_hs.gcode.3mf",
+      "title": "Batch 9: Z Bottom: 4 Rod Holders + 2 Motor Mounts (0 Sup, 0 Brim)",
+      "parts_count": 6,
+      "parts": [
+        "z_motor_mount.stl",
+        "z_motor_mount.stl",
+        "z_rod_holder.stl",
+        "z_rod_holder.stl",
+        "z_rod_holder.stl",
+        "z_rod_holder.stl"
+      ],
+      "layers": 260,
+      "estimated_time": "6h 24m 1s",
+      "prediction_sec": 23041,
+      "filament_g": 159.76,
+      "filament_m": 51.89,
+      "support_used": false,
+      "outside_bed": false,
+      "printer_model_id": "BL-P001",
+      "checks": {
+        "official_pei_z_offset": true,
+        "bed_70c": true,
+        "nozzle_245c": true,
+        "all_inside_bed": true
+      }
+    },
+    {
+      "plate_id": 10,
+      "file": "batch10_z_top_petg_hs.gcode.3mf",
+      "title": "Batch 10: Z Top: 4 Rod Holders + 2 Lead-Screw Top Holders (0 Sup, 0 Brim)",
+      "parts_count": 6,
+      "parts": [
+        "z_screw_top_holder.stl",
+        "z_screw_top_holder.stl",
+        "z_rod_holder.stl",
+        "z_rod_holder.stl",
+        "z_rod_holder.stl",
+        "z_rod_holder.stl"
+      ],
+      "layers": 260,
+      "estimated_time": "5h 12m 49s",
+      "prediction_sec": 18769,
+      "filament_g": 122.99,
+      "filament_m": 39.95,
+      "support_used": false,
+      "outside_bed": false,
+      "printer_model_id": "BL-P001",
+      "checks": {
+        "official_pei_z_offset": true,
+        "bed_70c": true,
+        "nozzle_245c": true,
+        "all_inside_bed": true
+      }
+    },
+    {
+      "plate_id": 11,
+      "file": "batch11_frame_feet_petg_hs.gcode.3mf",
+      "title": "Batch 11: Frame Feet x4 (0 Sup, 0 Brim)",
+      "parts_count": 4,
+      "parts": [
+        "frame_foot.stl",
+        "frame_foot.stl",
+        "frame_foot.stl",
+        "frame_foot.stl"
+      ],
+      "layers": 60,
+      "estimated_time": "2h 9m 36s",
+      "prediction_sec": 7776,
+      "filament_g": 51.23,
+      "filament_m": 16.64,
       "support_used": false,
       "outside_bed": false,
       "printer_model_id": "BL-P001",

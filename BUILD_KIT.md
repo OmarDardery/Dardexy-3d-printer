@@ -22,6 +22,7 @@ Print the batches in order: each one holds the parts for the next build stage, s
 
 **Total: about 15.6 h and 320 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
 
+- The Z axis prints (batches 8-11) are in section 4.
 - Batch 4 includes all three idler spacer sizes. Measure your 20T toothed idler's height and keep the matching set (1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm).
 - Prefer ASA or ABS for P2 and P3 if you have it, since they sit next to the hotend. PETG-HS works but can soften near the heater block.
 
@@ -137,7 +138,16 @@ Per side, in one line along Y on the inner face of the left/right 2020s: **8 mm 
 | `z_bed_holder` (2× LM8LUU + brass nut) | 1 | 2 | 4× M5×10 + T-nut into the bed-frame arm (2 beside each bearing), 4× M3×20 + nut (bearing pinch), 4× M3×16 + nut (brass nut) |
 | `frame_foot` (12 mm tall L-foot) | — | 4 | 2× M5×12 + T-nut (counterbored from below) |
 
-**Prints:** Z_BATCH_TABLE
+**Prints:**
+
+| Batch | File | Contents | Time | Filament |
+|---|---|---|---|---|
+| 8 | `batch8_z_bed_holder_petg_hs.gcode.3mf` | **Bed holder, print this plate twice** (one per side; laid at 42° to fit the plate) | 5h 37m ×2 | 138 g ×2 |
+| 9 | `batch9_z_bottom_petg_hs.gcode.3mf` | **Z bottom:** 4 rod holders + 2 motor mounts | 6h 24m | 160 g |
+| 10 | `batch10_z_top_petg_hs.gcode.3mf` | **Z top:** 4 rod holders + 2 lead-screw top holders | 5h 13m | 123 g |
+| 11 | `batch11_frame_feet_petg_hs.gcode.3mf` | **Frame feet** ×4 | 2h 10m | 51 g |
+
+Z total: **about 25 h and 610 g** (with batch 8 printed twice).
 
 **Checked:** no part needs supports. With the bed at its highest point (nozzle on the bed), the bed holder clears the top holders by 3.2 mm. Everything at the top that sticks inward past the 2020 stays below Z −46.35; the toolhead never goes lower than −44.
 
