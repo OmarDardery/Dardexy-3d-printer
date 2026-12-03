@@ -9,8 +9,9 @@ Printed parts (one side; x2 for both sides):
   z_rod_holder      x4  rod clamp (2 top + 2 bottom, same part flipped), 2x M5x10 + T-nut, 1x M3x20 + nut pinch
   z_motor_mount     x1  NEMA17 hangs under the shelf (shaft up), 2x M5x10 + T-nut, 4x M3x12 into the motor
   z_screw_top_holder x1 608ZZ pocket for the lead screw's top end, 2x M5x10 + T-nut
-  z_bed_holder      x1  2x LM8LUU (pinch-clamped, 2x M3x20 + nut) + TR8x8 brass nut (4x M3x16 + nut),
-                        bolts to a 2020 bed-frame Y-arm with 4x M5x10 + T-nut, 2 beside each bearing
+  z_bed_holder      x1  2x LM8LUU (pinch-clamped, 2x M3x20 + nut each) + TR8x8 brass nut (4x M3x16 + nut)
+  z_bed_arm         x2  bolts to the holder beside each bearing (2x M5x20 + nut), carries one bed corner:
+                        M4x40 down through the bed, spring, knob under the arm (no bed frame)
   frame_foot        x4  (whole frame) L-foot under each bottom corner, 2x M5x12 + T-nut, 12 mm high
 
 Local coordinates per part: u = distance inward from the frame's inner face (X = 220 - u on the right),
@@ -36,8 +37,7 @@ Y_BED_CENTER = -16.7   # Option B front-shifted bed centre (README)
 X_INNER = 220.0
 Z_TOP_UNDERSIDE = -39.85
 CLEAR_Z = -6.5         # inward protrusions of top parts stay below this (local z)
-ARM_FACE_U = 65.0      # bed-frame Y-arm outer face (X = +-155)
-BED_ABOVE_ARM = 13.0   # bed top above the arm top: 3 mm plate + 10 mm spacers (adjust to your bed)
+BED_ABOVE_ARM = 13.0   # bed top above the bed-arm pad: 3 mm plate + 10 mm compressed spring (worst case)
 # ---- hardware
 ROD_D, LM8LUU_D, LM8LUU_L = 8.0, 15.0, 45.0
 B608_D, B608_T = 22.0, 7.0
@@ -121,22 +121,26 @@ def motor_mount():
     return m
 
 
+ARM_BLOCK_U = (41.0, 55.0)   # arm mount block on the bed holder, beside each bearing
+ARM_Y = 7.0                  # bed arm half-thickness (14 mm, printed lying on its side)
+M5_NUT_AF, M5_NUT_T = 8.1, 4.2
+ARM_BOLT_Z = (-56.0, -42.0)  # 2x M5x20 arm -> holder (stacked, nuts in side slots)
+
+
 def bed_holder():
-    """z = 0 at the bed-frame arm's top face; the arm's outer face is at u = ARM_FACE_U."""
+    """z = 0 at the top of the bed arms' pads (the bed sits BED_ABOVE_ARM above it on springs).
+    Bed arms (bed_arm) bolt to the block beside each bearing."""
     zb, zh = -63.0, -63.0 + LM8LUU_L     # bottom, housing top (-18)
     yh = ROD_DY + LM8LUU_D / 2 + 4.0     # spine half-length (housing ends)
+    ua, ub = ARM_BLOCK_U
     m = box(19.0, 46.0, -yh, yh, zb, zb + 6)                               # spine housing-to-housing (print face)
     m += box(15.0, 45.0, -16, 16, zb, zb + 6)                              # nut tab
     m += box(40.0, 46.0, -yh, yh, zb, -35)                                 # stiffening rib
     for s in (-1, 1):
         y = s * ROD_DY
-        y0, y1 = sorted((y - 23.0 * s, y + 23.0 * s))
-        m += box(19.0, ARM_FACE_U, y0, y1, zb, zb + 6)                    # foot to the arm
-        m += box(ARM_FACE_U - 5, ARM_FACE_U, y0, y1, zb, 0)               # arm plate (beside each bearing)
         m += zcyl(AXIS_U, y, zb, zh, LM8LUU_D + 8)                          # bearing housing
         m += box(13.5, AXIS_U, y - 7, y + 7, zb, zh)                        # pinch ears
-        for dy in (-12.0, 12.0):
-            m += box(AXIS_U, ARM_FACE_U - 4.9, y + dy - 2.5, y + dy + 2.5, zb, -25)   # webs to the plate
+        m += box(AXIS_U, ub, y - 14, y + 14, zb, -35)                       # arm mount block
     for s in (-1, 1):
         y = s * ROD_DY
         m -= zcyl(AXIS_U, y, zb - 1, zh + 1, LM8LUU_D + 0.15)
@@ -144,12 +148,29 @@ def bed_holder():
         for z in (zb + 12, zh - 12):
             m -= ycyl(18.0, y - 8, y + 8, z, M3)
             m -= yhex(18.0, y - 8, y - 4.6, z, M3_NUT_AF)
-        for dy in (-17.0, 17.0):                                           # M5 to the arm, beside the bearing
-            m -= ucyl(ARM_FACE_U - 6, ARM_FACE_U + 1, y + dy, -10.0, M5)
+        for z in ARM_BOLT_Z:                                                # M5x20 from the arm, nut in a side slot
+            m -= ucyl(ua - 0.5, ub + 1, y, z, M5)
+            m -= box(46.0, 46.0 + M5_NUT_T, y - 15, y + M5_NUT_AF / 2, z - M5_NUT_AF / 2, z + M5_NUT_AF / 2)
     m -= zcyl(AXIS_U, 0, zb - 1, zb + 7, NUT_HOLE_D)                       # TR8 nut body
     for k in range(4):
         a = math.radians(45 + 90 * k)
         m -= zcyl(AXIS_U + NUT_PCD / 2 * math.cos(a), NUT_PCD / 2 * math.sin(a), zb - 1, zb + 7, M3)
+    return m
+
+
+def bed_arm():
+    """Carries one bed corner: bolts flat against the holder's block (u = 55), M4 bed screw at u = BED_HOLE_U.
+    Profile in (u, z), 14 mm thick; the pad underside is open for the spring knob."""
+    u_hole = X_INNER - BED_HOLE / 2                                       # 100
+    pts = [[ARM_BLOCK_U[1], -63.0], [70.0, -63.0], [u_hole - 12, -14.0], [u_hole + 12, -14.0],
+           [u_hole + 12, 0.0], [ARM_BLOCK_U[1], 0.0]]
+    m = m3.Manifold.extrude(m3.CrossSection([pts]), 2 * ARM_Y).rotate([90, 0, 0]).translate([0, ARM_Y, 0])
+    m -= box(ARM_BLOCK_U[1] + 6, 72.0, -ARM_Y - 1, ARM_Y + 1, -50.0, -12.0)    # lighten (leaves 6 mm frame)
+    m += tri_u(ARM_BLOCK_U[1] + 5.9, 72.0, -ARM_Y, ARM_Y, -12.0, -50.0)        # diagonal brace in the window
+    for z in ARM_BOLT_Z:
+        m -= ucyl(ARM_BLOCK_U[1] - 1, ARM_BLOCK_U[1] + 7, 0, z, M5)
+        m -= ucyl(ARM_BLOCK_U[1] + 6, 72.0, 0, z, 9.0)                      # head / driver access
+    m -= zcyl(u_hole, 0, -15, 1, 4.5)                                       # M4 bed screw
     return m
 
 
@@ -179,7 +200,8 @@ PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
     "z_rod_holder": (rod_holder, [0, 0, 0]),             # block down, bore vertical
     "z_screw_top_holder": (screw_top_holder, [0, 0, 0]),  # bearing pocket opens onto the bed
     "z_motor_mount": (motor_mount, [180, 0, 0]),          # shelf top on the bed
-    "z_bed_holder": (bed_holder, [0, 0, 42]),             # spine down; 42 deg so 286 mm fits the X1C plate
+    "z_bed_holder": (bed_holder, [0, 0, 42]),             # spine down; 42 deg so it fits the X1C plate
+    "z_bed_arm": (bed_arm, [90, 0, 0]),                   # lying on its side
     "frame_foot": (frame_foot, [0, 0, 0]),
 }
 
@@ -187,7 +209,7 @@ PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
 def world_right(name, m):
     """Installed pose on the right side (X = 220 - u), print-Z for the bed at the nozzle (Z = 0 print height)."""
     mir = m.scale([-1, 1, 1]).translate([X_INNER, Y_BED_CENTER, 0])
-    if name == "z_bed_holder":
+    if name in ("z_bed_holder", "z_bed_arm"):
         return mir.translate([0, 0, -44.0 - BED_ABOVE_ARM])
     return mir.translate([0, 0, Z_TOP_UNDERSIDE])
 

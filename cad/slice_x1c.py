@@ -195,8 +195,8 @@ PLATES = [
            ["stl/z_axis/z_rod_holder.stl"] * 4 + ["stl/z_axis/z_motor_mount.stl"] * 2),
     _plate(10, "z_top", "Z Top: 4 Rod Holders + 2 Lead-Screw Top Holders (0 Sup, 0 Brim)", "nosup_nobrim",
            ["stl/z_axis/z_rod_holder.stl"] * 4 + ["stl/z_axis/z_screw_top_holder.stl"] * 2),
-    _plate(11, "frame_feet", "Frame Feet x4 (0 Sup, 0 Brim)", "nosup_nobrim",
-           ["stl/z_axis/frame_foot.stl"] * 4),
+    _plate(11, "feet_bed_arms", "Frame Feet x4 + Bed Arms x4 (0 Sup, 0 Brim)", "nosup_nobrim",
+           ["stl/z_axis/frame_foot.stl"] * 4 + ["stl/z_axis/z_bed_arm.stl"] * 4),
 ]
 
 

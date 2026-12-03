@@ -135,21 +135,22 @@ Per side, in one line along Y on the inner face of the left/right 2020s: **8 mm 
 | `z_rod_holder` (top and bottom; flip it for the bottom) | 4 | 8 | 2× M5×10 + T-nut, 2× M3×20 + nut (pinch) |
 | `z_motor_mount` (motor hangs under the shelf, shaft up) | 1 | 2 | 2× M5×10 + T-nut, 4× M3×12 into the motor |
 | `z_screw_top_holder` (608ZZ pocket, opens downward) | 1 | 2 | 2× M5×10 + T-nut |
-| `z_bed_holder` (2× LM8LUU + brass nut) | 1 | 2 | 4× M5×10 + T-nut into the bed-frame arm (2 beside each bearing), 4× M3×20 + nut (bearing pinch), 4× M3×16 + nut (brass nut) |
+| `z_bed_holder` (2× LM8LUU + brass nut) | 1 | 2 | 4× M3×20 + nut (bearing pinch), 4× M3×16 + nut (brass nut) |
+| `z_bed_arm` (bolts beside each bearing, carries one bed corner) | 2 | 4 | 2× M5×20 + M5 nut into the holder (nut in the side slot); 1× M4×40 + spring + knob from the bed |
 | `frame_foot` (12 mm tall L-foot) | — | 4 | 2× M5×12 + T-nut (counterbored from below) |
 
 **Prints:**
 
 | Batch | File | Contents | Time | Filament |
 |---|---|---|---|---|
-| 8 | `batch8_z_bed_holder_petg_hs.gcode.3mf` | **Bed holder, print this plate twice** (one per side; laid at 42° to fit the plate) | 5h 37m ×2 | 138 g ×2 |
+| 8 | `batch8_z_bed_holder_petg_hs.gcode.3mf` | **Bed holder, print this plate twice** (one per side; laid at 42° to fit the plate) | 4h 05m ×2 | 99 g ×2 |
 | 9 | `batch9_z_bottom_petg_hs.gcode.3mf` | **Z bottom:** 4 rod holders + 2 motor mounts | 6h 24m | 160 g |
 | 10 | `batch10_z_top_petg_hs.gcode.3mf` | **Z top:** 4 rod holders + 2 lead-screw top holders | 5h 13m | 123 g |
-| 11 | `batch11_frame_feet_petg_hs.gcode.3mf` | **Frame feet** ×4 | 2h 10m | 51 g |
+| 11 | `batch11_feet_bed_arms_petg_hs.gcode.3mf` | **Frame feet** ×4 + **bed arms** ×4 | 5h 02m | 125 g |
 
-Z total: **about 25 h and 610 g** (with batch 8 printed twice).
+Z total: **about 25 h and 605 g** (with batch 8 printed twice).
 
-**Checked:** no part needs supports. With the bed at its highest point (nozzle on the bed), the bed holder clears the top holders by 3.2 mm. Everything at the top that sticks inward past the 2020 stays below Z −46.35; the toolhead never goes lower than −44.
+**Checked:** no part needs supports. With the bed at its highest point (nozzle on the bed), the bed holder and arms clear the top holders by 3.2 mm. Everything at the top that sticks inward past the 2020 stays below Z −46.35; the toolhead never goes lower than −44.
 
 ### Buy (Z axis)
 | Qty | Item | Store / SKU | Unit | Total |
@@ -160,26 +161,29 @@ Z total: **about 25 h and 610 g** (with batch 8 printed twice).
 | 4 | LM8LUU long linear bearing | Uge-One M11-2-LM8LUU-LONG | 100 | 400 |
 | 2 | 608ZZ bearing | Flux B02D60S1 | 15 | 30 |
 | 2 | 5×8 mm flexible coupler | Flux B03D33 | 50 | 100 |
-| 40 | M5 spring T-nut | Flux B03D71 | 5 | 200 |
-| 4 packs | M5×10 SHCS | Flux 24482 | 12 | 48 |
+| 32 | M5 spring T-nut | Flux B03D71 | 5 | 160 |
+| 3 packs | M5×10 SHCS | Flux 24482 | 12 | 36 |
+| 1 pack | M5×20 SHCS (8 needed) | Flux 23588 | 16 | 16 |
+| 8 | M5 hex nut (arm → holder) | counter / Flux | — | — |
 | 1 pack | M5×12 SHCS | Flux 24721 | 12 | 12 |
 | 3 packs | M3×20 SHCS | Flux 25151 | 14 | 42 |
 | 1 pack | M3×12 SHCS | Flux 25683 | 12 | 12 |
 | 4 packs | M3 hex nut | Flux 24566 | 5 | 20 |
 | 1 pack | M3×16 SHCS (counter, Flux has none) | Ampere / LampaTronics | — | — |
-| | | | **Z total** | **≈ 1,870 EGP** |
+| | | | **Z total** | **≈ 1,834 EGP** |
 
-Reused: your 2 Z NEMA17s (if you need new ones: Flux 22942, 17HS8401S 48 mm, 500 EGP each; anything up to 48 mm long fits above the 12 mm feet) and your 2020 bed frame.
+Reused: your 2 Z NEMA17s (if you need new ones: Flux 22942, 17HS8401S 48 mm, 500 EGP each; anything up to 48 mm long fits above the 12 mm feet) and your bed's 4× M4 screws, springs and knobs (no bed frame needed).
 
 ### Build notes (Z axis)
 1. **Measure first:** the 240 mm bed-hole spacing comes from seller listings for the common 310 × 310 bed, so check yours with calipers. `BED_HOLE` in `cad/z_axis.py` changes the bearing spacing.
-2. **Bed frame:** an H-frame of 2020. Two Y-arms with their outer faces at X ±155 (the bed holders bolt to these), joined by two X crossbars under the bed's mounting holes. The checks assume the bed top sits 13 mm above the arm tops (3 mm plate + 10 mm spacers). If yours sits higher, set `BED_ABOVE_ARM` to match; more height only adds clearance.
+2. **No bed frame:** the bed bolts straight to the 4 arms. Each M4×40 goes down through a bed corner hole, through a spring, through the arm's pad (hole at X ±120), and a knob under the pad sets the level. The checks assume the bed top sits 13 mm above the pads (3 mm plate + 10 mm compressed spring). If yours sits higher, set `BED_ABOVE_ARM` to match; more height only adds clearance. Check that your bed's holes are M4 (the arm hole is 4.5 mm).
 3. **Cut lengths:** let `H` = the vertical distance from the underside of the top side 2020 to the top of the bottom side 2020.
    - **Rods:** `H − 13 mm`, so each rod runs fully through both holders' 25.5 mm blocks.
    - **Lead screw:** about `H − 34 mm`. That's 12 mm into the coupler and 6 mm through the 608.
 4. **Order:**
    - Fit the bottom rod holders and the motor mount, then the motor (the motor covers the mount's lower screw access).
    - Fit the bed holder on the rods, and the brass nut under the tab with M3s from the top.
+   - Bolt the 2 arms to the holder (M5×20, nuts dropped into the side slots), then set the bed on the 4 arms with springs and knobs.
    - Fit the top rod holders and the 608 holder last.
    - Line everything up with the rods, then tighten the pinch screws.
 5. **Keeping both sides level (one driver):** with both motors unpowered, turn each lead screw by hand until the bed is level side to side, then power on. Re-check after any crash.

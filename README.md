@@ -165,7 +165,7 @@ The bed-mounted brass brush sits in the only free strip the nozzle can reach, be
 
 ### Z axis (Batches 8-11)
 
-[`cad/z_axis.py`](cad/z_axis.py) builds a two-sided Z: per side, rod - TR8x8 lead screw - rod in one line along Y, rods 240 mm apart (the 310 mm bed's hole spacing), on the inner faces of the side 2020s. Parts are in [`stl/z_axis/`](stl/z_axis/): rod holder (x8), motor mount (x2), lead-screw top holder with 608ZZ (x2), bed holder with 2x LM8LUU + brass nut (x2), and frame feet (x4). None need supports. Bed-at-max clearance to the top holders is 3.15 mm, and all top parts stay below the toolhead's lowest point. Hardware, cut lengths and setup are in [BUILD_KIT](BUILD_KIT.md) section 4.
+[`cad/z_axis.py`](cad/z_axis.py) builds a two-sided Z: per side, rod - TR8x8 lead screw - rod in one line along Y, rods 240 mm apart (the 310 mm bed's hole spacing), on the inner faces of the side 2020s. Parts are in [`stl/z_axis/`](stl/z_axis/): rod holder (x8), motor mount (x2), lead-screw top holder with 608ZZ (x2), bed holder with 2x LM8LUU + brass nut (x2), bed arms (x4, the bed bolts straight to them with M4 screws, springs and knobs; no bed frame), and frame feet (x4). None need supports. Bed-at-max clearance to the top holders is 3.15 mm, and all top parts stay below the toolhead's lowest point. Hardware, cut lengths and setup are in [BUILD_KIT](BUILD_KIT.md) section 4.
 
 ---
 
