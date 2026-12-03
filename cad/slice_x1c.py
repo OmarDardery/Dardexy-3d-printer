@@ -188,6 +188,15 @@ PLATES = [
             T + "y_homing_bumper_left.stl", T + "y_homing_bumper_right.stl"]),
     _plate(7, "extras", "Rear Split-Loom Arm + Nozzle Brush Base & Holder (0 Sup, 0 Brim)", "nosup_nobrim",
            [Z + "RearSplitloomArm_V1-1-0.stl", T + "nozzle_brush_base.stl", T + "nozzle_brush_holder.stl"]),
+    # Z axis (cad/z_axis.py): both sides
+    _plate(8, "z_bed_holder", "Z Bed Holder - PRINT THIS PLATE TWICE (0 Sup, 4mm Brim)", "nosup_brim",
+           ["stl/z_axis/z_bed_holder.stl"]),
+    _plate(9, "z_bottom", "Z Bottom: 4 Rod Holders + 2 Motor Mounts (0 Sup, 0 Brim)", "nosup_nobrim",
+           ["stl/z_axis/z_rod_holder.stl"] * 4 + ["stl/z_axis/z_motor_mount.stl"] * 2),
+    _plate(10, "z_top", "Z Top: 4 Rod Holders + 2 Lead-Screw Top Holders (0 Sup, 0 Brim)", "nosup_nobrim",
+           ["stl/z_axis/z_rod_holder.stl"] * 4 + ["stl/z_axis/z_screw_top_holder.stl"] * 2),
+    _plate(11, "frame_feet", "Frame Feet x4 (0 Sup, 0 Brim)", "nosup_nobrim",
+           ["stl/z_axis/frame_foot.stl"] * 4),
 ]
 
 

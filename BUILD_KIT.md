@@ -122,3 +122,55 @@ Not reused: the old belts (2× 1,778 mm is too short) and the CR-10 heatsink and
 | M5×8 / ×10 / ×12 / ×20 / ×50 | 4 / 2 / 4 / 2 / 4 | Tension plates / Y bumpers / X-joints / tension towers / stepper towers |
 | M3 T-nut / M5 T-nut | 48 / 16 | |
 | M3 nut / M3 washer | 17 / 12 | |
+
+---
+
+## 4. Z axis (new, `cad/z_axis.py`)
+
+Per side, in one line along Y on the inner face of the left/right 2020s: **8 mm rod — TR8x8 lead screw — 8 mm rod**. The rods are **240 mm apart**, matching the 310 mm bed's 240 × 240 mounting holes, with the screw in the middle, 30 mm in from the frame (X ±190; the bed edge is at ±155). Both sides use the same parts (rotate 180°). The two Z motors stay on one driver (wired in parallel).
+
+| Part (`stl/z_axis/`) | Per side | Total | Hardware each |
+|---|---:|---:|---|
+| `z_rod_holder` (top and bottom; flip it for the bottom) | 4 | 8 | 2× M5×10 + T-nut, 2× M3×20 + nut (pinch) |
+| `z_motor_mount` (motor hangs under the shelf, shaft up) | 1 | 2 | 2× M5×10 + T-nut, 4× M3×12 into the motor |
+| `z_screw_top_holder` (608ZZ pocket, opens downward) | 1 | 2 | 2× M5×10 + T-nut |
+| `z_bed_holder` (2× LM8LUU + brass nut) | 1 | 2 | 4× M5×10 + T-nut into the bed-frame arm (2 beside each bearing), 4× M3×20 + nut (bearing pinch), 4× M3×16 + nut (brass nut) |
+| `frame_foot` (12 mm tall L-foot) | — | 4 | 2× M5×12 + T-nut (counterbored from below) |
+
+**Prints:** Z_BATCH_TABLE
+
+**Checked:** no part needs supports. With the bed at its highest point (nozzle on the bed), the bed holder clears the top holders by 3.2 mm. Everything at the top that sticks inward past the 2020 stays below Z −46.35; the toolhead never goes lower than −44.
+
+### Buy (Z axis)
+| Qty | Item | Store / SKU | Unit | Total |
+|---:|---|---|---:|---:|
+| 2 | 8 mm chrome rod, 1 m (cut to 4 rods) | Flux 22926 | 285 | 570 |
+| 1 | TR8x8 lead screw, 1.5 m (cut to 2) | Flux 24562 | 375 | 375 |
+| 2 | TR8x8 brass nut (**pitch 8**, not the 3duino pitch-2 nuts) | Flux B02D67S1 | 30 | 60 |
+| 4 | LM8LUU long linear bearing | Uge-One M11-2-LM8LUU-LONG | 100 | 400 |
+| 2 | 608ZZ bearing | Flux B02D60S1 | 15 | 30 |
+| 2 | 5×8 mm flexible coupler | Flux B03D33 | 50 | 100 |
+| 40 | M5 spring T-nut | Flux B03D71 | 5 | 200 |
+| 4 packs | M5×10 SHCS | Flux 24482 | 12 | 48 |
+| 1 pack | M5×12 SHCS | Flux 24721 | 12 | 12 |
+| 3 packs | M3×20 SHCS | Flux 25151 | 14 | 42 |
+| 1 pack | M3×12 SHCS | Flux 25683 | 12 | 12 |
+| 4 packs | M3 hex nut | Flux 24566 | 5 | 20 |
+| 1 pack | M3×16 SHCS (counter, Flux has none) | Ampere / LampaTronics | — | — |
+| | | | **Z total** | **≈ 1,870 EGP** |
+
+Reused: your 2 Z NEMA17s (if you need new ones: Flux 22942, 17HS8401S 48 mm, 500 EGP each; anything up to 48 mm long fits above the 12 mm feet) and your 2020 bed frame.
+
+### Build notes (Z axis)
+1. **Measure first:** the 240 mm bed-hole spacing comes from seller listings for the common 310 × 310 bed, so check yours with calipers. `BED_HOLE` in `cad/z_axis.py` changes the bearing spacing.
+2. **Bed frame:** an H-frame of 2020. Two Y-arms with their outer faces at X ±155 (the bed holders bolt to these), joined by two X crossbars under the bed's mounting holes. The checks assume the bed top sits 13 mm above the arm tops (3 mm plate + 10 mm spacers). If yours sits higher, set `BED_ABOVE_ARM` to match; more height only adds clearance.
+3. **Cut lengths:** let `H` = the vertical distance from the underside of the top side 2020 to the top of the bottom side 2020.
+   - **Rods:** `H − 13 mm`, so each rod runs fully through both holders' 25.5 mm blocks.
+   - **Lead screw:** about `H − 34 mm`. That's 12 mm into the coupler and 6 mm through the 608.
+4. **Order:**
+   - Fit the bottom rod holders and the motor mount, then the motor (the motor covers the mount's lower screw access).
+   - Fit the bed holder on the rods, and the brass nut under the tab with M3s from the top.
+   - Fit the top rod holders and the 608 holder last.
+   - Line everything up with the rods, then tighten the pinch screws.
+5. **Keeping both sides level (one driver):** with both motors unpowered, turn each lead screw by hand until the bed is level side to side, then power on. Re-check after any crash.
+6. **Nozzle brush conflict:** the brush bracket (Batch 7) needs the bed's left edge at bed X ≥ −1, which is a 300 mm plate. **A 310 mm bed leaves no room for it on the left,** so skip Batch 7's brush parts unless the brush is moved.

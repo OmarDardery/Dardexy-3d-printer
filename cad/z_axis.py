@@ -1,0 +1,201 @@
+"""Z axis for the HyperCube 300 V2 + Mercury One.1: one side shown, the other side uses the same parts
+rotated 180 deg about Z (every part is symmetric in Y).
+
+Per side, in one line along Y: 8 mm rod - TR8x8 lead screw - 8 mm rod, rods 240 mm apart (= the 310 mm
+bed's 240 x 240 mounting-hole spacing), screw in the middle. All on the inner face of the left/right
+(Y-direction) 2020s, 30 mm in from that face (X = +-190; the 310 bed edge is at +-155).
+
+Printed parts (one side; x2 for both sides):
+  z_rod_holder      x4  rod clamp (2 top + 2 bottom, same part flipped), 2x M5x10 + T-nut, 1x M3x20 + nut pinch
+  z_motor_mount     x1  NEMA17 hangs under the shelf (shaft up), 2x M5x10 + T-nut, 4x M3x12 into the motor
+  z_screw_top_holder x1 608ZZ pocket for the lead screw's top end, 2x M5x10 + T-nut
+  z_bed_holder      x1  2x LM8LUU (pinch-clamped, 2x M3x20 + nut) + TR8x8 brass nut (4x M3x16 + nut),
+                        bolts to a 2020 bed-frame Y-arm with 4x M5x10 + T-nut, 2 beside each bearing
+  frame_foot        x4  (whole frame) L-foot under each bottom corner, 2x M5x12 + T-nut, 12 mm high
+
+Local coordinates per part: u = distance inward from the frame's inner face (X = 220 - u on the right),
+y along the frame side, z up. Top parts: z = 0 at the underside of the top 2020 (world Z = -39.85 in the
+gantry model). Everything that protrudes inward past u = 6 stays below z = -6.5 (world Z = -46.35): the
+toolhead never goes below Z = -44 and reaches u = 21 (left) / 36 (right) at its X limits.
+"""
+import math
+import os
+import manifold3d as m3
+import numpy as np
+import trimesh
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "stl", "z_axis")
+SEG = 72
+
+# ---- layout (mm)
+AXIS_U = 30.0          # rod / screw axis, inward from the frame's inner face
+ROD_DY = 120.0         # rod to screw (240 mm rod spacing = bed hole spacing)
+BED_HOLE = 240.0
+Y_BED_CENTER = -16.7   # Option B front-shifted bed centre (README)
+X_INNER = 220.0
+Z_TOP_UNDERSIDE = -39.85
+CLEAR_Z = -6.5         # inward protrusions of top parts stay below this (local z)
+ARM_FACE_U = 65.0      # bed-frame Y-arm outer face (X = +-155)
+BED_ABOVE_ARM = 13.0   # bed top above the arm top: 3 mm plate + 10 mm spacers (adjust to your bed)
+# ---- hardware
+ROD_D, LM8LUU_D, LM8LUU_L = 8.0, 15.0, 45.0
+B608_D, B608_T = 22.0, 7.0
+NEMA_HOLE, NEMA_BOSS = 31.0, 22.0
+NUT_HOLE_D, NUT_PCD = 10.5, 16.0
+M3, M5 = 3.4, 5.4
+M3_NUT_AF = 5.6
+
+
+def box(u0, u1, y0, y1, z0, z1):
+    return m3.Manifold.cube([u1 - u0, y1 - y0, z1 - z0]).translate([u0, y0, z0])
+
+
+def zcyl(u, y, z0, z1, d, seg=SEG):
+    return m3.Manifold.cylinder(z1 - z0, d / 2, d / 2, seg).translate([u, y, z0])
+
+
+def ucyl(u0, u1, y, z, d):
+    return m3.Manifold.cylinder(u1 - u0, d / 2, d / 2, SEG).rotate([0, 90, 0]).translate([u0, y, z])
+
+
+def ycyl(u, y0, y1, z, d):
+    return m3.Manifold.cylinder(y1 - y0, d / 2, d / 2, SEG).rotate([-90, 0, 0]).translate([u, y0, z])
+
+
+def yhex(u, y0, y1, z, af):
+    """Hex nut pocket along Y, flats parallel to the YU plane."""
+    return m3.Manifold.cylinder(y1 - y0, af / math.sqrt(3), af / math.sqrt(3), 6).rotate([0, 0, 30]) \
+        .rotate([-90, 0, 0]).translate([u, y0, z])
+
+
+def zhex(u, y, z0, z1, af):
+    return m3.Manifold.cylinder(z1 - z0, af / math.sqrt(3), af / math.sqrt(3), 6).translate([u, y, z0])
+
+
+def tri_u(u0, u1, y0, y1, z_top, z_bot):
+    """Gusset in the UZ plane: full height at u0 (z_bot..z_top), zero at u1 (z_top)."""
+    cs = m3.CrossSection([[[u0, z_bot], [u1, z_top], [u0, z_top]]])
+    return m3.Manifold.extrude(cs, y1 - y0).rotate([90, 0, 0]).translate([0, y1, 0])
+
+
+def frame_screws(m, ys, z=10.0, u1=7.0):
+    for y in ys:
+        m -= ucyl(-1, u1, y, z, M5)
+    return m
+
+
+# --------------------------------------------------------------------------- parts
+def rod_holder():
+    """Top orientation: z 0..20 against the 2020, clamp block below (z -32 .. -6.5)."""
+    m = box(0, 6, -18, 18, -32, 20) + box(0, 41, -11, 11, -32, CLEAR_Z)
+    m = frame_screws(m, (-11, 11))
+    m -= zcyl(AXIS_U, 0, -33, 0, ROD_D + 0.15)
+    m -= box(AXIS_U, 42, -0.75, 0.75, -33, CLEAR_Z + 1)            # clamp slot
+    for z in (-25.0, -13.5):
+        m -= ycyl(37.0, -12, 12, z, M3)                             # pinch screw
+        m -= yhex(37.0, -12, -8.6, z, M3_NUT_AF)                    # nut trap (-y side)
+    return m
+
+
+def screw_top_holder():
+    m = box(0, 6, -18, 18, -20, 20) + box(0, 30, -15, 15, -20, CLEAR_Z) + zcyl(AXIS_U, 0, -20, CLEAR_Z, 30)
+    m = frame_screws(m, (-11, 11))
+    m -= zcyl(AXIS_U, 0, -21, -20 + B608_T + 0.2, B608_D + 0.1)   # 608ZZ pocket, open downward
+    m -= zcyl(AXIS_U, 0, -14, 0, 10.0)                             # screw end clearance
+    return m
+
+
+def motor_mount():
+    """Bottom: z 0..20 against the bottom 2020; motor hangs under the shelf (z 40), shaft up."""
+    zs, t = 40.0, 7.0
+    m = box(0, 6, -36, 36, 0, zs + t) + box(0, 55, -26, 26, zs, zs + t)
+    for s in (-1, 1):
+        y0, y1 = (22.2, 26.0) if s > 0 else (-26.0, -22.2)
+        m += tri_u(5.9, 50.0, y0, y1, zs + 0.01, 8.0)
+    m = frame_screws(m, (-31, 31))
+    m -= zcyl(AXIS_U, 0, zs - 1, zs + t + 1, NEMA_BOSS + 1.0)
+    for du in (-1, 1):
+        for dy in (-1, 1):
+            m -= zcyl(AXIS_U + du * NEMA_HOLE / 2, dy * NEMA_HOLE / 2, zs - 1, zs + t + 1, M3)
+    return m
+
+
+def bed_holder():
+    """z = 0 at the bed-frame arm's top face; the arm's outer face is at u = ARM_FACE_U."""
+    zb, zh = -63.0, -63.0 + LM8LUU_L     # bottom, housing top (-18)
+    yh = ROD_DY + LM8LUU_D / 2 + 4.0     # spine half-length (housing ends)
+    m = box(19.0, 46.0, -yh, yh, zb, zb + 6)                               # spine housing-to-housing (print face)
+    m += box(15.0, 45.0, -16, 16, zb, zb + 6)                              # nut tab
+    m += box(40.0, 46.0, -yh, yh, zb, -35)                                 # stiffening rib
+    for s in (-1, 1):
+        y = s * ROD_DY
+        y0, y1 = sorted((y - 23.0 * s, y + 23.0 * s))
+        m += box(19.0, ARM_FACE_U, y0, y1, zb, zb + 6)                    # foot to the arm
+        m += box(ARM_FACE_U - 5, ARM_FACE_U, y0, y1, zb, 0)               # arm plate (beside each bearing)
+        m += zcyl(AXIS_U, y, zb, zh, LM8LUU_D + 8)                          # bearing housing
+        m += box(13.5, AXIS_U, y - 7, y + 7, zb, zh)                        # pinch ears
+        for dy in (-12.0, 12.0):
+            m += box(AXIS_U, ARM_FACE_U - 4.9, y + dy - 2.5, y + dy + 2.5, zb, -25)   # webs to the plate
+    for s in (-1, 1):
+        y = s * ROD_DY
+        m -= zcyl(AXIS_U, y, zb - 1, zh + 1, LM8LUU_D + 0.15)
+        m -= box(12.5, AXIS_U, y - 0.75, y + 0.75, zb - 1, zh + 1)          # pinch slot
+        for z in (zb + 12, zh - 12):
+            m -= ycyl(18.0, y - 8, y + 8, z, M3)
+            m -= yhex(18.0, y - 8, y - 4.6, z, M3_NUT_AF)
+        for dy in (-17.0, 17.0):                                           # M5 to the arm, beside the bearing
+            m -= ucyl(ARM_FACE_U - 6, ARM_FACE_U + 1, y + dy, -10.0, M5)
+    m -= zcyl(AXIS_U, 0, zb - 1, zb + 7, NUT_HOLE_D)                       # TR8 nut body
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        m -= zcyl(AXIS_U + NUT_PCD / 2 * math.cos(a), NUT_PCD / 2 * math.sin(a), zb - 1, zb + 7, M3)
+    return m
+
+
+def frame_foot():
+    """L-foot under a bottom frame corner (outer corner at u=y=0), 12 mm high; screws into the bottom slots."""
+    h, arm, w = 12.0, 48.0, 20.0
+    m = box(0, arm, 0, w, 0, h) + box(0, w, 0, arm, 0, h)
+    for (u, y) in ((34.0, 10.0), (10.0, 34.0)):
+        m -= zcyl(u, y, -1, h + 1, M5)
+        m -= zcyl(u, y, -1, 5.5, 9.5)                                       # head counterbore (from below)
+    m -= zcyl(-6, -6, -1, h + 1, 30)                                         # rounded outer corner
+    return m
+
+
+# --------------------------------------------------------------------------- export
+def tm(m):
+    mm = m.to_mesh()
+    return trimesh.Trimesh(np.asarray(mm.vert_properties)[:, :3], np.asarray(mm.tri_verts))
+
+
+def drop(t):
+    t.apply_translation([-t.bounds[:, 0].mean(), -t.bounds[:, 1].mean(), -t.bounds[0, 2]])
+    return t
+
+
+PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
+    "z_rod_holder": (rod_holder, [0, 0, 0]),             # block down, bore vertical
+    "z_screw_top_holder": (screw_top_holder, [0, 0, 0]),  # bearing pocket opens onto the bed
+    "z_motor_mount": (motor_mount, [180, 0, 0]),          # shelf top on the bed
+    "z_bed_holder": (bed_holder, [0, 0, 42]),             # spine down; 42 deg so 286 mm fits the X1C plate
+    "frame_foot": (frame_foot, [0, 0, 0]),
+}
+
+
+def world_right(name, m):
+    """Installed pose on the right side (X = 220 - u), print-Z for the bed at the nozzle (Z = 0 print height)."""
+    mir = m.scale([-1, 1, 1]).translate([X_INNER, Y_BED_CENTER, 0])
+    if name == "z_bed_holder":
+        return mir.translate([0, 0, -44.0 - BED_ABOVE_ARM])
+    return mir.translate([0, 0, Z_TOP_UNDERSIDE])
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    for name, (fn, rot) in PRINT.items():
+        t = drop(tm(fn().rotate(rot)))
+        assert t.is_watertight and t.is_volume and len(t.split()) == 1, name
+        t.export(os.path.join(OUT, name + ".stl"))
+        print(f"{name:20s} {t.extents.round(1)} mm  {t.volume / 1000:6.2f} cm3")

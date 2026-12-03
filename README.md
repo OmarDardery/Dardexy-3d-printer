@@ -163,6 +163,10 @@ probe_count: 5, 5
 
 The bed-mounted brass brush sits in the only free strip the nozzle can reach, bed X -15 to -1. [`cad/nozzle_brush.py`](cad/nozzle_brush.py) builds [`nozzle_brush_base.stl`](stl/toolhead/nozzle_brush_base.stl) (25.8 cm³) and [`nozzle_brush_holder.stl`](stl/toolhead/nozzle_brush_holder.stl) (8.4 cm³); neither needs supports. The macro is [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg). Setup is in [BUILD_KIT](BUILD_KIT.md), build note 8.
 
+### Z axis (Batches 8-11)
+
+[`cad/z_axis.py`](cad/z_axis.py) builds a two-sided Z: per side, rod - TR8x8 lead screw - rod in one line along Y, rods 240 mm apart (the 310 mm bed's hole spacing), on the inner faces of the side 2020s. Parts are in [`stl/z_axis/`](stl/z_axis/): rod holder (x8), motor mount (x2), lead-screw top holder with 608ZZ (x2), bed holder with 2x LM8LUU + brass nut (x2), and frame feet (x4). None need supports. Bed-at-max clearance to the top holders is 3.15 mm, and all top parts stay below the toolhead's lowest point. Hardware, cut lengths and setup are in [BUILD_KIT](BUILD_KIT.md) section 4.
+
 ---
 
 ## Rebuilding & Verifying Locally
