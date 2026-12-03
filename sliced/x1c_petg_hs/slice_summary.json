@@ -3,9 +3,9 @@
   "build_plate": "Bambu Textured PEI Plate (70 C)",
   "filament": "PETG-HS (245 C / 235 C 1st layer, 18 mm3/s max volumetric flow)",
   "process": "0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40% Gyroid infill, 0.15 mm elephant-foot comp",
-  "total_parts": 30,
-  "total_filament_g": 287.25,
-  "total_time_str": "13h 44m",
+  "total_parts": 32,
+  "total_filament_g": 319.97,
+  "total_time_str": "15h 16m",
   "plates": [
     {
       "plate_id": 1,
@@ -117,6 +117,30 @@
       "support_used": false,
       "outside_bed": false,
       "printer_model_id": "BL-P001"
+    },
+    {
+      "plate_id": 5,
+      "file": "print5_nozzle_brush_mount_petg_hs.gcode.3mf",
+      "title": "Print 5: Bed-Mounted Nozzle Brush Base + Holder (0 Sup, 0 Brim)",
+      "parts_count": 2,
+      "parts": [
+        "nozzle_brush_base.stl",
+        "nozzle_brush_holder.stl"
+      ],
+      "layers": 230,
+      "estimated_time": "1h 32m 13s",
+      "prediction_sec": 5533,
+      "filament_g": 32.72,
+      "filament_m": 10.63,
+      "support_used": false,
+      "outside_bed": false,
+      "printer_model_id": "BL-P001",
+      "checks": {
+        "official_pei_z_offset": true,
+        "bed_70c": true,
+        "nozzle_245c": true,
+        "all_inside_bed": true
+      }
     }
   ]
 }

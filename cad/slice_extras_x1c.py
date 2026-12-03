@@ -1,7 +1,7 @@
 """Slice plates with the exact same X1C / PETG-HS settings as cad/slice_x1c.py, using Bambu Studio
 from Flathub (com.bambulab.BambuStudio).
 
-Usage: python3 cad/slice_extras_x1c.py [plate ids...]   (default: 4; e.g. `2 4` re-slices Prints 2 and 4)
+Usage: python3 cad/slice_extras_x1c.py [plate ids...]   (default: 4; e.g. `2 4 5` re-slices Prints 2, 4 and 5)
 """
 import glob
 import os
@@ -27,10 +27,17 @@ PLATE = {
     "process": "nosup_nobrim",
     "stls": ["stl/zerog_m1_1/rail_alignment_tool.stl", "stl/toolhead/m5_idler_shims_x4_extra.stl"],
 }
+PLATE5 = {
+    "id": 5,
+    "name": "print5_nozzle_brush_mount_petg_hs.gcode.3mf",
+    "title": "Print 5: Bed-Mounted Nozzle Brush Base + Holder (0 Sup, 0 Brim)",
+    "process": "nosup_nobrim",
+    "stls": ["stl/toolhead/nozzle_brush_base.stl", "stl/toolhead/nozzle_brush_holder.stl"],
+}
 
 if __name__ == "__main__":
     ids = [int(a) for a in sys.argv[1:]] or [4]
-    plates = {p["id"]: p for p in S.PLATES + [PLATE]}
+    plates = {p["id"]: p for p in S.PLATES + [PLATE, PLATE5]}
     cfg = S.write_x1c_profiles()
     for i in ids:
         print(S.slice_plate(plates[i], cfg))

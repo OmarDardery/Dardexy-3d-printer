@@ -14,8 +14,9 @@ Ready-sliced: [`dist/hypercube_300v2_x1c_petg_hs_sliced.zip`](dist/hypercube_300
 | 2 | `print2_front_towers_xjoints_flux425_p1b_p3_petg_hs.gcode.3mf` | Front towers + X-joints (sleeved for Flux 4.25 mm inserts), idler spacers 8/9/10 mm, flange spacers, P1b belt clamp, P3 Volcano duct | 5h 06m | 110 g |
 | 3 | `print3_toolhead_p1_p2_petg_hs.gcode.3mf` | P1 toolhead body, P2 V6/4010 shroud | 2h 36m | 50 g |
 | 4 | `print4_spare_rail_tool_extra_shims_petg_hs.gcode.3mf` | 2nd rail alignment tool (ZeroG's manual calls for 2) + 4 spare shims (36 in total) | 17m | 3 g |
+| 5 | `print5_nozzle_brush_mount_petg_hs.gcode.3mf` | Nozzle brush base + holder (bed-mounted, left of the bed) | 1h 32m | 33 g |
 
-**Total: about 13.8 h and 287 g.** All 4 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
+**Total: about 15.3 h and 320 g.** All 5 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
 
 - Print 2 includes all three idler spacer sizes. Measure your 20T toothed idler's height and keep the matching set (1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm).
 - Prefer ASA or ABS for P2 and P3 if you have it, since they sit next to the hotend. PETG-HS works but can soften near the heater block.
@@ -50,10 +51,11 @@ Prices are live from the stores' online catalogs (3 Dec 2026) and may change.
 | 1 pack | M3×25 SHCS | 24965 | 16 | 16 |
 | 1 pack | M3×30 SHCS | 24966 | 18 | 18 |
 | 2 packs | M3 hex nut | 24566 | 5 | 10 |
-| 1 pack | M3 flat washer | 25386 | 3 | 3 |
+| 2 packs | M3 flat washer | 25386 | 3 | 6 |
 | 1 | E3D V6 heatsink – **Bowden** | B01D54S1 | 45 | 45 |
 | 1 | Bimetal E3D V6 heatbreak (titanium/copper) | 26918 | 125 | 125 |
-| | | | **Flux total** | **≈ 5,457 EGP** |
+| 1 | Mini Wire Brush Set, 3 pcs (use the **brass** one for the nozzle brush) | 26721 | 35 | 35 |
+| | | | **Flux total** | **≈ 5,495 EGP** |
 
 ### 3duino.com
 | Qty | Item | Unit | Total |
@@ -65,7 +67,7 @@ Prices are live from the stores' online catalogs (3 Dec 2026) and may change.
 |---:|---|
 | 1 pack | M3×16 SHCS (Flux has none). Used for the tension towers (2) and 4010 fan (4) |
 
-**Grand total: ≈ 5,700 EGP**
+**Grand total: ≈ 5,740 EGP**
 
 ### Check at the counter
 - **M5×60:** needs **≥ 30 mm of smooth, unthreaded shank**. Reject fully threaded bolts, and prefer 8.8 grade (12.9 is very hard to cut). Every pin must let an F695 slide on without forcing.
@@ -87,16 +89,23 @@ Not reused: the old belts (2× 1,778 mm is too short) and the CR-10 heatsink and
 5. **M12 probe:** with the Volcano, the probe sits 8.5 mm lower in P1's clamp, so check it has enough thread. Klipper offset: `x_offset: -28.0`, `y_offset: 0.0`.
 6. **Homing:** the Y bumpers in Print 1 are the sensorless hard stops. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
 7. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.
+8. **Nozzle brush (Print 5):** the only free strip the nozzle can reach is **bed X -15 to -1** (left of the bed), so the brush goes there and wipes along Y.
+   - Cut the brass brush's head off its handle (keep about 35-40 mm). Clamp it in the holder channel (fits heads up to 12 mm wide) with 2x M3x12 into the drop-in nuts.
+   - Bolt the base's plate to the **outside face of a bed-frame 2020** (2x M3x8 + T-nuts, slots give 23 mm of height adjustment). The gusset goes on the side away from the extrusion.
+   - Fix the holder to the shelf with 2x M3x16 + washer + nut. The cross-shaped foot lets the channel run along Y whether the extrusion runs along Y (side rail) or along X (front rail).
+   - The plate must not sit over the bed: this needs the bed plate's left edge at bed X >= -1 (a 300 mm plate). A 310 mm plate leaves no room on the left.
+   - **Height:** the shelf sits 8-31 mm above the top of the extrusion, and the bristle tips about 20 mm above the shelf. Set the **bristle tips flush with the bed surface** (straightedge across). Higher, and the M12 probe (1.5-2 mm above the nozzle, 28 mm to its left) can hit the brush while printing near the left edge.
+   - **Klipper:** add [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg), set `[stepper_z] position_min: -1.0`, and enter your measured `brush_x`, `brush_y0` and `brush_y1`. Start with `wipe_z: -0.5` (nozzle 0.5 mm into the bristles; the duct lip stays about 0.5 mm above them). Call `CLEAN_NOZZLE` in `PRINT_START` after heating, before the purge line.
 
 ### Fastener usage (for checking the counts)
 | Screw | Used | Where |
 |---|---:|---|
-| M3×8 | 60 | Rails 44 (every hole), X-joint bottoms 8, cable arm 2, P1 → carriage 4, P3 duct 2 |
-| M3×12 | 3 | Belt clamp 2, probe pinch 1 |
-| M3×16 | 6 | Tension towers 2, 4010 fan 4 |
+| M3×8 | 62 | Rails 44 (every hole), X-joint bottoms 8, cable arm 2, P1 → carriage 4, P3 duct 2, brush base 2 |
+| M3×12 | 5 | Belt clamp 2, probe pinch 1, brush clamp 2 |
+| M3×16 | 8 | Tension towers 2, 4010 fan 4, brush holder 2 |
 | M3×20 | 8 | Stepper towers 6, 5015 blower 2 |
 | M3×25 | 2 | V6 clamp |
 | M3×30 | 6 | X-joint tops |
 | M5×8 / ×10 / ×12 / ×20 / ×50 | 4 / 2 / 4 / 2 / 4 | Tension plates / Y bumpers / X-joints / tension towers / stepper towers |
-| M3 T-nut / M5 T-nut | 46 / 16 | |
-| M3 nut / M3 washer | 13 / 8 | |
+| M3 T-nut / M5 T-nut | 48 / 16 | |
+| M3 nut / M3 washer | 17 / 12 | |
