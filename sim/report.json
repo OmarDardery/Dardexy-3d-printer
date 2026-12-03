@@ -19,7 +19,7 @@
       "v6_fins_to_p1_spine_mm": 1.25,
       "p2_to_p1_flange_mm": 0.8,
       "p2_v6_head_to_4010_nut_y_gap_mm": 0.9,
-      "p3_lowest_point_above_nozzle_mm": -6.29,
+      "p3_lowest_point_above_nozzle_mm": -7.49,
       "p3_to_heater_block_x_mm": 4.5,
       "x_bumper_left_margin_over_m12_ring_mm": 2.0,
       "x_bumper_right_margin_over_5015_body_mm": 4.7,
@@ -45,12 +45,12 @@
   },
   "p3_duct_airtightness": {
     "plugged_3d_cavity_count": 1,
-    "plugged_3d_cavity_vol_cm3": 4.42,
+    "plugged_3d_cavity_vol_cm3": 4.461,
     "plugged_3d_cavity_bounds": [
       [
         16.15,
         -72.7,
-        -39.97
+        -41.17
       ],
       [
         39.5,
@@ -59,9 +59,9 @@
       ]
     ],
     "plugged_3d_cavity_sealed_ok": true,
-    "wall_thickness_samples": 4852,
-    "wall_min_mm": 1.09,
-    "wall_p05_mm": 1.446,
+    "wall_thickness_samples": 4806,
+    "wall_min_mm": 1.06,
+    "wall_p05_mm": 1.442,
     "wall_median_mm": 1.6,
     "wall_thickness_ok": true,
     "z_slices_checked": 44,
@@ -82,10 +82,10 @@
         -39.0
       ],
       "centroid_Z_mm": [
-        -35.01,
-        -35.94,
-        -36.87,
-        -37.81
+        -36.21,
+        -37.14,
+        -38.07,
+        -39.01
       ],
       "channel_area_mm2": [
         77.4,
@@ -94,12 +94,12 @@
         63.8
       ],
       "measured_exit_pitch_deg": 25.0,
-      "projected_Z_at_heater_block_X11_5_mm": -40.14,
+      "projected_Z_at_heater_block_X11_5_mm": -41.34,
       "heater_block_bottom_Z_mm": -39.0,
-      "clearance_below_heater_block_mm": 1.14,
-      "projected_Z_at_nozzle_X0_mm": -45.5,
+      "clearance_below_heater_block_mm": 2.34,
+      "projected_Z_at_nozzle_X0_mm": -46.7,
       "nozzle_tip_Z_mm": -44.0,
-      "distance_below_nozzle_tip_mm": 1.5,
+      "distance_below_nozzle_tip_mm": 2.7,
       "aim_ok": true
     },
     "airtight_ok": true

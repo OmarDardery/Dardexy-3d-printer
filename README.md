@@ -59,7 +59,7 @@ All frame-referenced coordinates use **`(0, 0)` at the center of the `440 × 400
 | **Collision-Free Nozzle Reach (Frame Coords)** | **`X = [-165.0, +160.5]`**, **`Y = [-167.75, +134.35]`** | **`325.5 × 302.1 mm`** soft travel (`0 / 25` poses); physical hard stops at **`X = -166.0 / +161.5`**, **`Y_nozzle = +134.85`** |
 | **Nozzle Local Datum (E3D Volcano)** | `X = 0.0, Y = -39.0, Z = -44.0 mm` | Volcano nozzle tip (`-8.5 mm` lower than V6) sits `24.15 mm` below top face of frame 2020s |
 | **M12 Probe Offset (Klipper)** | **`x_offset: -28.0, y_offset: 0.0`** | Probe reach in frame coords: **`X = [-193.0, +132.5]`**, **`Y = [-167.75, +134.35]`** (slide M12 probe `8.5 mm` lower in `P1` split clamp) |
-| **Part-Cooling Duct Clearances & Aim (Volcano)** | **`+2.21 mm`** above Volcano nozzle / **`+4.50 mm`** from block / **`25.0°` aim** | `1` sealed 3D cavity (`4.42 cm³`), `1.09 / 1.60 mm` min/median wall (`44Z/6X` slices, `0` leaks), aims `1.50 mm` below Volcano nozzle (`Z=-45.50`, `1.14 mm` below block) |
+| **Part-Cooling Duct Clearances & Aim (Volcano, Rev 6)** | **`+1.01 mm`** lowest lip above Volcano nozzle tip (lowered 1.2 mm in Rev 6) / **`+4.50 mm`** side clearance from block / **`25.0°` aim** | `1` sealed 3D cavity (`4.46 cm³`), `1.06 / 1.60 mm` min/median wall (`44Z/6X` slices, `0` leaks), aims **`2.70 mm`** below the Volcano nozzle tip (`Z=-46.70`), `2.34 mm` below the block |
 | **CoreXY Belt Constancy** | **`±0.0031 mm`** | Verified across 25 poses (`+10/+10` & `-10/+10` per `10 mm` move) |
 | **Verification Audits** | **`0 / 207` pairs · `0 / 17` screws · `0.0 mm³` nut/screw sweeps · `1` sealed 3D cavity · `3 / 3` stops · `0 / 25` poses** | Full JSON in [`sim/report.json`](sim/report.json) |
 

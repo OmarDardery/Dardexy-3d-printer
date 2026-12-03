@@ -80,8 +80,8 @@
     "DUCT_OUT_X": 16.0,
     "DUCT_OUT_Y": -39.0,
     "DUCT_OUT_PITCH_DEG": 25.0,
-    "DUCT_AIM_Z": -45.5,
-    "DUCT_OUT_Z": -38.04,
+    "DUCT_AIM_Z": -46.7,
+    "DUCT_OUT_Z": -39.24,
     "DUCT_OUT_W": 16.0,
     "DUCT_OUT_H": 3.6,
     "DUCT_MOUNT_Z": -15.5,
@@ -166,13 +166,13 @@
       ]
     },
     "p3_uniflow_5015_hollow_duct": {
-      "volume_cm3": 4.06,
+      "volume_cm3": 4.09,
       "watertight": true,
       "genus": 3,
       "bounds_installed_min": [
         16.0,
         -74.8,
-        -41.79
+        -42.99
       ],
       "bounds_installed_max": [
         41.11,
@@ -182,7 +182,7 @@
       "extents_print": [
         25.11,
         52.3,
-        28.29
+        29.49
       ]
     },
     "y_homing_bumper_left": {

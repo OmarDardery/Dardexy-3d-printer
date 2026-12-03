@@ -147,9 +147,9 @@ class ToolheadParams:
     DUCT_NECK_H: float = 2.0        # Straight vertical neck Z = -13.5 .. -15.5 (100% continuous inlet wall)
     DUCT_OUT_X: float = 16.0        # +4.5 mm thermal clearance from heater block (+3.0 mm w/ silicone sock)
     DUCT_OUT_Y: float = -39.0       # Aligned with nozzle Y
-    DUCT_OUT_PITCH_DEG: float = 25.0 # Straight aiming chute pitch (hits Z=-45.5 = 1.5 mm below Volcano nozzle tip!)
-    DUCT_AIM_Z: float = -45.5       # Target centerline Z at X=0 (Volcano tip Z=-44.0; Volcano block bot Z=-39.0)
-    DUCT_OUT_Z: float = -38.04      # Exit inner centerline Z = DUCT_AIM_Z + DUCT_OUT_X * tan(25 deg)
+    DUCT_OUT_PITCH_DEG: float = 25.0 # Straight aiming chute pitch (hits Z=-46.7 = 2.7 mm below Volcano nozzle tip)
+    DUCT_AIM_Z: float = -46.7       # Target centerline Z at X=0 (Volcano tip Z=-44.0; block bot Z=-39.0). Rev 6: lowered 1.2 mm
+    DUCT_OUT_Z: float = -39.24      # Exit inner centerline Z = DUCT_AIM_Z + DUCT_OUT_X * tan(25 deg)
     DUCT_OUT_W: float = 16.0        # Converging slot width along Y
     DUCT_OUT_H: float = 3.6         # Converging slot height perpendicular to 25 deg flow (~58 mm^2 exit area)
     DUCT_MOUNT_Z: float = -15.5     # 2x M3x8 bolts below 5015 body (Z=-13.5) and above front 2020 (Z=-19.85)

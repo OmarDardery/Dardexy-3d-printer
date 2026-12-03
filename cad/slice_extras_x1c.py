@@ -1,5 +1,8 @@
-"""Slice Print 4 (spare 2nd rail alignment tool + 4 extra M5 shims) with the exact same X1C / PETG-HS
-settings as cad/slice_x1c.py, using Bambu Studio from Flathub (com.bambulab.BambuStudio)."""
+"""Slice plates with the exact same X1C / PETG-HS settings as cad/slice_x1c.py, using Bambu Studio
+from Flathub (com.bambulab.BambuStudio).
+
+Usage: python3 cad/slice_extras_x1c.py [plate ids...]   (default: 4; e.g. `2 4` re-slices Prints 2 and 4)
+"""
 import glob
 import os
 import sys
@@ -26,5 +29,8 @@ PLATE = {
 }
 
 if __name__ == "__main__":
+    ids = [int(a) for a in sys.argv[1:]] or [4]
+    plates = {p["id"]: p for p in S.PLATES + [PLATE]}
     cfg = S.write_x1c_profiles()
-    print(S.slice_plate(PLATE, cfg))
+    for i in ids:
+        print(S.slice_plate(plates[i], cfg))
