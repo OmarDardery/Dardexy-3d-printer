@@ -2,3 +2,4 @@ __pycache__/
 sim/scene_*/
 viewer/node_modules/
 viewer/site/
+print_now/
