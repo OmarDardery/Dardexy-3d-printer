@@ -1,16 +1,12 @@
 """Slice all HyperCube 300 V2 + ZeroG Mercury One.1 (Volcano) parts for Bambu Lab X1 Carbon.
 
-Produces 4 ready-to-print Bambu Studio `.gcode.3mf` plates tuned for:
+Produces 7 ready-to-print Bambu Studio `.gcode.3mf` plates (one per build stage, see PLATES) tuned for:
   - Printer   : Bambu Lab X1 Carbon (0.4 mm nozzle, 256 x 256 mm)
   - BuildPlate: Bambu Textured PEI Plate (70 C, official -0.04 mm Z-offset start G-code)
   - Filament  : PETG-HS (based on Bambu PETG HF @BBL X1C: 245 C nozzle / 235 C 1st layer / 70 C bed / 18 mm3/s)
   - Process   : ZeroG Mercury One.1 Spec (0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom, 40% Cubic)
 
-Plates:
-  1. plate1_gantry_towers_petg_hs.gcode.3mf              (0 supports, 0 brim)
-  2. plate2_xjoints_bumpers_spacers_tools_petg_hs.gcode.3mf (0 supports, 4 mm outer brim for small spacers)
-  3. plate3_toolhead_p1_p2_petg_hs.gcode.3mf             (Tree Slim build-plate-only supports for P1 M12 ring & P2 V6 collar)
-  4. plate4_toolhead_p1b_p3_volcano_petg_hs.gcode.3mf    (0 supports -> 100% clear hollow P3 duct! 4 mm outer brim)
+Run via cad/slice_extras_x1c.py (Flathub Bambu Studio) to slice every batch, or pass batch ids.
 """
 import json
 import os
@@ -162,60 +158,38 @@ def write_x1c_profiles():
     return paths
 
 
+def _plate(i, slug, title, process, stls):
+    return {"id": i, "name": f"batch{i}_{slug}_petg_hs.gcode.3mf", "title": f"Batch {i}: {title}",
+            "process": process, "stls": stls}
+
+
+Z, T = "stl/zerog_m1_1/", "stl/toolhead/"
+# Build-stage batches, in assembly order. Each plate holds one stage's parts, one process per plate.
 PLATES = [
-    {
-        "id": 1,
-        "name": "print1_rear_mounts_bumpers_tools_shims_petg_hs.gcode.3mf",
-        "title": "Print 1: Rear Mounts, Plates, Bumpers, Tools & 32x M5 Shims (0 Sup, 0 Brim)",
-        "process": "nosup_nobrim",
-        "stls": [
-            "stl/zerog_m1_1/a_stepper_mount_bottom_left.stl",
-            "stl/zerog_m1_1/a_stepper_mount_bottom_right.stl",
-            "stl/zerog_m1_1/a_stepper_mount_top_left.stl",
-            "stl/zerog_m1_1/a_stepper_mount_top_right.stl",
-            "stl/zerog_m1_1/front_tension_plate_t-nut_1.stl",
-            "stl/zerog_m1_1/front_tension_plate_t-nut_2.stl",
-            "stl/zerog_m1_1/RearSplitloomArm_V1-1-0.stl",
-            "stl/toolhead/y_homing_bumper_left.stl",
-            "stl/toolhead/y_homing_bumper_right.stl",
-            "stl/zerog_m1_1/rail_alignment_tool.stl",
-            "stl/zerog_m1_1/left_pulley_alignment_tool.stl",
-            "stl/zerog_m1_1/right_pulley_alignment_tool.stl",
-            "stl/zerog_m1_1/front_tower_tool.stl",
-            "stl/toolhead/m5_idler_shims_x32.stl",
-        ],
-    },
-    {
-        "id": 2,
-        "name": "print2_front_towers_xjoints_flux425_p1b_p3_petg_hs.gcode.3mf",
-        "title": "Print 2: Flux425 Front Towers & X-Joints, Spacers, P1b & Volcano P3 (0 Sup, 4mm Brim)",
-        "process": "nosup_brim",
-        "stls": [
-            "stl/zerog_m1_1/a_front_tower_left_flux425.stl",
-            "stl/zerog_m1_1/a_front_tower_right_flux425.stl",
-            "stl/zerog_m1_1/XJoint_left_bottom_flux425.stl",
-            "stl/zerog_m1_1/XJoint_left_top.stl",
-            "stl/zerog_m1_1/XJoint_right_bottom_flux425.stl",
-            "stl/zerog_m1_1/XJoint_right_top.stl",
-            "stl/zerog_m1_1/a_FlangeSpacer_pair.stl",
-            "stl/zerog_m1_1/a_Xjoint_8mm_Idler_Spacers.stl",
-            "stl/zerog_m1_1/a_Xjoint_9mm_Idler_Spacers.stl",
-            "stl/zerog_m1_1/a_Xjoint_10mm_Idler_Spacers.stl",
-            "stl/toolhead/p1b_2screw_belt_clamp.stl",
-            "stl/toolhead/p3_uniflow_5015_hollow_duct.stl",
-        ],
-    },
-    {
-        "id": 3,
-        "name": "print3_toolhead_p1_p2_petg_hs.gcode.3mf",
-        "title": "Print 3: Toolhead Body (P1) & V6/4010 Shroud (P2) (Tree Slim Supports)",
-        "process": "tree",
-        "stls": [
-            "stl/toolhead/p1_unified_top_front_body.stl",
-            "stl/toolhead/p2_merged_v6_4010_shroud.stl",
-        ],
-    },
+    _plate(1, "tools", "Rail & Pulley Alignment Tools (0 Sup, 0 Brim)", "nosup_nobrim",
+           [Z + "rail_alignment_tool.stl", Z + "rail_alignment_tool.stl", Z + "left_pulley_alignment_tool.stl",
+            Z + "right_pulley_alignment_tool.stl", Z + "front_tower_tool.stl"]),
+    _plate(2, "rear_corners", "Rear Stepper Mounts + 36 M5 Shims (0 Sup, 0 Brim)", "nosup_nobrim",
+           [Z + "a_stepper_mount_bottom_left.stl", Z + "a_stepper_mount_bottom_right.stl",
+            Z + "a_stepper_mount_top_left.stl", Z + "a_stepper_mount_top_right.stl",
+            T + "m5_idler_shims_x32.stl", T + "m5_idler_shims_x4_extra.stl"]),
+    _plate(3, "front_corners", "Front Towers (Flux 4.25 inserts) + Tension Plates (0 Sup, 4mm Brim)", "nosup_brim",
+           [Z + "a_front_tower_left_flux425.stl", Z + "a_front_tower_right_flux425.stl",
+            Z + "front_tension_plate_t-nut_1.stl", Z + "front_tension_plate_t-nut_2.stl"]),
+    _plate(4, "xjoints", "X-Joints (Flux 4.25 inserts) + Idler & Flange Spacers (0 Sup, 4mm Brim)", "nosup_brim",
+           [Z + "XJoint_left_bottom_flux425.stl", Z + "XJoint_right_bottom_flux425.stl",
+            Z + "XJoint_left_top.stl", Z + "XJoint_right_top.stl",
+            Z + "a_Xjoint_8mm_Idler_Spacers.stl", Z + "a_Xjoint_9mm_Idler_Spacers.stl",
+            Z + "a_Xjoint_10mm_Idler_Spacers.stl", Z + "a_FlangeSpacer_pair.stl"]),
+    _plate(5, "toolhead_body", "Toolhead Body P1 + V6/4010 Shroud P2 (Tree Slim Supports)", "tree",
+           [T + "p1_unified_top_front_body.stl", T + "p2_merged_v6_4010_shroud.stl"]),
+    _plate(6, "toolhead_small", "Belt Clamp P1b + Volcano Duct P3 + Y Bumpers (0 Sup, 4mm Brim)", "nosup_brim",
+           [T + "p1b_2screw_belt_clamp.stl", T + "p3_uniflow_5015_hollow_duct.stl",
+            T + "y_homing_bumper_left.stl", T + "y_homing_bumper_right.stl"]),
+    _plate(7, "extras", "Rear Split-Loom Arm + Nozzle Brush Base & Holder (0 Sup, 0 Brim)", "nosup_nobrim",
+           [Z + "RearSplitloomArm_V1-1-0.stl", T + "nozzle_brush_base.stl", T + "nozzle_brush_holder.stl"]),
 ]
+
 
 
 def slice_plate(plate, cfg_paths):
@@ -346,9 +320,11 @@ def slice_plate(plate, cfg_paths):
 
 
 def render_preview(summaries):
-    fig, axes = plt.subplots(1, len(summaries), figsize=(6.2 * len(summaries), 6.5), facecolor="white")
-    if len(summaries) == 1:
-        axes = [axes]
+    ncol = min(4, len(summaries)); nrow = -(-len(summaries) // ncol)
+    fig, axes = plt.subplots(nrow, ncol, figsize=(6.2 * ncol, 6.5 * nrow), facecolor="white")
+    axes = list(np.atleast_1d(axes).ravel())
+    for ax in axes[len(summaries):]:
+        ax.axis("off")
     palette = ["#2563eb", "#059669", "#d97706", "#7c3aed", "#dc2626", "#0891b2", "#db2777", "#4f46e5"]
     for ax, s in zip(axes, summaries):
         ax.set_xlim(0, 256); ax.set_ylim(0, 256); ax.set_aspect("equal")
@@ -360,13 +336,13 @@ def render_preview(summaries):
             col = palette[idx % len(palette)]
             w, h = pl["x1"] - pl["x0"], pl["y1"] - pl["y0"]
             ax.add_patch(Rectangle((pl["x0"], pl["y0"]), w, h, fc=col, ec="#0f172a", lw=1.2, alpha=0.35))
-            short = pl["name"].replace(".stl", "").replace("a_stepper_mount_", "stp_").replace("a_front_tower_", "ft_").replace("front_tension_plate_", "ftp_").replace("y_homing_bumper_", "yb_").replace("p1_unified_top_front_body", "P1 Body").replace("p1b_2screw_belt_clamp", "P1b Clamp").replace("p2_merged_v6_4010_shroud", "P2 Shroud").replace("p3_uniflow_5015_hollow_duct", "P3 Volcano Duct").replace("m5_idler_shims_x32", "32x M5 Shims").replace("_flux425", " [F425]")
+            short = pl["name"].replace(".stl", "").replace("a_stepper_mount_", "stp_").replace("a_front_tower_", "ft_").replace("front_tension_plate_", "ftp_").replace("y_homing_bumper_", "yb_").replace("p1_unified_top_front_body", "P1 Body").replace("p1b_2screw_belt_clamp", "P1b Clamp").replace("p2_merged_v6_4010_shroud", "P2 Shroud").replace("p3_uniflow_5015_hollow_duct", "P3 Volcano Duct").replace("m5_idler_shims_x32", "32x M5 Shims").replace("m5_idler_shims_x4_extra", "4x Shims").replace("_flux425", " [F425]")
             ax.text(pl["x0"] + w / 2, pl["y0"] + h / 2, short, ha="center", va="center", fontsize=6.5, fontweight="bold", color="#0f172a")
         ax.grid(True, alpha=0.25)
         ax.set_xlabel("X (mm)"); ax.set_ylabel("Y (mm)")
         sup_lbl = "Tree Slim (Bed Only)" if s["support_used"] else "No Supports"
         ax.set_title(f"{s['title']}\n{s['parts_count']} parts · {s['estimated_time']} · {s['filament_g']:.1f} g PETG-HS · {sup_lbl}", fontsize=8.4, fontweight="bold")
-    fig.suptitle("Bambu Lab X1 Carbon — 3 University Prints (0.4 mm · Textured PEI · PETG-HS @ 245°C/70°C · 4 Walls · 40% Gyroid · Flux425)", fontsize=11.5, fontweight="bold")
+    fig.suptitle("Bambu Lab X1 Carbon — Build-Stage Batches (0.4 mm · Textured PEI · PETG-HS @ 245°C/70°C · 4 Walls · 40% Gyroid · Flux425)", fontsize=11.5, fontweight="bold")
     plt.tight_layout(rect=[0, 0, 1, 0.93])
     out_png = os.path.join(ROOT, "docs", "img", "x1c_sliced_plates_preview.png")
     plt.savefig(out_png, dpi=150)
@@ -417,11 +393,13 @@ def main():
             zf.write(p, s["file"])
         zf.write(rep_path, "slice_summary.json")
         zf.write(png, "x1c_sliced_plates_preview.png")
+        for extra in ("BUILD_KIT.md", "klipper/clean_nozzle.cfg"):
+            zf.write(os.path.join(ROOT, extra), os.path.basename(extra))
 
     if os.path.isdir(ARTIFACT_DIR):
         shutil.copy2(DIST_ZIP, os.path.join(ARTIFACT_DIR, os.path.basename(DIST_ZIP)))
 
-    print(f"\n=== ALL 4 X1C PLATES SLICED SUCCESSFULLY ===")
+    print(f"\n=== ALL {len(summaries)} X1C PLATES SLICED SUCCESSFULLY ===")
     print(f"Total: {report['total_parts']} parts | {tot_g} g PETG-HS | {report['total_time_str']}")
     print(f"Zip  : {DIST_ZIP} ({os.path.getsize(DIST_ZIP)/1e6:.2f} MB)")
 

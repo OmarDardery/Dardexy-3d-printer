@@ -8,17 +8,21 @@ Toolhead: this repo's own V6 toolhead (P1/P1b/P2/P3), used with a **V6 Bowden he
 
 Ready-sliced: [`dist/hypercube_300v2_x1c_petg_hs_sliced.zip`](dist/hypercube_300v2_x1c_petg_hs_sliced.zip). Open each `.gcode.3mf` in Bambu Studio (or Bambu Handy) and send it to the printer. Map the filament slot to your PETG-HS spool when asked.
 
-| # | File | Contents | Time | Filament |
+Print the batches in order: each one holds the parts for the next build stage, so you can start assembling while the next batch prints.
+
+| Batch | File | Build stage / contents | Time | Filament |
 |---|---|---|---|---|
-| 1 | `print1_rear_mounts_bumpers_tools_shims_petg_hs.gcode.3mf` | 4 stepper mounts, cable arm, tension plates, Y bumpers, alignment tools, 32 M5 shims | 5h 46m | 125 g |
-| 2 | `print2_front_towers_xjoints_flux425_p1b_p3_petg_hs.gcode.3mf` | Front towers + X-joints (sleeved for Flux 4.25 mm inserts), idler spacers 8/9/10 mm, flange spacers, P1b belt clamp, P3 Volcano duct | 5h 06m | 110 g |
-| 3 | `print3_toolhead_p1_p2_petg_hs.gcode.3mf` | P1 toolhead body, P2 V6/4010 shroud | 2h 36m | 50 g |
-| 4 | `print4_spare_rail_tool_extra_shims_petg_hs.gcode.3mf` | 2nd rail alignment tool (ZeroG's manual calls for 2) + 4 spare shims (36 in total) | 17m | 3 g |
-| 5 | `print5_nozzle_brush_mount_petg_hs.gcode.3mf` | Nozzle brush base + holder (bed-mounted, left of the bed) | 1h 32m | 33 g |
+| 1 | `batch1_tools_petg_hs.gcode.3mf` | **Tools:** 2× rail alignment tool, left + right pulley tools, front tower tool | 39m | 12 g |
+| 2 | `batch2_rear_corners_petg_hs.gcode.3mf` | **Rear corners:** 4 stepper mounts, 36 M5 idler shims (1.0 mm) | 4h 02m | 84 g |
+| 3 | `batch3_front_corners_petg_hs.gcode.3mf` | **Front corners:** 2 front towers (sleeved for Flux 4.25 mm inserts), 2 tension plates | 2h 06m | 50 g |
+| 4 | `batch4_xjoints_petg_hs.gcode.3mf` | **X-joints:** 4 X-joint halves (bottoms sleeved for Flux inserts), 8/9/10 mm idler spacers, flange spacers | 3h 04m | 59 g |
+| 5 | `batch5_toolhead_body_petg_hs.gcode.3mf` | **Toolhead body:** P1 body, P2 V6/4010 shroud (tree supports, build plate only) | 2h 36m | 50 g |
+| 6 | `batch6_toolhead_small_petg_hs.gcode.3mf` | **Toolhead small parts:** P1b belt clamp, P3 Volcano duct, 2 Y homing bumpers | 1h 06m | 17 g |
+| 7 | `batch7_extras_petg_hs.gcode.3mf` | **Extras:** rear split-loom arm, nozzle brush base + holder | 2h 10m | 50 g |
 
-**Total: about 15.3 h and 320 g.** All 5 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
+**Total: about 15.7 h and 321 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
 
-- Print 2 includes all three idler spacer sizes. Measure your 20T toothed idler's height and keep the matching set (1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm).
+- Batch 4 includes all three idler spacer sizes. Measure your 20T toothed idler's height and keep the matching set (1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm).
 - Prefer ASA or ABS for P2 and P3 if you have it, since they sit next to the hotend. PETG-HS works but can soften near the heater block.
 
 ---
@@ -87,9 +91,9 @@ Not reused: the old belts (2× 1,778 mm is too short) and the CR-10 heatsink and
 3. **Inserts:** only 8 are needed, in the sleeved X-joint bottoms (3 each) and front towers (1 each). The toolhead uses captive M3 nuts.
 4. **Shims:** each single idler stack is 3 shims + 2 bearings; each double stack is 5 shims + 4 bearings. Use the printed 1.00 mm shims, not the stores' 1.25 mm washers.
 5. **M12 probe:** with the Volcano, the probe sits 8.5 mm lower in P1's clamp, so check it has enough thread. Klipper offset: `x_offset: -28.0`, `y_offset: 0.0`.
-6. **Homing:** the Y bumpers in Print 1 are the sensorless hard stops. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
+6. **Homing:** the Y bumpers in Batch 6 are the sensorless hard stops. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
 7. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.
-8. **Nozzle brush (Print 5):** the only free strip the nozzle can reach is **bed X -15 to -1** (left of the bed), so the brush goes there and wipes along Y.
+8. **Nozzle brush (Batch 7):** the only free strip the nozzle can reach is **bed X -15 to -1** (left of the bed), so the brush goes there and wipes along Y.
    - Cut the brass brush's head off its handle (keep about 35-40 mm). Clamp it in the holder channel (fits heads up to 12 mm wide) with 2x M3x12 into the drop-in nuts.
    - Bolt the base's plate to the **outside face of a bed-frame 2020** (2x M3x8 + T-nuts, slots give 23 mm of height adjustment). The gusset goes on the side away from the extrusion.
    - Fix the holder to the shelf with 2x M3x16 + washer + nut. The cross-shaped foot lets the channel run along Y whether the extrusion runs along Y (side rail) or along X (front rail).

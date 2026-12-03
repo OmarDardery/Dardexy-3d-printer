@@ -159,7 +159,7 @@ mesh_max: 278, 290           # Max probe X = 310.5 + (-28) = 282.5 mm on bed (17
 probe_count: 5, 5
 ```
 
-### Nozzle brush (Print 5)
+### Nozzle brush (Batch 7)
 
 The bed-mounted brass brush sits in the only free strip the nozzle can reach, bed X -15 to -1. [`cad/nozzle_brush.py`](cad/nozzle_brush.py) builds [`nozzle_brush_base.stl`](stl/toolhead/nozzle_brush_base.stl) (25.8 cm³) and [`nozzle_brush_holder.stl`](stl/toolhead/nozzle_brush_holder.stl) (8.4 cm³); neither needs supports. The macro is [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg). Setup is in [BUILD_KIT](BUILD_KIT.md), build note 8.
 
