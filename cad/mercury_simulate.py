@@ -59,7 +59,7 @@ def from_trimesh(t: trimesh.Trimesh) -> m3.Manifold:
                                tri_verts=np.asarray(t.faces, np.uint32)))
 
 
-def load_real_stock_xjoints(X_YRAIL=230.0, Z_FRAME_TOP=-19.85):
+def load_real_stock_xjoints(X_YRAIL=230.0, Z_FRAME_TOP=-19.85, bottom_suffix=""):
     """Load the official stock ZeroG XJoint STLs from `stl/zerog_m1_1/` placed into exact
     installed gantry coordinates (for Y_beam = 0; translate by [0, Y_beam, 0] for any Y!).
 
@@ -70,11 +70,13 @@ def load_real_stock_xjoints(X_YRAIL=230.0, Z_FRAME_TOP=-19.85):
       - XJoint_*_top    : 180 deg around Y (ZeroG exports print-side-down), target bbox:
           Left  : [-7.50, -40.57, 19.05] .. [+24.50, +14.00, 46.70]
           Right : [-24.50, -40.57, 19.05] .. [+7.50, +14.00, 46.70]
+
+    bottom_suffix="_flux425" loads the bottoms sleeved for Flux 4.25 mm inserts (same frame as stock).
     """
     specs = [
-        ("XJoint_L_Bottom", "XJoint_left_bottom.stl",  False, -X_YRAIL, (-13.50, -40.57, 13.00)),
+        ("XJoint_L_Bottom", f"XJoint_left_bottom{bottom_suffix}.stl",  False, -X_YRAIL, (-13.50, -40.57, 13.00)),
         ("XJoint_L_Top",    "XJoint_left_top.stl",     True,  -X_YRAIL, (-7.50,  -40.57, 19.05)),
-        ("XJoint_R_Bottom", "XJoint_right_bottom.stl", False, +X_YRAIL, (-24.50, -40.57, 13.00)),
+        ("XJoint_R_Bottom", f"XJoint_right_bottom{bottom_suffix}.stl", False, +X_YRAIL, (-24.50, -40.57, 13.00)),
         ("XJoint_R_Top",    "XJoint_right_top.stl",    True,  +X_YRAIL, (-24.50, -40.57, 19.05)),
     ]
     out = {}

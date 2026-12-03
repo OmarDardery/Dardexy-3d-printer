@@ -42,19 +42,40 @@ def pack(mesh):
     return base64.b64encode(gzip.compress(blob, mtime=0)).decode("ascii")
 
 
+STL = REPO / "stl"
+PRINTED_SHIM = trimesh.load_mesh(STL / "toolhead" / "m5_idler_shim_1mm.stl")
+IDLER_SPACER_SET = "a_Xjoint_9mm_Idler_Spacers.stl"  # matches the 9 mm toothed idler drawn below
+
+
+def place(mesh, x, y, z0):
+    """Copy a mesh and move it so its bounding-box bottom centre sits at (x, y, z0)."""
+    m = mesh.copy()
+    lo, hi = m.bounds
+    m.apply_translation([x - (lo[0] + hi[0]) / 2, y - (lo[1] + hi[1]) / 2, z0 - lo[2]])
+    return m
+
+
+def shim(x, y, z0):
+    """The actual printed 1.0 mm M5 shim (stl/toolhead/m5_idler_shim_1mm.stl)."""
+    return place(PRINTED_SHIM, x, y, z0)
+
+
+def stl_bodies(name):
+    """Split a multi-part ZeroG print STL into its bodies, sorted tallest first."""
+    bodies = trimesh.load_mesh(STL / "zerog_m1_1" / name).split(only_watertight=False)
+    return sorted(bodies, key=lambda b: -b.extents[2])
+
+
 def _f695_pair(x, y, z_base):
-    """Build two back-to-back F695-2RS flanged bearings + three 5x10x1 shims."""
+    """Build two back-to-back F695-2RS flanged bearings + three printed 1 mm shims (real STL)."""
     bearings = []
     for idx, z in enumerate((z_base, z_base + 5.0)):
         flange_z0 = z if idx else z + 3.2
         flange_z1 = z + 0.8 if idx else z + 4.0
         b = union([zcyl(x, y, z, z + 4.0, 13.0, 40), zcyl(x, y, flange_z0, flange_z1, 15.0, 40)])
         bearings.append(b - zcyl(x, y, z - 0.5, z + 4.5, 5.0, 24))
-    shims = [
-        zcyl(x, y, z, z + 1.0, 10.0, 28) - zcyl(x, y, z - 0.5, z + 1.5, 5.0, 20)
-        for z in (z_base - 1.0, z_base + 4.0, z_base + 9.0)
-    ]
-    return union(bearings), union(shims)
+    shims = trimesh.util.concatenate([shim(x, y, z) for z in (z_base - 1.0, z_base + 4.0, z_base + 9.0)])
+    return union(bearings), shims
 
 
 def _pulley_20t(x, y, z0, hub_top=True, bore=5.0, with_notch=False):
@@ -98,7 +119,7 @@ def front_tensioner(side, meshes):
         meshes[key] = pack(mesh)
         parts.append({"mesh": key, "part": kind, "material": material, "explode": explode})
 
-    tower = trimesh.load_mesh(stock / f"a_front_tower_{side.lower()}.stl")
+    tower = trimesh.load_mesh(stock / f"a_front_tower_{side.lower()}_flux425.stl")
     tower.apply_transform([
         [0, 0, -sign, -10 * sign],
         [0, 1, 0, 25.5],
@@ -126,8 +147,7 @@ def front_tensioner(side, meshes):
         ]) - zcyl(0, y_idler, z - 1, z + 5, 5, 24)
         add(f"Bearing{index}", to_trimesh(bearing), "idler", "metal", [30 * sign, 7, 9 + 9 * index])
     for index, z in enumerate([19.4 + shift, 24.4 + shift, 29.4 + shift]):
-        shim = zcyl(0, y_idler, z, z + 1, 10, 28) - zcyl(0, y_idler, z - 1, z + 2, 5, 20)
-        add(f"Shim{index}", to_trimesh(shim), "idler", "bright", [30 * sign, 7, 5 + 9 * index])
+        add(f"Shim{index}", shim(0, y_idler, z), "idler", "bright", [30 * sign, 7, 5 + 9 * index])
     pin = zcyl(0, y_idler, 16.6, 46.6, 5, 28)
     add("Pin", to_trimesh(pin), "idler", "bright", [30 * sign, 7, 43])
 
@@ -193,22 +213,28 @@ def stepper_mount(side, meshes):
     shift = 0.0 if sign < 0 else 10.0
     b_s, sh_s = _f695_pair(ix, iy_s, 20.35 + shift)
     add("SingleBearings", to_trimesh(b_s), "idler", "metal", [24 * sign, -14, 14])
-    add("SingleShims", to_trimesh(sh_s), "idler", "bright", [24 * sign, -14, 10])
+    add("SingleShims", sh_s, "idler", "bright", [24 * sign, -14, 10])
     add("SinglePin", to_trimesh(zcyl(ix, iy_s, 15.05, 45.05, 5.0, 24)), "idler", "bright", [24 * sign, -14, 42])
 
     # Back Double F695 Idler Stack at local (∓10, 51) -> serves BOTH Belt A & Belt B
     b_d1, sh_d1 = _f695_pair(ix, iy_d, 20.35)
     b_d2, sh_d2 = _f695_pair(ix, iy_d, 30.35)
     add("DoubleBearings", to_trimesh(union([b_d1, b_d2])), "idler", "metal", [24 * sign, 18, 16])
-    add("DoubleShims", to_trimesh(union([sh_d1, sh_d2])), "idler", "bright", [24 * sign, 18, 12])
+    add("DoubleShims", trimesh.util.concatenate([sh_d1, sh_d2]), "idler", "bright", [24 * sign, 18, 12])
     add("DoublePin", to_trimesh(zcyl(ix, iy_d, 15.05, 45.05, 5.0, 24)), "idler", "bright", [24 * sign, 18, 44])
 
     return {"origin": [240.0 * sign, 195.0, -19.85], "parts": parts}
 
 
 def xjoint_idlers(meshes):
-    """Build the four moving X-Joint idler stacks (2x 20T toothed + 2x F695 smooth) in X-beam coords."""
-    bearings, pins, spacers = [], [], []
+    """Build the four moving X-Joint idler stacks (2x 20T toothed + 2x F695 smooth) in X-beam coords.
+
+    Spacers are the actual printed ZeroG STLs: the 9 mm toothed-idler spacer set (2 tall + 2 short)
+    and a_FlangeSpacer_pair.stl; shims are the printed 1 mm M5 shim STL.
+    """
+    bearings, pins, shims, spacers = [], [], [], []
+    tall, tall2, short, short2 = stl_bodies(IDLER_SPACER_SET)
+    flange = stl_bodies("a_FlangeSpacer_pair.stl")
     # Left X-Joint: toothed @ (-216.76, -26.94) Belt A; F695 @ (-230.00, -13.70) Belt B
     # Right X-Joint: toothed @ (+216.76, -26.94) Belt B; F695 @ (+230.00, -13.70) Belt A
     for sign in (-1, 1):
@@ -218,19 +244,20 @@ def xjoint_idlers(meshes):
         pins.append(zcyl(xf, yf, -5.00, 25.00, 5.0, 24))
         zt = 0.60 if sign < 0 else 10.25
         bearings.append(_toothed_idler_20t(xt, yt, zt, 9.0))
-        spacers.append(zcyl(xt, yt, -2.2, zt, 9.0, 24) - zcyl(xt, yt, -3.0, zt + 0.5, 5.0, 20))
-        spacers.append(zcyl(xt, yt, zt + 9.0, 22.2, 9.0, 24) - zcyl(xt, yt, zt + 8.5, 23.0, 5.0, 20))
+        if sign < 0:  # short spacer under the idler, tall spacer above
+            spacers += [place(short, xt, yt, zt - short.extents[2]), place(tall, xt, yt, zt + 9.0)]
+        else:  # tall spacer under the idler, short spacer above
+            spacers += [place(tall2, xt, yt, zt - tall2.extents[2]), place(short2, xt, yt, zt + 9.0)]
 
         zf = 10.52 if sign < 0 else 0.52
         bf, shf = _f695_pair(xf, yf, zf)
         bearings.append(bf)
-        pins.append(shf)
-        sp_z0, sp_z1 = (-0.6, 9.45) if sign < 0 else (10.55, 20.6)
-        spacers.append(zcyl(xf, yf, sp_z0, sp_z1, 10.0, 24) - zcyl(xf, yf, sp_z0 - 0.5, sp_z1 + 0.5, 5.0, 20))
+        shims.append(shf)
+        spacers.append(place(flange[0 if sign < 0 else 1], xf, yf, -0.6 if sign < 0 else 10.55))
 
     meshes["XJointIdlers"] = pack(to_trimesh(union(bearings)))
-    meshes["XJointPins"] = pack(to_trimesh(union(pins)))
-    meshes["XJointSpacers"] = pack(to_trimesh(union(spacers)))
+    meshes["XJointPins"] = pack(trimesh.util.concatenate([to_trimesh(union(pins))] + shims))
+    meshes["XJointSpacers"] = pack(trimesh.util.concatenate(spacers))
 
 
 def build(destination):
@@ -259,7 +286,7 @@ def build(destination):
         "SHCS_BeltClamp_recessed", "Nuts_P1_V6",
     ):
         meshes[name] = pack(to_trimesh(hardware[name]))
-    for name, solid in load_real_stock_xjoints().items():
+    for name, solid in load_real_stock_xjoints(bottom_suffix="_flux425").items():
         meshes[name] = pack(to_trimesh(solid))
     xjoint_idlers(meshes)
 
