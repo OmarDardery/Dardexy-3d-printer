@@ -12,8 +12,12 @@ World coordinates = the gantry model (README): frame 480 x 440 outer, 2020 tops 
 Outer size: 504 (X) x 496 (Y) x 653 (Z, incl. lid) mm; 12 mm feet below.
 
 Printed parts (PETG):
-  enc_standoff_side  x16  9 mm: 2020 outer face -> side panel. 1x M5x10 + T-nut, 2x M3x10 button + nut
-  enc_standoff_rear  x8   36 mm: 2020 rear face -> rear panel. Same hardware
+  enc_gusset_side    x8   9 mm corner gusset at every side-face frame joint (stiffens the frame + holds the
+                          panel). 4x M5x10 + T-nut (2 in the vertical, 2 in the rail), 2x M3x10 button + nut
+  enc_gusset_rear    x4   36 mm version for the rear joints (base plate + posts + rib). Same hardware
+  enc_gusset_front   x2   5 mm, bottom front joints (no panel; the top front joints carry the tension plates). 4x M5x10 + T-nut
+  enc_standoff_side  x8   9 mm: middle of the verticals + rail centres -> side panel. 1x M5x10 + T-nut, 2x M3x10 + nut
+  enc_standoff_rear  x4   36 mm: same on the rear. Same hardware
   enc_corner_bracket x4   joins side + rear panels above the frame (rear corners). 2x M3x10 + nut
   enc_lid_corner     x4   under the lid, drops inside the walls (front ones are the door stop). 1x M3x16 + nut
   enc_hinge_side     x3   leaf on the left side panel (2 knuckles). 2x M3x10 + nut; pin M3x50 + nut
@@ -45,7 +49,10 @@ Y_REAR_IN, Y_REAR_OUT = 256.0, 259.0
 Z_LID = 130.15                         # lid underside = top of side/rear panels
 DOOR_GAP = 0.5
 # fixing positions
-Z_VERT = (-60.0, -270.0, -480.0)       # standoffs on the corner verticals
+Z_VERT = (-270.0,)                     # plain standoffs: middle of the corner verticals
+GUSSET_L = 75.0                        # corner gusset arm length (from the frame corner)
+GUSSET_M5 = (-32.0, -62.0)             # M5 positions along each arm (slot centre at -10 across)
+GUSSET_M3 = ((-29.0, -50.0), (-50.0, -29.0))   # panel screws, in the open window behind the gusset
 Z_RAIL = (-29.85, -509.85)             # standoffs on top/bottom rails (centre of the panel)
 Y_VERT_SIDE = (-210.0, 210.0)          # vertical slot centres seen from the side
 X_VERT_REAR = (-230.0, 230.0)          # vertical slot centres seen from the rear
@@ -115,6 +122,79 @@ def standoff_side():
 
 def standoff_rear():
     return standoff(Y_REAR_IN - 220.0)   # 36 mm
+
+
+def ccw(pts):
+    a = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
+    return pts if a > 0 else pts[::-1]
+
+
+def frame_gusset(depth, panel=True):
+    """Corner gusset on the OUTER face of a 2020 frame joint. Local: frame corner at (0, 0), the vertical
+    occupies a in [-20, 0] (running along -b), the rail b in [-20, 0] (running along -a); z = 0 on the frame
+    face, z = depth toward the panel. 4x M5 (2 per arm) tie vertical and rail together; with a panel, 2x M3
+    through the gusset web (nuts in hex pockets at the back, reached from inside the frame)."""
+    L, e = GUSSET_L, -0.3
+    hull = m3.CrossSection([ccw([[e, e], [e, -L], [-20, -L], [-L, -20], [-L, e]])])
+    t_base = depth if depth <= 12 else 6.0
+    m = m3.Manifold.extrude(hull, t_base)
+    if depth > 12:                                                     # tall: base + posts + diagonal rib
+        for a_, b_ in GUSSET_M3:
+            m += zcyl(a_, b_, 0, depth, 12.0)
+        (a0, b0), (a1, b1) = GUSSET_M3
+        n = np.array([b0 - b1, a1 - a0]); n = n / np.linalg.norm(n) * 2.5
+        rib = [[a0 + n[0], b0 + n[1]], [a1 + n[0], b1 + n[1]], [a1 - n[0], b1 - n[1]], [a0 - n[0], b0 - n[1]]]
+        m += m3.Manifold.extrude(m3.CrossSection([ccw(rib)]), depth)
+        for a_, b_ in ((-10.0, -L + 6), (-L + 6, -10.0)):                # end posts on the arms
+            m += zcyl(a_, b_, 0, depth, 10.0)
+    for k in GUSSET_M5:
+        for a_, b_ in ((-10.0, k), (k, -10.0)):
+            m -= zcyl(a_, b_, -1, depth + 1, M5)
+            m -= zcyl(a_, b_, min(4.0, t_base - 1.0) if depth <= 12 else t_base, depth + 1, M5_HEAD)
+    if panel:
+        for a_, b_ in GUSSET_M3:
+            m -= zcyl(a_, b_, -1, depth + 1, M3)
+            m -= zhex(a_, b_, -1, M3_NT, M3_AF)
+    return m
+
+
+def gusset_side():
+    return frame_gusset(X_IN - 240.0)
+
+
+def gusset_rear():
+    return frame_gusset(Y_REAR_IN - 220.0)
+
+
+def gusset_front():
+    return frame_gusset(5.0, panel=False)
+
+
+def _gusset_frame(origin, ea, eb, ez):
+    M = np.column_stack([ea, eb, ez, origin]).astype(float)
+    return M
+
+
+def place_gusset(m, origin, ea, eb, ez):
+    t = tm(m)
+    T4 = np.eye(4); T4[:3, :] = _gusset_frame(origin, ea, eb, ez)
+    t.apply_transform(T4)                 # trimesh fixes the winding for mirrored frames
+    return m3.Manifold(m3.Mesh(vert_properties=np.asarray(t.vertices, np.float32), tri_verts=np.asarray(t.faces, np.uint32)))
+
+
+def gusset_sites():
+    """(kind, origin, ea, eb, ez) for every frame-corner gusset."""
+    out = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for top in (True, False):
+                zc, ebz = (Z_FTOP, 1.0) if top else (Z_FBOT, -1.0)
+                out.append(("side", (sx * 240.0, sy * 220.0, zc), (0, sy, 0), (0, 0, ebz), (sx, 0, 0)))
+        for top in (True, False):
+            zc, ebz = (Z_FTOP, 1.0) if top else (Z_FBOT, -1.0)
+            out.append(("rear", (sx * 240.0, 220.0, zc), (sx, 0, 0), (0, 0, ebz), (0, 1, 0)))
+        out.append(("front", (sx * 240.0, -220.0, Z_FBOT), (sx, 0, 0), (0, 0, -1.0), (0, -1, 0)))
+    return out
 
 
 def corner_bracket():
@@ -235,8 +315,11 @@ def cable_grommet():
 
 
 PRINT = {
-    "enc_standoff_side": (standoff_side, [180, 0, 0], 16),
-    "enc_standoff_rear": (standoff_rear, [180, 0, 0], 8),
+    "enc_gusset_side": (gusset_side, [0, 0, 0], 8),
+    "enc_gusset_rear": (gusset_rear, [0, 0, 0], 4),
+    "enc_gusset_front": (gusset_front, [0, 0, 0], 2),
+    "enc_standoff_side": (standoff_side, [180, 0, 0], 8),
+    "enc_standoff_rear": (standoff_rear, [180, 0, 0], 4),
     "enc_corner_bracket": (corner_bracket, [0, 0, 0], 4),
     "enc_lid_corner": (lid_corner, [180, 0, 0], 4),
     "enc_hinge_side": (hinge_side, [0, 90, 0], 3),
@@ -264,6 +347,9 @@ def world_parts():
             out.append(("standoff_rear", _place_rear(so_r, x, z, along="z")))
     for z in Z_RAIL:
         out.append(("standoff_rear", _place_rear(so_r, 0.0, z, along="x")))
+    gs = {"side": gusset_side(), "rear": gusset_rear(), "front": gusset_front()}
+    for kind, o, ea, eb, ez in gusset_sites():
+        out.append(("gusset_" + kind, place_gusset(gs[kind], np.array(o), np.array(ea), np.array(eb), np.array(ez))))
     cb = corner_bracket().translate([0, 0, -11.0]).mirror([0, 1, 0])        # legs along +x and -y
     for sx in (-1, 1):
         for z in Z_BRACKET:
@@ -347,6 +433,11 @@ def panels():
                 holes.append((u_of(dy), z - zb, M3))
         for z in Z_BRACKET:
             holes.append((u_of(Y_REAR_IN - 17.0), z - zb, M3))
+        for kind, o, ea, eb, ez in gusset_sites():
+            if kind == "side" and o[0] * sx > 0:
+                for a_, b_ in GUSSET_M3:
+                    w_ = np.array(o) + a_ * np.array(ea) + b_ * np.array(eb)
+                    holes.append((u_of(w_[1]), w_[2] - zb, M3))
         if sx < 0:
             for zc in Z_HINGE:
                 for y in (-228.0, -213.0):
@@ -366,6 +457,11 @@ def panels():
     for sx in (-1, 1):
         for z in Z_BRACKET:
             holes.append((u_of(sx * (X_IN - 17.0)), z - zb, M3))
+    for kind, o, ea, eb, ez in gusset_sites():
+        if kind == "rear":
+            for a_, b_ in GUSSET_M3:
+                w_ = np.array(o) + a_ * np.array(ea) + b_ * np.array(eb)
+                holes.append((u_of(w_[0]), w_[2] - zb, M3))
     holes.append((u_of(0.0), 90.0 - zb, 12.0))
     for dx in (-9.5, 9.5):
         holes.append((u_of(dx), 90.0 - zb, M3))
