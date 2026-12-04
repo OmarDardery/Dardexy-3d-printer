@@ -17,14 +17,15 @@ Print the batches in order: each one holds the parts for the next build stage, s
 | 3 | `batch3_front_corners_petg_hs.gcode.3mf` | **Front corners:** 2 front towers (sleeved for Flux 4.25 mm inserts), 2 tension plates | 2h 06m | 50 g |
 | 4 | `batch4_xjoints_petg_hs.gcode.3mf` | **X-joints:** 4 X-joint halves (bottoms sleeved for Flux inserts), 8/9/10 mm idler spacers, flange spacers | 3h 04m | 59 g |
 | 5 | `batch5_toolhead_body_petg_hs.gcode.3mf` | **Toolhead body:** P1 body, P2 V6/4010 shroud (tree supports, build plate only) | 2h 36m | 50 g |
-| 6 | `batch6_toolhead_small_petg_hs.gcode.3mf` | **Toolhead small parts:** P1b belt clamp, P3 Volcano duct, 2 Y homing bumpers | 1h 06m | 17 g |
+| 6 | `batch6_toolhead_small_petg_hs.gcode.3mf` | **Toolhead small parts:** P1b belt clamp, P3 3-jet Volcano duct (with built-in breakaway fins), 2 Y homing bumpers | 1h 27m | 26 g |
 | 7 | `batch7_extras_petg_hs.gcode.3mf` | **Extras:** rear split-loom arm, nozzle brush base + holder | 2h 10m | 50 g |
 
-**Total: about 15.6 h and 320 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
+**Total: about 16.0 h and 329 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
 
 - The Z axis prints (batches 8-11) are in section 4.
 - The enclosure prints (batches 12-14) and acrylic panels are in section 5.
 - Batch 4 includes all three idler spacer sizes. Measure your 20T toothed idler's height and keep the matching set (1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm).
+- **P3 after printing:** snap off the thin fins under the front manifold and jets (pliers or flush cutters), then cut out the 0.4 mm skin across the inlet (the face that was on the bed) with a hobby knife. Check that all 3 outlets are clear.
 - Prefer ASA or ABS for P2 and P3 if you have it, since they sit next to the hotend. PETG-HS works but can soften near the heater block.
 
 ---

@@ -546,16 +546,22 @@ def check_p3_airtightness(P, parts):
     inlet_plug = box(22.0, 42.0, -75.5, -50.0, P.BLOWER_OUT_Z - 0.05, P.BLOWER_OUT_Z + 1.5)
     outlet_plug = box(x_out - 2.0, x_out + 0.15, -50.0, -28.0, -35.0 - drop, -23.0 - drop)
     bolt_plug = box(23.5, 29.0, -37.0, -22.0, -19.5, -13.0)
-    plugged = union([p3_m, inlet_plug, outlet_plug, bolt_plug])
-    env = box(0.0, 50.0, -85.0, -15.0, -48.0 - drop, -5.0) - plugged
+    from mercury_toolhead import _jet_chute
+    jet_plugs = [_jet_chute(P, th, r_exit, 0.0, extend_out=3.0, extend_in=r_exit + 0.15 - P.JET_START_R)
+                 for th, r_exit in P.JETS_EXTRA]
+    plugged = union([p3_m, inlet_plug, outlet_plug, bolt_plug] + jet_plugs)
+    env_box = (-45.0, 50.0, -85.0, -15.0, -48.0 - drop, -5.0)
+    env = box(*env_box) - plugged
     shells = to_trimesh(env).split(only_watertight=False)
-    inner_shells = [s for s in shells if s.volume > 0 and s.bounds[0][0] > 1.0]
+    inner_shells = [s for s in shells if s.volume > 0
+                    and s.bounds[0][0] > env_box[0] + 0.5 and s.bounds[0][1] > env_box[2] + 0.5]
     ext_shells = [s for s in shells if s.volume < 0]
 
     cavity_ok = False
     cavity_vol_cm3 = 0.0
     cavity_bounds = None
     wall_min_mm = 0.0
+    wall_min_at = None
     wall_p05_mm = 0.0
     wall_median_mm = 0.0
     wall_samples = 0
@@ -573,11 +579,19 @@ def check_p3_airtightness(P, parts):
         ext.invert()
         np.random.seed(42)
         pts, _ = trimesh.sample.sample_surface(cav, 6000)
-        mask = (pts[:, 2] < P.BLOWER_OUT_Z - 0.7) & (pts[:, 0] > x_out + 0.8)
+        far_from_jet_exits = np.ones(len(pts), bool)
+        for th, r_exit in P.JETS_EXTRA:
+            uu = np.array([math.cos(math.radians(th)), math.sin(math.radians(th))])
+            r = (pts[:, 0] * uu[0] + (pts[:, 1] - P.DUCT_OUT_Y) * uu[1])
+            lat = np.abs(-pts[:, 0] * uu[1] + (pts[:, 1] - P.DUCT_OUT_Y) * uu[0])
+            far_from_jet_exits &= ~((r < r_exit + 2.0) & (lat < 8.0))   # open outlet lip
+        mask = (pts[:, 2] < P.BLOWER_OUT_Z - 0.7) & (pts[:, 0] > x_out + 0.8) & far_from_jet_exits
+        mask |= (pts[:, 0] <= x_out + 0.8) & far_from_jet_exits & (pts[:, 1] < -50.0)
         pts_wall = pts[mask]
         _, dists, _ = trimesh.proximity.closest_point(ext, pts_wall)
         wall_samples = int(len(pts_wall))
         wall_min_mm = round(float(np.min(dists)), 3)
+        wall_min_at = [round(float(v), 1) for v in pts_wall[int(np.argmin(dists))]]
         wall_p05_mm = round(float(np.percentile(dists, 5)), 3)
         wall_median_mm = round(float(np.median(dists)), 3)
 
@@ -586,7 +600,7 @@ def check_p3_airtightness(P, parts):
     # 3. Dense Z-slices (Z=-13.7..-35.2 incl. lower Volcano elbow!) & X-slices (X=23.0..16.2)
     z_leaks, x_leaks = [], []
     z_checked = 0
-    for z in np.arange(-13.7, -26.8 - drop, -0.5):
+    for z in np.arange(-13.7, -27.0, -0.5):   # plenum above the Rev 8 front manifold (outer top Z=-27.4)
         z_checked += 1
         s = t_p3.section(plane_origin=[0, 0, float(z)], plane_normal=[0, 0, 1])
         if s is None:
@@ -603,8 +617,9 @@ def check_p3_airtightness(P, parts):
         if s is None:
             x_leaks.append({"x": x, "reason": "empty"})
             continue
-        s2d, _ = s.to_2D()
-        holes = sum(len(p.interiors) for p in s2d.polygons_full)
+        s2d, to3d_x = s.to_2D()
+        holes = sum(1 for p in s2d.polygons_full for poly in p.interiors
+                    if (to3d_x @ np.array([Polygon(poly).centroid.x, Polygon(poly).centroid.y, 0, 1]))[1] > -50.0)
         if holes != 1:
             x_leaks.append({"x": x, "holes": holes})
 
@@ -614,7 +629,8 @@ def check_p3_airtightness(P, parts):
     for xp in xs_aim:
         s = t_p3.section(plane_origin=[xp, 0, 0], plane_normal=[1, 0, 0])
         s2d, to3d = s.to_2D()
-        holes = [poly for p in s2d.polygons_full for poly in p.interiors]
+        holes = [poly for p in s2d.polygons_full for poly in p.interiors
+                 if (to3d @ np.array([Polygon(poly).centroid.x, Polygon(poly).centroid.y, 0, 1]))[1] > -50.0]
         hp = Polygon(holes[0])
         c3d = to3d @ np.array([hp.centroid.x, hp.centroid.y, 0.0, 1.0])
         ys_c.append(float(c3d[1]))
@@ -627,6 +643,40 @@ def check_p3_airtightness(P, parts):
     aim_ok = (pitch_deg >= 20.0 and z_at_block <= z_block_bot - 0.5
               and (z_nozzle_tip - 3.0) <= z_at_nozzle <= (z_nozzle_tip - 0.5))
 
+    # 5. Rev 8 extra jets: inner-channel centroids on planes across each chute, fitted pitch + aim at the axis
+    extra = []
+    for th, r_exit in P.JETS_EXTRA:
+        uu = np.array([math.cos(math.radians(th)), math.sin(math.radians(th)), 0.0])
+        rs, zc = [], []
+        for r in (r_exit + 3.2, r_exit + 2.2, r_exit + 1.2):   # straight chute, clear of the manifold
+            o = np.array([0.0, P.DUCT_OUT_Y, 0.0]) + uu * r
+            sec = t_p3.section(plane_origin=o, plane_normal=uu)
+            if sec is None:
+                continue
+            s2d, to3d = sec.to_2D()
+            axis_pt = o + np.array([0.0, 0.0, P.DUCT_AIM_Z + r * math.tan(math.radians(P.DUCT_OUT_PITCH_DEG))])
+            hs = []
+            for p_ in s2d.polygons_full:
+                for poly in p_.interiors:
+                    hp_ = Polygon(poly)
+                    c_ = (to3d @ np.array([hp_.centroid.x, hp_.centroid.y, 0, 1]))[:3]
+                    if np.linalg.norm(c_ - axis_pt) < 3.0:
+                        hs.append(hp_)
+            if not hs:
+                continue
+            h = max(hs, key=lambda q: q.area)
+            c = to3d @ np.array([h.centroid.x, h.centroid.y, 0.0, 1.0])
+            rs.append(r); zc.append(float(c[2]))
+        if len(rs) >= 2:
+            k = np.polyfit(rs, zc, 1)
+            extra.append({"theta_deg": th, "pitch_deg": round(math.degrees(math.atan(k[0])), 2),
+                          "z_at_nozzle_axis": round(float(k[1]), 2),
+                          "below_tip_mm": round(z_nozzle_tip - float(k[1]), 2)})
+        else:
+            extra.append({"theta_deg": th, "error": "no channel section"})
+    extra_ok = all("pitch_deg" in e and 20.0 <= e["pitch_deg"] <= 30.0 and 0.5 <= e["below_tip_mm"] <= 4.0 for e in extra)
+    aim_ok = aim_ok and extra_ok
+
     return {
         "plugged_3d_cavity_count": len(inner_shells),
         "plugged_3d_cavity_vol_cm3": cavity_vol_cm3,
@@ -634,6 +684,7 @@ def check_p3_airtightness(P, parts):
         "plugged_3d_cavity_sealed_ok": cavity_ok,
         "wall_thickness_samples": wall_samples,
         "wall_min_mm": wall_min_mm,
+        "wall_min_at": wall_min_at,
         "wall_p05_mm": wall_p05_mm,
         "wall_median_mm": wall_median_mm,
         "wall_thickness_ok": wall_ok,
@@ -654,6 +705,7 @@ def check_p3_airtightness(P, parts):
             "nozzle_tip_Z_mm": z_nozzle_tip,
             "distance_below_nozzle_tip_mm": round(z_nozzle_tip - z_at_nozzle, 2),
             "aim_ok": aim_ok,
+            "extra_jets": extra,
         },
         "airtight_ok": (cavity_ok and wall_ok and aim_ok and len(z_leaks) == 0 and len(x_leaks) == 0),
     }

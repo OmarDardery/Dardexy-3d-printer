@@ -14,6 +14,11 @@ Exact Mercury One.1 belt datums verified from official ZeroG
   - Lower Belt A       : Z = [+2.0, +8.0]    (center Z_BELT_A = +5.000 mm)
   - Upper Belt B       : Z = [+12.0, +18.0]  (center Z_BELT_B = +15.000 mm)
 
+Rev 8 (part cooling): P3 keeps the single 5015 and its +X jet, and its elbow also feeds a front manifold with
+2 extra jets (front 270 deg, front-left 225 deg). All 3 jets are pitched 25 deg and meet 2.7 mm below the
+nozzle tip, so cooling comes from 3 directions instead of 1. The printed copy carries breakaway fins and an
+inlet skin (build_p3_print_aids) so it prints with no slicer supports.
+
 Rev 3 Fixes (Addressing CAD Section Review of 11f7a4b):
   1. P3 Cooling Duct (100% airtight closed sidewalls from inlet to outlet):
      - Starts with a 2.5 mm straight vertical neck (Z = -13.5 .. -16.0) matching the 5015 outlet,
@@ -152,6 +157,15 @@ class ToolheadParams:
     DUCT_OUT_Z: float = -39.24      # Exit inner centerline Z = DUCT_AIM_Z + DUCT_OUT_X * tan(25 deg)
     DUCT_OUT_W: float = 16.0        # Converging slot width along Y
     DUCT_OUT_H: float = 3.6         # Converging slot height perpendicular to 25 deg flow (~58 mm^2 exit area)
+    # --- Rev 8: 3-direction cooling. A front manifold fed from the P3 elbow adds 2 jets (front 270 deg,
+    #     front-left 225 deg; the +X jet is 0 deg). Same 25 deg pitch and aim point (Z=-46.7, 2.7 mm below tip).
+    JETS_EXTRA: tuple = ((270.0, 16.0), (225.0, 18.5))   # (direction from nozzle in deg, exit radius mm)
+    JET_START_R: float = 27.0       # straight chute starts 27 mm from the nozzle axis (inside the manifold)
+    JET_W: float = 9.0              # slot width (each extra jet)
+    JET_H: float = 3.2              # slot height perpendicular to flow (9 x 3.2 = 28.8 mm^2 each)
+    MANIFOLD_Y: tuple = (-68.0, -60.0)   # front manifold tube (inner), runs along X
+    MANIFOLD_Z: tuple = (-38.5, -31.5)
+    MANIFOLD_X: tuple = (-26.0, 32.0)
     DUCT_MOUNT_Z: float = -15.5     # 2x M3x8 bolts below 5015 body (Z=-13.5) and above front 2020 (Z=-19.85)
     DUCT_MOUNT_YS: tuple = (-33.0, -25.5)  # Open-air rear tab: 0.000 mm^3 hex-key obstruction from +X!
 
@@ -574,6 +588,69 @@ def _loft_closed_solid(rings):
                                tri_verts=np.asarray(tm.faces, np.uint32)))
 
 
+def _jet_chute(P, theta_deg, r_exit, grow, extend_out=0.0, extend_in=0.0):
+    """Straight converging chute aimed at the nozzle axis (nozzle at X=0, Y=DUCT_OUT_Y).
+    `grow` = wall offset added on every side (0 for the air channel, DUCT_WALL for the shell)."""
+    th, p = math.radians(theta_deg), math.radians(P.DUCT_OUT_PITCH_DEG)
+    u = np.array([math.cos(th), math.sin(th)])
+    t = np.array([-math.sin(th), math.cos(th)])
+    tan_p = math.tan(p)
+
+    def rect(r, w, h):
+        c = np.array([u[0] * r, P.DUCT_OUT_Y + u[1] * r, P.DUCT_AIM_Z + r * tan_p])
+        n = np.array([-u[0] * math.sin(p), -u[1] * math.sin(p), math.cos(p)])   # perpendicular to the flow, "up"
+        tt = np.array([t[0], t[1], 0.0])
+        return [c + sa * tt * (w / 2 + grow) + sb * n * (h / 2 + grow) for sa in (-1, 1) for sb in (-1, 1)]
+    r0 = P.JET_START_R + extend_in
+    r1 = r_exit - extend_out
+    pts = rect(r0, P.JET_W + 1.4, 4.6) + rect(r1, P.JET_W, P.JET_H)
+    return m3.Manifold.hull_points([list(map(float, q)) for q in pts])
+
+
+def build_p3_front_jets(P: ToolheadParams):
+    """Front manifold + 2 extra jets. Returns (outer_shell_solid, air_cavity)."""
+    w = P.DUCT_WALL
+    (x0, x1), (y0, y1), (z0, z1) = P.MANIFOLD_X, P.MANIFOLD_Y, P.MANIFOLD_Z
+
+    def channels(g):
+        parts = [box(x0 - g, x1 + g, y0 - g, y1 + g, z0 - g, z1 + g),                   # tube along X
+                 box(27.0 - g, 32.0 + g, y0 - g, -44.0 + g, -35.0 - g, -29.0 + g),       # branch from the P3 elbow
+                 box(x0 - g, -16.0 + g, -66.0 - g, -56.5 + g, z0 - g, z1 + g)]           # front-left elbow
+        return union(parts)
+    outer = channels(w)
+    # solid web between the manifold's right end and the P3 plenum above it: nothing overhangs the plenum
+    # when P3 prints inlet-down (only bed-reachable overhangs remain for build-plate-only tree supports)
+    outer = outer + box(25.4, 33.6, y0 - w, -48.0, z1, -16.0)
+    inner = channels(0.0)
+    for th, r_exit in P.JETS_EXTRA:
+        outer = outer + _jet_chute(P, th, r_exit, w, extend_in=w)   # shell closes behind the channel start
+        inner = inner + _jet_chute(P, th, r_exit, 0.0, extend_out=3.0)
+    return outer, inner
+
+
+def build_p3_print_aids(P: ToolheadParams, fin_t=0.8, pitch=5.0):
+    """Printed-copy-only aids (P3 prints inlet-down): a 0.4 mm skin over the inlet (cut out after printing)
+    and breakaway fins standing on the bed under the manifold and the two extra jets (snap off). With these
+    P3 prints with no slicer supports, so nothing can grow inside the air channel."""
+    w = P.DUCT_WALL
+    (x0, x1), (y0, y1), (z0, z1) = P.MANIFOLD_X, P.MANIFOLD_Y, P.MANIFOLD_Z
+    convex = [box(x0 - w, x1 + w, y0 - w, y1 + w, z0 - w, z1 + w),
+              box(x0 - w, -16.0 + w, -66.0 - w, -56.5 + w, z0 - w, z1 + w)]
+    convex += [_jet_chute(P, th, r_exit, w, extend_in=w) for th, r_exit in P.JETS_EXTRA]
+    z_bed = P.BLOWER_OUT_Z                                     # inlet face = print bed
+    sweep = union([m3.Manifold.hull(c + c.translate([0, 0, 40.0])) for c in convex]) ^ box(-60, 60, -100, 0, -60, z_bed)
+    fins = []
+    x = x0 - w + 1.0
+    while x < 22.0:
+        fins.append(box(x - fin_t / 2, x + fin_t / 2, -100, 0, -60, z_bed))
+        x += pitch
+    aids = (union(fins) ^ sweep) - union(convex)
+    aids = aids + box(P.BLOWER_OUT_X_CTR - P.DUCT_INLET_W / 2.0 - 0.5, P.BLOWER_OUT_X_CTR + P.DUCT_INLET_W / 2.0 + 0.5,
+                      P.BLOWER_OUT_Y_CTR - P.DUCT_INLET_L / 2.0 - 0.5, P.BLOWER_OUT_Y_CTR + P.DUCT_INLET_L / 2.0 + 0.5,
+                      z_bed - 0.4, z_bed)
+    return aids
+
+
 def build_p3(P: ToolheadParams):
     """P3 (Rev 4): 100% 3D-Airtight Hollow 5015 Duct with Slope-Compensated Walls & 25 deg Aiming Chute.
 
@@ -712,7 +789,8 @@ def build_p3(P: ToolheadParams):
         [30.5, -51.5, -21.5], [30.5, -42.0, -21.5],
     ])
 
-    body = union([outer_solid, tab, tab_bridge]) - inner_cavity
+    jets_outer, jets_inner = build_p3_front_jets(P)
+    body = union([outer_solid, jets_outer, tab, tab_bridge]) - union([inner_cavity, jets_inner])
     cuts = [box(P.FLANGE_X0 - 5.0, P.FLANGE_X1, -49.0, -22.0, -20.5, z_top + 1.0)]
     for my in P.DUCT_MOUNT_YS:
         cuts.append(teardrop_x(my, P.DUCT_MOUNT_Z, P.FLANGE_X1 - 1.0, P.FLANGE_X1 + 6.0,
@@ -784,6 +862,7 @@ def build_all(out_dir=None, P=None):
     p1b = build_p1b(P)
     p2 = build_p2(P)
     p3 = build_p3(P)
+    p3_aids = build_p3_print_aids(P)
     yb_L = build_y_homing_bumper(P, "left")
     yb_R = build_y_homing_bumper(P, "right")
     bushing = build_idler_bushing(height=30.0)
@@ -804,7 +883,8 @@ def build_all(out_dir=None, P=None):
         "p1_unified_top_front_body": drop_to_bed(p1.rotate([180, 0, 0])),
         "p1b_2screw_belt_clamp": drop_to_bed(p1b.rotate([-90, 0, 0])),
         "p2_merged_v6_4010_shroud": drop_to_bed(p2.rotate([90, 0, 0])),
-        "p3_uniflow_5015_hollow_duct": drop_to_bed(p3.rotate([180, 0, 0])),
+        # printed copy: + inlet skin and breakaway fins (build_p3_print_aids), printed with no slicer supports
+        "p3_uniflow_5015_hollow_duct": drop_to_bed((p3 + p3_aids).rotate([180, 0, 0])),
         "y_homing_bumper_left": drop_to_bed(yb_L.rotate([0, 90, 0])),
         "y_homing_bumper_right": drop_to_bed(yb_R.rotate([0, -90, 0])),
         "idler_bushing_5to3_30mm_x8": drop_to_bed(bushing),

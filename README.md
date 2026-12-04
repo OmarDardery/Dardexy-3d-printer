@@ -59,7 +59,7 @@ All frame-referenced coordinates use **`(0, 0)` at the center of the `440 × 400
 | **Collision-Free Nozzle Reach (Frame Coords)** | **`X = [-165.0, +160.5]`**, **`Y = [-167.75, +134.35]`** | **`325.5 × 302.1 mm`** soft travel (`0 / 25` poses); physical hard stops at **`X = -166.0 / +161.5`**, **`Y_nozzle = +134.85`** |
 | **Nozzle Local Datum (E3D Volcano)** | `X = 0.0, Y = -39.0, Z = -44.0 mm` | Volcano nozzle tip (`-8.5 mm` lower than V6) sits `24.15 mm` below top face of frame 2020s |
 | **M12 Probe Offset (Klipper)** | **`x_offset: -28.0, y_offset: 0.0`** | Probe reach in frame coords: **`X = [-193.0, +132.5]`**, **`Y = [-167.75, +134.35]`** (slide M12 probe `8.5 mm` lower in `P1` split clamp) |
-| **Part-Cooling Duct Clearances & Aim (Volcano, Rev 6)** | **`+1.01 mm`** lowest lip above Volcano nozzle tip (lowered 1.2 mm in Rev 6) / **`+4.50 mm`** side clearance from block / **`25.0°` aim** | `1` sealed 3D cavity (`4.46 cm³`), `1.06 / 1.60 mm` min/median wall (`44Z/6X` slices, `0` leaks), aims **`2.70 mm`** below the Volcano nozzle tip (`Z=-46.70`), `2.34 mm` below the block |
+| **Part-Cooling Duct Clearances & Aim (Volcano, Rev 8: 3 jets)** | **`+1.01 mm`** lowest lip above Volcano nozzle tip / **`3.4 mm`** min clearance to the heater block, **`7.4 mm`** to the M12 probe / **`25.0°` aim**, jets at **0° (+X), 225° (front-left), 270° (front)** | `1` sealed 3D cavity (`8.95 cm³`), `1.18 / 1.60 mm` min/median wall, `0` leaks; all 3 jets measured at `25.0-25.1°`, meeting **`2.7 mm`** below the nozzle tip (`Z=-46.7`); outlets `58 + 2× 29 mm²` |
 | **CoreXY Belt Constancy** | **`±0.0031 mm`** | Verified across 25 poses (`+10/+10` & `-10/+10` per `10 mm` move) |
 | **Verification Audits** | **`0 / 207` pairs · `0 / 17` screws · `0.0 mm³` nut/screw sweeps · `1` sealed 3D cavity · `3 / 3` stops · `0 / 25` poses** | Full JSON in [`sim/report.json`](sim/report.json) |
 
@@ -87,7 +87,7 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 | [`p1_unified_top_front_body.stl`](stl/toolhead/p1_unified_top_front_body.stl) | 1 | 43.2 cm³ | **Upside-down** (saddle, bumpers, umbilical ear & flange top flat on bed, `2637 mm²` contact) | Minimal tree support under M12 probe ring (`2.8 cm²`) |
 | [`p1b_2screw_belt_clamp.stl`](stl/toolhead/p1b_2screw_belt_clamp.stl) | 1 | 4.7 cm³ | **Flat on clamping face** (press-fit M3 nut traps facing up) | **None** (`0.0 mm²`) |
 | [`p2_merged_v6_4010_shroud.stl`](stl/toolhead/p2_merged_v6_4010_shroud.stl) | 1 | 6.6 cm³ | **Front 4010 face flat on bed** (all M3 bolt holes vertical) | Single pop-out column **from bed** inside front V6 groove collar (`2.8 cm²`; `3.1 mm²` on part) |
-| [`p3_uniflow_5015_hollow_duct.stl`](stl/toolhead/p3_uniflow_5015_hollow_duct.stl) | 1 | 4.1 cm³ | **Inlet-down** (Volcano `-8.5 mm` drop; flat straight-neck top inlet & rear tab on bed) | Optional touch-bed-only support under external nozzle lip (**never internal**) |
+| [`p3_uniflow_5015_hollow_duct.stl`](stl/toolhead/p3_uniflow_5015_hollow_duct.stl) | 1 | 9.7 cm³ (incl. print aids) | **Inlet-down**, with a 0.4 mm skin over the inlet and 0.8 mm breakaway fins under the front manifold and jets | **No slicer supports.** After printing: snap off the fins and cut out the inlet skin |
 | [`y_homing_bumper_left.stl`](stl/toolhead/y_homing_bumper_left.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
 | [`y_homing_bumper_right.stl`](stl/toolhead/y_homing_bumper_right.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
 | [`idler_bushing_5to3_30mm_x8.stl`](stl/toolhead/idler_bushing_5to3_30mm_x8.stl) | 0 or 8 | 0.3 cm³ | Upright (optional — **only** if reusing HyperCube `3 mm`-bore idlers) | **None** (`0.0 mm²`) |
@@ -158,6 +158,10 @@ mesh_min: 10, 10
 mesh_max: 278, 290           # Max probe X = 310.5 + (-28) = 282.5 mm on bed (17.5 mm inset from right bed edge)
 probe_count: 5, 5
 ```
+
+### Part cooling: 3 jets (Rev 8, Batch 6)
+
+One-sided cooling leaves overhangs that face away from the fan undercooled. P3 keeps its single 5015 and its mounting, and its elbow now also feeds a front manifold that runs in front of the hotend (below the 4010 fan, ahead of the M12 probe). The manifold carries 2 extra straight jets, one from the front (270°) and one from the front-left (225°). Together with the original +X jet (0°), all three are pitched at 25° and meet 2.7 mm below the nozzle tip. Details: [`build_p3_front_jets()`](cad/mercury_toolhead.py), checked by `check_p3_airtightness()` in [`cad/mercury_simulate.py`](cad/mercury_simulate.py). The rear-left (+Y/−X) direction is still not covered: the M12 probe and the carriage leave no room there for ducting. Picture: [`docs/img/p3_three_jet_duct.png`](docs/img/p3_three_jet_duct.png).
 
 ### Nozzle brush (Batch 7)
 
