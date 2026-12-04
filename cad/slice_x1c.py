@@ -197,6 +197,14 @@ PLATES = [
            ["stl/z_axis/z_rod_holder.stl"] * 4 + ["stl/z_axis/z_screw_top_holder.stl"] * 2),
     _plate(11, "feet_bed_arms", "Frame Feet x4 + Bed Arms x4 (0 Sup, 0 Brim)", "nosup_nobrim",
            ["stl/z_axis/frame_foot.stl"] * 4 + ["stl/z_axis/z_bed_arm.stl"] * 4),
+    # Enclosure (cad/enclosure.py); acrylic panels are laser-cut from dxf/enclosure/
+    _plate(12, "enclosure_a", "Enclosure A: 16 Side Standoffs + Corners + Catches + Grommets (0 Sup, 0 Brim)", "nosup_nobrim",
+           ["stl/enclosure/enc_standoff_side.stl"] * 16 + ["stl/enclosure/enc_corner_bracket.stl"] * 4
+           + ["stl/enclosure/enc_lid_corner.stl"] * 4 + ["stl/enclosure/enc_magnet_catch.stl"] * 2
+           + ["stl/enclosure/enc_pc4_grommet.stl", "stl/enclosure/enc_cable_grommet.stl"]),
+    _plate(13, "enclosure_b", "Enclosure B: 8 Rear Standoffs + 3 Hinges + 2 Handles (0 Sup, 4mm Brim)", "nosup_brim",
+           ["stl/enclosure/enc_standoff_rear.stl"] * 8 + ["stl/enclosure/enc_hinge_side.stl"] * 3
+           + ["stl/enclosure/enc_hinge_door.stl"] * 3 + ["stl/enclosure/enc_handle.stl"] * 2),
 ]
 
 
@@ -404,6 +412,10 @@ def main():
         zf.write(png, "x1c_sliced_plates_preview.png")
         for extra in ("BUILD_KIT.md", "klipper/clean_nozzle.cfg"):
             zf.write(os.path.join(ROOT, extra), os.path.basename(extra))
+        dxf_dir = os.path.join(ROOT, "dxf", "enclosure")
+        if os.path.isdir(dxf_dir):
+            for f in sorted(os.listdir(dxf_dir)):
+                zf.write(os.path.join(dxf_dir, f), "acrylic_panels_dxf/" + f)
 
     if os.path.isdir(ARTIFACT_DIR):
         shutil.copy2(DIST_ZIP, os.path.join(ARTIFACT_DIR, os.path.basename(DIST_ZIP)))

@@ -1,0 +1,447 @@
+"""Enclosure for the HyperCube 300 V2 + Mercury One.1: 3 mm acrylic skin, full-height hinged front door,
+lift-off lid, open bottom (the Z motors hang below the bottom 2020s).
+
+World coordinates = the gantry model (README): frame 480 x 440 outer, 2020 tops at Z = -19.85, 500 mm verticals
+(bottom at Z = -519.85). Measured protrusions of the Mercury parts (cad/mercury_simulate.py loaders):
+  X-joints reach X = +-243.5 (Z -6.8..26.9)          -> side panels' inner faces at X = +-249 (5.5 mm clear)
+  rear stepper mounts reach Y = 252 (Z up to 25.6),
+  XY motors sit on top (Y 207..249, Z 25.65..~74)    -> rear panel's inner face at Y = 256 (4 mm clear)
+  front tension plates reach Y = -224 (Z -71.6..-9.6) -> door's inner face at Y = -234 (10 mm clear)
+  V6 top at Z = 45 (+ PC4 collet), motors ~74        -> lid underside at Z = +130.15 (150 mm above the frame)
+
+Outer size: 504 (X) x 496 (Y) x 653 (Z, incl. lid) mm; 12 mm feet below.
+
+Printed parts (PETG):
+  enc_standoff_side  x16  9 mm: 2020 outer face -> side panel. 1x M5x10 + T-nut, 2x M3x10 button + nut
+  enc_standoff_rear  x8   36 mm: 2020 rear face -> rear panel. Same hardware
+  enc_corner_bracket x4   joins side + rear panels above the frame (rear corners). 2x M3x10 + nut
+  enc_lid_corner     x4   under the lid, drops inside the walls (front ones are the door stop). 1x M3x16 + nut
+  enc_hinge_side     x3   leaf on the left side panel (2 knuckles). 2x M3x10 + nut; pin M3x50 + nut
+  enc_hinge_door     x3   leaf on the door (middle knuckle). 2x M3x10 + nut
+  enc_magnet_catch   x2   front-right vertical, 10x3 magnet; 1x M5x10 + T-nut. Door side: M3x10 + steel M5 washer + nut
+  enc_handle         x2   door + lid. 2x M3x12 from inside into captive nuts
+  enc_pc4_grommet    x1   rear panel, PTFE/PC4 tube pass-through. 2x M3x10 + nut
+  enc_cable_grommet  x1   rear panel, cable slot. 2x M3x10 + nut
+
+Panels (dxf/enclosure/*.dxf, 3 mm clear acrylic, all holes cut by the laser shop):
+  side_left / side_right 496 x 650, rear 498 x 650, door 497 x 648, lid 504 x 496.
+"""
+import os
+import manifold3d as m3
+import numpy as np
+import trimesh
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "stl", "enclosure")
+DXF_OUT = os.path.join(ROOT, "dxf", "enclosure")
+SEG = 64
+
+# ---- frame & skin (world mm)
+PT = 3.0
+Z_FTOP, Z_FBOT = -19.85, -519.85
+X_IN, X_OUT = 249.0, 252.0
+Y_DOOR_IN, Y_DOOR_OUT = -234.0, -237.0
+Y_REAR_IN, Y_REAR_OUT = 256.0, 259.0
+Z_LID = 130.15                         # lid underside = top of side/rear panels
+DOOR_GAP = 0.5
+# fixing positions
+Z_VERT = (-60.0, -270.0, -480.0)       # standoffs on the corner verticals
+Z_RAIL = (-29.85, -509.85)             # standoffs on top/bottom rails (centre of the panel)
+Y_VERT_SIDE = (-210.0, 210.0)          # vertical slot centres seen from the side
+X_VERT_REAR = (-230.0, 230.0)          # vertical slot centres seen from the rear
+Z_BRACKET = (45.0, 90.0)
+Z_HINGE = (-380.0, -160.0, 60.0)       # hinge centres
+HINGE_H = 42.0
+PIVOT = (-256.0, -241.0)               # left hinge axis (X, Y)
+Z_CATCH = (-120.0, -420.0)             # catch centres; magnet 10 mm above centre
+Z_HANDLE = -260.0
+# ---- hardware
+M3, M5 = 3.4, 5.4
+M3_AF, M3_NT = 5.6, 2.6
+M5_HEAD = 9.6
+MAG_D, MAG_T = 10.3, 3.2
+STANDOFF_W, STANDOFF_L = 20.0, 36.0
+M3_PITCH = 12.0                        # standoff panel screws at +-12 along the extrusion
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    return m3.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
+
+
+def zcyl(x, y, z0, z1, d, seg=SEG):
+    return m3.Manifold.cylinder(z1 - z0, d / 2, d / 2, seg).translate([x, y, z0])
+
+
+def xcyl(x0, x1, y, z, d):
+    return m3.Manifold.cylinder(x1 - x0, d / 2, d / 2, SEG).rotate([0, 90, 0]).translate([x0, y, z])
+
+
+def ycyl(x, y0, y1, z, d):
+    return m3.Manifold.cylinder(y1 - y0, d / 2, d / 2, SEG).rotate([-90, 0, 0]).translate([x, y0, z])
+
+
+def zhex(x, y, z0, z1, af):
+    return m3.Manifold.cylinder(z1 - z0, af / 3 ** 0.5, af / 3 ** 0.5, 6).translate([x, y, z0])
+
+
+def xhex(x0, x1, y, z, af):
+    return m3.Manifold.cylinder(x1 - x0, af / 3 ** 0.5, af / 3 ** 0.5, 6).rotate([0, 90, 0]).translate([x0, y, z])
+
+
+def yhex(x, y0, y1, z, af):
+    return m3.Manifold.cylinder(y1 - y0, af / 3 ** 0.5, af / 3 ** 0.5, 6).rotate([0, 0, 30]).rotate([-90, 0, 0]).translate([x, y0, z])
+
+
+# ---------------------------------------------------------------- printed parts (local coords)
+def standoff(length):
+    """z = 0 on the 2020 face, z = length on the panel's inner face. y along the extrusion."""
+    w, l = STANDOFF_W / 2, STANDOFF_L / 2
+    m = box(-w, w, -l, l, 0, length)
+    m += box(-3.0, 3.0, -l + 4, l - 4, -1.6, 0)                       # slot key (centres it on the slot)
+    m -= zcyl(0, 0, -2, length + 1, M5)
+    head_z = min(5.0, length - 5.2) if length < 12 else 5.0
+    m -= zcyl(0, 0, head_z, length + 1, M5_HEAD)                       # M5 head pocket, open to the panel side
+    for y in (-M3_PITCH, M3_PITCH):
+        m -= zcyl(0, y, length - 9 if length > 10 else -2, length + 1, M3)
+        zn = length - 5.0 if length > 10 else 2.6
+        m -= box(-1.0, w + 1, y - M3_AF / 2, y + M3_AF / 2, zn - M3_NT / 2, zn + M3_NT / 2)   # side nut slot
+        m -= xhex(-1.0, -1.0 + 0.01, y, zn, M3_AF)
+    return m
+
+
+def standoff_side():
+    return standoff(X_IN - 240.0)        # 9 mm
+
+
+def standoff_rear():
+    return standoff(Y_REAR_IN - 220.0)   # 36 mm
+
+
+def corner_bracket():
+    """Inside corner, legs along +x (against panel A) and +y (against panel B), z up. 5 thick, 26 long, 22 tall."""
+    t, L, H = 5.0, 26.0, 22.0
+    m = box(0, L, 0, t, 0, H) + box(0, t, 0, L, 0, H)
+    m += m3.Manifold.extrude(m3.CrossSection([[[t, t], [t + 10, t], [t, t + 10]]]), H)   # fillet
+    for a in (0, 1):
+        hole = ycyl(L - 9, -1, t + 1, H / 2, M3) + yhex(L - 9, t - M3_NT, t + 1, H / 2, M3_AF)
+        m -= hole if a == 0 else hole.mirror([1, -1, 0])
+    return m
+
+
+def lid_corner():
+    """Block under the lid: z = 0 at the lid underside, hangs down 12. Outer faces at x = 0 and y = 0."""
+    s, h = 24.0, 12.0
+    m = box(-s, 0, -s, 0, -h, 0)
+    m -= box(-3, 1, -s - 1, 1, -h - 1, -h + 2.5) ^ m3.Manifold.cube([10, 40, 10]).rotate([0, -45, 0]).translate([-3.0, -s - 2, -h - 7.0])
+    m -= box(-s - 1, 1, -3, 1, -h - 1, -h + 2.5) ^ m3.Manifold.cube([40, 10, 10]).rotate([45, 0, 0]).translate([-s - 2, -3.0, -h - 7.0])
+    m -= zcyl(-s / 2, -s / 2, -h - 1, 1, M3)
+    m -= zhex(-s / 2, -s / 2, -h - 1, -h + M3_NT, M3_AF)
+    return m
+
+
+def _knuckles(zs, d):
+    m = None
+    for z0, z1 in zs:
+        c = zcyl(0, 0, z0, z1, d)
+        m = c if m is None else m + c
+    return m
+
+
+R_KN = 4.0
+KN_SIDE = ((0.0, 13.8), (28.2, HINGE_H))
+KN_DOOR = ((14.2, 27.8),)
+
+
+def hinge_side():
+    """Local: pivot at (0,0), hinge centre height at z = 21. Side panel's outer face is x = +4 (rel. to pivot),
+    leaf on x 1..4, running +y. (World: x_rel = X - PIVOT_X, y_rel = Y - PIVOT_Y; left side.)"""
+    m = _knuckles(KN_SIDE, 2 * R_KN)
+    m += box(1.0, 4.0, 4.5, 36.0, 0, HINGE_H)                              # leaf
+    m += box(0.0, 4.0, 0.0, 4.5, KN_SIDE[0][0], KN_SIDE[0][1]) + box(0.0, 4.0, 0.0, 4.5, KN_SIDE[1][0], KN_SIDE[1][1])
+    m -= zcyl(0, 0, KN_DOOR[0][0] - 0.4, KN_DOOR[0][1] + 0.4, 2 * R_KN + 1.0)
+    m -= zcyl(0, 0, -1, HINGE_H + 1, M3)
+    for y in _hinge_side_holes_rel():
+        m -= xcyl(0, 5, y, HINGE_H / 2, M3)
+    return m
+
+
+def hinge_door():
+    """Door's outer face is y = +4 (rel. to pivot), leaf on y 1..4, running +x."""
+    m = _knuckles(KN_DOOR, 2 * R_KN)
+    m += box(4.5, 38.0, 1.0, 4.0, 0, HINGE_H)
+    m += box(0.0, 4.5, 0.0, 4.0, KN_DOOR[0][0], KN_DOOR[0][1])
+    for z0, z1 in KN_SIDE:
+        m -= zcyl(0, 0, z0 - 0.4, z1 + 0.4, 2 * R_KN + 1.0)
+    m -= zcyl(0, 0, -1, HINGE_H + 1, M3)
+    for x in _hinge_door_holes_rel():
+        m -= ycyl(x, 0, 5, HINGE_H / 2, M3)
+    return m
+
+
+def _hinge_side_holes_rel():
+    return (-228.0 - PIVOT[1], -213.0 - PIVOT[1])     # world Y -228, -213
+
+
+def _hinge_door_holes_rel():
+    return (-240.0 - PIVOT[0], -226.0 - PIVOT[0])     # world X -240, -226
+
+
+CATCH_D = -220.0 - (Y_DOOR_IN + 3.4)                   # 10.6: stops at the washer + nut stack on the door
+
+
+def magnet_catch():
+    """z = 0 on the vertical's front face, z = depth toward the door. x across the slot, y = world Z (up)."""
+    d = CATCH_D
+    m = box(-8, 8, -20, 20, 0, d)
+    m += box(-3.0, 3.0, -16, 16, -1.6, 0)
+    m -= zcyl(0, -8, -2, d + 1, M5)
+    m -= zcyl(0, -8, 5.0, d + 1, M5_HEAD)
+    m -= zcyl(0, 10, d - MAG_T, d + 1, MAG_D)
+    return m
+
+
+def handle():
+    """Bar handle, profile in the x-z plane (z = 0 on the panel), 12 thick in y. Posts 88 apart."""
+    pts = [[-56, 0], [-44 + 6, 0], [-44 + 6, 14], [44 - 6, 14], [44 - 6, 0], [56, 0], [56, 24], [-56, 24]]
+    pts = [[-50, 0], [-38, 0], [-34, 14], [34, 14], [38, 0], [50, 0], [46, 24], [-46, 24]]
+    m = m3.Manifold.extrude(m3.CrossSection([pts]), 12).rotate([90, 0, 0]).translate([0, 6, 0])
+    for x in (-44.0, 44.0):
+        m -= zcyl(x, 0, -1, 12, M3)
+        m -= zhex(x, 0, 6, 6 + M3_NT, M3_AF) + box(x - M3_AF / 2, x + M3_AF / 2, -7, 0, 6, 6 + M3_NT)
+    return m
+
+
+def pc4_grommet():
+    m = zcyl(0, 0, 0, 2.5, 28) + zcyl(0, 0, 0, 2.5 + PT + 2, 11.8)
+    m -= zcyl(0, 0, -1, 10, 4.4)
+    m -= m3.Manifold.cylinder(1.2, 2.2, 3.4, SEG).translate([0, 0, 2.5 + PT + 2 - 1.2])   # tube lead-in
+    for x in (-9.5, 9.5):
+        m -= zcyl(x, 0, -1, 4, M3)
+    return m
+
+
+SLOT_W, SLOT_H = 64.0, 24.0
+
+
+def cable_grommet():
+    def rr(w, h, r):
+        c = m3.CrossSection.square([w - 2 * r, h - 2 * r], center=True).offset(r, m3.JoinType.Round, circular_segments=SEG)
+        return c
+    m = m3.Manifold.extrude(rr(90, 40, 6), 2.5) + m3.Manifold.extrude(rr(SLOT_W - 0.6, SLOT_H - 0.6, 5.7), 2.5 + PT)
+    m -= m3.Manifold.extrude(rr(SLOT_W - 6, SLOT_H - 6, 3), 10).translate([0, 0, -1])
+    for x in (-39.0, 39.0):
+        m -= zcyl(x, 0, -1, 4, M3)
+    return m
+
+
+PRINT = {
+    "enc_standoff_side": (standoff_side, [180, 0, 0], 16),
+    "enc_standoff_rear": (standoff_rear, [180, 0, 0], 8),
+    "enc_corner_bracket": (corner_bracket, [0, 0, 0], 4),
+    "enc_lid_corner": (lid_corner, [180, 0, 0], 4),
+    "enc_hinge_side": (hinge_side, [0, 90, 0], 3),
+    "enc_hinge_door": (hinge_door, [-90, 0, 0], 3),
+    "enc_magnet_catch": (magnet_catch, [180, 0, 0], 2),
+    "enc_handle": (handle, [90, 0, 0], 2),
+    "enc_pc4_grommet": (pc4_grommet, [0, 0, 0], 1),
+    "enc_cable_grommet": (cable_grommet, [0, 0, 0], 1),
+}
+
+
+# ---------------------------------------------------------------- world placement (for checks / renders)
+def world_parts():
+    """List of (name, manifold) in world coordinates."""
+    out = []
+    so_s, so_r = standoff_side(), standoff_rear()
+    for sx in (-1, 1):
+        for y in Y_VERT_SIDE:
+            for z in Z_VERT:
+                out.append(("standoff_side", _place_standoff(so_s, sx, y, z, along="z")))
+        for z in Z_RAIL:
+            out.append(("standoff_side", _place_standoff(so_s, sx, 0.0, z, along="y")))
+    for x in X_VERT_REAR:
+        for z in Z_VERT:
+            out.append(("standoff_rear", _place_rear(so_r, x, z, along="z")))
+    for z in Z_RAIL:
+        out.append(("standoff_rear", _place_rear(so_r, 0.0, z, along="x")))
+    cb = corner_bracket().translate([0, 0, -11.0]).mirror([0, 1, 0])        # legs along +x and -y
+    for sx in (-1, 1):
+        for z in Z_BRACKET:
+            b = cb if sx < 0 else cb.mirror([1, 0, 0])
+            out.append(("corner_bracket", b.translate([sx * X_IN, Y_REAR_IN, z])))
+    lc = lid_corner()                                                        # outer faces at +x, +y
+    for sx in (-1, 1):
+        for front in (False, True):
+            c = lc if sx > 0 else lc.mirror([1, 0, 0])
+            c = c.mirror([0, 1, 0]) if front else c
+            y = (Y_DOOR_IN + 1.0) if front else (Y_REAR_IN - 1.0)
+            out.append(("lid_corner", c.translate([sx * (X_IN - 1.0), y, Z_LID])))
+    hs, hd = hinge_side(), hinge_door()
+    for zc in Z_HINGE:
+        out.append(("hinge_side", hs.translate([PIVOT[0], PIVOT[1], zc - HINGE_H / 2])))
+        out.append(("hinge_door", hd.translate([PIVOT[0], PIVOT[1], zc - HINGE_H / 2])))
+    mc = magnet_catch().rotate([90, 0, 0])                                   # local z -> world -Y, local y -> world Z
+    for zc in Z_CATCH:
+        out.append(("magnet_catch", mc.translate([230.0, -220.0, zc])))
+    out.append(("handle", _orient_handle_door(handle())))
+    out.append(("handle", handle().translate([0, 11.0, Z_LID + PT])))
+    out.append(("pc4_grommet", _orient_rear_grommet(pc4_grommet(), 0.0, 90.0)))
+    out.append(("cable_grommet", _orient_rear_grommet(cable_grommet(), 0.0, -450.0)))
+    return out
+
+
+def _place_standoff(m, sx, y, z, along):
+    """Side standoff: local z -> world +X (right) / -X (left); local y (along extrusion) -> world Z or Y."""
+    if along == "z":
+        m = m.rotate([90, 0, 0])            # local y -> world z, local z -> world -y
+    m = m.rotate([0, 0, 0])
+    # now map local z (or -y after the first rotate) to world X
+    if along == "z":
+        m = m.rotate([0, 0, 90])            # world -y -> world +x
+    else:
+        m = m.rotate([0, 90, 0])            # local z -> world x; local x -> world -z (y stays y)
+    if sx < 0:
+        m = m.mirror([1, 0, 0])
+    return m.translate([sx * 240.0, y, z])
+
+
+def _place_rear(m, x, z, along):
+    if along == "z":
+        m = m.rotate([-90, 0, 0])           # local z -> world +y, local y -> world z
+    else:
+        m = m.rotate([0, 0, 90]).rotate([-90, 0, 0])   # local y -> world -x ... then z -> +y
+    return m.translate([x, 220.0, z])
+
+
+def _orient_handle_door(m):
+    # local: x along bar, z out of the panel, y thickness. World: bar vertical (Z), out of door = -Y.
+    m = m.rotate([0, 90, 0])        # x -> -z, z -> x
+    m = m.rotate([0, 0, -90])       # x -> -y
+    return m.translate([236.0, Y_DOOR_OUT, Z_HANDLE])
+
+
+def _orient_rear_grommet(m, x, z):
+    # local z = 0 at the flange's outer face, +z into the panel -> world -Y; flange sits on the panel's outer face
+    m = m.rotate([90, 0, 0])        # z -> -y
+    return m.translate([x, Y_REAR_OUT + 2.5, z])
+
+
+# ---------------------------------------------------------------- panels (2D, for DXF)
+def panels():
+    """Returns {name: (w, h, holes[(u, v, d)], slots[(u, v, w, h, r)])}. u/v in mm from the panel's lower-left
+    corner seen from OUTSIDE the enclosure."""
+    P = {}
+    zb = Z_FBOT
+    H = Z_LID - Z_FBOT                     # 650
+    # side panels: seen from outside. Right side: u = Y + 237 (front at left). Left side: u = 259 - Y.
+    side_w = Y_REAR_OUT - Y_DOOR_OUT       # 496
+    for name, sx in (("side_left", -1), ("side_right", 1)):
+        u_of = (lambda Y: Y - Y_DOOR_OUT) if sx > 0 else (lambda Y: Y_REAR_OUT - Y)
+        holes = []
+        for y in Y_VERT_SIDE:
+            for z in Z_VERT:
+                for dz in (-M3_PITCH, M3_PITCH):
+                    holes.append((u_of(y), z + dz - zb, M3))
+        for z in Z_RAIL:
+            for dy in (-M3_PITCH, M3_PITCH):
+                holes.append((u_of(dy), z - zb, M3))
+        for z in Z_BRACKET:
+            holes.append((u_of(Y_REAR_IN - 17.0), z - zb, M3))
+        if sx < 0:
+            for zc in Z_HINGE:
+                for y in (-228.0, -213.0):
+                    holes.append((u_of(y), zc - zb, M3))
+        P[name] = (side_w, H, holes, [])
+    # rear: seen from behind, u = 249 - X
+    rw = 2 * X_IN                          # 498
+    u_of = lambda X: X_IN - X
+    holes = []
+    for x in X_VERT_REAR:
+        for z in Z_VERT:
+            for dz in (-M3_PITCH, M3_PITCH):
+                holes.append((u_of(x), z + dz - zb, M3))
+    for z in Z_RAIL:
+        for dx in (-M3_PITCH, M3_PITCH):
+            holes.append((u_of(dx), z - zb, M3))
+    for sx in (-1, 1):
+        for z in Z_BRACKET:
+            holes.append((u_of(sx * (X_IN - 17.0)), z - zb, M3))
+    holes.append((u_of(0.0), 90.0 - zb, 12.0))
+    for dx in (-9.5, 9.5):
+        holes.append((u_of(dx), 90.0 - zb, M3))
+    for dx in (-39.0, 39.0):
+        holes.append((u_of(dx), -450.0 - zb, M3))
+    P["rear"] = (rw, H, holes, [(u_of(0.0), -450.0 - zb, SLOT_W, SLOT_H, 6.0)])
+    # door: seen from the front, u = X + 248.5
+    dz0 = Z_FBOT + 1.0
+    dw, dh = 2 * (X_IN - DOOR_GAP), (Z_LID - 1.0) - dz0     # 497 x 648
+    u_of = lambda X: X + (X_IN - DOOR_GAP)
+    holes = []
+    for zc in Z_HINGE:
+        for x in (-240.0, -226.0):
+            holes.append((u_of(x), zc - dz0, M3))
+    for zc in Z_CATCH:
+        holes.append((u_of(230.0), zc + 10.0 - dz0, M3))
+    for dzh in (-44.0, 44.0):
+        holes.append((u_of(236.0), Z_HANDLE + dzh - dz0, M3))
+    P["door"] = (dw, dh, holes, [])
+    # lid: seen from above, u = X + 252, v = Y + 237
+    holes = []
+    for sx in (-1, 1):
+        for y in (Y_DOOR_IN + 1.0 - 12.0 * -1, Y_REAR_IN - 1.0 - 12.0):
+            holes.append((sx * (X_IN - 1.0 - 12.0) + X_OUT, y - Y_DOOR_OUT, M3))
+    for dx in (-44.0, 44.0):
+        holes.append((dx + X_OUT, 11.0 - Y_DOOR_OUT, M3))
+    P["lid"] = (2 * X_OUT, Y_REAR_OUT - Y_DOOR_OUT, holes, [])
+    return P
+
+
+def write_dxf(path, w, h, holes, slots):
+    L = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES"]
+
+    def line(x0, y0, x1, y1, layer="CUT"):
+        L.extend(["0", "LINE", "8", layer, "10", f"{x0:.3f}", "20", f"{y0:.3f}", "30", "0", "11", f"{x1:.3f}", "21", f"{y1:.3f}", "31", "0"])
+
+    def circle(x, y, r, layer="CUT"):
+        L.extend(["0", "CIRCLE", "8", layer, "10", f"{x:.3f}", "20", f"{y:.3f}", "30", "0", "40", f"{r:.3f}"])
+
+    def arc(x, y, r, a0, a1, layer="CUT"):
+        L.extend(["0", "ARC", "8", layer, "10", f"{x:.3f}", "20", f"{y:.3f}", "30", "0", "40", f"{r:.3f}", "50", f"{a0:.3f}", "51", f"{a1:.3f}"])
+
+    def rrect(cx, cy, rw, rh, r):
+        x0, x1, y0, y1 = cx - rw / 2, cx + rw / 2, cy - rh / 2, cy + rh / 2
+        line(x0 + r, y0, x1 - r, y0); line(x1, y0 + r, x1, y1 - r); line(x1 - r, y1, x0 + r, y1); line(x0, y1 - r, x0, y0 + r)
+        if r > 0:
+            arc(x1 - r, y0 + r, r, 270, 360); arc(x1 - r, y1 - r, r, 0, 90); arc(x0 + r, y1 - r, r, 90, 180); arc(x0 + r, y0 + r, r, 180, 270)
+
+    rrect(w / 2, h / 2, w, h, 4.0)
+    for u, v, d in holes:
+        circle(u, v, d / 2)
+    for u, v, sw, sh, r in slots:
+        rrect(u, v, sw, sh, r)
+    L.extend(["0", "ENDSEC", "0", "EOF"])
+    with open(path, "w") as f:
+        f.write("\n".join(L) + "\n")
+
+
+def tm(m):
+    mesh = m.to_mesh()
+    return trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties)[:, :3], faces=np.asarray(mesh.tri_verts), process=True)
+
+
+def drop(t):
+    t.apply_translation([-t.bounds[0][0], -t.bounds[0][1], -t.bounds[0][2]])
+    return t
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(DXF_OUT, exist_ok=True)
+    for name, (fn, rot, qty) in PRINT.items():
+        t = drop(tm(fn().rotate(rot)))
+        assert t.is_watertight and t.is_volume and len(t.split()) == 1, name
+        t.export(os.path.join(OUT, name + ".stl"))
+        print(f"{name:20s} x{qty:<2d} {t.extents.round(1)} mm  {t.volume / 1000:6.2f} cm3")
+    for name, (w, h, holes, slots) in panels().items():
+        write_dxf(os.path.join(DXF_OUT, f"panel_{name}.dxf"), w, h, holes, slots)
+        print(f"panel_{name:11s} {w:.1f} x {h:.1f} mm, {len(holes)} holes, {len(slots)} slots")

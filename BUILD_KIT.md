@@ -23,6 +23,7 @@ Print the batches in order: each one holds the parts for the next build stage, s
 **Total: about 15.6 h and 320 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
 
 - The Z axis prints (batches 8-11) are in section 4.
+- The enclosure prints (batches 12-13) and acrylic panels are in section 5.
 - Batch 4 includes all three idler spacer sizes. Measure your 20T toothed idler's height and keep the matching set (1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm).
 - Prefer ASA or ABS for P2 and P3 if you have it, since they sit next to the hotend. PETG-HS works but can soften near the heater block.
 
@@ -188,3 +189,71 @@ Reused: your 2 Z NEMA17s (if you need new ones: Flux 22942, 17HS8401S 48 mm, 500
    - Line everything up with the rods, then tighten the pinch screws.
 5. **Keeping both sides level (one driver):** with both motors unpowered, turn each lead screw by hand until the bed is level side to side, then power on. Re-check after any crash.
 6. **Nozzle brush conflict:** the brush bracket (Batch 7) needs the bed's left edge at bed X ≥ −1, which is a 300 mm plate. **A 310 mm bed leaves no room for it on the left,** so skip Batch 7's brush parts unless the brush is moved.
+
+## 5. Enclosure (new, `cad/enclosure.py`)
+
+3 mm clear acrylic all round, a full-height door hinged on the left with magnetic catches, a lift-off lid, and an open bottom (the Z motors hang below the bottom 2020s). Made for PETG/PLA: passive, no heater or filter; leave the door ajar for PLA in hot weather. Picture and panel drawings: `docs/img/enclosure.png`.
+
+**Size:** 504 × 496 × 653 mm (W × D × H, lid included), plus the 12 mm feet. The panels stand off the frame to clear the Mercury parts. The clearances were measured from the gantry model:
+
+| Panel | Inner face | Closest part | Gap |
+|---|---|---|---|
+| Sides | X ±249 | X-joints (X ±243.5) | 5.5 mm |
+| Rear | Y 256 | Rear stepper mounts and XY motors | 4 mm |
+| Door | Y −234 | Front tension plates (Y −224) | 10 mm |
+| Lid | Z +130 (150 mm above the frame) | XY motors (top ≈ +74; the V6 top is at +45) | 56 mm |
+
+**Checked:** no part hits the frame, gantry, motors or panels. All 73 screw holes in the panels line up with a printed part. The 2 door holes for the catch washers have no part behind them, by design. The door swings a full 180° with no collision. No part needs supports.
+
+**Acrylic panels** (`dxf/enclosure/`, also inside the zip as `acrylic_panels_dxf/`): take them to a laser-cutting shop. All holes are in the files (M3 = 3.4 mm, PC4 = 12 mm, cable slot 64 × 24), drawn as seen from outside. All 5 panels fit on one 1220 × 2440 sheet: the two sides together, then the rear and door together, then the lid.
+
+| File | Size (mm) | Holes |
+|---|---|---|
+| `panel_side_left.dxf` | 496 × 650 | 24 (includes the hinges) |
+| `panel_side_right.dxf` | 496 × 650 | 18 |
+| `panel_rear.dxf` | 498 × 650 | 25 + cable slot |
+| `panel_door.dxf` | 497 × 648 | 10 |
+| `panel_lid.dxf` | 504 × 496 | 6 |
+
+**Prints** (in this STL folder: `stl/enclosure/`):
+
+| Batch | File | Contents | Time | Filament |
+|---|---|---|---|---|
+| 12 | `batch12_enclosure_a_petg_hs.gcode.3mf` | 16 side standoffs, 4 corner brackets, 4 lid corners, 2 magnet catches, PC4 grommet, cable grommet | 6h 38m | 152 g |
+| 13 | `batch13_enclosure_b_petg_hs.gcode.3mf` | 8 rear standoffs, 3+3 hinge leaves, 2 handles (4 mm brim) | 8h 26m | 204 g |
+
+Enclosure total: **about 15 h and 356 g**.
+
+| Part | Qty | Where | Hardware each |
+|---|---:|---|---|
+| `enc_standoff_side` (9 mm) | 16 | Outer faces of the side 2020s: 3 on each vertical + 1 on each top/bottom rail centre | M5×10 + T-nut into the slot (fit it before the panel), 2× M3×10 button head + nut through the panel |
+| `enc_standoff_rear` (36 mm) | 8 | Rear 2020 faces: 3 per vertical + top/bottom rail centre | Same |
+| `enc_corner_bracket` | 4 | Inside the rear corners above the frame (Z +45 / +90), joining side to rear | 2× M3×10 + nut |
+| `enc_lid_corner` | 4 | Under the lid corners; they locate it, and the front two stop the door | M3×16 from the top + nut |
+| `enc_hinge_side` / `enc_hinge_door` | 3 + 3 | Left front corner, outside | Pin M3×50 + nut; 2× M3×10 + nut per leaf |
+| `enc_magnet_catch` | 2 | Front face of the front-right vertical | M5×10 + T-nut; 10×3 mm magnet glued in. Door side: M3×10 + **steel** M5 washer + nut |
+| `enc_handle` | 2 | Door (right edge) + lid (centre) | 2× M3×12 from inside into captive nuts |
+| `enc_pc4_grommet` | 1 | Rear panel, top centre: PTFE/PC4 tube to the toolhead | 2× M3×10 + nut |
+| `enc_cable_grommet` | 1 | Rear panel, bottom centre: cables to the electronics | 2× M3×10 + nut |
+
+### Buy (enclosure)
+| Qty | Item | Store / SKU | Unit | Total |
+|---:|---|---|---:|---:|
+| 1 sheet | 3 mm clear acrylic 1220 × 2440, laser-cut from the 5 DXFs | Laser-cutting shop (quote; usually sheet + cutting) | — | — |
+| 26 | M5 spring T-nut | Flux B03D71 | 5 | 130 |
+| 3 packs | M5×10 SHCS | Flux 24482 | 12 | 36 |
+| 74 | M3×10 **button head** (outside screws; SHCS also works) | Ampere / LampaTronics (counter) | — | — |
+| 4 | M3×12 SHCS | Flux 25683 (1 pack) | 12 | 12 |
+| 4 | M3×16 SHCS | counter (Flux has none) | — | — |
+| 3 | M3×50 SHCS (hinge pins) | counter | — | — |
+| 9 packs | M3 hex nut (85 needed) | Flux 24566 | 5 | 45 |
+| 2 | 10 × 3 mm neodymium disc magnet | Ampere / Uge-One (counter) | — | — |
+| 2 | Steel M5 flat washer | counter | — | — |
+| | | | **Flux part** | **≈ 223 EGP** + acrylic + counter items |
+
+### Build notes (enclosure)
+1. **Order:** put T-nuts in the slots first, then bolt on the standoffs (M5 from the panel side, through the counterbore), then hang the side panels and the rear panel. Fit the corner brackets above the frame, then the hinges, the door and the catches.
+2. **Acrylic:** keep the protective film on until assembly. Don't over-tighten the M3s; snug is enough, or the acrylic will crack. Nylon washers under the button heads help.
+3. **Door:** with the catches mounted, adjust the washer-and-nut stack on the door so the door closes onto the magnets. The front lid corners stop the door 1 mm inside.
+4. **Electronics:** the rear bay between the frame and the rear panel is 36 mm deep. That's enough for a mainboard mounted flat on the rear 2020s, but not for a PSU. Keep the PSU outside or under the printer, and run cables through the cable grommet.
+5. **Filament:** keep the spool and extruder outside at the back. The PTFE tube goes through the PC4 grommet in the rear panel, 90 mm above the frame top, and there is room for a 150 mm loop under the lid.

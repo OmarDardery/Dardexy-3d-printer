@@ -167,6 +167,10 @@ The bed-mounted brass brush sits in the only free strip the nozzle can reach, be
 
 [`cad/z_axis.py`](cad/z_axis.py) builds a two-sided Z: per side, rod - TR8x8 lead screw - rod in one line along Y, rods 240 mm apart (the 310 mm bed's hole spacing), on the inner faces of the side 2020s. Parts are in [`stl/z_axis/`](stl/z_axis/): rod holder (x8), motor mount (x2), lead-screw top holder with 608ZZ (x2), bed holder with 2x LM8LUU + brass nut (x2), bed arms (x4, the bed bolts straight to them with M4 screws, springs and knobs; no bed frame), and frame feet (x4). None need supports. Bed-at-max clearance to the top holders is 3.15 mm, and all top parts stay below the toolhead's lowest point. Hardware, cut lengths and setup are in [BUILD_KIT](BUILD_KIT.md) section 4.
 
+### Enclosure (Batches 12-13)
+
+[`cad/enclosure.py`](cad/enclosure.py) builds a 504 × 496 × 653 mm enclosure in 3 mm acrylic: a full-height door hinged on the left with magnet catches, a lift-off lid (150 mm above the frame, clearing the XY motors and the Bowden loop), and an open bottom. The panels stand off the frame on printed standoffs. Clearances, measured from the gantry model: X-joints 5.5 mm, rear motors and mounts 4 mm, front tension plates 10 mm. Laser-cut files: [`dxf/enclosure/`](dxf/enclosure/). Printed parts (44 in total): [`stl/enclosure/`](stl/enclosure/). Every panel hole is checked against its part, and the door swing (0-180°) is checked for collisions. See [BUILD_KIT](BUILD_KIT.md) section 5 and [`docs/img/enclosure.png`](docs/img/enclosure.png).
+
 ---
 
 ## Rebuilding & Verifying Locally
