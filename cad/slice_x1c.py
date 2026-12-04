@@ -183,7 +183,7 @@ PLATES = [
             Z + "a_Xjoint_10mm_Idler_Spacers.stl", Z + "a_FlangeSpacer_pair.stl"]),
     _plate(5, "toolhead_body", "Toolhead Body P1 + V6/4010 Shroud P2 (Tree Slim Supports)", "tree",
            [T + "p1_unified_top_front_body.stl", T + "p2_merged_v6_4010_shroud.stl"]),
-    _plate(6, "toolhead_small", "Belt Clamp P1b + 3-Jet Volcano Duct P3 (built-in fins) + Y Bumpers (0 Sup, 4mm Brim)", "nosup_brim",
+    _plate(6, "toolhead_small", "Belt Clamp P1b + Volcano Duct P3 + Y Bumpers (0 Sup, 4mm Brim)", "nosup_brim",
            [T + "p1b_2screw_belt_clamp.stl", T + "p3_uniflow_5015_hollow_duct.stl",
             T + "y_homing_bumper_left.stl", T + "y_homing_bumper_right.stl"]),
     _plate(7, "extras", "Rear Split-Loom Arm + Nozzle Brush Base & Holder (0 Sup, 0 Brim)", "nosup_nobrim",
