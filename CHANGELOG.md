@@ -2,6 +2,11 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 12.1 — board upright removed
+- The toolhead-board upright (ex-W plate) and the rear cap that carried it are gone. The blower mount is now 21.5 cm³ and 51.5 mm tall on the bed; 4 optional inserts dropped.
+- Mass 217.4 g (−9.2 g), CoM (−1.1, −21.5, 4.8): 1.9 mm lower.
+- **Sim:** ALL CLEAR. 0/250 collisions, 0/28 blocked fasteners, 0/25 gantry poses.
+
 ## Rev 12 — six modular parts
 - The toolhead is now 6 modular parts, renamed for what they do:
 

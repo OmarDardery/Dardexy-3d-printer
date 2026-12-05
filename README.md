@@ -31,12 +31,12 @@ Six modular parts; everything mounts to the top mount:
 | **Heatsink mount** | Holds the CR-10 heatsink; keyed into the top plate |
 | **Heatsink fan mount** | 4010 shroud on the heatsink screws, plus 2× M3 into the top plate |
 | **Probe mount** | M12 probe at X −28 |
-| **Blower mount** | 5015 flat, intake down, under the beam (bottom 15.5 mm above the nozzle tip); rear upright with a NEMA17 31 mm pattern for a toolhead board |
+| **Blower mount** | 5015 flat, intake down, under the beam (bottom 15.5 mm above the nozzle tip) |
 | **Part-cooling duct** | Front and rear jets at 26.2°, aimed 2.95 mm below the tip |
 
 Interfaces: [MODULES.md](MODULES.md).
 
-- **Mass and balance:** moving mass about 227 g, CoM (−1.1, −19.9, 6.8) mm relative to the X-rail.
+- **Mass and balance:** moving mass about 217 g, CoM (−1.1, −21.5, 4.8) mm relative to the X-rail.
 - **Volcano only:** a V6 tip would sit 7 mm under the blower, which is too close for any duct.
 - **Material:** print the fan mount, duct and blower mount in **ASA or ABS**. The duct sits 3.1 mm from the heater block and the blower mount about 5 mm from it, so PETG (Tg ≈ 80 °C) will sag. Always fit the silicone sock.
 

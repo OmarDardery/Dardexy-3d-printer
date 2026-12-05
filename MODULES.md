@@ -8,7 +8,7 @@ The toolhead has 6 modular parts. Everything mounts to the **top mount**.
 | **Heatsink mount** | `heatsink_mount` | Core: centre slot |
 | **Heatsink fan mount** (4010) | `heatsink_fan_mount` | Heatsink screws + 2× M3 into the top plate |
 | **Probe mount** (M12) | `probe_mount` | Core: left slot |
-| **Blower mount** (5015 + toolhead-board pattern) | `blower_mount` | Carriage + carriage-block leg |
+| **Blower mount** (5015) | `blower_mount` | Carriage + carriage-block leg |
 | **Part-cooling duct** | `part_cooling_duct` | Blower mount |
 
 The right side of the core is a fixed brace. A part that keeps to the envelope and fixings below fits without touching the top mount. Source: [`cad/mercury_toolhead.py`](cad/mercury_toolhead.py) (`build_p1`, `build_p2`, `build_p3`, `build_p4`).
@@ -98,7 +98,7 @@ Rules:
   - ≥ 3.08 mm from the block.
 - A replacement duct must keep the inlet, both fixings and the 1.8 mm tip clearance; check it with `check_p3_airtightness` in the sim.
 
-- **Board upright** (part of the blower mount since Rev 12; was the separate W plate): Y 14..19, Z 41..80, with a NEMA17 31 mm square pattern of 4× M3 inserts from the rear face. Use it for a toolhead board (e.g. EBB36-style), a connector or a cable-chain end. Cable window with a 45° roof, plus zip-tie slots.
+- Nothing mounts on top of the blower mount: its rear plate ends at the flange (Z 38). A toolhead board, if wanted, needs its own bracket.
 
 ## Checklist for a new module
 

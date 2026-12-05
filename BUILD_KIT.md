@@ -24,14 +24,14 @@ Toolhead: this repo's own toolhead (Rev 12: top mount (carriage block + core), h
 6. **Toolhead (Rev 12: 6 modular parts):**
    - **Top mount** = carriage block + core (a 2-piece belt clamp). The **carriage block** bolts on top of the MGN12H; its leg's flat front face is one side of the belt clamp. The **core** (spine, top plate, right brace) carries the toothed belt channels. Everything else mounts to the top mount.
    - **Heatsink mount** (a tab under the top plate keys into its top), **probe mount** (M12) and **heatsink fan mount** (4010) bolt to the core.
-   - **Blower mount** carries the 5015 flat, intake down, under the beam. Its flange sits in the carriage block's saddle pocket; its rear upright has a NEMA17 31 mm pattern for a toolhead board.
+   - **Blower mount** carries the 5015 flat, intake down, under the beam. Its flange sits in the carriage block's saddle pocket.
    - **Part-cooling duct** bolts under the blower mount.
    - **Inserts first (M3 unless noted):**
      - Carriage block: 4× M4 in the front face (flush, never proud) + 2 in the leg bottom (blower-mount screws).
      - Core: 3 in the spine front (X ±7 Z 26, X −16 Z 25).
      - Heatsink mount: 2 in the heatsink face + 2 in the top. Probe mount: 1 in the top.
      - Fan mount: 2 in the tower tops.
-     - Blower mount: 2 in the ears (underside) + 4 on the 31 mm board pattern (optional). Duct: 1 in the boss.
+     - Blower mount: 2 in the ears (underside). Duct: 1 in the boss.
    - **Order:**
      1. Carriage block + blower mount onto the carriage: the flange in the saddle pocket, then 4× M3×8 (the rear 2 clamp the flange).
      2. 2× M3×10 up through the blower mount's counterbores into the carriage block's leg.
@@ -48,7 +48,7 @@ Toolhead: this repo's own toolhead (Rev 12: top mount (carriage block + core), h
    - **Heatsink screws:** 2× M3×25 go through the fan mount's bosses (heads under the fan), through the heatsink's top-block holes, into the 2 M3 inserts in the heatsink mount's face. Fit order: heatsink against the heatsink mount → fan mount → screws → 2 top screws → 4010 fan last.
    - Turn the heatsink so its **set screw faces the front**; with the fan off you reach it through the fan opening.
    - The design assumes the usual 2 mm gap between heatsink and heater block (nozzle tip 54 mm below the heatsink top). If yours differs, check the duct aim (it should point just below the nozzle tip).
-   - Wiring: run the heater, thermistor, fan and probe wires up through the top-plate windows and fix them with small zip ties (2-2.5 mm wide) through the slots beside the probe, then back to the zip-tie slots on the blower mount's upright (mount a toolhead board or connector on its 31 mm pattern).
+   - Wiring: run the heater, thermistor, fan and probe wires up through the top-plate windows and fix them with small zip ties (2-2.5 mm wide) through the slots beside the probe, then back along the umbilical to the rear split-loom arm.
    - Klipper: `sensor_type: Generic 3950` for the NTC 100K cartridge; run `PID_CALIBRATE HEATER=extruder TARGET=250`. Start PETG-HS at about 18-20 mm³/s max volumetric speed and raise it after a flow test.
 8. **Homing:** the Y bumpers in Batch 6 are the sensorless hard stops. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
 9. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.

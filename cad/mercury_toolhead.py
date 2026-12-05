@@ -159,7 +159,6 @@ class ToolheadParams:
     BLOWER_CY: float = 0.4
     BLOWER_Z1: float = -13.5       # blower top (on the shelf); bottom Z = -28.5 (intake)
     DUCT_ARM_SCREW: tuple = (33.0, -31.0)   # P3 boss under P4's front-right arm, M3x10 from the top
-    W_Z_TOP: float = 80.0          # top of the toolhead-board upright on the blower mount (NEMA17 31 mm pattern)
 
     # --- P3 dual-jet duct: one 5015 -> front jet + rear jet (opposed, along Y = the block's short side) ---
     HOTEND_VOLCANO_DROP: float = 8.5 # Volcano heater block is 8.5 mm longer than standard V6 (tip Z=-44.0 vs -35.5)
@@ -696,7 +695,8 @@ def build_p4(P: ToolheadParams):
     """P4 (Rev 11): C-bracket around the beam carrying the flat 5015 underneath.
 
     - Flange (X +-20, Y 4..14, Z 35..38) in P1a's saddle pocket, clamped by the 2 rear MGN12H screws.
-    - Rear plate behind the carriage/beam (Y 14/11 .. 20) + cap (Y 14..25, Z 30..38) with 2 inserts for W.
+    - Rear plate behind the carriage/beam (Y 16..20), tied to the flange by the flange root (Z 30..38).
+      (Rev 12.1: the W cap / board upright was removed.)
     - Shelf: Z -13.5 .. -8.5 under the P1a/P1b legs, thickened to Z -0.5 under/behind the beam; 2x M3x10 up
       into inserts in P1a's leg (counterbored heads); 5015 hangs from 2 inserts in its underside;
       front-right arm takes P3's boss screw.
@@ -709,8 +709,6 @@ def build_p4(P: ToolheadParams):
         box(-P.P4_FLANGE_X, P.P4_FLANGE_X, P.P4_FLANGE_Y0, y0 + 0.01, P.P4_FLANGE_Z0, P.SADDLE_Z1),
         box(P.P4_X0, P.P4_X1, y1 - 4.0, y1, zs1, P.SADDLE_Z1),                            # rear plate (4 mm)
         box(-P.P4_FLANGE_X, P.P4_FLANGE_X, y0, y1, 29.99, P.SADDLE_Z1),                    # flange root
-        box(P.P4_X0, P.P4_X1, y1 - 0.01, 25.0, 35.0, P.SADDLE_Z1),                         # cap
-        prism_x(P.P4_X0, P.P4_X1, [(y1 - 0.01, 30.0), (y1 - 0.01, 35.01), (25.0, 35.01)]),  # 45 deg under cap
         _shelf_footprint(P, zs1, zs_leg),
         _shelf_footprint(P, zs1, -0.5) ^ box(-60.0, 60.0, 10.5, 30.0, zs1, -5.0),       # behind the beam
         _shelf_footprint(P, zs1, -0.5) ^ box(22.5, 60.0, -40.0, 30.0, zs1, 0.0),        # right of the legs
@@ -724,8 +722,6 @@ def build_p4(P: ToolheadParams):
     parts.append(prism_x(23.5, 26.5, [(11.0, 20.0), (y1, 20.0), (y1, P.SADDLE_Z1), (7.0, P.SADDLE_Z1), (7.0, 24.0)]))
     parts.append(box(23.5, 26.5, 11.0, y1, zs1, 20.01))
     body = union(parts) ^ box(-60, 60, -60, 25.4, zs1, P.SADDLE_Z1)
-    board_body, board_cuts = _board_plate(P)            # Rev 12: the old W plate is part of the blower mount
-    body = body + board_body
 
     cuts = [zcyl(sx * P.CARRIAGE_HOLE_DX / 2.0, P.CARRIAGE_HOLE_DY / 2.0, P.P4_FLANGE_Z0 - 1.0,
                  P.SADDLE_Z1 + 1.0, P.M3_CLEAR_D) for sx in (-1, 1)]
@@ -738,7 +734,6 @@ def build_p4(P: ToolheadParams):
     cuts.append(box(-10.0, 10.0, y1 - 5.0, y1 + 1.0, 2.0, 18.0))                         # plate windows
     for (xa, xb) in ((-19.0, -13.0), (13.0, 20.5)):
         cuts.append(box(xa, xb, y1 - 5.0, y1 + 1.0, 2.0, 18.0))
-    cuts += board_cuts
     # Rev 11.1 lightening: open the shelf into a frame (or pocket it to P4_SHELF_FLOOR), keeping a 3 mm rim,
     # 3 mm ribs (under-beam ribs + 2 cross ribs), bosses round every screw/insert and the P3 arm
     zf = zs1 + P.P4_SHELF_FLOOR if P.P4_SHELF_FLOOR > 0 else zs1 - 1.0
@@ -751,29 +746,6 @@ def build_p4(P: ToolheadParams):
     keep.append(box(22.5 - 1.5, ax + 5.5, ay - 6.5, -18.5, zs1, 2.0))
     cuts.append(pocket - union(keep))
     return body - union(cuts)
-
-
-# --------------------------------------------------------------------------- W: connector plate
-def _board_plate(P: ToolheadParams):
-    """Toolhead-board upright on the blower mount's rear cap (was the separate W plate in Rev 11):
-    NEMA17 31 mm pattern (EBB42-style) of M3 inserts in the rear face, cable window, zip-tie slots.
-    Returns (body, cuts)."""
-    zb = P.SADDLE_Z1
-    foot = box(-21.0, 21.0, 14.0, 25.0, zb, zb + 3.0)
-    up = box(-21.0, 21.0, 14.0, 19.0, zb + 2.99, P.W_Z_TOP)
-    gus = union([prism_x(xa, xb, [(19.0 - 0.01, zb + 2.99), (25.0, zb + 2.99), (19.0 - 0.01, zb + 9.0)])
-                 for (xa, xb) in ((-21.0, -17.0), (17.0, 21.0))])
-    W = union([foot, up, gus])
-    zc = (zb + 3.0 + P.W_Z_TOP) / 2.0
-    cuts = []
-    for sx in (-15.5, 15.5):
-        for sz in (-15.5, 15.5):
-            cuts.append(teardrop_y(sx, zc + sz, 19.0 - P.MOD_INSERT_DEPTH, 20.0, P.MOD_INSERT_D, up_z=1.0))
-    cuts.append(box(-8.0, 8.0, 13.0, 20.0, zc - 9.0, zc + 7.0))
-    cuts.append(prism_y(13.0, 20.0, [(-8.0, zc + 6.99), (8.0, zc + 6.99), (0.0, zc + 15.0)]))   # 45 deg roof
-    for zx in (-8.0, 8.0):
-        cuts.append(box(zx - 2.25, zx + 2.25, 13.0, 20.0, P.W_Z_TOP - 6.0, P.W_Z_TOP - 4.0))
-    return W, cuts
 
 
 # --------------------------------------------------------------------------- Rear Y Sensorless Homing Stops (Rev 3)

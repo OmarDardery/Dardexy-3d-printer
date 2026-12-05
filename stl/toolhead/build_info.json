@@ -132,7 +132,6 @@
       33.0,
       -31.0
     ],
-    "W_Z_TOP": 80.0,
     "HOTEND_VOLCANO_DROP": 8.5,
     "DUCT_WALL": 1.6,
     "DUCT_INLET_W": 16.5,
@@ -319,9 +318,9 @@
       ]
     },
     "blower_mount": {
-      "volume_cm3": 30.6,
+      "volume_cm3": 21.49,
       "watertight": true,
-      "genus": 18,
+      "genus": 15,
       "bounds_installed_min": [
         -22.0,
         -36.0,
@@ -330,12 +329,12 @@
       "bounds_installed_max": [
         37.0,
         25.4,
-        80.0
+        38.0
       ],
       "extents_print": [
         59.0,
         61.4,
-        93.5
+        51.5
       ]
     },
     "y_homing_bumper_left": {
