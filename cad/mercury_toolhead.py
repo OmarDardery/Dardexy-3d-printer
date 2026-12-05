@@ -33,13 +33,13 @@ Rev 3 Fixes (Addressing CAD Section Review of 11f7a4b):
        Z = [+21.0, +38.0] (centered cleanly on the real XJoint_Top flat inboard walls!).
 
 Generates watertight, print-oriented STLs in `stl/toolhead/` (and `*_installed.stl`):
-  1. p1a_carriage_block.stl          — MGN12H saddle + sensorless bumpers + belt-clamp leg (4x M4 + 2x M3 inserts)
-  2. p1b_core.stl                    — Rev 11 core: GT2 toothed spine + top plate; module inserts (see MODULES.md)
-     h_hotend_module.stl             — CR-10 heatsink mount (centre slot)
-     pr_m12_probe_module.stl         — M12 probe clamp (left slot)
-  3. p2_cr10_4010_shroud.stl         — 4010 funnel shroud onto the CR-10 heatsink (side nut slots)
-  4. p3_dual_jet_duct.stl            — Airtight front + rear jet 5015 duct
-     p4_blower_shelf.stl             — 5015 flat, intake down, under the beam; hangs from carriage + P1a
+  1. top_mount_carriage_block.stl          — MGN12H saddle + sensorless bumpers + belt-clamp leg (4x M4 + 2x M3 inserts)
+  2. top_mount_core.stl                    — Rev 11 core: GT2 toothed spine + top plate; module inserts (see MODULES.md)
+     heatsink_mount.stl             — CR-10 heatsink mount (centre slot)
+     probe_mount.stl         — M12 probe clamp (left slot)
+  3. heatsink_fan_mount.stl         — 4010 funnel shroud onto the CR-10 heatsink (side nut slots)
+  4. part_cooling_duct.stl            — Airtight front + rear jet 5015 duct
+     blower_mount.stl             — 5015 flat, intake down, under the beam; hangs from carriage + P1a
      w_connector_plate.stl           — NEMA17 31 mm pattern plate on P4's rear cap
   5. y_homing_bumper_left.stl        — Inboard-side auto-squaring +Y hard-stop (Left Y-2020)
   6. y_homing_bumper_right.stl       — Inboard-side auto-squaring +Y hard-stop (Right Y-2020)
@@ -135,6 +135,9 @@ class ToolheadParams:
     FAN4010_THICK: float = 3.0
     FAN4010_Z_CTR: float = -3.0     # Covers Z = -23.0 .. +17.0
     FAN4010_HOLE_DXY: float = 32.0
+    FAN_TOP_SCREWS: tuple = ((0.0, -51.5), (13.5, -51.5))   # (X, Y) 2x M3x8 down through the top plate into the fan mount
+    FAN_TOWERS: tuple = ((-4.0, 4.0), (10.5, 16.5))        # X ranges of 2 towers up to the top plate (0.2 mm gap); tool paths to the H (X +-7) and PR (X -16) spine screws stay clear
+    FAN_TOWER_Y: tuple = (-54.5, -48.5)
     SHROUD_CHEEK_Y1: float = -34.0  # Side cheeks hug the heatsink to Y=-34 (air forced through the fins)
 
     # --- Rev 11: 5015 lying FLAT under the beam (intake facing DOWN), hung from P4's shelf ---
@@ -156,7 +159,7 @@ class ToolheadParams:
     BLOWER_CY: float = 0.4
     BLOWER_Z1: float = -13.5       # blower top (on the shelf); bottom Z = -28.5 (intake)
     DUCT_ARM_SCREW: tuple = (33.0, -31.0)   # P3 boss under P4's front-right arm, M3x10 from the top
-    W_Z_TOP: float = 80.0          # connector plate (EBB42 / NEMA17 31 mm pattern) on top of P4's rear plate
+    W_Z_TOP: float = 80.0          # top of the toolhead-board upright on the blower mount (NEMA17 31 mm pattern)
 
     # --- P3 dual-jet duct: one 5015 -> front jet + rear jet (opposed, along Y = the block's short side) ---
     HOTEND_VOLCANO_DROP: float = 8.5 # Volcano heater block is 8.5 mm longer than standard V6 (tip Z=-44.0 vs -35.5)
@@ -384,7 +387,7 @@ def build_p1(P: ToolheadParams):
     for sgn in (-1, 1):
         core_cuts.append(teardrop_y(sgn * P.HS_BOLT_X, P.HS_BOLT_Z, yf - 1.0, -24.5, P.M3_CLEAR_D, up_z=-1.0))
     # top-plate clearance holes for the vertical module screws (heads sit on the plate top)
-    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]
+    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)] + list(P.FAN_TOP_SCREWS)
     for (x, y) in top_pts:
         core_cuts.append(zcyl(x, y, z_top - 1.0, P.SADDLE_Z1 + 1.0, P.M3_CLEAR_D))
     # bowden coupler, lightening windows / wire pass-throughs, zip-tie slots, probe-nut notch
@@ -510,6 +513,11 @@ def build_p2(P: ToolheadParams):
 
     solid = union([faceplate, outer] + fan_pads) - inner
     solid = union([solid, cheeks, bosses])
+    # Rev 12: 2 towers from the faceplate top up to the top plate (0.2 mm gap); 2x M3x8 from above into inserts,
+    # so the fan mount is located on the top mount, not only by the heatsink screws
+    ty0, ty1 = P.FAN_TOWER_Y
+    z_tw = P.CARRIAGE_Z1 - 0.2
+    solid = union([solid] + [box(tx0, tx1, ty0, ty1, z_fp1 - 0.01, z_tw) for (tx0, tx1) in P.FAN_TOWERS])
 
     cuts = []
     for sx in (-1, 1):
@@ -526,6 +534,8 @@ def build_p2(P: ToolheadParams):
             xa, xb = sorted([fx, sx * 21.0])
             cuts.append(box(xa, xb, y_fn_nut0, y_fn_nut1, fz - P.M3_NUT_AF / 2.0, fz + P.M3_NUT_AF / 2.0))
 
+    for (x, y) in P.FAN_TOP_SCREWS:
+        cuts.append(zcyl(x, y, z_tw - P.MOD_INSERT_DEPTH, z_tw + 1.0, P.MOD_INSERT_D))
     return solid - union(cuts)
 
 
@@ -714,6 +724,8 @@ def build_p4(P: ToolheadParams):
     parts.append(prism_x(23.5, 26.5, [(11.0, 20.0), (y1, 20.0), (y1, P.SADDLE_Z1), (7.0, P.SADDLE_Z1), (7.0, 24.0)]))
     parts.append(box(23.5, 26.5, 11.0, y1, zs1, 20.01))
     body = union(parts) ^ box(-60, 60, -60, 25.4, zs1, P.SADDLE_Z1)
+    board_body, board_cuts = _board_plate(P)            # Rev 12: the old W plate is part of the blower mount
+    body = body + board_body
 
     cuts = [zcyl(sx * P.CARRIAGE_HOLE_DX / 2.0, P.CARRIAGE_HOLE_DY / 2.0, P.P4_FLANGE_Z0 - 1.0,
                  P.SADDLE_Z1 + 1.0, P.M3_CLEAR_D) for sx in (-1, 1)]
@@ -726,8 +738,7 @@ def build_p4(P: ToolheadParams):
     cuts.append(box(-10.0, 10.0, y1 - 5.0, y1 + 1.0, 2.0, 18.0))                         # plate windows
     for (xa, xb) in ((-19.0, -13.0), (13.0, 20.5)):
         cuts.append(box(xa, xb, y1 - 5.0, y1 + 1.0, 2.0, 18.0))
-    for sx in (-13.0, 13.0):
-        cuts.append(zcyl(sx, 22.5, P.SADDLE_Z1 - P.MOD_INSERT_DEPTH, P.SADDLE_Z1 + 1.0, P.MOD_INSERT_D))
+    cuts += board_cuts
     # Rev 11.1 lightening: open the shelf into a frame (or pocket it to P4_SHELF_FLOOR), keeping a 3 mm rim,
     # 3 mm ribs (under-beam ribs + 2 cross ribs), bosses round every screw/insert and the P3 arm
     zf = zs1 + P.P4_SHELF_FLOOR if P.P4_SHELF_FLOOR > 0 else zs1 - 1.0
@@ -743,9 +754,10 @@ def build_p4(P: ToolheadParams):
 
 
 # --------------------------------------------------------------------------- W: connector plate
-def build_w(P: ToolheadParams):
-    """W (Rev 11): connector / toolhead-board plate on P4's cap. NEMA17 31 mm pattern (EBB42-style) of
-    M3 inserts in the rear face, cable window, zip-tie slots. 2x M3x8 into P4's cap inserts."""
+def _board_plate(P: ToolheadParams):
+    """Toolhead-board upright on the blower mount's rear cap (was the separate W plate in Rev 11):
+    NEMA17 31 mm pattern (EBB42-style) of M3 inserts in the rear face, cable window, zip-tie slots.
+    Returns (body, cuts)."""
     zb = P.SADDLE_Z1
     foot = box(-21.0, 21.0, 14.0, 25.0, zb, zb + 3.0)
     up = box(-21.0, 21.0, 14.0, 19.0, zb + 2.99, P.W_Z_TOP)
@@ -753,7 +765,7 @@ def build_w(P: ToolheadParams):
                  for (xa, xb) in ((-21.0, -17.0), (17.0, 21.0))])
     W = union([foot, up, gus])
     zc = (zb + 3.0 + P.W_Z_TOP) / 2.0
-    cuts = [zcyl(sx, 22.5, zb - 1.0, zb + 4.0, P.M3_CLEAR_D) for sx in (-13.0, 13.0)]
+    cuts = []
     for sx in (-15.5, 15.5):
         for sz in (-15.5, 15.5):
             cuts.append(teardrop_y(sx, zc + sz, 19.0 - P.MOD_INSERT_DEPTH, 20.0, P.MOD_INSERT_D, up_z=1.0))
@@ -761,7 +773,7 @@ def build_w(P: ToolheadParams):
     cuts.append(prism_y(13.0, 20.0, [(-8.0, zc + 6.99), (8.0, zc + 6.99), (0.0, zc + 15.0)]))   # 45 deg roof
     for zx in (-8.0, 8.0):
         cuts.append(box(zx - 2.25, zx + 2.25, 13.0, 20.0, P.W_Z_TOP - 6.0, P.W_Z_TOP - 4.0))
-    return W - union(cuts)
+    return W, cuts
 
 
 # --------------------------------------------------------------------------- Rear Y Sensorless Homing Stops (Rev 3)
@@ -826,34 +838,34 @@ def build_all(out_dir=None, P=None):
 
     p1 = build_p1(P)
     installed = {
-        "p1a_carriage_block": p1["P1a"],
-        "p1b_core": p1["P1b"],
-        "h_hotend_module": p1["H"],
-        "pr_m12_probe_module": p1["PR"],
-        "p2_cr10_4010_shroud": build_p2(P),
-        "p3_dual_jet_duct": build_p3(P),
-        "p4_blower_shelf": build_p4(P),
-        "w_connector_plate": build_w(P),
+        "top_mount_carriage_block": p1["P1a"],
+        "top_mount_core": p1["P1b"],
+        "heatsink_mount": p1["H"],
+        "probe_mount": p1["PR"],
+        "heatsink_fan_mount": build_p2(P),
+        "part_cooling_duct": build_p3(P),
+        "blower_mount": build_p4(P),
         "y_homing_bumper_left": build_y_homing_bumper(P, "left"),
         "y_homing_bumper_right": build_y_homing_bumper(P, "right"),
         "idler_bushing_5to3_30mm_x8": build_idler_bushing(height=30.0),
     }
     rot = {
-        "p1a_carriage_block": [180, 0, 0],
-        "p1b_core": [180, 0, 0],
-        "h_hotend_module": [180, 0, 0],
-        "pr_m12_probe_module": [180, 0, 0],
-        "p2_cr10_4010_shroud": [90, 0, 0],
-        "p3_dual_jet_duct": [180, 0, 0],
-        "p4_blower_shelf": [0, 0, 0],
-        "w_connector_plate": [0, 0, 0],
+        "top_mount_carriage_block": [180, 0, 0],
+        "top_mount_core": [180, 0, 0],
+        "heatsink_mount": [180, 0, 0],
+        "probe_mount": [180, 0, 0],
+        "heatsink_fan_mount": [90, 0, 0],
+        "part_cooling_duct": [180, 0, 0],
+        "blower_mount": [0, 0, 0],
         "y_homing_bumper_left": [0, 90, 0],
         "y_homing_bumper_right": [0, -90, 0],
         "idler_bushing_5to3_30mm_x8": [0, 0, 0],
     }
     printed = {k: drop_to_bed(M.rotate(rot[k])) for k, M in installed.items()}
     for old in ("p1b_front_body", "p3_uniflow_5015_hollow_duct", "p4_rear_blower_bracket",
-                "rb_right_brace_module"):    # retired names
+                "rb_right_brace_module", "w_connector_plate", "p1a_carriage_block", "p1b_core",
+                "h_hotend_module", "pr_m12_probe_module", "p2_cr10_4010_shroud", "p3_dual_jet_duct",
+                "p4_blower_shelf"):    # retired names
         for suf in (".stl", "_installed.stl"):
             if os.path.exists(os.path.join(out_dir, old + suf)):
                 os.remove(os.path.join(out_dir, old + suf))

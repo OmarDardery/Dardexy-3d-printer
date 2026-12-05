@@ -92,7 +92,6 @@ import * as T from 'three';
     attach('P2','shroud',head,'P2',[0,-52,0]);
     attach('P3','duct',head,'P3',[0,-10,-40]);
     attach('P4','clamp',head,'P4',[0,30,-10]);
-    attach('W','duct',head,'W',[0,40,30]);
     attach('Hotend','metal',head,'hotend',[0,0,-37]);
     attach('M12_probe','probe',head,'probe',[-31,0,-4]);
     attach('Fan_4010','plastic',head,'fan',[0,-67,0]);

@@ -19,14 +19,13 @@ from mercury_simulate import build_toolhead_hardware, load_real_stock_xjoints
 from mercury_toolhead import ToolheadParams, box, to_trimesh, union, xcyl, ycyl, zcyl
 
 CUSTOM = {
-    "P1": "p1a_carriage_block",
-    "P1b": "p1b_core",
-    "H": "h_hotend_module",
-    "PR": "pr_m12_probe_module",
-    "P2": "p2_cr10_4010_shroud",
-    "P3": "p3_dual_jet_duct",
-    "P4": "p4_blower_shelf",
-    "W": "w_connector_plate",
+    "P1": "top_mount_carriage_block",
+    "P1b": "top_mount_core",
+    "H": "heatsink_mount",
+    "PR": "probe_mount",
+    "P2": "heatsink_fan_mount",
+    "P3": "part_cooling_duct",
+    "P4": "blower_mount",
     "StopL": "y_homing_bumper_left",
     "StopR": "y_homing_bumper_right",
 }

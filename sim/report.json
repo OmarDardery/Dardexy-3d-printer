@@ -8,7 +8,7 @@
     "belt_teeth_face": "-Y (front)"
   },
   "toolhead_check": {
-    "pairs_checked": 273,
+    "pairs_checked": 250,
     "collisions_count": 0,
     "collisions": [],
     "clearances": {
@@ -28,7 +28,7 @@
       "p2_hs_head_to_4010_nut_y_gap_mm": 0.9,
       "p3_lowest_point_above_nozzle_tip_mm": 1.82,
       "p3_to_heater_block_min_gap_mm": 3.08,
-      "p3_to_m12_probe_min_gap_mm": 15.68,
+      "p3_to_m12_probe_min_gap_mm": 15.78,
       "x_bumper_left_margin_over_m12_ring_mm": 2.0,
       "x_bumpers_symmetric": true,
       "x_bumper_right_margin_over_rest_of_toolhead_mm": 2.5,

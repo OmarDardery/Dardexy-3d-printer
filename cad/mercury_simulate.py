@@ -244,13 +244,12 @@ def build_toolhead_hardware(P: ToolheadParams):
     shcs_5015 = union([zcyl(e1x, e1y, bz0 - hd_h, bz0, hd_d), zcyl(e2x, e2y, bz0 - 2.0 - hd_h, bz0 - 2.0, hd_d)])
     ax_, ay_ = P.DUCT_ARM_SCREW
     shcs_p3 = zcyl(ax_, ay_, P.LEG_Z_BOT, P.LEG_Z_BOT + hd_h, hd_d)
-    # Rev 11 module screws: vertical heads on the top plate, horizontal heads on the module fronts, W on P4's cap
-    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]
+    # Rev 11 module screws: vertical heads on the top plate, horizontal heads on the module fronts, fan-mount tower screws on the top plate
+    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)] + list(P.FAN_TOP_SCREWS)
     y_pr_seat = P.SLOT_Y0 + P.SLOT_CBORE          # PR spine-screw head counterbored 2 mm
     shcs_mod = union([zcyl(x, y, P.SADDLE_Z1, P.SADDLE_Z1 + hd_h, hd_d) for (x, y) in top_pts]
                      + [ycyl(x, z, P.NOZZLE_Y + P.HS_D / 2.0 - hd_h, P.NOZZLE_Y + P.HS_D / 2.0, hd_d) for (x, z) in P.H_SPINE_SCREWS]
-                     + [ycyl(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, y_pr_seat - hd_h, y_pr_seat, hd_d)]
-                     + [zcyl(x, 22.5, P.SADDLE_Z1 + 3.0, P.SADDLE_Z1 + 3.0 + hd_h, hd_d) for x in (-13.0, 13.0)])
+                     + [ycyl(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, y_pr_seat - hd_h, y_pr_seat, hd_d)])
     shcs_shelf = union([zcyl(x, y, P.BLOWER_Z1, P.BLOWER_Z1 + hd_h, hd_d) for (x, y) in P.SHELF_SCREWS])
     shcs_m12 = xcyl(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z,
                     P.PROBE_X - 4.3 - hd_h, P.PROBE_X - 4.3, hd_d)
@@ -328,14 +327,13 @@ def build_toolhead_hardware(P: ToolheadParams):
 
 def check_toolhead_collisions(P, parts, hw):
     items = {
-        "P1a_carriage_block": parts["p1a_carriage_block"],
-        "P1b_core": parts["p1b_core"],
-        "H_hotend_module": parts["h_hotend_module"],
-        "PR_m12_probe_module": parts["pr_m12_probe_module"],
-        "W_connector_plate": parts["w_connector_plate"],
-        "P2_cr10_4010_shroud": parts["p2_cr10_4010_shroud"],
-        "P3_5015_duct": parts["p3_dual_jet_duct"],
-        "P4_blower_shelf": parts["p4_blower_shelf"],
+        "P1a_carriage_block": parts["top_mount_carriage_block"],
+        "P1b_core": parts["top_mount_core"],
+        "H_hotend_module": parts["heatsink_mount"],
+        "PR_m12_probe_module": parts["probe_mount"],
+        "P2_cr10_4010_shroud": parts["heatsink_fan_mount"],
+        "P3_5015_duct": parts["part_cooling_duct"],
+        "P4_blower_shelf": parts["blower_mount"],
         "2020_X_beam": hw["2020_X_beam"],
         "MGN12_X_rail": hw["MGN12_X_rail"],
         "MGN12H_carriage": hw["MGN12H_carriage"],
@@ -374,17 +372,17 @@ def check_toolhead_collisions(P, parts, hw):
             if vol > tol:
                 collisions.append({"a": a, "b": b, "overlap_mm3": round(float(vol), 3)})
 
-    t_p3 = to_trimesh(parts["p3_dual_jet_duct"])
+    t_p3 = to_trimesh(parts["part_cooling_duct"])
     t_hb = to_trimesh(hw["Heater_block"])
     _, d_p3_hb, _ = trimesh.proximity.closest_point(t_hb, t_p3.sample(30000))
     z_tip = -35.5 - P.HOTEND_VOLCANO_DROP
-    rest_R = union([parts["p2_cr10_4010_shroud"], parts["p3_dual_jet_duct"], parts["p4_blower_shelf"],
-                    parts["h_hotend_module"], parts["pr_m12_probe_module"],
-                    parts["p1b_core"], parts["w_connector_plate"],
+    rest_R = union([parts["heatsink_fan_mount"], parts["part_cooling_duct"], parts["blower_mount"],
+                    parts["heatsink_mount"], parts["probe_mount"],
+                    parts["top_mount_core"],
                     hw["Blower_5015"], hw["SHCS_all_external"], hw["Fan_4010"]])
     rest_L = union([rest_R, hw["M12_probe"]])
-    clamp_A_bite = float((parts["p1b_core"] ^ hw["Belt_A_full"]).volume())
-    clamp_B_bite = float((parts["p1b_core"] ^ hw["Belt_B_full"]).volume())
+    clamp_A_bite = float((parts["top_mount_core"] ^ hw["Belt_A_full"]).volume())
+    clamp_B_bite = float((parts["top_mount_core"] ^ hw["Belt_B_full"]).volume())
     m4_tip_y = P.SPINE_Y_FRONT + P.M4_SCREW_L
     # Belts (full clamped length, incl. the ends in the tooth channels) vs the M4 screws & inserts
     m4_hw = to_trimesh(hw["SHCS_M4_P1b"] + hw["Inserts_M4_P1a"])
@@ -425,15 +423,14 @@ def check_toolhead_collisions(P, parts, hw):
 
 
 def check_fastener_access(P, parts, hw):
-    mods = union([parts["h_hotend_module"], parts["pr_m12_probe_module"]])
-    p1 = union([parts["p1a_carriage_block"], parts["p1b_core"], mods])
-    p2, p3, p4, w = (parts["p2_cr10_4010_shroud"], parts["p3_dual_jet_duct"], parts["p4_blower_shelf"],
-                     parts["w_connector_plate"])
+    mods = union([parts["heatsink_mount"], parts["probe_mount"]])
+    p1 = union([parts["top_mount_carriage_block"], parts["top_mount_core"], mods])
+    p2, p3, p4 = parts["heatsink_fan_mount"], parts["part_cooling_duct"], parts["blower_mount"]
     d_tool = 5.8
-    all_parts = union([p1, p2, p3, p4, w, hw["Hotend"], hw["Fan_4010"], hw["Blower_5015"], hw["M12_probe"]])
-    core_only = union([parts["p1a_carriage_block"], parts["p1b_core"], p4])
+    all_parts = union([p1, p2, p3, p4, hw["Hotend"], hw["Fan_4010"], hw["Blower_5015"], hw["M12_probe"]])
+    core_only = union([parts["top_mount_carriage_block"], parts["top_mount_core"], p4])
     step_hs = union([p1, p2, p4, hw["Hotend"], hw["Blower_5015"], hw["M12_probe"]])
-    no_p3 = union([p1, p2, p4, w, hw["Hotend"], hw["Fan_4010"], hw["Blower_5015"], hw["M12_probe"]])
+    no_p3 = union([p1, p2, p4, hw["Hotend"], hw["Fan_4010"], hw["Blower_5015"], hw["M12_probe"]])
     bz0 = P.blower_z0
 
     checks = []
@@ -450,7 +447,7 @@ def check_fastener_access(P, parts, hw):
         for sz in (-1, 1):
             checks.append((f"Fan4010_({sx:+d},{sz:+d})", ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, -95.0, P.FAN4010_Y_FRONT - 10.2, d_tool), all_parts))
     # module screws: vertical from above the top plate, horizontal from the front (H/slots)
-    for (x, y) in list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]:
+    for (x, y) in list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)] + list(P.FAN_TOP_SCREWS):
         checks.append((f"ModuleTop_({x:+.0f},{y:+.1f})", zcyl(x, y, P.SADDLE_Z1 + 3.2, 120.0, d_tool), all_parts))
     hs_y_back = P.NOZZLE_Y + P.HS_D / 2.0
     for (x, z) in P.H_SPINE_SCREWS:
@@ -465,8 +462,6 @@ def check_fastener_access(P, parts, hw):
                        union([p1, p2, p4, hw["Hotend"], hw["M12_probe"]])))
     ax_, ay_ = P.DUCT_ARM_SCREW
     checks.append(("DuctP3_arm", zcyl(ax_, ay_, P.LEG_Z_BOT + 3.2, 120.0, d_tool), all_parts))
-    for x in (-13.0, 13.0):
-        checks.append((f"W_to_P4_({x:+.0f})", zcyl(x, 22.5, P.SADDLE_Z1 + 6.2, 120.0, d_tool), all_parts))
     checks.append(("M12_pinch_bolt", xcyl(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z, -85.0, P.PROBE_X - 4.5, d_tool), all_parts))
 
     blocked = []
@@ -486,8 +481,8 @@ def check_fastener_insertion_and_seating(P, hw):
          4010 nuts ALREADY seated (order-independent assembly: 0.000 mm^3 clash!).
       4. Insert & seat all 4x 4010 M3x16 SHCS into P2 with both heatsink screws seated (0.000 mm^3!).
     """
-    p1_stl = from_trimesh(trimesh.load(os.path.join(ROOT, "stl", "toolhead", "h_hotend_module_installed.stl")))
-    p2_stl = from_trimesh(trimesh.load(os.path.join(ROOT, "stl", "toolhead", "p2_cr10_4010_shroud_installed.stl")))
+    p1_stl = from_trimesh(trimesh.load(os.path.join(ROOT, "stl", "toolhead", "heatsink_mount_installed.stl")))
+    p2_stl = from_trimesh(trimesh.load(os.path.join(ROOT, "stl", "toolhead", "heatsink_fan_mount_installed.stl")))
 
     nut_af, nut_t = 5.5, 2.4
     hd_d, hd_h = 5.5, P.M3_SHCS_HEAD_H
@@ -564,7 +559,7 @@ def check_p3_airtightness(P, parts):
     from shapely.geometry import Polygon, Point
     from mercury_toolhead import p3_inner_sections
 
-    t_p3 = trimesh.load(os.path.join(ROOT, "stl", "toolhead", "p3_dual_jet_duct_installed.stl"))
+    t_p3 = trimesh.load(os.path.join(ROOT, "stl", "toolhead", "part_cooling_duct_installed.stl"))
     t_p3.merge_vertices()
     p3_m = from_trimesh(t_p3)
     drop = P.HOTEND_VOLCANO_DROP
@@ -748,8 +743,8 @@ def check_sensorless_contact_order(P, parts, hw, xjoints, X_YRAIL=230.0, Z_FRAME
     xj_L_full = union([xjoints["XJoint_L_Bottom"], xjoints["XJoint_L_Top"]])
     xj_R_full = union([xjoints["XJoint_R_Bottom"], xjoints["XJoint_R_Top"]])
     m12_with_screw = union([hw["M12_probe"], hw["SHCS_M12"]])
-    blower_with_shcs = union([hw["Blower_5015"], hw["SHCS_5015"], parts["p3_dual_jet_duct"],
-                              parts["p4_blower_shelf"]])
+    blower_with_shcs = union([hw["Blower_5015"], hw["SHCS_5015"], parts["part_cooling_duct"],
+                              parts["blower_mount"]])
 
     # Sweep -X from -163.0 down to -167.0 (expected bumper contact at -205.50 + 39.50 = -166.00)
     first_xL_bumper, first_xL_m12 = None, None
@@ -889,14 +884,13 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
     }
 
     toolhead_solid = union([
-        toolhead_parts["p1a_carriage_block"],
-        toolhead_parts["p1b_core"],
-        toolhead_parts["h_hotend_module"],
-        toolhead_parts["pr_m12_probe_module"],
-        toolhead_parts["w_connector_plate"],
-        toolhead_parts["p2_cr10_4010_shroud"],
-        toolhead_parts["p3_dual_jet_duct"],
-        toolhead_parts["p4_blower_shelf"],
+        toolhead_parts["top_mount_carriage_block"],
+        toolhead_parts["top_mount_core"],
+        toolhead_parts["heatsink_mount"],
+        toolhead_parts["probe_mount"],
+        toolhead_parts["heatsink_fan_mount"],
+        toolhead_parts["part_cooling_duct"],
+        toolhead_parts["blower_mount"],
         hw["Hotend"],
         hw["Fan_4010"],
         hw["Blower_5015"],
@@ -1143,14 +1137,13 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         dy_p4 = 22.0 if exploded else 0.0
         dz_p3 = -12.0 if exploded else 0.0
 
-        _add_mesh(ax, installed["p1a_carriage_block"].translate([0, dy_p1b, 0]), "#dc2626", 0.90)
-        _add_mesh(ax, installed["p1b_core"], "#2563eb", 0.85)
-        _add_mesh(ax, installed["h_hotend_module"].translate([0, -10.0 if exploded else 0.0, 0]), "#0ea5e9", 0.85)
-        _add_mesh(ax, installed["pr_m12_probe_module"].translate([-12.0 if exploded else 0.0, -10.0 if exploded else 0.0, 0]), "#22c55e", 0.85)
-        _add_mesh(ax, installed["w_connector_plate"].translate([0, dy_p4, 12.0 if exploded else 0.0]), "#a855f7", 0.85)
-        _add_mesh(ax, installed["p2_cr10_4010_shroud"].translate([0, dy_p2, 0]), "#059669", 0.85)
-        _add_mesh(ax, installed["p3_dual_jet_duct"].translate([0, dy_p4, dz_p3]), "#f59e0b", 0.85)
-        _add_mesh(ax, installed["p4_blower_shelf"].translate([0, dy_p4, 0]), "#7c3aed", 0.85)
+        _add_mesh(ax, installed["top_mount_carriage_block"].translate([0, dy_p1b, 0]), "#dc2626", 0.90)
+        _add_mesh(ax, installed["top_mount_core"], "#2563eb", 0.85)
+        _add_mesh(ax, installed["heatsink_mount"].translate([0, -10.0 if exploded else 0.0, 0]), "#0ea5e9", 0.85)
+        _add_mesh(ax, installed["probe_mount"].translate([-12.0 if exploded else 0.0, -10.0 if exploded else 0.0, 0]), "#22c55e", 0.85)
+        _add_mesh(ax, installed["heatsink_fan_mount"].translate([0, dy_p2, 0]), "#059669", 0.85)
+        _add_mesh(ax, installed["part_cooling_duct"].translate([0, dy_p4, dz_p3]), "#f59e0b", 0.85)
+        _add_mesh(ax, installed["blower_mount"].translate([0, dy_p4, 0]), "#7c3aed", 0.85)
         if not exploded:
             _add_mesh(ax, hw["2020_X_beam"], "#9ca3af", 0.25, lw=0.25)
             _add_mesh(ax, hw["MGN12H_carriage"], "#4b5563", 0.35, lw=0.25)
@@ -1167,7 +1160,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         ax.view_init(elev=elev, azim=azim)
         ax.set_title(title, fontsize=11, fontweight="bold")
         ax.set_xlabel("X"); ax.set_ylabel("Y"); ax.set_zlabel("Z")
-    plt.suptitle("ZeroG Mercury One.1 Toolhead Rev 11.1 (modular: P1a + P1b core + H/PR modules, flat 5015 on P4 shelf, dual-jet P3, W plate)",
+    plt.suptitle("ZeroG Mercury One.1 Toolhead Rev 12 (6 modular parts: top mount, heatsink, fan, probe, blower mounts + duct)",
                  fontsize=13, fontweight="bold")
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_toolhead_views.png"), dpi=160)
@@ -1176,8 +1169,8 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     # 2. Belt Clamp & YZ Cross-Section Proof Render
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 7), facecolor="white")
     t_p1 = to_trimesh(installed["p1b_front_body"])
-    t_p1b = to_trimesh(installed["p1a_carriage_block"])
-    t_p2 = to_trimesh(installed["p2_cr10_4010_shroud"])
+    t_p1b = to_trimesh(installed["top_mount_carriage_block"])
+    t_p2 = to_trimesh(installed["heatsink_fan_mount"])
     for xcut, ax, title in [
         (15.0, ax1, "YZ Section at X = +15 mm (Belt Channels, Lower M4 Screw + Insert)"),
         (0.0,  ax2, "YZ Centerline Section at X = 0 (2x M4 + Inserts, Top Lip, CR-10 Heatsink)"),
@@ -1209,14 +1202,13 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     # 3. Print Orientation Plate Layout (all 8 custom parts!)
     fig = plt.figure(figsize=(26, 5.2), facecolor="white")
     plate_items = [
-        ("P1a Block\n(Upside-Down)", printed["p1a_carriage_block"], "#dc2626"),
-        ("P1b Core\n(Upside-Down)", printed["p1b_core"], "#2563eb"),
-        ("H Hotend Mod.\n(Top-Down)", printed["h_hotend_module"], "#0ea5e9"),
-        ("PR M12 Mod.\n(Top-Down)", printed["pr_m12_probe_module"], "#22c55e"),
-        ("P2 Shroud\n(Face-Down)", printed["p2_cr10_4010_shroud"], "#059669"),
-        ("P3 Duct\n(Inlet-Top-Down)", printed["p3_dual_jet_duct"], "#f59e0b"),
-        ("P4 Shelf\n(As Installed)", printed["p4_blower_shelf"], "#7c3aed"),
-        ("W Plate\n(As Installed)", printed["w_connector_plate"], "#a855f7"),
+        ("P1a Block\n(Upside-Down)", printed["top_mount_carriage_block"], "#dc2626"),
+        ("P1b Core\n(Upside-Down)", printed["top_mount_core"], "#2563eb"),
+        ("H Hotend Mod.\n(Top-Down)", printed["heatsink_mount"], "#0ea5e9"),
+        ("PR M12 Mod.\n(Top-Down)", printed["probe_mount"], "#22c55e"),
+        ("P2 Shroud\n(Face-Down)", printed["heatsink_fan_mount"], "#059669"),
+        ("P3 Duct\n(Inlet-Top-Down)", printed["part_cooling_duct"], "#f59e0b"),
+        ("P4 Shelf\n(As Installed)", printed["blower_mount"], "#7c3aed"),
         ("Y Bumper L/R\n(Flat, 0 sup)", printed["y_homing_bumper_left"], "#ec4899"),
     ]
     for idx, (title, M, col) in enumerate(plate_items, 1):
@@ -1250,8 +1242,8 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     _add_mesh(ax1, box(-236, -224, -155.5, 194.5, -19.85, -11.85), "#334155", 0.80)
     _add_mesh(ax1, box(224, 236, -155.5, 194.5, -19.85, -11.85), "#334155", 0.80)
     _add_mesh(ax1, installed["p1_all"], "#2563eb", 0.90)
-    _add_mesh(ax1, installed["p2_cr10_4010_shroud"], "#059669", 0.90)
-    _add_mesh(ax1, installed["p3_dual_jet_duct"], "#f59e0b", 0.90)
+    _add_mesh(ax1, installed["heatsink_fan_mount"], "#059669", 0.90)
+    _add_mesh(ax1, installed["part_cooling_duct"], "#f59e0b", 0.90)
     ax1.set_xlim(-260, 260); ax1.set_ylim(-240, 270); ax1.set_zlim(-60, 100)
     ax1.set_box_aspect([520, 510, 160]); ax1.view_init(elev=28, azim=-50)
     ax1.set_title("HyperCube 300 V2 + ZeroG Mercury One.1 (Real Mounts & Belts)", fontsize=12, fontweight="bold")
@@ -1298,10 +1290,10 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     drop = P.HOTEND_VOLCANO_DROP
     z_block_bot = -30.5 - drop
     z_nozzle_tip = -35.5 - drop
-    t_p3 = to_trimesh(installed["p3_dual_jet_duct"])
+    t_p3 = to_trimesh(installed["part_cooling_duct"])
     side = [(to_trimesh(hw["2020_X_beam"] + hw["MGN12_X_rail"] + hw["MGN12H_carriage"]), "#64748b", "Beam + rail + carriage"),
             (to_trimesh(installed["p1_all"]), "#2563eb", "P1a + P1b"),
-            (to_trimesh(installed["p4_blower_shelf"]), "#7c3aed", "P4 shelf bracket"),
+            (to_trimesh(installed["blower_mount"]), "#7c3aed", "P4 shelf bracket"),
             (to_trimesh(hw["Blower_5015"]), "#6366f1", "5015 blower"),
             (to_trimesh(hw["Hotend"]), "#475569", "Hotend")]
     for xs_, ls_ in [(0.0, "-"), (24.0, "--")]:
@@ -1383,8 +1375,8 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         (to_trimesh(xjoints["XJoint_R_Top"]), 23.0, "#475569", "Real XJoint_R_Top (Z=+23)"),
         (to_trimesh(xjoints["XJoint_R_Bottom"]), -5.0, "#94a3b8", "Real XJoint_R_Bottom (Z=-5)"),
         (to_trimesh(installed["p1_all"].translate([x_stop_R, 0.0, 0.0])), 23.0, "#2563eb", f"P1a +X bumper (X=+{P.BUMPER_X_RIGHT:.1f}, hits first)"),
-        (to_trimesh(installed["p4_blower_shelf"].translate([x_stop_R, 0.0, 0.0])), -5.0, "#7c3aed", "P4 + P3 ear (Z=-5)"),
-        (to_trimesh(installed["p3_dual_jet_duct"].translate([x_stop_R, 0.0, 0.0])), -5.0, "#d97706", "P3 duct (Z=-5)"),
+        (to_trimesh(installed["blower_mount"].translate([x_stop_R, 0.0, 0.0])), -5.0, "#7c3aed", "P4 + P3 ear (Z=-5)"),
+        (to_trimesh(installed["part_cooling_duct"].translate([x_stop_R, 0.0, 0.0])), -5.0, "#d97706", "P3 duct (Z=-5)"),
         (to_trimesh(hw["Blower_5015"].translate([x_stop_R, 0.0, 0.0])), 10.0, "#6366f1", "5015 blower (Z=+10)"),
     ]:
         sct = tm.section(plane_origin=[0, 0, z_sl], plane_normal=[0, 0, 1])
@@ -1409,9 +1401,9 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
 def main():
     os.makedirs(SIM_DIR, exist_ok=True)
     P, installed, printed, build_info = build_all()
-    installed["p1b_front_body"] = union([installed[k] for k in ("p1b_core", "h_hotend_module",
-                                                                 "pr_m12_probe_module")])
-    installed["p1_all"] = installed["p1a_carriage_block"] + installed["p1b_front_body"]
+    installed["p1b_front_body"] = union([installed[k] for k in ("top_mount_core", "heatsink_mount",
+                                                                 "probe_mount")])
+    installed["p1_all"] = installed["top_mount_carriage_block"] + installed["p1b_front_body"]
     hw = build_toolhead_hardware(P)
     xjoints = load_real_stock_xjoints()
 

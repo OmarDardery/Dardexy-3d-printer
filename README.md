@@ -11,7 +11,7 @@ Converts a **HyperCube 300 V2** (440 × 400 mm internal / 480 × 440 mm outer 20
 | [PARTS_LIST.md](PARTS_LIST.md) | Everything to print (14 sliced X1C plates, part orientations and supports) and to buy (priced Cairo list) |
 | [BUILD_KIT.md](BUILD_KIT.md) | Assembly: gantry, toolhead, Z axis, enclosure |
 | [MODULES.md](MODULES.md) | Toolhead interface spec: making your own hotend or probe module |
-| [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 11.1) |
+| [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 12) |
 
 **[Interactive CAD viewer](https://omardardery.github.io/hypercube-reimagined/)** · [Exploded motor mounts](https://omardardery.github.io/hypercube-reimagined/#motors) · [Exploded front tensioners](https://omardardery.github.io/hypercube-reimagined/#tensioners)
 
@@ -19,21 +19,26 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 
-## Toolhead (Rev 11.1)
+## Toolhead (Rev 12)
 
 ![toolhead views](docs/img/mercury_toolhead_views.png)
 
-- **P1a carriage block:** bolts onto the X MGN12H. Its leg clamps both belts against the toothed **P1b core**, with 4× M4×12 into heat-set inserts.
-- **Modules on the core:**
-  - **H** carries the hotend and is keyed into the top plate.
-  - **PR** carries the M12 probe.
-  - Each bolts to the spine and the top plate. Interfaces: [MODULES.md](MODULES.md).
-- **P4 blower shelf:** carries the 5015 flat, intake down, under the beam. Its bottom is 15.5 mm above the nozzle tip.
-- **P3 dual-jet duct:** front and rear jets at 26.2°, aimed 2.95 mm below the tip.
-- **W plate:** on P4's rear cap, with a NEMA17 31 mm pattern for a toolhead board.
-- **Mass and balance:** moving mass about 225 g, CoM (−1.1, −19.8, 6.6) mm relative to the X-rail.
+Six modular parts; everything mounts to the top mount:
+
+| Part | Role |
+|---|---|
+| **Top mount** | Carriage block (on the X MGN12H) + toothed core, a 2-piece clamp on both belts with 4× M4×12 into heat-set inserts. The core's spine and top plate carry the other parts |
+| **Heatsink mount** | Holds the CR-10 heatsink; keyed into the top plate |
+| **Heatsink fan mount** | 4010 shroud on the heatsink screws, plus 2× M3 into the top plate |
+| **Probe mount** | M12 probe at X −28 |
+| **Blower mount** | 5015 flat, intake down, under the beam (bottom 15.5 mm above the nozzle tip); rear upright with a NEMA17 31 mm pattern for a toolhead board |
+| **Part-cooling duct** | Front and rear jets at 26.2°, aimed 2.95 mm below the tip |
+
+Interfaces: [MODULES.md](MODULES.md).
+
+- **Mass and balance:** moving mass about 227 g, CoM (−1.1, −19.9, 6.8) mm relative to the X-rail.
 - **Volcano only:** a V6 tip would sit 7 mm under the blower, which is too close for any duct.
-- **Material:** print P2, P3 and P4 in **ASA or ABS**. P3 sits 3.1 mm from the heater block and P4 about 5 mm from it, so PETG (Tg ≈ 80 °C) will sag. Always fit the silicone sock.
+- **Material:** print the fan mount, duct and blower mount in **ASA or ABS**. The duct sits 3.1 mm from the heater block and the blower mount about 5 mm from it, so PETG (Tg ≈ 80 °C) will sag. Always fit the silicone sock.
 
 ## Key numbers
 
@@ -49,7 +54,7 @@ Frame coordinates: (0, 0) is the centre of the 440 × 400 mm internal frame, and
 | M12 probe offset | `x_offset: -28.0`, `y_offset: 0.0` | Probe reach X −193..+137 |
 | Part cooling | 2 jets, 26.2°, 2.95 mm below the tip | Lowest point 1.82 mm above the tip, 3.08 mm from the block |
 | Belt length change across the workspace | ±0.0031 mm | 25 poses |
-| Sim audits | **0 / 273** collision pairs · **0 / 28** blocked fasteners · sealed P3 · stop contact order OK · **0 / 25** gantry poses | [`sim/report.json`](sim/report.json) |
+| Sim audits | **0 / 250** collision pairs · **0 / 28** blocked fasteners · sealed duct · stop contact order OK · **0 / 25** gantry poses | [`sim/report.json`](sim/report.json) |
 
 ### Bed placement (300 × 300 bed)
 
@@ -100,7 +105,7 @@ Nozzle wipe macro: [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg) (setup
 | [`stl/zerog_m1_1/`](stl/zerog_m1_1/) | Stock ZeroG Mercury One.1 parts (front towers and X-joint bottoms in Flux-insert versions) |
 | [`stl/z_axis/`](stl/z_axis/), [`stl/enclosure/`](stl/enclosure/), [`dxf/enclosure/`](dxf/enclosure/) | Z axis, enclosure prints, laser-cut panels |
 | [`sliced/x1c_petg_hs/`](sliced/x1c_petg_hs/) | 14 sliced X1C plates (also zipped in [`dist/`](dist/)) |
-| `cad/mercury_toolhead.py` / `cad/mercury_simulate.py` | Toolhead CAD / full verification (collisions, fastener access, P3 airtightness and aim, stop contact order, gantry and belt sweeps) |
+| `cad/mercury_toolhead.py` / `cad/mercury_simulate.py` | Toolhead CAD / full verification (collisions, fastener access, duct airtightness and aim, stop contact order, gantry and belt sweeps) |
 | `cad/z_axis.py`, `cad/enclosure.py`, `cad/nozzle_brush.py`, `cad/prep_flux_hardware.py` | Z axis, enclosure, brush, Flux-insert X-joints and shims |
 | `cad/slice_x1c.py`, `cad/slice_extras_x1c.py`, `cad/printcheck.py` | Plate layout and slicing, overhang/support check |
 

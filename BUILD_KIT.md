@@ -2,53 +2,53 @@
 
 What to print and buy (sliced plates, priced shopping list, fastener counts): [PARTS_LIST.md](PARTS_LIST.md). Toolhead interfaces: [MODULES.md](MODULES.md).
 
-Toolhead: this repo's own toolhead (Rev 11.1: P1a carriage block, P1b core + H/PR modules, P2, P3 dual-jet duct, P4 blower shelf, W connector plate), built around your existing hotend: **CR-10 heatsink + bimetal heatbreak + Volcano block**, 50 W / 24 V heater, metal-cased NTC 100K thermistor, 0.4 Volcano CHT nozzle. Also reused: M12 probe, 4010 fan and 5015 blower. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired).
+Toolhead: this repo's own toolhead (Rev 12: top mount (carriage block + core), heatsink mount, heatsink fan mount, probe mount, blower mount, part-cooling duct), built around your existing hotend: **CR-10 heatsink + bimetal heatbreak + Volcano block**, 50 W / 24 V heater, metal-cased NTC 100K thermistor, 0.4 Volcano CHT nozzle. Also reused: M12 probe, 4010 fan and 5015 blower. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired).
 
 ---
 
 ## 1. Before you start
 - Print the batches in order ([PARTS_LIST §1](PARTS_LIST.md#1-print-bambu-x1c-petg-hs-textured-pei)); each holds the parts for the next stage.
-- **P2, P3 and P4 must be ASA or ABS**: they sit 3–5 mm from the heater block. Fit the silicone sock.
+- **The fan mount, duct and blower mount must be ASA or ABS**: they sit 3–5 mm from the heater block. Fit the silicone sock.
 
 ---
 
 ## 2. Gantry and toolhead
 1. **Cutting rails:** cut 500 → 400 mm (1×) and 500 → 350 mm (2×) with a cut-off disc, keeping the carriage off the rail. Deburr, then clean with IPA. The hole pitch is 25 mm, so cutting at 400 / 350 leaves 12.5 mm end distances.
 2. **Loading carriages:** slide each MGN12H block straight from its plastic dummy rail onto the steel rail, end to end. Never let the block come off a rail without one inside it, or the balls fall out. Grease after loading.
-3. **Inserts:** 8 M3 inserts go in the sleeved X-joint bottoms (3 each) and front towers (1 each); the bore check is [`docs/img/flux425_bores_and_shims_proof.png`](docs/img/flux425_bores_and_shims_proof.png). 4 M4 inserts go in the toolhead's P1a carriage block (front face, horizontal holes Ø5.6 × 8.6): press them in with the iron until flush with the face, never proud, or the belts won't clamp evenly. The toolhead's M3 inserts are listed in step 6; only P2's 4010 nuts and the probe pinch use captive M3 nuts.
+3. **Inserts:** 8 M3 inserts go in the sleeved X-joint bottoms (3 each) and front towers (1 each); the bore check is [`docs/img/flux425_bores_and_shims_proof.png`](docs/img/flux425_bores_and_shims_proof.png). 4 M4 inserts go in the toolhead's carriage block (front face, horizontal holes Ø5.6 × 8.6): press them in with the iron until flush with the face, never proud, or the belts won't clamp evenly. The toolhead's M3 inserts are listed in step 6; only the fan mount's 4010 nuts and the probe pinch use captive M3 nuts.
 4. **Shims:** each single idler stack is 3 washers + 2 bearings (10.7 mm in an 11.2 mm pocket); each double stack is 5 washers + 4 bearings (20.5 mm in 21.2 mm). Use the Uge-One **0.9 mm** M5 washers.
    - That leaves 0.5-0.7 mm of float, which is normal; tighten the pin so the stack can't rattle, and check that both bearings still spin freely.
    - The washers' 10 mm OD covers part of the bearing shields. If a bearing drags, swap that washer for a printed one: `stl/toolhead/m5_idler_shims_x32.stl` (1.0 mm, 8 mm OD) is still in the repo.
    - **Don't use 1.25 mm washers** (Flux 25384): 3 of them + 2 bearings is 11.75 mm, which won't fit the 11.2 mm pocket.
-5. **M12 probe:** with the Volcano, the probe sits 8.5 mm lower in PR's clamp, so check it has enough thread. Klipper offset: `x_offset: -28.0`, `y_offset: 0.0`.
-6. **Toolhead (Rev 11.1: core + modules + low blower shelf):**
-   - **P1a carriage block** bolts on top of the MGN12H. Its leg hangs in front of the carriage and beam; its flat front face is one side of the belt clamp.
-   - **P1b core** (spine, top plate, right brace) carries the toothed belt channels. Two modules bolt to it: **H** (hotend; a tab under the top plate keys into its top) and **PR** (M12 probe).
-   - **P4 blower shelf** carries the 5015 flat, intake down, under the beam. Its flange sits in P1a's saddle pocket; its rear cap carries the **W** connector plate.
+5. **M12 probe:** with the Volcano, the probe sits 8.5 mm lower in the probe mount's clamp, so check it has enough thread. Klipper offset: `x_offset: -28.0`, `y_offset: 0.0`.
+6. **Toolhead (Rev 12: 6 modular parts):**
+   - **Top mount** = carriage block + core (a 2-piece belt clamp). The **carriage block** bolts on top of the MGN12H; its leg's flat front face is one side of the belt clamp. The **core** (spine, top plate, right brace) carries the toothed belt channels. Everything else mounts to the top mount.
+   - **Heatsink mount** (a tab under the top plate keys into its top), **probe mount** (M12) and **heatsink fan mount** (4010) bolt to the core.
+   - **Blower mount** carries the 5015 flat, intake down, under the beam. Its flange sits in the carriage block's saddle pocket; its rear upright has a NEMA17 31 mm pattern for a toolhead board.
+   - **Part-cooling duct** bolts under the blower mount.
    - **Inserts first (M3 unless noted):**
-     - P1a: 4× M4 in the front face (flush, never proud) + 2 in the leg bottom (shelf screws).
-     - P1b core: 3 in the spine front (X ±7 Z 26, X −16 Z 25).
-     - H: 2 in the heatsink face + 2 in the top. PR: 1 in the top.
-     - P4: 2 in the ears (underside) + 2 in the cap (for W). P3: 1 in the boss.
-     - W: 4 on the 31 mm pattern (optional).
+     - Carriage block: 4× M4 in the front face (flush, never proud) + 2 in the leg bottom (blower-mount screws).
+     - Core: 3 in the spine front (X ±7 Z 26, X −16 Z 25).
+     - Heatsink mount: 2 in the heatsink face + 2 in the top. Probe mount: 1 in the top.
+     - Fan mount: 2 in the tower tops.
+     - Blower mount: 2 in the ears (underside) + 4 on the 31 mm board pattern (optional). Duct: 1 in the boss.
    - **Order:**
-     1. P1a + P4 onto the carriage: P4's flange in the saddle pocket, then 4× M3×8 (the rear 2 clamp the flange).
-     2. 2× M3×10 up through P4's counterbores into P1a's leg.
-     3. Belts into the core's toothed channels (teeth into teeth). **Cut each end at the channel's inner wall (X ±10, 6 teeth engaged).** 4× **M4×12** from the front into P1a; tighten evenly (0.15 mm belt squeeze).
-     4. Modules:
-        - H: seat its pocket on the key tab, then 2× M3×10 into the spine + 2× M3×8 down through the top plate.
-        - PR: 1× M3×10 into the spine (head in the counterbore) + 1× M3×8 from the top.
-     5. Heatsink against H → P2 → 2× M3×25 → 4010 fan. Probe into PR.
-     6. P3 up under the shelf, inlet against the blower outlet position; 1× M3×10 down through P4's arm into P3's boss.
-     7. 5015 under the shelf (intake down, outlet onto P3's inlet): 2× M3×20 up into P4's ear inserts; ear 2's screw passes through P3's tab. Foam tape around the outlet/inlet joint.
-     8. W onto P4's cap: 2× M3×8.
+     1. Carriage block + blower mount onto the carriage: the flange in the saddle pocket, then 4× M3×8 (the rear 2 clamp the flange).
+     2. 2× M3×10 up through the blower mount's counterbores into the carriage block's leg.
+     3. Belts into the core's toothed channels (teeth into teeth). **Cut each end at the channel's inner wall (X ±10, 6 teeth engaged).** 4× **M4×12** from the front into the carriage block; tighten evenly (0.15 mm belt squeeze).
+     4. Modules on the core:
+        - Heatsink mount: seat its pocket on the key tab, then 2× M3×10 into the spine + 2× M3×8 down through the top plate.
+        - Probe mount: 1× M3×10 into the spine (head in the counterbore) + 1× M3×8 from the top.
+     5. Heatsink against the heatsink mount → fan mount → 2× M3×25, then 2× M3×8 down through the top plate into the fan mount's towers → 4010 fan. Probe into the probe mount.
+     6. Duct up under the blower mount, inlet against the blower outlet position; 1× M3×10 down through the blower mount's arm into the duct's boss.
+     7. 5015 under the blower mount (intake down, outlet onto the duct's inlet): 2× M3×20 up into the ear inserts; ear 2's screw passes through the duct's tab. Foam tape around the outlet/inlet joint.
    - X travel is symmetric (±165 mm). The blower clears the rear stepper bodies by 5.0 mm; its rear edge is at Y 25.4, so don't add anything further back below the beam.
-   - To re-seat a belt: take off H (with P2) and PR, then the 4 M4s; P1a and P4 stay on the carriage.
+   - To re-seat a belt: take off the fan mount, heatsink mount and probe mount, then the 4 M4s; the carriage block and blower mount stay on the carriage.
 7. **Hotend (Rev 7):**
-   - **Heatsink screws:** 2× M3×25 go through P2's bosses (heads under the fan), through the heatsink's top-block holes, into the 2 M3 inserts in H's heatsink face. Fit order: heatsink against H → P2 → screws → 4010 fan last.
+   - **Heatsink screws:** 2× M3×25 go through the fan mount's bosses (heads under the fan), through the heatsink's top-block holes, into the 2 M3 inserts in the heatsink mount's face. Fit order: heatsink against the heatsink mount → fan mount → screws → 2 top screws → 4010 fan last.
    - Turn the heatsink so its **set screw faces the front**; with the fan off you reach it through the fan opening.
    - The design assumes the usual 2 mm gap between heatsink and heater block (nozzle tip 54 mm below the heatsink top). If yours differs, check the duct aim (it should point just below the nozzle tip).
-   - Wiring: run the heater, thermistor, fan and probe wires up through the top-plate windows and fix them with small zip ties (2-2.5 mm wide) through the slots beside the probe, then back to the W plate's zip-tie slots (mount a toolhead board or connector on W's 31 mm pattern).
+   - Wiring: run the heater, thermistor, fan and probe wires up through the top-plate windows and fix them with small zip ties (2-2.5 mm wide) through the slots beside the probe, then back to the zip-tie slots on the blower mount's upright (mount a toolhead board or connector on its 31 mm pattern).
    - Klipper: `sensor_type: Generic 3950` for the NTC 100K cartridge; run `PID_CALIBRATE HEATER=extruder TARGET=250`. Start PETG-HS at about 18-20 mm³/s max volumetric speed and raise it after a flow test.
 8. **Homing:** the Y bumpers in Batch 6 are the sensorless hard stops. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
 9. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.

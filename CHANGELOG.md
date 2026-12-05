@@ -2,6 +2,24 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 12 — six modular parts
+- The toolhead is now 6 modular parts, renamed for what they do:
+
+  | Rev 11.1 | Rev 12 | STL |
+  |---|---|---|
+  | P1a + P1b core | **Top mount** (2-piece belt clamp kept) | `top_mount_carriage_block`, `top_mount_core` |
+  | H | **Heatsink mount** | `heatsink_mount` |
+  | P2 | **Heatsink fan mount** | `heatsink_fan_mount` |
+  | PR | **Probe mount** | `probe_mount` |
+  | P4 + W | **Blower mount** | `blower_mount` |
+  | P3 | **Part-cooling duct** | `part_cooling_duct` |
+
+- **W plate merged into the blower mount.** The board upright (NEMA17 31 mm pattern, cable window, zip-tie slots) is now printed on the blower mount. That drops 2 M3×8 and 2 cap inserts; the mount is 30.6 cm³ and 93.5 mm tall on the bed.
+- **Fan mount fixed to the top mount.** Two towers (X −4..4 and 10.5..16.5) rise from the faceplate to 0.2 mm under the top plate; 2× M3×8 go down through the plate into inserts. The towers keep the tool paths to the heatsink-mount and probe-mount spine screws clear.
+- Plate 5 holds all 7 toolhead STLs; plate 6 holds only the Y bumpers.
+- Mass 226.6 g, CoM (−1.1, −19.9, 6.8). Section stiffness unchanged.
+- **Sim:** ALL CLEAR. 0/250 collisions, 0/28 blocked fasteners, 0/25 gantry poses.
+
 ## Rev 11.1 — redundancy cleanup
 - **RB merged into the core.** The right brace was a module only in name: 2 screws and 2 inserts for a 1.5 cm³ part that is never swapped. It is now part of P1b core.
 - **H key.** A 1 mm tab under the top plate sits in a pocket in H's top face (0.2 mm clearance). The nozzle's side loads are carried by geometry, not screw friction. Section stiffness at Y −28 / −31, all parts bonded, vs Rev 10: nose-down 1.27× / 1.14×, sideways 1.30× / 1.15×.

@@ -81,6 +81,30 @@
     "FAN4010_THICK": 3.0,
     "FAN4010_Z_CTR": -3.0,
     "FAN4010_HOLE_DXY": 32.0,
+    "FAN_TOP_SCREWS": [
+      [
+        0.0,
+        -51.5
+      ],
+      [
+        13.5,
+        -51.5
+      ]
+    ],
+    "FAN_TOWERS": [
+      [
+        -4.0,
+        4.0
+      ],
+      [
+        10.5,
+        16.5
+      ]
+    ],
+    "FAN_TOWER_Y": [
+      -54.5,
+      -48.5
+    ],
     "SHROUD_CHEEK_Y1": -34.0,
     "P4_FLANGE_X": 20.0,
     "P4_FLANGE_Y0": 4.0,
@@ -174,7 +198,7 @@
     "Y_BUMPER_PAD_Z1": 26.5
   },
   "parts": {
-    "p1a_carriage_block": {
+    "top_mount_carriage_block": {
       "volume_cm3": 25.12,
       "watertight": true,
       "genus": 4,
@@ -194,10 +218,10 @@
         46.5
       ]
     },
-    "p1b_core": {
-      "volume_cm3": 18.25,
+    "top_mount_core": {
+      "volume_cm3": 18.21,
       "watertight": true,
-      "genus": 12,
+      "genus": 13,
       "bounds_installed_min": [
         -22.0,
         -58.0,
@@ -214,7 +238,7 @@
         46.5
       ]
     },
-    "h_hotend_module": {
+    "heatsink_mount": {
       "volume_cm3": 5.05,
       "watertight": true,
       "genus": 6,
@@ -234,7 +258,7 @@
         47.0
       ]
     },
-    "pr_m12_probe_module": {
+    "probe_mount": {
       "volume_cm3": 4.6,
       "watertight": true,
       "genus": 3,
@@ -254,8 +278,8 @@
         39.0
       ]
     },
-    "p2_cr10_4010_shroud": {
-      "volume_cm3": 5.64,
+    "heatsink_fan_mount": {
+      "volume_cm3": 6.85,
       "watertight": true,
       "genus": 12,
       "bounds_installed_min": [
@@ -266,15 +290,15 @@
       "bounds_installed_max": [
         20.0,
         -34.0,
-        17.0
+        32.8
       ],
       "extents_print": [
         40.0,
-        40.0,
+        55.8,
         20.5
       ]
     },
-    "p3_dual_jet_duct": {
+    "part_cooling_duct": {
       "volume_cm3": 6.64,
       "watertight": true,
       "genus": -6,
@@ -294,10 +318,10 @@
         28.68
       ]
     },
-    "p4_blower_shelf": {
-      "volume_cm3": 22.7,
+    "blower_mount": {
+      "volume_cm3": 30.6,
       "watertight": true,
-      "genus": 17,
+      "genus": 18,
       "bounds_installed_min": [
         -22.0,
         -36.0,
@@ -306,32 +330,12 @@
       "bounds_installed_max": [
         37.0,
         25.4,
-        38.0
+        80.0
       ],
       "extents_print": [
         59.0,
         61.4,
-        51.5
-      ]
-    },
-    "w_connector_plate": {
-      "volume_cm3": 7.73,
-      "watertight": true,
-      "genus": 5,
-      "bounds_installed_min": [
-        -21.0,
-        14.0,
-        38.0
-      ],
-      "bounds_installed_max": [
-        21.0,
-        25.0,
-        80.0
-      ],
-      "extents_print": [
-        42.0,
-        11.0,
-        42.0
+        93.5
       ]
     },
     "y_homing_bumper_left": {
