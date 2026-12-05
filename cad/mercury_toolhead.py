@@ -129,12 +129,13 @@ class ToolheadParams:
     # --- Mirrored 5015 Radial Blower (mounted on P1 right flange, intake facing +X) ---
     FLANGE_X0: float = 20.8       # +0.8 mm clear of P2 faceplate (X=+20.0)
     FLANGE_X1: float = 24.3       # 3.5 mm thick; 5015 sits at X = +24.3 .. +39.3 (M3 SHCS heads -> +42.3)
-    BLOWER_Y_CTR: float = -47.5   # Scroll R=25 -> rear edge Y=-22.5 (+0.92 mm clear of belts Y=-21.58)
+    BLOWER_Y_CTR: float = -48.6   # Rev 8: scroll R=25 -> rear edge Y=-23.6 (2.0 mm clear of belts Y=-21.58)
     BLOWER_Z_CTR: float = 11.5
-    BLOWER_EAR1: tuple = (-67.5, 32.0)   # Top-Front ear (Y, Z)
-    BLOWER_EAR2: tuple = (-27.5, -7.0)   # Bot-Rear ear (Y, Z)
+    BLOWER_EAR1: tuple = (-68.6, 32.0)   # Top-Front ear (Y, Z)
+    BLOWER_EAR2: tuple = (-28.6, -7.0)   # Bot-Rear ear (Y, Z)
     BLOWER_OUT_X_CTR: float = 31.8       # 24.3 + 7.5
-    BLOWER_OUT_Y_CTR: float = -62.5      # -47.5 - 15.0 (20 mm wide: -72.5 .. -52.5)
+    BLOWER_OUT_Y_CTR: float = -63.6      # -48.6 - 15.0 (20 mm wide: -73.6 .. -53.6)
+    FLANGE_Y_REAR: float = -23.6         # Flange rear edge = blower rear edge (2.0 mm in front of belts)
     BLOWER_OUT_Z: float = -13.5
 
     # --- P3 Uniflow Hollow 5015 Duct (Volcano -8.5 mm drop: 3D-sealed elbow, slope-compensated walls & 25 deg aim!) ---
@@ -320,15 +321,16 @@ def build_p1(P: ToolheadParams):
     ])
 
     # 4. Mirrored 5015 + P3 Duct Right Flange (X = +20.8 .. +24.3, flush on bed at Z=+38!)
-    flange_upper = box(P.FLANGE_X0, P.FLANGE_X1, -73.0, -22.5, 26.5, P.SADDLE_Z1)
+    yfr, yff = P.FLANGE_Y_REAR, P.BLOWER_Y_CTR - 25.5
+    flange_upper = box(P.FLANGE_X0, P.FLANGE_X1, yff, yfr, 26.5, P.SADDLE_Z1)
     flange_sweep = prism_x(P.FLANGE_X0, P.FLANGE_X1, [
-        (-73.0, 26.51),
-        (-22.5, 26.51),
-        (-22.5, 2.5),
+        (yff, 26.51),
+        (yfr, 26.51),
+        (yfr, 2.5),
         (-49.0, 2.5),
     ])
-    flange_lower = box(P.FLANGE_X0, P.FLANGE_X1, -49.0, -22.5, -18.5, 2.51)
-    flange_tie = box(P.FLANGE_X0 - 2.0, P.FLANGE_X1, yf, -22.5, P.SPINE_Z_BOT, P.SADDLE_Z1)
+    flange_lower = box(P.FLANGE_X0, P.FLANGE_X1, -49.0, yfr, -18.5, 2.51)
+    flange_tie = box(P.FLANGE_X0 - 2.0, P.FLANGE_X1, yf, yfr, P.SPINE_Z_BOT, P.SADDLE_Z1)
 
     nut_bosses = []
     for (ey, ez) in [P.BLOWER_EAR1, P.BLOWER_EAR2,
@@ -353,7 +355,34 @@ def build_p1(P: ToolheadParams):
     m12_ear_L = box(P.PROBE_X - 4.3, P.PROBE_X - 1.1, -54.5, P.PROBE_Y - 7.5, P.PROBE_Z0, P.PROBE_Z1)
     m12_ear_R = box(P.PROBE_X + 1.1, P.PROBE_X + 5.7, -54.5, P.PROBE_Y - 7.5, P.PROBE_Z0, P.PROBE_Z1)
 
+    # 6. Rev 8 stiffening: closed box around the hotend
+    #    a) Top plate over the hotend (Z = +33 .. +38, flush with the saddle -> prints on the bed),
+    #       tying spine, heatsink mount, flange and probe column together. Stops at Y=-58 so the
+    #       5015 top-front ear nut can still slide in.
+    top_plate = box(-21.0, P.FLANGE_X0 + 0.01, -58.0, yf + 0.01, P.CARRIAGE_Z1, P.SADDLE_Z1)
+    #    b) Probe column: wall from the probe arm up to the top plate (probe bore cut trims it)
+    probe_col = box(-21.0, -16.0, -34.5, yf + 0.01, P.PROBE_Z1 - 0.01, P.CARRIAGE_Z1 + 0.01)
+    #    c) Bumper braces: fill from the bumper pads forward to the spine/flange, above Belt B
+    #       (Z >= 20.5; belt top Z=18) and 1.5 mm inboard of each strike face.
+    z_br = 20.5
+    brace_L = box(P.BUMPER_X_LEFT + 1.5, -P.SPINE_X + 0.01, yf, P.BUMPER_Y0 + 0.01, z_br, P.SADDLE_Z1)
+    brace_R0 = box(P.SPINE_X - 0.01, P.FLANGE_X1, yf, P.BUMPER_Y0 + 0.01, z_br, P.SADDLE_Z1)
+    brace_R1 = box(P.FLANGE_X1 - 0.01, P.BUMPER_X_RIGHT - 1.5, P.FLANGE_Y_REAR + 1.6, P.BUMPER_Y0 + 0.01,
+                   z_br, P.SADDLE_Z1)
+    #    d) Heatsink exhaust baffle: floor under the 6.4 mm gap behind the heatsink (Z = -14 .. -12,
+    #       level with the heatsink's solid bottom block) + back wall, so fin exhaust leaves sideways
+    #       instead of blowing down on the Volcano block. 45 deg chamfer -> no support upside-down.
+    hs_y_back_ = ny + P.HS_D / 2.0
+    exh_wall = box(-P.HS_MOUNT_X, P.HS_MOUNT_X, yf - 2.0, yf + 0.01, -14.0, 0.01)
+    exh_floor = prism_x(-P.HS_MOUNT_X, P.HS_MOUNT_X, [
+        (hs_y_back_ + 0.3, -14.0),
+        (yf - 1.99, -14.0),
+        (yf - 1.99, -14.0 + (yf - 1.99 - (hs_y_back_ + 0.3)) + 2.0),
+        (hs_y_back_ + 0.3, -12.0),
+    ])
+
     solid = union([
+        top_plate, probe_col, brace_L, brace_R0, brace_R1, exh_wall, exh_floor,
         saddle, umbilical_ear,
         bumper_L_arm, bumper_L_pad, bumper_R_arm, bumper_R_pad,
         spine_clamp, spine_lower, spine_upper_rib, p1b_reg_boss,
@@ -404,7 +433,14 @@ def build_p1(P: ToolheadParams):
         cuts.append(teardrop_y(vx, P.HS_BOLT_Z, hs_y_back - 1.0, -24.5, P.M3_CLEAR_D, up_z=-1.0))
         y_nut0, y_nut1 = -30.5, -30.5 + P.M3_NUT_H + 0.2
         cuts.append(hex_prism_y(vx, P.HS_BOLT_Z, y_nut0, y_nut1, P.M3_NUT_AF, flat_top=False))
-        cuts.append(box(vx - P.M3_NUT_AF / 2.0, vx + P.M3_NUT_AF / 2.0, y_nut0, y_nut1, P.HS_BOLT_Z, P.HS_Z1 + 12.0))
+        cuts.append(box(vx - P.M3_NUT_AF / 2.0, vx + P.M3_NUT_AF / 2.0, y_nut0, y_nut1, P.HS_BOLT_Z, P.SADDLE_Z1 + 1.0))
+
+    # Top plate: lightening windows (also wire pass-throughs) + 4 zip-tie slots for the hotend wires
+    for (xa, xb, ya, yb) in [(-14.0, -9.0, -56.0, -44.0), (9.0, 17.0, -56.0, -44.0),
+                             (-14.0, -9.0, -36.0, -31.5), (11.0, 17.0, -36.0, -31.5)]:
+        cuts.append(box(xa, xb, ya, yb, P.CARRIAGE_Z1 - 1.0, P.SADDLE_Z1 + 1.0))
+    for (zx, zy) in [(-17.5, -48.0), (-17.5, -41.0), (18.0, -38.0), (18.0, -29.5)]:
+        cuts.append(box(zx - 1.0, zx + 1.0, zy - 2.25, zy + 2.25, P.CARRIAGE_Z1 - 1.0, P.SADDLE_Z1 + 1.0))
 
     for (ey, ez) in [P.BLOWER_EAR1, P.BLOWER_EAR2,
                      (P.DUCT_MOUNT_YS[0], P.DUCT_MOUNT_Z), (P.DUCT_MOUNT_YS[1], P.DUCT_MOUNT_Z)]:

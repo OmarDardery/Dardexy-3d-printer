@@ -15,6 +15,10 @@ In **Gantry**, all 12 stock ZeroG Mercury One.1 gantry STLs (front tension tower
 
 **Rev 7 hotend:** the toolhead now carries the existing Creality CR-10 hotend: the 20 × 12 × 27 mm red heatsink (push-fit coupler on top), a bimetal heatbreak, the Volcano block with a 0.4 CHT nozzle, a 50 W heater and a cartridge NTC 100K thermistor. The heatsink bolts flat to P1 with 2× M3×25 through its top block; the same screws hold P2, a 4010 funnel shroud whose side cheeks force the air through the fins. The heater block and nozzle stay exactly where the V6 version had them (tip `Z = -44.0`), so P3, the probe offset, the brush and every Z check are unchanged. `cad/mercury_simulate.py`: 0 / 207 collision pairs, 0 / 17 blocked fasteners, all insertion and nut sweeps 0.000 mm³.
 
+**Rev 8 stiffness:** the P1 body is now a closed box around the hotend. A 5 mm top plate (flush with the saddle, so it prints on the bed) runs over the hotend and ties the spine, heatsink mount, 5015/duct flange and a new probe column together. Both X bumpers are braced forward into the body above Belt B (Z ≥ 20.5, 1.5 mm inboard of each strike face). A baffle behind the heatsink sends the fin exhaust sideways instead of down onto the Volcano block, and the 5015 moved 1.1 mm forward so it clears the belts by 2.0 mm (was 0.92). The plate has lightening windows, a Ø14 coupler hole, drop-in slots for the 2 heatsink nuts and 4 zip-tie slots for the hotend wires. Measured on P1 sections just in front of the spine: nose-down bending stiffness (second moment) ×4.2 at Y = −28 and ×3.8 at Y = −31, sideways ×1.2–1.6; P1 grows from 39.8 to 51.3 cm³.
+
+![toolhead rev 8](docs/img/toolhead_rev8_all_views.png)
+
 ---
 
 ## Rev 3 / Rev 4 / Rev 5 CAD Review Fixes (Verified Against Real Stock ZeroG STLs + Full Installed Hardware)
@@ -86,7 +90,7 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 
 | File | Qty | Volume | Print Orientation | Supports (`cad/printcheck.py`) |
 | :--- | :---: | :---: | :--- | :--- |
-| [`p1_unified_top_front_body.stl`](stl/toolhead/p1_unified_top_front_body.stl) | 1 | 39.8 cm³ | **Upside-down** (saddle, bumpers, umbilical ear & flange top flat on bed, `2637 mm²` contact) | Minimal tree support under M12 probe ring (`2.8 cm²`) |
+| [`p1_unified_top_front_body.stl`](stl/toolhead/p1_unified_top_front_body.stl) | 1 | 51.3 cm³ | **Upside-down** (saddle, bumpers, umbilical ear & flange top flat on bed, `2637 mm²` contact) | Minimal tree support under M12 probe ring (`2.8 cm²`) |
 | [`p1b_2screw_belt_clamp.stl`](stl/toolhead/p1b_2screw_belt_clamp.stl) | 1 | 4.7 cm³ | **Flat on clamping face** (press-fit M3 nut traps facing up) | **None** (`0.0 mm²`) |
 | [`p2_cr10_4010_shroud.stl`](stl/toolhead/p2_cr10_4010_shroud.stl) | 1 | 5.6 cm³ | **Front 4010 face flat on bed** (all M3 bolt holes vertical) | Tree supports on Batch 5 (`4.4 mm²` on part, none from bed) |
 | [`p3_uniflow_5015_hollow_duct.stl`](stl/toolhead/p3_uniflow_5015_hollow_duct.stl) | 1 | 4.1 cm³ | **Inlet-down** (Volcano `-8.5 mm` drop; flat straight-neck top inlet & rear tab on bed) | Optional touch-bed-only support under external nozzle lip (**never internal**) |

@@ -55,18 +55,19 @@
     "SHROUD_CHEEK_Y1": -34.0,
     "FLANGE_X0": 20.8,
     "FLANGE_X1": 24.3,
-    "BLOWER_Y_CTR": -47.5,
+    "BLOWER_Y_CTR": -48.6,
     "BLOWER_Z_CTR": 11.5,
     "BLOWER_EAR1": [
-      -67.5,
+      -68.6,
       32.0
     ],
     "BLOWER_EAR2": [
-      -27.5,
+      -28.6,
       -7.0
     ],
     "BLOWER_OUT_X_CTR": 31.8,
-    "BLOWER_OUT_Y_CTR": -62.5,
+    "BLOWER_OUT_Y_CTR": -63.6,
+    "FLANGE_Y_REAR": -23.6,
     "BLOWER_OUT_Z": -13.5,
     "HOTEND_VOLCANO_DROP": 8.5,
     "DUCT_WALL": 1.6,
@@ -102,12 +103,12 @@
   },
   "parts": {
     "p1_unified_top_front_body": {
-      "volume_cm3": 39.75,
+      "volume_cm3": 51.26,
       "watertight": true,
-      "genus": 18,
+      "genus": 26,
       "bounds_installed_min": [
         -39.5,
-        -73.0,
+        -74.1,
         -20.3
       ],
       "bounds_installed_max": [
@@ -117,7 +118,7 @@
       ],
       "extents_print": [
         83.5,
-        98.0,
+        99.1,
         58.3
       ]
     },
@@ -162,12 +163,12 @@
       ]
     },
     "p3_uniflow_5015_hollow_duct": {
-      "volume_cm3": 4.09,
+      "volume_cm3": 4.16,
       "watertight": true,
       "genus": 3,
       "bounds_installed_min": [
         16.0,
-        -74.8,
+        -75.95,
         -42.99
       ],
       "bounds_installed_max": [
@@ -177,7 +178,7 @@
       ],
       "extents_print": [
         25.11,
-        52.3,
+        53.45,
         29.49
       ]
     },

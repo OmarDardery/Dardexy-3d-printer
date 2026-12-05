@@ -16,11 +16,11 @@ Print the batches in order: each one holds the parts for the next build stage, s
 | 2 | `batch2_rear_corners_petg_hs.gcode.3mf` | **Rear corners:** 4 stepper mounts | 3h 58m | 83 g |
 | 3 | `batch3_front_corners_petg_hs.gcode.3mf` | **Front corners:** 2 front towers (sleeved for Flux 4.25 mm inserts), 2 tension plates | 2h 06m | 50 g |
 | 4 | `batch4_xjoints_petg_hs.gcode.3mf` | **X-joints:** 4 X-joint halves (bottoms sleeved for Flux inserts), 8/9/10 mm idler spacers, flange spacers | 3h 04m | 59 g |
-| 5 | `batch5_toolhead_body_petg_hs.gcode.3mf` | **Toolhead body:** P1 body, P2 CR-10/4010 shroud (tree supports, build plate only) | 2h 21m | 46 g |
-| 6 | `batch6_toolhead_small_petg_hs.gcode.3mf` | **Toolhead small parts:** P1b belt clamp, P3 Volcano duct, 2 Y homing bumpers | 1h 06m | 17 g |
+| 5 | `batch5_toolhead_body_petg_hs.gcode.3mf` | **Toolhead body:** P1 body, P2 CR-10/4010 shroud (tree supports, build plate only) | 2h 50m | 57 g |
+| 6 | `batch6_toolhead_small_petg_hs.gcode.3mf` | **Toolhead small parts:** P1b belt clamp, P3 Volcano duct, 2 Y homing bumpers | 1h 07m | 17 g |
 | 7 | `batch7_extras_petg_hs.gcode.3mf` | **Extras:** rear split-loom arm, nozzle brush base + holder | 2h 10m | 50 g |
 
-**Total: about 15.4 h and 316 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
+**Total: about 15.9 h and 327 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
 
 - The Z axis prints (batches 8-11) are in section 4.
 - The enclosure prints (batches 12-14) and acrylic panels are in section 5.
@@ -100,9 +100,10 @@ Not reused: the old belts (2× 1,778 mm is too short).
    - **Don't use 1.25 mm washers** (Flux 25384): 3 of them + 2 bearings is 11.75 mm, which won't fit the 11.2 mm pocket.
 5. **M12 probe:** with the Volcano, the probe sits 8.5 mm lower in P1's clamp, so check it has enough thread. Klipper offset: `x_offset: -28.0`, `y_offset: 0.0`.
 6. **Hotend (Rev 7):**
-   - **Heatsink screws:** 2× M3×25 go through P2's bosses (heads under the fan), through the heatsink's top-block holes, into 2 nuts dropped into P1 from above (pockets behind the heatsink). Fit order: nuts into P1 → heatsink against P1 → P2 → screws → 4010 fan last.
+   - **Heatsink screws:** 2× M3×25 go through P2's bosses (heads under the fan), through the heatsink's top-block holes, into 2 nuts dropped into P1 from above (through the 2 small slots in P1's top plate, behind the coupler hole). Fit order: nuts into P1 → heatsink against P1 → P2 → screws → 4010 fan last.
    - Turn the heatsink so its **set screw faces the front**; with the fan off you reach it through the fan opening.
    - The design assumes the usual 2 mm gap between heatsink and heater block (nozzle tip 54 mm below the heatsink top). If yours differs, check the duct aim (it should point just below the nozzle tip).
+   - Wiring: run the heater, thermistor, fan and probe wires up through the top-plate windows and fix them with small zip ties (2-2.5 mm wide) through the 4 slots beside the probe and the flange, then on to the rear strain-relief ear.
    - Klipper: `sensor_type: Generic 3950` for the NTC 100K cartridge; run `PID_CALIBRATE HEATER=extruder TARGET=250`. Start PETG-HS at about 18-20 mm³/s max volumetric speed and raise it after a flow test.
 7. **Homing:** the Y bumpers in Batch 6 are the sensorless hard stops. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
 8. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.

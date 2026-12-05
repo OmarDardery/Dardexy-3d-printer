@@ -389,7 +389,7 @@ def check_toolhead_collisions(P, parts, hw):
         "p1b_to_2020_beam_mm": round(-10.0 - P.CLAMP_Y_BACK, 2),
         "p1b_to_mgn12h_carriage_mm": round(-13.5 - P.CLAMP_Y_BACK, 2),
         "blower_5015_to_belts_mm": round(P.belt_y_front - (P.BLOWER_Y_CTR + 25.0), 2),
-        "flange_to_belts_mm": round(P.belt_y_front - (-22.5), 2),
+        "flange_to_belts_mm": round(P.belt_y_front - P.FLANGE_Y_REAR, 2),
         "heatsink_to_p1_spine_mm": round(P.SPINE_Y_FRONT - (P.NOZZLE_Y + P.HS_D / 2.0), 2),
         "p2_to_p1_flange_mm": round(P.FLANGE_X0 - 20.0, 2),
         "p2_hs_head_to_4010_nut_y_gap_mm": round(-50.5 - (-51.4), 2),
