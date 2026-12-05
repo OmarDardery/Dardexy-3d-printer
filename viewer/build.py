@@ -20,10 +20,14 @@ from mercury_toolhead import ToolheadParams, box, to_trimesh, union, xcyl, ycyl,
 
 CUSTOM = {
     "P1": "p1a_carriage_block",
-    "P1b": "p1b_front_body",
+    "P1b": "p1b_core",
+    "H": "h_hotend_module",
+    "PR": "pr_m12_probe_module",
+    "RB": "rb_right_brace_module",
     "P2": "p2_cr10_4010_shroud",
-    "P3": "p3_uniflow_5015_hollow_duct",
-    "P4": "p4_rear_blower_bracket",
+    "P3": "p3_dual_jet_duct",
+    "P4": "p4_blower_shelf",
+    "W": "w_connector_plate",
     "StopL": "y_homing_bumper_left",
     "StopR": "y_homing_bumper_right",
 }
@@ -279,12 +283,12 @@ def build(destination):
     hardware["FanRotor"] = ycyl(0, fan_z, fan_y - 9, fan_y - 1, 14, 48) + box(
         -19, 19, fan_y - 2, fan_y - 1, fan_z - 1.3, fan_z + 1.3
     )
-    rear = params.P4_PLATE_Y1 + params.BLOWER_T            # 5015 intake faces the back
-    hardware["Blower_5015"] -= ycyl(params.BLOWER_X_CTR, params.BLOWER_Z_CTR, rear - 2, rear + 1, 34, 64)
+    bz0 = params.blower_z0                                  # 5015 intake faces down
+    hardware["Blower_5015"] -= zcyl(params.BLOWER_CX, params.BLOWER_CY, bz0 - 1, bz0 + 2, 28, 64)
     for name in (
         "Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe",
         "MGN12H_carriage", "SHCS_all_external", "SHCS_HS_recessed", "Nuts_P2_4010",
-        "SHCS_M4_P1b", "Inserts_M4_P1a", "Inserts_M3_P1b_HS", "Nuts_P4",
+        "SHCS_M4_P1b", "Inserts_M4_P1a", "Inserts_M3_P1b_HS",
     ):
         meshes[name] = pack(to_trimesh(hardware[name]))
     for name, solid in load_real_stock_xjoints(bottom_suffix="_flux425").items():

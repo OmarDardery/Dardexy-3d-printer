@@ -29,7 +29,16 @@ In **Gantry**, all 12 stock ZeroG Mercury One.1 gantry STLs (front tension tower
 - **Mass balance:** the centre of mass moves from Y −28.9 to **Y −17.0 mm** (rail = 0) and up toward the carriage (Z 8.7 → 15.2). Estimated moving mass is ~212 g (+14 g).
 - **Sim:** 0/228 collisions, 0/19 blocked fasteners, P3 sealed (13.4 cm³ air path, wall ≥ 1.55 mm), contact order OK, 0/25 gantry poses.
 
-![toolhead rev 9](docs/img/toolhead_rev10_all_views.png)
+**Rev 11 modular toolhead + low blower:**
+- **Modules:** P1b is split into a **core** (spine, belt teeth, top plate) and bolt-on modules: **H** (hotend mount), **PR** (M12 probe), **RB** (right brace). Each module bears on the spine front (`Y −26.6`) and the top-plate underside (`Z 33`), held by 2 horizontal M3 into spine inserts + 2 vertical M3×8 through the top plate. Interface spec: [MODULES.md](MODULES.md).
+- **Blower moved down:** the 5015 now lies flat, intake down, on **P4 (blower shelf)** under the beam at `Z −28.5..−13.5`. Its bottom is 15.5 mm above the nozzle tip (screw heads 10.5 mm). Rear edge `Y 25.4`, 5.0 mm clear of both stepper bodies.
+- **P3 dual-jet duct:** one inlet splits into front and rear jets, both at 26.2°, aiming 2.95 mm below the Volcano tip. Sealed, 6.8 cm³ air path, wall ≥ 1.04 mm, 0 leaks. Lowest point 1.82 mm above the tip; 3.08 mm from the block.
+- **W connector plate:** on P4's rear cap (Z 38..80), NEMA17 31 mm pattern for a toolhead board or connector.
+- **Mass:** ~233 g (+21 g); centre of mass `(−1.0, −19.0, 6.3)`, 8.9 mm lower than Rev 10.
+- **Volcano only:** with the blower bottom at `Z −28.5`, a V6 (tip `Z −35.5`) leaves 7 mm, too little for the duct. The V6 variant is dropped.
+- **Sim:** 0/297 collisions, 0/30 blocked fasteners, contact order OK, 0/25 gantry poses, travel unchanged (330 × 302.1 mm).
+
+![toolhead rev 11](docs/img/toolhead_rev11_all_views.png)
 
 ---
 
@@ -77,9 +86,9 @@ All frame-referenced coordinates use **`(0, 0)` at the center of the `440 × 400
 | **Collision-Free Nozzle Reach (Frame Coords)** | **`X = [-165.0, +165.0]`**, **`Y = [-167.75, +134.35]`** | **`330.0 × 302.1 mm`** soft travel (`0 / 25` poses); physical hard stops at **`X = ±166.0`** (symmetric, Rev 10), **`Y_nozzle = +134.85`** |
 | **Nozzle Local Datum (E3D Volcano)** | `X = 0.0, Y = -39.0, Z = -44.0 mm` | Volcano nozzle tip (`-8.5 mm` lower than V6) sits `24.15 mm` below top face of frame 2020s |
 | **M12 Probe Offset (Klipper)** | **`x_offset: -28.0, y_offset: 0.0`** | Probe reach in frame coords: **`X = [-193.0, +137.0]`**, **`Y = [-167.75, +134.35]`** (slide M12 probe `8.5 mm` lower in `P1` split clamp) |
-| **Part-Cooling Duct Clearances & Aim (Volcano, Rev 10 rear-fed)** | **`+1.65 mm`** lowest lip above the Volcano nozzle tip / **`6.55 mm`** min gap to the block / **`25.0°` aim** | `1` sealed 3D cavity (`13.4 cm³`), `1.55 / 1.73 mm` min/median wall (`31` path sections, `0` leaks), aims **`2.7 mm`** below the nozzle tip (`Z=-46.7`), `3.9 mm` under the 2020 beam |
+| **Part-Cooling Duct Clearances & Aim (Volcano, Rev 11 dual-jet)** | **`+1.82 mm`** lowest point above the Volcano nozzle tip / **`3.08 mm`** min gap to the block / **`26.2°` aim** (front + rear jets) | `1` sealed 3D cavity (`6.84 cm³`), `1.04 / 1.69 mm` min/median wall (`51` path sections, `0` leaks), both jets aim **`2.95 mm`** below the nozzle tip (`Z=-46.95`) |
 | **CoreXY Belt Constancy** | **`±0.0031 mm`** | Verified across 25 poses (`+10/+10` & `-10/+10` per `10 mm` move) |
-| **Verification Audits** | **`0 / 207` pairs · `0 / 17` screws · `0.0 mm³` nut/screw sweeps · `1` sealed 3D cavity · `3 / 3` stops · `0 / 25` poses** | Full JSON in [`sim/report.json`](sim/report.json) |
+| **Verification Audits** | **`0 / 297` pairs · `0 / 30` screws · `0.0 mm³` nut/screw sweeps · `1` sealed 3D cavity · `3 / 3` stops · `0 / 25` poses** | Full JSON in [`sim/report.json`](sim/report.json) |
 
 ### Bed Centering & M12 Probe Reach Comparison (`300 × 300 mm` Bed)
 
@@ -102,11 +111,15 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 
 | File | Qty | Volume | Print Orientation | Supports (`cad/printcheck.py`) |
 | :--- | :---: | :---: | :--- | :--- |
-| [`p1a_carriage_block.stl`](stl/toolhead/p1a_carriage_block.stl) | 1 | 25.2 cm³ | **Upside-down** (saddle & bumpers flat on bed, `2272 mm²` contact); 4× M4 insert holes horizontal | **None** (`0.0 mm²`) |
-| [`p1b_front_body.stl`](stl/toolhead/p1b_front_body.stl) | 1 | 24.7 cm³ | **Upside-down** (top plate flat on bed, `1416 mm²` contact) | Minimal tree support under M12 probe ring (`2.5 cm²`) |
-| [`p2_cr10_4010_shroud.stl`](stl/toolhead/p2_cr10_4010_shroud.stl) | 1 | 5.6 cm³ | **Front 4010 face flat on bed** (all M3 bolt holes vertical) | Tree supports on Batch 5 (`4.4 mm²` on part, none from bed) |
-| [`p3_uniflow_5015_hollow_duct.stl`](stl/toolhead/p3_uniflow_5015_hollow_duct.stl) | 1 | 10.4 cm³ | **Inlet-down** (77 mm tall; inlet ring on bed) | Tree supports on Batch 5 under the exit lip only (`~28 mm²`, external; `~1 mm²` internal) |
-| [`p4_rear_blower_bracket.stl`](stl/toolhead/p4_rear_blower_bracket.stl) | 1 | 16.7 cm³ | **Flat on its back face** (`4178 mm²` contact) | **None** (nut-pocket roofs bridge) |
+| [`p1a_carriage_block.stl`](stl/toolhead/p1a_carriage_block.stl) | 1 | 25.1 cm³ | **Upside-down** (saddle & bumpers on bed); 4× M4 + 2× M3 insert holes | Tree (Batch 5): `1.9 cm²` under the leg |
+| [`p1b_core.stl`](stl/toolhead/p1b_core.stl) | 1 | 16.5 cm³ | **Upside-down** (top plate on bed, `1237 mm²` contact) | Tree (Batch 5): `0.1 cm²` |
+| [`h_hotend_module.stl`](stl/toolhead/h_hotend_module.stl) | 1 | 5.1 cm³ | **Upside-down** (top face on bed) | **None** (bridges only) |
+| [`pr_m12_probe_module.stl`](stl/toolhead/pr_m12_probe_module.stl) | 1 | 4.6 cm³ | **Upside-down** (top face on bed) | Tree (Batch 5): `2.2 cm²` under the M12 ring |
+| [`rb_right_brace_module.stl`](stl/toolhead/rb_right_brace_module.stl) | 1 | 1.5 cm³ | **Upside-down** | **None** (Batch 6, brim) |
+| [`p2_cr10_4010_shroud.stl`](stl/toolhead/p2_cr10_4010_shroud.stl) | 1 | 5.6 cm³ | **Front 4010 face flat on bed** (all M3 bolt holes vertical) | Tree (Batch 5): `4.4 mm²` on part |
+| [`p3_dual_jet_duct.stl`](stl/toolhead/p3_dual_jet_duct.stl) | 1 | 6.6 cm³ | **Upside-down** (inlet face on bed) | Tree (Batch 5): `~4.5 cm²`, all external |
+| [`p4_blower_shelf.stl`](stl/toolhead/p4_blower_shelf.stl) | 1 | 30.6 cm³ | **As installed** (shelf on bed, `2239 mm²` contact) | Tree (Batch 5): `4.4 cm²` under the carriage flange |
+| [`w_connector_plate.stl`](stl/toolhead/w_connector_plate.stl) | 1 | 7.7 cm³ | **Foot on bed** | **None** (Batch 6, brim) |
 | [`y_homing_bumper_left.stl`](stl/toolhead/y_homing_bumper_left.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
 | [`y_homing_bumper_right.stl`](stl/toolhead/y_homing_bumper_right.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
 | [`idler_bushing_5to3_30mm_x8.stl`](stl/toolhead/idler_bushing_5to3_30mm_x8.stl) | 0 or 8 | 0.3 cm³ | Upright (optional — **only** if reusing HyperCube `3 mm`-bore idlers) | **None** (`0.0 mm²`) |
@@ -119,7 +132,7 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 - **Cable Routing & Alignment Tools:** `RearSplitloomArm_V1-1-0.stl`, `rail_alignment_tool.stl`, `left_pulley_alignment_tool.stl`, `right_pulley_alignment_tool.stl`, `front_tower_tool.stl` (optional `y_endstop.stl` also included)
 
 ### Recommended Print Settings (Bambu Lab X1 Carbon)
-- **Material:** PETG-HS / ABS / ASA (ABS or ASA recommended for `P2` & `P3` near hotend)
+- **Material:** PETG-HS / ABS / ASA (ABS or ASA recommended for `P2`, `P3` & `P4` near the hotend)
 - **Layer height:** `0.20 mm` | **Line width:** `0.40 mm` (forced — exact 4-perimeter `1.6 mm` walls on `P3`)
 - **Walls:** `4` | **Top / Bottom:** `5 layers` | **Infill:** `40% Cubic` (or Gyroid)
 
@@ -137,17 +150,20 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 | 2 | GT2 6 mm belt (~`2.0 m` per belt; simulated loop ≈ `1.84 m` each) |
 | 20 + 2 + 2 | `20× F695-2RS` bearings + `2× 20T` 5 mm-bore toothed idlers + `2× 20T` 5 mm-bore motor pulleys + `10×` `5×30 mm` pins + M5 shims *(or reuse HyperCube 3 mm-bore idlers with `8× idler_bushing_5to3_30mm_x8.stl` + `M3×35` SHCS)* |
 
-### Toolhead Fasteners (captive M3 hex nuts + 4 M4 inserts in P1a + 2 M3 inserts in P1b)
+### Toolhead Fasteners (Rev 11: 4 M4 + 17 M3 heat-set inserts (+4 on W), 5 M3 hex nuts)
 | Location | Fasteners | Notes |
 | :--- | :--- | :--- |
-| **MGN12H Top Mount (`P1a`)** | `4× M3×8 SHCS` | `20 × 20 mm` pattern (`X=±10, Y=±10`), 100% unobstructed from top |
-| **Belt clamp / body joint (`P1b` → `P1a`)** | **`4× M4×12 SHCS`** + `4× M4 heat-set inserts` (Flux 25584) | `(X, Z) = (0, 5), (0, 15), (±15, −2.5)`; heads seat on P1b's spine front (`Y=-26.6`), driven before the hotend goes on; top lip locates P1b |
-| **CR-10 Heatsink + P2 Shroud (`P2` ↔ heatsink ↔ `P1b`)** | **`2× M3×25 SHCS`** + `2× M3 heat-set inserts` (Flux 25583, in P1b) | `X = ±7.0, Z = +6.0` (heatsink top-block holes, 14 mm apart); heads recessed in P2 under the 4010 (`Y=-54.4..-51.4`); inserts flush in P1b's heatsink face |
-| **4010 Heatsink Fan (`P2`)** | **`4× M3×16` (or `M3×18`) SHCS** + `4× M3 hex nuts` | `32 × 32 mm` pattern; flat-top side-entry nut slots at `Y=-50.5..-47.9` (`0.0 mm³` slide-in clash with heatsink screws already seated!) |
-| **P4 rear bracket → carriage** | shares the 2 rear MGN12H `M3×8` | P4's flange sits in P1a's saddle pocket; fit P4 together with P1a |
-| **Rear 5015 Blower (`P4`)** | `2× M3×20 SHCS` + `2× M3 hex nuts` | Ears at `(X, Z) = (+20, 80.5)` & `(−20, 41.5)`, driven from the back; nuts pressed into P4's front pockets **before** P4 goes on; intake faces `+Y` |
-| **Uniflow 5015 Duct (`P3` ↔ `P4`)** | `2× M3×8 SHCS` + `2× M3 hex nuts` | Left tab `(X, Z) = (−9, −3)` & `(−9, 12)`, driven from the back; nuts in P4's lower-left plate |
-| **M12 Probe Pinch (`P1b`)** | `1× M3×12 SHCS` + `1× M3 hex nut` | Front pinch ears (`Y=-51.0, Z=0.0`); bolt enters from open `-X` side |
+| **MGN12H Top Mount (`P1a` + `P4` flange)** | `4× M3×8 SHCS` | `20 × 20 mm` pattern; the 2 rear screws also clamp P4's flange in P1a's saddle pocket |
+| **Shelf → `P1a`** | `2× M3×10 SHCS` + `2× M3 inserts` (in P1a's leg) | Up through counterbores in P4 at `(X, Y) = (±7, −15.5)` |
+| **Core → `P1a` (belt clamp)** | **`4× M4×12 SHCS`** + `4× M4 inserts` (Flux 25584) | `(X, Z) = (0, 5), (0, 15), (±15, −2.5)`; driven before modules go on |
+| **H module → core** | `2× M3×10` horizontal (spine inserts `X ±7, Z 26`) + `2× M3×8` vertical (top plate, `X ±8, Y −29.8`) | 4 M3 inserts (2 in core spine, 2 in H top) |
+| **PR / RB modules → core** | each `1× M3×12` horizontal (spine inserts `X ±16, Z 25`) + `1× M3×8` vertical (`X ±17, Y −30.5`) | 4 M3 inserts (2 in core spine, 1 in each module) |
+| **CR-10 Heatsink + P2 Shroud** | **`2× M3×25 SHCS`** + `2× M3 inserts` (in H) | `X = ±7.0, Z = +6.0`; core has clearance holes behind |
+| **4010 Heatsink Fan (`P2`)** | **`4× M3×16` SHCS** + `4× M3 hex nuts` | `32 × 32 mm` pattern; side-entry nut slots |
+| **5015 Blower (`P4`)** | `2× M3×20 SHCS` + `2× M3 inserts` (in P4) | Driven up from below; ear 2's screw also passes through P3's tab |
+| **`P3` duct → `P4` arm** | `1× M3×10 SHCS` + `1× M3 insert` (in P3 boss) | Driven down through P4's arm at `(X, Y) = (33, −31)` |
+| **`W` plate → `P4`** | `2× M3×8 SHCS` + `2× M3 inserts` (in P4 cap, `X ±13, Y 22.5`) | Plate carries `4× M3` inserts on a 31 mm NEMA17 pattern |
+| **M12 Probe Pinch (`PR`)** | `1× M3×12 SHCS` + `1× M3 hex nut` | Front pinch ears (`Y=-51.0, Z=0.0`); bolt enters from open `-X` side |
 
 ---
 
@@ -198,7 +214,7 @@ The bed-mounted brass brush sits in the only free strip the nozzle can reach, be
 ```bash
 pip install manifold3d trimesh numpy scipy pillow matplotlib shapely networkx rtree
 python3 cad/mercury_toolhead.py   # generates stl/toolhead/*.stl + build_info.json
-python3 cad/mercury_simulate.py   # runs 228-pair + 17-screw + swept nut/screw + 3D plugged-cavity P3 + real-STL stop + 25-pose audit
+python3 cad/mercury_simulate.py   # runs 297-pair + 30-screw + swept nut/screw + 3D plugged-cavity dual-jet P3 + real-STL stop + 25-pose audit
 python3 cad/printcheck.py stl/toolhead/*.stl
 ```
 

@@ -1,4 +1,4 @@
-# Parts List — HyperCube 300 V2 → ZeroG Mercury One.1 (Toolhead Rev 10)
+# Parts List — HyperCube 300 V2 → ZeroG Mercury One.1 (Toolhead Rev 11)
 
 Everything needed for the full build: gantry + toolhead, Z axis and enclosure. Prices are in EGP (Cairo, Dec 2026). Assembly steps and per-part hardware are in [BUILD_KIT.md](BUILD_KIT.md).
 
@@ -12,8 +12,8 @@ Sliced files: [`dist/hypercube_300v2_x1c_petg_hs_sliced.zip`](dist/hypercube_300
 | 2 | Stepper mount bottom L/R + top L/R (4) | none | 3h 58m | 83 g |
 | 3 | Front tower L/R, Flux-insert version (2), front tension plate (2) | none, brim | 2h 06m | 50 g |
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
-| 5 | **P1a carriage block** (1), **P1b front body** (1), **P2 CR-10/4010 shroud** (1), **P3 Volcano duct** (1) | tree | 3h 34m | 71 g |
-| 6 | **P4 rear blower bracket** (1), Y homing bumper L/R (2) | none, brim | 1h 06m | 25 g |
+| 5 | **P1a carriage block** (1), **P1b core** (1), **H hotend module** (1), **PR M12 probe module** (1), **P2 CR-10/4010 shroud** (1), **P3 dual-jet duct** (1), **P4 blower shelf** (1) | tree | 5h 04m | 102 g |
+| 6 | **W connector plate** (1), **RB right brace module** (1), Y homing bumper L/R (2) | none, brim | 1h 10m | 17 g |
 | 7 | Rear split-loom arm (1), nozzle brush base (1) + holder (1) | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |
 | 9 | Z rod holder (4), Z motor mount (2) | none | 6h 24m | 160 g |
@@ -23,7 +23,7 @@ Sliced files: [`dist/hypercube_300v2_x1c_petg_hs_sliced.zip`](dist/hypercube_300
 | 13 | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 21m | 258 g |
 | 14 | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1) | none | 4h 42m | 108 g |
 
-**Total ≈ 65.6 h and ≈ 1.56 kg** (batch 8 counted twice) → buy **2 kg PETG-HS**. ASA/ABS is better for P2, P3 and P4 if you have it.
+**Total ≈ 67.2 h and ≈ 1.59 kg** (batch 8 counted twice) → buy **2 kg PETG-HS**. ASA/ABS is better for P2, P3 and P4 if you have it.
 
 Optional / fallback STLs (not on any plate): `stl/toolhead/idler_bushing_5to3_30mm_x8.stl` (only if reusing 3 mm-bore idlers), `stl/toolhead/m5_idler_shims_x32.stl` (if the bought washers drag), `stl/zerog_m1_1/y_endstop.stl` (if no sensorless homing).
 
@@ -58,7 +58,7 @@ Optional / fallback STLs (not on any plate): `stl/toolhead/idler_bushing_5to3_30
 |---:|---|---|---:|---:|---|
 | 50 | M3 spring T-nut | 27186 | 5 | 250 | rails, cable arm, brush (48) |
 | 122 | M5 spring T-nut | B03D71 | 5 | 610 | gantry 20, Z 32, enclosure 70 |
-| 12 | M3 knurled insert 4.25 OD × 4 | 25583 | 4 | 48 | X-joints 6, front towers 2, P1b heatsink 2, spare 2 |
+| 32 | M3 knurled insert 4.25 OD × 4 | 25583 | 4 | 128 | X-joints 6, front towers 2, toolhead 17, W plate 4, spare 3 |
 | 6 | **M4 knurled insert 6 OD × 8** | 25584 | 5 | 30 | P1a 4, spare 2 |
 | 2 packs | M5×60 SHCS (cut 12× 30 mm idler pins) | 24956 | 28 | 56 | idler pins |
 | 1 pack | M5×50 SHCS | 24973 | 27 | 27 | stepper towers |
@@ -66,17 +66,18 @@ Optional / fallback STLs (not on any plate): `stl/toolhead/idler_bushing_5to3_30
 | 2 packs | M5×12 SHCS | 24721 | 12 | 24 | X-joints, frame feet |
 | 11 packs | M5×10 SHCS | 24482 | 12 | 132 | Y bumpers, Z holders, enclosure |
 | 1 pack | M5×8 SHCS | 24164 | 12 | 12 | tension plates |
-| 7 packs | M3×8 SHCS | 25340 | 12 | 84 | rails, X-joints, P1a + P4 → carriage, P3 |
-| 3 packs | M3×12 SHCS | 25683 | 12 | 36 | probe pinch, brush, Z motors, handles |
-| 1 pack | **M4×12 SHCS** (hex socket head) | — | 12 | 12 | P1b → P1a |
+| 7 packs | M3×8 SHCS | 25340 | 12 | 84 | rails, X-joints, P1a + P4 → carriage, module tops, W |
+| 1 pack | M3×10 SHCS (price ≈, check stock) | — | 12 | 12 | shelf → P1a, H → spine, P3 boss |
+| 3 packs | M3×12 SHCS | 25683 | 12 | 36 | probe pinch, PR/RB → spine, brush, Z motors, handles |
+| 1 pack | **M4×12 SHCS** (hex socket head) | — | 12 | 12 | P1b core → P1a |
 | 4 packs | M3×20 SHCS | 25151 | 14 | 56 | stepper towers, 5015 → P4, Z pinch/bearing |
 | 1 pack | M3×25 SHCS | 24965 | 16 | 16 | heatsink + P2 |
 | 1 pack | M3×30 SHCS | 24966 | 18 | 18 | X-joint tops |
-| 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 13, Z 32, enclosure 85 |
+| 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 9, Z 32, enclosure 85 |
 | 2 packs | M3 flat washer | 25386 | 3 | 6 | |
 | 1 | Mini wire brush set (brass one → nozzle brush) | 26721 | 35 | 35 | |
 
-**Flux total ≈ 7,300 EGP**
+**Flux total ≈ 7,390 EGP**
 
 ### Other stores
 
@@ -93,7 +94,7 @@ Optional / fallback STLs (not on any plate): `stl/toolhead/idler_bushing_5to3_30
 | 2 | Steel M5 flat washer (door catch) | counter | — |
 | 2 kg | PETG-HS filament | any | — |
 
-**Grand total ≈ 7,950 EGP** + acrylic + counter items + filament.
+**Grand total ≈ 8,040 EGP** + acrylic + counter items + filament.
 
 ## 4. Reused from the HyperCube / your stock
 
@@ -108,15 +109,19 @@ Optional / fallback STLs (not on any plate): `stl/toolhead/idler_bushing_5to3_30
 | Bed 310 × 310 + 4× M4 screws, springs, knobs | check the 240 mm hole spacing |
 | HyperCube 2020 frame | 440 × 400 internal |
 
-## 5. Toolhead hardware at a glance (Rev 10)
+## 5. Toolhead hardware at a glance (Rev 11)
 
 | Joint | Hardware |
 |---|---|
 | P1a + P4 → MGN12H | 4× M3×8 (the rear 2 also clamp P4's flange) |
-| P1b → P1a (clamps both belts) | 4× M4×12 into 4× M4 inserts in P1a |
-| Heatsink + P2 → P1b | 2× M3×25 into 2× M3 inserts in P1b |
+| P4 shelf → P1a leg | 2× M3×10 up into 2 inserts in P1a |
+| P1b core → P1a (clamps both belts) | 4× M4×12 into 4× M4 inserts in P1a |
+| H → core | 2× M3×10 into the spine + 2× M3×8 down through the top plate (4 inserts) |
+| PR / RB → core | each 1× M3×12 into the spine + 1× M3×8 from the top (2 inserts each) |
+| Heatsink + P2 → H | 2× M3×25 into 2× M3 inserts in H |
 | 4010 fan → P2 | 4× M3×16 + 4 nuts |
-| 5015 → P4 (rear, from the back) | 2× M3×20 + 2 nuts pressed into P4 |
-| P3 duct → P4 (left tab, from the back) | 2× M3×8 + 2 nuts pressed into P4 |
+| 5015 → P4 (from below) | 2× M3×20 into 2 inserts in P4; ear 2's screw also holds P3's tab |
+| P3 duct → P4 arm | 1× M3×10 down into an insert in P3's boss |
+| W → P4 cap | 2× M3×8 into 2 inserts in P4 |
 | M12 probe pinch | 1× M3×12 + 1 nut |
 | Belts | 2 ends per side, cut flush at X ±10 (6 teeth engaged), ≈1.84 m per loop |
