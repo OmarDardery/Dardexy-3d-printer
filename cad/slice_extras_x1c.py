@@ -23,7 +23,7 @@ os.chmod(WRAP, 0o755)
 S.BAMBU_RUN = WRAP
 
 if __name__ == "__main__":
-    ids = [int(a) for a in sys.argv[1:]]
+    ids = list(sys.argv[1:])
     if not ids:
         S.main()
     else:

@@ -120,6 +120,20 @@
     "DUCT_OUT_H": 3.0,
     "MOD_INSERT_D": 4.0,
     "MOD_INSERT_DEPTH": 4.6,
+    "M3_TIP_D": 3.2,
+    "SCREW_TIP_HOLE": 9.0,
+    "TIE_SLOT_X": [
+      11.0,
+      19.0
+    ],
+    "TIE_Y": [
+      -18.9,
+      -15.9
+    ],
+    "TIE_TUNNEL_Z": [
+      33.5,
+      35.5
+    ],
     "H_X": 12.0,
     "H_X_RIGHT": 21.0,
     "H_SPINE_SCREWS": [
@@ -167,9 +181,9 @@
   },
   "parts": {
     "top_mount_carriage_block": {
-      "volume_cm3": 26.31,
+      "volume_cm3": 26.15,
       "watertight": true,
-      "genus": 4,
+      "genus": 5,
       "bounds_installed_min": [
         -39.5,
         -20.35,
@@ -267,7 +281,7 @@
       ]
     },
     "part_cooling_duct": {
-      "volume_cm3": 3.64,
+      "volume_cm3": 3.6,
       "watertight": true,
       "genus": 0,
       "bounds_installed_min": [

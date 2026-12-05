@@ -1,5 +1,5 @@
 {
-  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 14 \u2014 top mount + 5 modular parts, flat 5015 on a shelf, one-way right-side duct; real motor/idler mounts & full 3D belt sim)",
+  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 15.1 \u2014 flat spine + 5 bolt-on parts, flat 5015 on a shelf, one-way right-side duct; real motor/idler mounts & full 3D belt sim)",
   "step_verification": {
     "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
     "Y_BELT_mm": -20.89,
@@ -27,7 +27,7 @@
       "p2_hs_head_to_4010_nut_y_gap_mm": 0.9,
       "p3_lowest_point_above_nozzle_tip_mm": 1.82,
       "p3_to_heater_block_min_gap_mm": 3.12,
-      "p3_to_m12_probe_min_gap_mm": 36.65,
+      "p3_to_m12_probe_min_gap_mm": 36.66,
       "x_bumper_left_margin_over_m12_ring_mm": 2.0,
       "x_bumpers_symmetric": true,
       "x_bumper_right_margin_over_rest_of_toolhead_mm": 2.5,
@@ -51,6 +51,175 @@
     "issues": [],
     "insertion_ok": true
   },
+  "screw_length_audit": {
+    "screws_checked": 27,
+    "failures": [],
+    "screws": [
+      {
+        "screw": "Shelf_M3x10_(-7)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "Shelf_M3x10_(+7)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "Duct_M3x10_(-31)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "Duct_M3x10_(-41)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "Blower_ear1_M3x18",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.0,
+        "ok": true
+      },
+      {
+        "screw": "Blower_ear2_M3x18",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.0,
+        "ok": true
+      },
+      {
+        "screw": "Heatsink_mount_M3x10_(-7,26)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.6,
+        "ok": true
+      },
+      {
+        "screw": "Heatsink_mount_M3x10_(+7,26)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.6,
+        "ok": true
+      },
+      {
+        "screw": "Heatsink_mount_M3x10_(-7,34)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.6,
+        "ok": true
+      },
+      {
+        "screw": "Heatsink_mount_M3x10_(+7,34)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.6,
+        "ok": true
+      },
+      {
+        "screw": "Probe_mount_M3x10_(Z25)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "Probe_mount_M3x10_(Z34)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "Heatsink_M3x25_(-1)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "Heatsink_M3x25_(+1)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "Core_M4x12_(+0,+5.0)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 5.75,
+        "ok": true
+      },
+      {
+        "screw": "Core_M4x12_(+0,+15.0)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 5.75,
+        "ok": true
+      },
+      {
+        "screw": "Core_M4x12_(-15,-2.5)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 5.75,
+        "ok": true
+      },
+      {
+        "screw": "Core_M4x12_(+15,-2.5)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 5.75,
+        "ok": true
+      },
+      {
+        "screw": "Fan4010_M3x18_(-1,-1)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 2.4,
+        "ok": true
+      },
+      {
+        "screw": "Fan4010_M3x18_(-1,+1)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 2.4,
+        "ok": true
+      },
+      {
+        "screw": "Fan4010_M3x18_(+1,-1)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 2.4,
+        "ok": true
+      },
+      {
+        "screw": "Fan4010_M3x18_(+1,+1)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 2.4,
+        "ok": true
+      },
+      {
+        "screw": "Probe_pinch_M3x10",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 2.4,
+        "ok": true
+      },
+      {
+        "screw": "Carriage_M3x8_(-1,-1)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.0,
+        "ok": true
+      },
+      {
+        "screw": "Carriage_M3x8_(-1,+1)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.0,
+        "ok": true
+      },
+      {
+        "screw": "Carriage_M3x8_(+1,-1)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.0,
+        "ok": true
+      },
+      {
+        "screw": "Carriage_M3x8_(+1,+1)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.0,
+        "ok": true
+      }
+    ],
+    "lengths_ok": true
+  },
   "p3_duct_airtightness": {
     "plugged_3d_cavity_count": 1,
     "plugged_3d_cavity_vol_cm3": 2.883,
@@ -67,10 +236,10 @@
       ]
     ],
     "plugged_3d_cavity_sealed_ok": true,
-    "wall_thickness_samples": 7923,
-    "wall_min_mm": 1.068,
-    "wall_p05_mm": 1.591,
-    "wall_median_mm": 1.701,
+    "wall_thickness_samples": 8011,
+    "wall_min_mm": 1.087,
+    "wall_p05_mm": 1.589,
+    "wall_median_mm": 1.703,
     "wall_thickness_ok": true,
     "path_sections_checked": 24,
     "path_leaks": [],

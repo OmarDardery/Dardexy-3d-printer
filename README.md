@@ -11,7 +11,7 @@ Converts a **HyperCube 300 V2** (440 × 400 mm internal / 480 × 440 mm outer 20
 | [PARTS_LIST.md](PARTS_LIST.md) | Everything to print (14 sliced X1C plates, part orientations and supports) and to buy (priced Cairo list) |
 | [BUILD_KIT.md](BUILD_KIT.md) | Assembly: gantry, toolhead, Z axis, enclosure |
 | [MODULES.md](MODULES.md) | Toolhead interface spec: making your own hotend or probe module |
-| [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 15) |
+| [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 15.1) |
 
 **[Interactive CAD viewer](https://omardardery.github.io/hypercube-reimagined/)** · [Exploded motor mounts](https://omardardery.github.io/hypercube-reimagined/#motors) · [Exploded front tensioners](https://omardardery.github.io/hypercube-reimagined/#tensioners)
 
@@ -19,7 +19,7 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 
-## Toolhead (Rev 15)
+## Toolhead (Rev 15.1)
 
 ![toolhead views](docs/img/mercury_toolhead_views.png)
 
@@ -34,11 +34,11 @@ Six modular parts; everything mounts to the top mount:
 | **Blower mount** | Flat shelf bolted under the carriage-block leg; carries the 5015 flat, intake down, under the beam (bottom 15.5 mm above the nozzle tip) |
 | **Part-cooling duct** | One-way, from the right: forward, down, then left into one 18 × 3 mm jet at 26.2°, aimed 2.95 mm below the tip |
 
-Interfaces: [MODULES.md](MODULES.md).
+Interfaces: [MODULES.md](MODULES.md). Check dimensions for assembly: [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png).
 
 - **Mass and balance:** moving mass about 202 g, CoM (−1.3, −22.3, 4.2) mm relative to the X-rail.
 - **Volcano only:** a V6 tip would sit 7 mm under the blower, which is too close for any duct.
-- **Material:** print the fan mount, duct and blower mount in **ASA or ABS**. The duct sits 3.1 mm from the heater block and the blower mount about 5 mm from it, so PETG (Tg ≈ 80 °C) will sag. Always fit the silicone sock.
+- **Material:** print the fan mount, duct and blower mount in **ASA or ABS** (Batch 5b). The duct sits 3.1 mm from the heater block and the blower mount about 5 mm from it, so PETG (Tg ≈ 80 °C) will sag. Always fit the silicone sock.
 
 ## Key numbers
 
@@ -54,7 +54,7 @@ Frame coordinates: (0, 0) is the centre of the 440 × 400 mm internal frame, and
 | M12 probe offset | `x_offset: -28.0`, `y_offset: 0.0` | Probe reach X −193..+137 |
 | Part cooling | 1 jet from the right (+X), 26.2°, 2.95 mm below the tip | Lowest point 1.82 mm above the tip, 3.12 mm from the block |
 | Belt length change across the workspace | ±0.0031 mm | 25 poses |
-| Sim audits | **0 / 250** collision pairs · **0 / 27** blocked fasteners · sealed duct · stop contact order OK · **0 / 25** gantry poses | [`sim/report.json`](sim/report.json) |
+| Sim audits | **0 / 250** collision pairs · **0 / 27** blocked fasteners · **27 / 27** screw lengths · sealed duct · stop contact order OK · **0 / 25** gantry poses | [`sim/report.json`](sim/report.json) |
 
 ### Bed placement (300 × 300 bed)
 

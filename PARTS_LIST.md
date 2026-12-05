@@ -17,7 +17,8 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | 2 | Stepper mount bottom L/R + top L/R (4) | none | 3h 58m | 83 g |
 | 3 | Front tower L/R, Flux-insert version (2), front tension plate (2) | none, brim | 2h 06m | 50 g |
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
-| 5 | Toolhead: **top mount** (carriage block + core), **heatsink mount**, **heatsink fan mount**, **probe mount**, **blower mount**, **part-cooling duct** (1 each) | tree (build plate only) | 3h 32m | 75 g |
+| 5a | Toolhead, **PETG-HS**: top mount (carriage block + core), heatsink mount, probe mount (1 each) | tree (build plate only) | 2h 17m | 50 g |
+| 5b | Toolhead, **ASA**: heatsink fan mount, blower mount, part-cooling duct (1 each) | tree (build plate only) | 1h 33m | 21 g ASA |
 | 6 | Y homing bumper L/R (2) | none, brim | 31m | 8 g |
 | 7 | Rear split-loom arm (1), nozzle brush base (1) + holder (1) | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |
@@ -28,7 +29,7 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | 13 | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 21m | 258 g |
 | 14 | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1) | none | 4h 42m | 108 g |
 
-**Total ≈ 65.0 h and ≈ 1.55 kg** (batch 8 counted twice), so buy **2 kg PETG-HS**.
+**Total ≈ 65.3 h: ≈ 1.53 kg PETG-HS + 21 g ASA** (batch 8 counted twice), so buy **2 kg PETG-HS** and a little ASA (or ABS) for 5b.
 
 **Material:**
 - Print the **heatsink fan mount, part-cooling duct and blower mount in ASA or ABS** (PETG softens at about 80 °C). The duct is 3.1 mm from the heater block and the blower mount about 5 mm.
@@ -101,7 +102,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 1 pack | M3×10 SHCS (price ≈, check stock) | — | 12 | 12 | toolhead: blower mount, heatsink/probe mount → spine, duct, probe pinch |
 | 3 packs | M3×12 SHCS | 25683 | 12 | 36 | brush, Z motors, enclosure handles |
 | 1 pack | **M4×12 SHCS** (hex socket head) | — | 12 | 12 | core → carriage block |
-| 4 packs | M3×20 SHCS | 25151 | 14 | 56 | stepper towers, 5015 → blower mount, Z pinch/bearing |
+| 4 packs | M3×20 SHCS | 25151 | 14 | 56 | stepper towers, Z pinch/bearing |
 | 1 pack | M3×25 SHCS | 24965 | 16 | 16 | heatsink + fan mount |
 | 1 pack | M3×30 SHCS | 24966 | 18 | 18 | X-joint tops |
 | 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 9, Z 32, enclosure 85 |
@@ -117,7 +118,8 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 5 m | GT2 6 mm open belt, **rubber** (not PU/steel) | 3duino.com, 45/m | 225 |
 | 40 | M5 washer 5.4 × 10 × **0.9 mm** (idler shims) | Uge-One B4-8-M5 | ≈ 23 |
 | 4 | LM8LUU long linear bearing | Uge-One M11-2-LM8LUU-LONG | 400 |
-| 2 packs | M3×16 SHCS (20 needed: tension towers 2, 4010 fan 4, brush holder 2, Z brass nuts 8, lid corners 4) | Ampere / LampaTronics counter | — |
+| 2 packs | M3×16 SHCS (16 needed: tension towers 2, brush holder 2, Z brass nuts 8, lid corners 4) | Ampere / LampaTronics counter | — |
+| 6 | **M3×18 SHCS** (5015 ears 2, 4010 fan 4); not M3×16/M3×20, see BUILD_KIT step 6 | Ampere / LampaTronics counter | — |
 | 74 | M3×10 button head (enclosure, outside) | counter | — |
 | 3 | M3×50 SHCS (hinge pins) | counter | — |
 | 8 | M5 hex nut (Z arms) | counter / Flux | — |
@@ -151,7 +153,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 
 Not reused: the old belts (2× 1,778 mm is too short).
 
-## 5. Toolhead hardware (Rev 15)
+## 5. Toolhead hardware (Rev 15.1)
 
 | Joint | Hardware |
 |---|---|
@@ -161,8 +163,8 @@ Not reused: the old belts (2× 1,778 mm is too short).
 | Heatsink mount → core | 4× M3×10 into spine inserts at (X ±7, Z 26 / 34) |
 | Probe mount → core | 2× M3×10 into spine inserts at (X −16, Z 25 / 34), heads counterbored |
 | Heatsink + fan mount → heatsink mount | 2× M3×25 into 2× M3 inserts in the heatsink mount |
-| 4010 fan → fan mount | 4× M3×16 + 4 nuts |
-| 5015 → blower mount (from below) | 2× M3×20 into 2 inserts |
+| 4010 fan → fan mount | 4× **M3×18** + 4 nuts (nut fully engaged) |
+| 5015 → blower mount (from below) | 2× **M3×18** into 2 inserts (M3×20 bottoms out) |
 | Duct → blower-mount arm | 2× M3×10 down into inserts in the duct's 2 bosses |
 | M12 probe pinch | 1× M3×10 + 1 nut |
 | Belts | 2 ends per side, cut flush at X ±10 (6 teeth engaged), ≈ 1.84 m per loop |
@@ -177,8 +179,9 @@ Z-axis and enclosure hardware is listed per part in [BUILD_KIT](BUILD_KIT.md) se
 | M3×10 | 11 | Blower mount → carriage block 2, heatsink mount → spine 4, probe mount → spine 2, duct bosses 2, probe pinch 1 |
 | M3×12 | 2 | Brush clamp |
 | M4×12 | 4 | Core → carriage block (into M4 inserts) |
-| M3×16 | 8 | Tension towers 2, 4010 fan 4, brush holder 2 |
-| M3×20 | 8 | Stepper towers 6, 5015 blower → blower mount 2 |
+| M3×16 | 4 | Tension towers 2, brush holder 2 |
+| M3×18 | 6 | 4010 fan 4, 5015 blower → blower mount 2 |
+| M3×20 | 6 | Stepper towers 6 |
 | M3×25 | 2 | Heatsink + fan mount |
 | M3×30 | 6 | X-joint tops |
 | M5×8 / ×10 / ×12 / ×20 / ×50 | 4 / 2 / 4 / 2 / 4 | Tension plates / Y bumpers / X-joints / tension towers / stepper towers |

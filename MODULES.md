@@ -1,4 +1,6 @@
-# Toolhead Modules — Interface Spec (Rev 15)
+# Toolhead Modules — Interface Spec (Rev 15.1)
+
+**Screw rule (Rev 15.1):** every blind M3 hole gets a Ø3.2 tip-clearance bore beyond its insert; a module's screw must leave ≥ 3 mm thread engagement and must not bottom. `mercury_simulate.py` checks every toolhead screw's full length (`screw_length_audit`).
 
 The toolhead has 6 modular parts. Everything mounts to the **top mount**.
 
@@ -69,12 +71,12 @@ Rules:
 
 - Held by the 2 heatsink M3×25 through its bosses; its cheeks hug the heatsink.
 - The probe mount can be changed with the fan mount on.
-- 4010: 4× M3×16 + nuts.
+- 4010: 4× M3×18 + nuts.
 
 ## Blower mount interface
 
 - A flat shelf (Z −13.5..−0.5, 0.5 mm under the beam) bolted under the carriage block's leg: 2× M3×10 at (X ±7, Y −15.5), from below. Shelf section I ≈ 1,900 mm⁴; first mode ≥ 500 Hz with the blower and duct.
-- 5015: flat, intake down, at Z −28.5..−13.5, centre (X 9.5, Y 0.4). Ears go up into 2 inserts in its underside:
+- 5015: flat, intake down, at Z −28.5..−13.5, centre (X 9.5, Y 0.4). Ears: 2× M3×18 up into 2 inserts in its underside:
   - Ear 1 at (29.5, 20.9).
   - Ear 2 at (−10.5, −18.1).
 - Outlet window: X 14.5..34.5, Y −24.6, Z −28.5..−13.5.

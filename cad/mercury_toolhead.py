@@ -168,6 +168,11 @@ class ToolheadParams:
     #     in the spine and vertically from the top plate into M3 inserts in its own top face (Z = 33).
     MOD_INSERT_D: float = 4.0       # Flux 4.25 OD x 4 M3 insert hole
     MOD_INSERT_DEPTH: float = 4.6
+    M3_TIP_D: float = 3.2           # Rev 15.1: blind tip-clearance hole beyond an insert
+    SCREW_TIP_HOLE: float = 9.0     # carriage-block leg: insert + tip clearance depth for the M3x10 shelf screws
+    TIE_SLOT_X: tuple = (11.0, 19.0)   # Rev 15.1: harness zip-tie slots in the saddle top (X), tunnel between
+    TIE_Y: tuple = (-18.9, -15.9)                 # 1.45 mm wall to the clamp face (Y -20.35)
+    TIE_TUNNEL_Z: tuple = (33.5, 35.5)
     H_X: float = 12.0               # H post X -12 .. H_X_RIGHT, Y -33 .. -26.6, Z -14 .. 38
     H_X_RIGHT: float = 21.0         # Rev 15: widened into the old right-brace space (sideways stiffness without a top plate)
     H_SPINE_SCREWS: tuple = ((-7.0, 26.0), (7.0, 26.0), (-7.0, 34.0), (7.0, 34.0))   # (X, Z) 4x M3x10 through H into the spine
@@ -335,6 +340,11 @@ def build_p1(P: ToolheadParams):
     # Rev 11: 2x M3 inserts in the leg bottom for P4's shelf
     for (sx, sy) in P.SHELF_SCREWS:
         a_cuts.append(zcyl(sx, sy, P.LEG_Z_BOT - 1.0, P.LEG_Z_BOT + P.MOD_INSERT_DEPTH, P.MOD_INSERT_D))
+        a_cuts.append(zcyl(sx, sy, P.LEG_Z_BOT, P.LEG_Z_BOT + P.SCREW_TIP_HOLE, P.M3_TIP_D))      # Rev 15.1: M3x10 tip clearance
+    # Rev 15.1: harness tie-down on the saddle (zip tie down one slot, through the tunnel, up the other)
+    for tx in P.TIE_SLOT_X:
+        a_cuts.append(box(tx - 1.0, tx + 1.0, P.TIE_Y[0], P.TIE_Y[1], P.TIE_TUNNEL_Z[0], P.SADDLE_Z1 + 1.0))
+    a_cuts.append(box(P.TIE_SLOT_X[0] - 1.0, P.TIE_SLOT_X[1] + 1.0, P.TIE_Y[0], P.TIE_Y[1], P.TIE_TUNNEL_Z[0], P.TIE_TUNNEL_Z[1]))
     P1a = (p1a ^ box(-60.0, 60.0, ym, 30.0, -30.0, P.SADDLE_Z1)) - union(a_cuts)
 
     # ---------------- core: toothed spine + lip (Rev 15: no top plate / right brace) ----------------
@@ -608,6 +618,7 @@ def build_p3(P: ToolheadParams):
     body = union([p3_outer(P)] + bosses) - p3_inner(P)
     holes = [zcyl(bx, by, P.BLOWER_Z1 - P.MOD_INSERT_DEPTH, P.BLOWER_Z1 + 1.0, P.MOD_INSERT_D)
              for (bx, by) in P.DUCT_ARM_SCREWS]
+    holes += [zcyl(bx, by, P.BLOWER_Z1 - 6.6, P.BLOWER_Z1, P.M3_TIP_D) for (bx, by) in P.DUCT_ARM_SCREWS]   # M3x10 tip clearance
     return body - union(holes)
 
 

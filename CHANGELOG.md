@@ -2,6 +2,15 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 15.1 — print-ready fixes
+- **Screw tips:** 3 joints bottomed out. The shelf M3×10 (into the carriage-block leg) and the duct M3×10 (into the blower-mount arm) now have Ø3.2 tip-clearance bores past the inserts. The 5015 ear screws are M3×18 (M3×20 bottomed); the 4010 screws are M3×18 (M3×16 engaged only 2 mm of the nut).
+- **Sim:** new full-length screw audit (shank vs every printed part + thread engagement ≥ 3 mm insert / 5 mm M4 / full nut), 27/27 OK. Rev 15 failed 4 of them.
+- **Harness tie-down:** 2 zip-tie slots + tunnel in the carriage block's top (X 11/19), 1.45 mm from the clamp face. Still 0 support.
+- **Batch 5 split:** 5a PETG-HS (carriage block, core, heatsink mount, probe mount) and 5b ASA (fan mount, blower mount, duct). The slicer now writes an ASA plate with Bambu ASA temps.
+- **Check drawing** [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png) and **acceptance tests** (BUILD_KIT 7a): prototype fit, cooling coupon, tip deflection, hotend stack.
+- Hardware: M3×18 ×6 new; M3×20 8 → 6; M3×16 8 → 4.
+- **Next revision priority:** reach the 4 M4 belt-clamp screws without removing the heatsink/probe modules.
+
 ## Rev 15 — no top plate
 - The core's **top plate, right brace, key tab, windows and zip-tie slots are gone**. The core is a flat toothed spine: 18.2 → 11.8 cm³, prints on its front face, 10 mm tall, no supports.
 - **Heatsink mount** bolts flat to the spine with 4× M3×10 (X ±7, Z 26/34) and is widened to the right (X −12..21) into the old brace space. It prints on its spine-side face, 6.4 mm tall, no supports (8.0 cm³).

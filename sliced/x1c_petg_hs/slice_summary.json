@@ -1,16 +1,17 @@
 {
   "printer": "Bambu Lab X1 Carbon (0.4 mm nozzle, BL-P001)",
   "build_plate": "Bambu Textured PEI Plate (70 C)",
-  "filament": "PETG-HS (245 C / 235 C 1st layer, 18 mm3/s max volumetric flow)",
+  "filament": "PETG-HS (245 C / 235 C 1st layer, 18 mm3/s max volumetric flow); plate 5b ASA (Bambu ASA @BBL X1C)",
   "process": "0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40% Gyroid infill, 0.15 mm elephant-foot comp",
   "total_parts": 100,
-  "total_filament_g": 1450.7,
-  "total_time_str": "60h 55m",
+  "total_filament_g": 1446.8,
+  "total_time_str": "61h 13m",
   "plates": [
     {
-      "plate_id": 1,
+      "plate_id": "1",
+      "material": "PETG-HS",
       "file": "batch1_tools_petg_hs.gcode.3mf",
-      "title": "Batch 1: Rail & Pulley Alignment Tools (0 Sup, 0 Brim)",
+      "title": "Batch 1: Rail & Pulley Alignment Tools (0 Sup, 0 Brim) [PETG-HS]",
       "parts_count": 5,
       "parts": [
         "left_pulley_alignment_tool.stl",
@@ -29,15 +30,16 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 2,
+      "plate_id": "2",
+      "material": "PETG-HS",
       "file": "batch2_rear_corners_petg_hs.gcode.3mf",
-      "title": "Batch 2: Rear Stepper Mounts (0 Sup, 0 Brim)",
+      "title": "Batch 2: Rear Stepper Mounts (0 Sup, 0 Brim) [PETG-HS]",
       "parts_count": 4,
       "parts": [
         "a_stepper_mount_bottom_left.stl",
@@ -46,8 +48,8 @@
         "a_stepper_mount_top_right.stl"
       ],
       "layers": 202,
-      "estimated_time": "3h 57m 36s",
-      "prediction_sec": 14256,
+      "estimated_time": "3h 57m 34s",
+      "prediction_sec": 14254,
       "filament_g": 82.67,
       "filament_m": 26.85,
       "support_used": false,
@@ -55,15 +57,16 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 3,
+      "plate_id": "3",
+      "material": "PETG-HS",
       "file": "batch3_front_corners_petg_hs.gcode.3mf",
-      "title": "Batch 3: Front Towers (Flux 4.25 inserts) + Tension Plates (0 Sup, 4mm Brim)",
+      "title": "Batch 3: Front Towers (Flux 4.25 inserts) + Tension Plates (0 Sup, 4mm Brim) [PETG-HS]",
       "parts_count": 4,
       "parts": [
         "a_front_tower_left_flux425.stl",
@@ -72,8 +75,8 @@
         "front_tension_plate_t-nut_2.stl"
       ],
       "layers": 100,
-      "estimated_time": "2h 6m 24s",
-      "prediction_sec": 7584,
+      "estimated_time": "2h 6m 25s",
+      "prediction_sec": 7585,
       "filament_g": 49.93,
       "filament_m": 16.22,
       "support_used": false,
@@ -81,15 +84,16 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 4,
+      "plate_id": "4",
+      "material": "PETG-HS",
       "file": "batch4_xjoints_petg_hs.gcode.3mf",
-      "title": "Batch 4: X-Joints (Flux 4.25 inserts) + Idler & Flange Spacers (0 Sup, 4mm Brim)",
+      "title": "Batch 4: X-Joints (Flux 4.25 inserts) + Idler & Flange Spacers (0 Sup, 4mm Brim) [PETG-HS]",
       "parts_count": 8,
       "parts": [
         "XJoint_left_bottom_flux425.stl",
@@ -102,8 +106,8 @@
         "a_FlangeSpacer_pair.stl"
       ],
       "layers": 138,
-      "estimated_time": "3h 3m 46s",
-      "prediction_sec": 11026,
+      "estimated_time": "3h 3m 50s",
+      "prediction_sec": 11030,
       "filament_g": 59.28,
       "filament_m": 19.25,
       "support_used": false,
@@ -111,44 +115,69 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 5,
-      "file": "batch5_toolhead_body_petg_hs.gcode.3mf",
-      "title": "Batch 5: Toolhead: Top Mount A+B, Heatsink, Fan, Probe, Blower Mounts + Duct (Tree Slim Supports)",
-      "parts_count": 7,
+      "plate_id": "5a",
+      "material": "PETG-HS",
+      "file": "batch5a_toolhead_mounts_petg_hs.gcode.3mf",
+      "title": "Batch 5a: Toolhead: Carriage Block, Core, Heatsink Mount, Probe Mount (Tree Slim Supports) [PETG-HS]",
+      "parts_count": 4,
       "parts": [
         "top_mount_carriage_block.stl",
         "probe_mount.stl",
         "top_mount_core.stl",
-        "heatsink_fan_mount.stl",
-        "part_cooling_duct.stl",
-        "blower_mount.stl",
         "heatsink_mount.stl"
       ],
-      "layers": 427,
-      "estimated_time": "3h 31m 40s",
-      "prediction_sec": 12700,
-      "filament_g": 74.5,
-      "filament_m": 24.2,
+      "layers": 358,
+      "estimated_time": "2h 17m 27s",
+      "prediction_sec": 8247,
+      "filament_g": 49.64,
+      "filament_m": 16.12,
       "support_used": true,
       "outside_bed": false,
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 6,
+      "plate_id": "5b",
+      "material": "ASA",
+      "file": "batch5b_toolhead_hot_asa.gcode.3mf",
+      "title": "Batch 5b: Toolhead (hot side): Fan Mount, Blower Mount, Duct (Tree Slim Supports) [ASA]",
+      "parts_count": 3,
+      "parts": [
+        "part_cooling_duct.stl",
+        "blower_mount.stl",
+        "heatsink_fan_mount.stl"
+      ],
+      "layers": 220,
+      "estimated_time": "1h 32m 36s",
+      "prediction_sec": 5556,
+      "filament_g": 20.99,
+      "filament_m": 8.31,
+      "support_used": true,
+      "outside_bed": false,
+      "printer_model_id": "BL-P001",
+      "checks": {
+        "official_pei_z_offset": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
+        "all_inside_bed": true
+      }
+    },
+    {
+      "plate_id": "6",
+      "material": "PETG-HS",
       "file": "batch6_toolhead_small_petg_hs.gcode.3mf",
-      "title": "Batch 6: Y Homing Bumpers (0 Sup, 4mm Brim)",
+      "title": "Batch 6: Y Homing Bumpers (0 Sup, 4mm Brim) [PETG-HS]",
       "parts_count": 2,
       "parts": [
         "y_homing_bumper_left.stl",
@@ -164,15 +193,16 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 7,
+      "plate_id": "7",
+      "material": "PETG-HS",
       "file": "batch7_extras_petg_hs.gcode.3mf",
-      "title": "Batch 7: Rear Split-Loom Arm + Nozzle Brush Base & Holder (0 Sup, 0 Brim)",
+      "title": "Batch 7: Rear Split-Loom Arm + Nozzle Brush Base & Holder (0 Sup, 0 Brim) [PETG-HS]",
       "parts_count": 3,
       "parts": [
         "nozzle_brush_base.stl",
@@ -180,8 +210,8 @@
         "RearSplitloomArm_V1-1-0.stl"
       ],
       "layers": 230,
-      "estimated_time": "2h 9m 47s",
-      "prediction_sec": 7787,
+      "estimated_time": "2h 9m 44s",
+      "prediction_sec": 7784,
       "filament_g": 49.51,
       "filament_m": 16.08,
       "support_used": false,
@@ -189,22 +219,23 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 8,
+      "plate_id": "8",
+      "material": "PETG-HS",
       "file": "batch8_z_bed_holder_petg_hs.gcode.3mf",
-      "title": "Batch 8: Z Bed Holder - PRINT THIS PLATE TWICE (0 Sup, 4mm Brim)",
+      "title": "Batch 8: Z Bed Holder - PRINT THIS PLATE TWICE (0 Sup, 4mm Brim) [PETG-HS]",
       "parts_count": 1,
       "parts": [
         "z_bed_holder.stl"
       ],
       "layers": 225,
-      "estimated_time": "4h 4m 30s",
-      "prediction_sec": 14670,
+      "estimated_time": "4h 4m 25s",
+      "prediction_sec": 14665,
       "filament_g": 99.13,
       "filament_m": 32.2,
       "support_used": false,
@@ -212,15 +243,16 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 9,
+      "plate_id": "9",
+      "material": "PETG-HS",
       "file": "batch9_z_bottom_petg_hs.gcode.3mf",
-      "title": "Batch 9: Z Bottom: 4 Rod Holders + 2 Motor Mounts (0 Sup, 0 Brim)",
+      "title": "Batch 9: Z Bottom: 4 Rod Holders + 2 Motor Mounts (0 Sup, 0 Brim) [PETG-HS]",
       "parts_count": 6,
       "parts": [
         "z_motor_mount.stl",
@@ -231,8 +263,8 @@
         "z_rod_holder.stl"
       ],
       "layers": 260,
-      "estimated_time": "6h 24m 16s",
-      "prediction_sec": 23056,
+      "estimated_time": "6h 24m 1s",
+      "prediction_sec": 23041,
       "filament_g": 159.76,
       "filament_m": 51.89,
       "support_used": false,
@@ -240,15 +272,16 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 10,
+      "plate_id": "10",
+      "material": "PETG-HS",
       "file": "batch10_z_top_petg_hs.gcode.3mf",
-      "title": "Batch 10: Z Top: 4 Rod Holders + 2 Lead-Screw Top Holders (0 Sup, 0 Brim)",
+      "title": "Batch 10: Z Top: 4 Rod Holders + 2 Lead-Screw Top Holders (0 Sup, 0 Brim) [PETG-HS]",
       "parts_count": 6,
       "parts": [
         "z_screw_top_holder.stl",
@@ -259,8 +292,8 @@
         "z_rod_holder.stl"
       ],
       "layers": 260,
-      "estimated_time": "5h 12m 48s",
-      "prediction_sec": 18768,
+      "estimated_time": "5h 13m 2s",
+      "prediction_sec": 18782,
       "filament_g": 122.99,
       "filament_m": 39.95,
       "support_used": false,
@@ -268,15 +301,16 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 11,
+      "plate_id": "11",
+      "material": "PETG-HS",
       "file": "batch11_feet_bed_arms_petg_hs.gcode.3mf",
-      "title": "Batch 11: Frame Feet x4 + Bed Arms x4 (0 Sup, 0 Brim)",
+      "title": "Batch 11: Frame Feet x4 + Bed Arms x4 (0 Sup, 0 Brim) [PETG-HS]",
       "parts_count": 8,
       "parts": [
         "z_bed_arm.stl",
@@ -289,8 +323,8 @@
         "frame_foot.stl"
       ],
       "layers": 70,
-      "estimated_time": "5h 2m 23s",
-      "prediction_sec": 18143,
+      "estimated_time": "5h 2m 21s",
+      "prediction_sec": 18141,
       "filament_g": 125.09,
       "filament_m": 40.63,
       "support_used": false,
@@ -298,15 +332,16 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 12,
+      "plate_id": "12",
+      "material": "PETG-HS",
       "file": "batch12_enclosure_a_petg_hs.gcode.3mf",
-      "title": "Batch 12: Enclosure A: 8 Side + 2 Front Frame Gussets (0 Sup, 0 Brim)",
+      "title": "Batch 12: Enclosure A: 8 Side + 2 Front Frame Gussets (0 Sup, 0 Brim) [PETG-HS]",
       "parts_count": 10,
       "parts": [
         "enc_gusset_side.stl",
@@ -321,8 +356,8 @@
         "enc_gusset_front.stl"
       ],
       "layers": 45,
-      "estimated_time": "9h 8m 7s",
-      "prediction_sec": 32887,
+      "estimated_time": "9h 8m 21s",
+      "prediction_sec": 32901,
       "filament_g": 241.46,
       "filament_m": 78.43,
       "support_used": false,
@@ -330,15 +365,16 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 13,
+      "plate_id": "13",
+      "material": "PETG-HS",
       "file": "batch13_enclosure_b_petg_hs.gcode.3mf",
-      "title": "Batch 13: Enclosure B: 4 Rear Gussets + 4 Rear Standoffs + 3 Hinges + 2 Handles (0 Sup, 4mm Brim)",
+      "title": "Batch 13: Enclosure B: 4 Rear Gussets + 4 Rear Standoffs + 3 Hinges + 2 Handles (0 Sup, 4mm Brim) [PETG-HS]",
       "parts_count": 16,
       "parts": [
         "enc_gusset_rear.stl",
@@ -359,8 +395,8 @@
         "enc_hinge_door.stl"
       ],
       "layers": 188,
-      "estimated_time": "10h 21m 46s",
-      "prediction_sec": 37306,
+      "estimated_time": "10h 21m 50s",
+      "prediction_sec": 37310,
       "filament_g": 258.46,
       "filament_m": 83.95,
       "support_used": false,
@@ -368,15 +404,16 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     },
     {
-      "plate_id": 14,
+      "plate_id": "14",
+      "material": "PETG-HS",
       "file": "batch14_enclosure_c_petg_hs.gcode.3mf",
-      "title": "Batch 14: Enclosure C: 8 Side Standoffs + Corners + Catches + Grommets (0 Sup, 0 Brim)",
+      "title": "Batch 14: Enclosure C: 8 Side Standoffs + Corners + Catches + Grommets (0 Sup, 0 Brim) [PETG-HS]",
       "parts_count": 20,
       "parts": [
         "enc_standoff_side.stl",
@@ -401,8 +438,8 @@
         "enc_pc4_grommet.stl"
       ],
       "layers": 110,
-      "estimated_time": "4h 41m 51s",
-      "prediction_sec": 16911,
+      "estimated_time": "4h 41m 54s",
+      "prediction_sec": 16914,
       "filament_g": 108.48,
       "filament_m": 35.24,
       "support_used": false,
@@ -410,8 +447,8 @@
       "printer_model_id": "BL-P001",
       "checks": {
         "official_pei_z_offset": true,
-        "bed_70c": true,
-        "nozzle_245c": true,
+        "bed_temp_ok": true,
+        "nozzle_temp_ok": true,
         "all_inside_bed": true
       }
     }

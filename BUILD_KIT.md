@@ -2,7 +2,7 @@
 
 What to print and buy (sliced plates, priced shopping list, fastener counts): [PARTS_LIST.md](PARTS_LIST.md). Toolhead interfaces: [MODULES.md](MODULES.md).
 
-Toolhead: this repo's own toolhead (Rev 15: top mount (carriage block + core), heatsink mount, heatsink fan mount, probe mount, blower mount, part-cooling duct), built around your existing hotend: **CR-10 heatsink + bimetal heatbreak + Volcano block**, 50 W / 24 V heater, metal-cased NTC 100K thermistor, 0.4 Volcano CHT nozzle. Also reused: M12 probe, 4010 fan and 5015 blower. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired).
+Toolhead: this repo's own toolhead (Rev 15.1: top mount (carriage block + core), heatsink mount, heatsink fan mount, probe mount, blower mount, part-cooling duct), built around your existing hotend: **CR-10 heatsink + bimetal heatbreak + Volcano block**, 50 W / 24 V heater, metal-cased NTC 100K thermistor, 0.4 Volcano CHT nozzle. Also reused: M12 probe, 4010 fan and 5015 blower. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired).
 
 ---
 
@@ -21,7 +21,9 @@ Toolhead: this repo's own toolhead (Rev 15: top mount (carriage block + core), h
    - The washers' 10 mm OD covers part of the bearing shields. If a bearing drags, swap that washer for a printed one: `stl/toolhead/m5_idler_shims_x32.stl` (1.0 mm, 8 mm OD) is still in the repo.
    - **Don't use 1.25 mm washers** (Flux 25384): 3 of them + 2 bearings is 11.75 mm, which won't fit the 11.2 mm pocket.
 5. **M12 probe:** with the Volcano, the probe sits 8.5 mm lower in the probe mount's clamp, so check it has enough thread. Klipper offset: `x_offset: -28.0`, `y_offset: 0.0`.
-6. **Toolhead (Rev 15: 6 modular parts):**
+6. **Toolhead (Rev 15.1: 6 modular parts):**
+   - **Material:** Batch 5a (carriage block, core, heatsink mount, probe mount) is PETG-HS. Batch 5b (fan mount, blower mount, duct) is **ASA**: these sit within 3-5 mm of the heater block.
+   - **Screw lengths matter.** Every blind hole has a 3.2 mm tip-clearance bore past its insert, and the sim checks every toolhead screw's full length. Don't substitute: 5015 ears and 4010 are **M3×18**; the rest are as listed.
    - **Top mount** = carriage block + core (a 2-piece belt clamp). The **carriage block** bolts on top of the MGN12H; its leg's flat front face is one side of the belt clamp. The **core** is a flat spine with the toothed belt channels. Everything else mounts to the top mount.
    - **Heatsink mount** and **probe mount** (M12) bolt flat to the core's front face; the **heatsink fan mount** (4010) hangs on the heatsink screws.
    - **Blower mount** is a flat shelf bolted under the carriage block's leg; it carries the 5015 flat, intake down, under the beam.
@@ -40,15 +42,20 @@ Toolhead: this repo's own toolhead (Rev 15: top mount (carriage block + core), h
         - Probe mount: 2× M3×10 into the spine (heads in the counterbores).
      5. Heatsink against the heatsink mount → fan mount → 2× M3×25 → 4010 fan. Probe into the probe mount.
      6. Duct up under the blower mount, inlet against the blower outlet position; 2× M3×10 down through the blower mount's arm into the duct's bosses.
-     7. 5015 under the blower mount (intake down, outlet onto the duct's inlet): 2× M3×20 up into the ear inserts. Foam tape around the outlet/inlet joint.
+     7. 5015 under the blower mount (intake down, outlet onto the duct's inlet): 2× **M3×18** up into the ear inserts (M3×20 bottoms out). Foam tape around the outlet/inlet joint.
    - X travel is symmetric (±165 mm). The blower clears the rear stepper bodies by 5.0 mm; its rear edge is at Y 25.4, so don't add anything further back below the beam.
-   - To re-seat a belt: take off the fan mount, heatsink mount and probe mount, then the 4 M4s; the carriage block and blower mount stay on the carriage.
+   - To re-seat a belt: take off the fan mount, heatsink mount and probe mount, then the 4 M4s; the carriage block and blower mount stay on the carriage. **Afterwards re-run `PROBE_CALIBRATE`** (the probe mount was off).
 7. **Hotend (Rev 7):**
    - **Heatsink screws:** 2× M3×25 go through the fan mount's bosses (heads under the fan), through the heatsink's top-block holes, into the 2 M3 inserts in the heatsink mount's face. Fit order: heatsink against the heatsink mount → fan mount → screws → 4010 fan last.
    - Turn the heatsink so its **set screw faces the front**; with the fan off you reach it through the fan opening.
    - The design assumes the usual 2 mm gap between heatsink and heater block (nozzle tip 54 mm below the heatsink top). If yours differs, check the duct aim (it should point just below the nozzle tip).
-   - Wiring: bundle the heater, thermistor, fan and probe wires with small zip ties, run them up past the heatsink mount and over the carriage block, then back along the umbilical to the rear split-loom arm.
+   - Wiring: bundle the heater, thermistor, fan and probe wires with small zip ties, run them up past the heatsink mount and over the carriage block, then back along the umbilical to the rear split-loom arm. **Strain relief:** a ≤ 2.5 mm zip tie goes down one slot in the carriage block's top (X 11), through the tunnel and up the other (X 19), around the bundle. Leave a service loop between it and the hotend so no wire pulls on the heater or thermistor.
    - Klipper: `sensor_type: Generic 3950` for the NTC 100K cartridge; run `PID_CALIBRATE HEATER=extruder TARGET=250`. Start PETG-HS at about 18-20 mm³/s max volumetric speed and raise it after a flow test.
+7a. **Prototype & acceptance tests (before printing the rest of the toolhead in final material):**
+   1. **First prototype:** print the carriage block, blower mount and duct; fit the real 5015, inserts and screws. Check both screw joints clamp tight (no bottoming), the blower outlet seals onto the duct inlet with foam, and the shelf clears the beam (0.5 mm) along the full X travel.
+   2. **Cooling:** print a small overhang/bridge coupon at 4 rotations (0/90/180/270°) at a fixed fan speed. Revise the outlet only if one direction is repeatably worse.
+   3. **Stiffness:** with a dial gauge on the nozzle tip, push sideways (X and Y) with a fixed load, cold, hot (250 °C, 10 min), and after removing/refitting the heatsink mount. Readings should repeat within ±0.02 mm.
+   4. **Hotend stack:** measure A (nozzle tip → duct lip, design 1.82 mm, ≥ 1.5) and B (sock → duct wall, design ≈ 1.6 mm with a 1.5 mm sock, ≥ 0.8) per [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png), cold and after a hot soak. If A < 1.5 the heatbreak/nozzle stack is longer than assumed: shim or re-seat before printing.
 8. **Homing:** the Y bumpers in Batch 6 are the sensorless hard stops. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
 9. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.
 10. **Nozzle brush (Batch 7):** the only free strip the nozzle can reach is **bed X -15 to -1** (left of the bed), so the brush goes there and wipes along Y.

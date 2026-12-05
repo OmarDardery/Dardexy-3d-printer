@@ -474,7 +474,7 @@ def check_fastener_insertion_and_seating(P, hw):
       2. Press both heatsink M3 heat-set inserts into P1b's heatsink face (0.000 mm^3).
       3. Insert & seat both heatsink M3x25 SHCS (head + shank) through P2+P1 with all 4x P2
          4010 nuts ALREADY seated (order-independent assembly: 0.000 mm^3 clash!).
-      4. Insert & seat all 4x 4010 M3x16 SHCS into P2 with both heatsink screws seated (0.000 mm^3!).
+      4. Insert & seat all 4x 4010 M3x18 SHCS into P2 with both heatsink screws seated (0.000 mm^3!).
     """
     p1_stl = from_trimesh(trimesh.load(os.path.join(ROOT, "stl", "toolhead", "heatsink_mount_installed.stl")))
     p2_stl = from_trimesh(trimesh.load(os.path.join(ROOT, "stl", "toolhead", "heatsink_fan_mount_installed.stl")))
@@ -518,11 +518,11 @@ def check_fastener_insertion_and_seating(P, hw):
     if max_hs_ins > 0.01:
         issues.append(f"Heatsink M3x25 insertion clash: {max_hs_ins:.3f} mm3")
 
-    # 4. 4010 M3x16 SHCS insertion & seating (head+shank) vs P2 + heatsink screws
+    # 4. 4010 M3x18 SHCS insertion & seating (head+shank) vs P2 + heatsink screws
     shcs_4010_full = union([
         union([
             ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, P.FAN4010_Y_FRONT - 10.0 - hd_h, P.FAN4010_Y_FRONT - 10.0, hd_d),
-            ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, P.FAN4010_Y_FRONT - 10.0, P.FAN4010_Y_FRONT - 10.0 + 16.0, 3.0),
+            ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, P.FAN4010_Y_FRONT - 10.0, P.FAN4010_Y_FRONT - 10.0 + 18.0, 3.0),
         ])
         for sx in (-1, 1) for sz in (-1, 1)
     ])
@@ -533,13 +533,66 @@ def check_fastener_insertion_and_seating(P, hw):
         max_4010_ins = max(max_4010_ins, v)
     sweeps["fan4010_m3x16_insertion_max_mm3"] = round(max_4010_ins, 4)
     if max_4010_ins > 0.01:
-        issues.append(f"4010 M3x16 insertion clash: {max_4010_ins:.3f} mm3")
+        issues.append(f"4010 M3x18 insertion clash: {max_4010_ins:.3f} mm3")
 
     return {
         "sweeps": sweeps,
         "issues": issues,
         "insertion_ok": (len(issues) == 0),
     }
+
+
+def check_screw_lengths(P, parts):
+    """Rev 15.1: full-length screw audit for every toolhead screw.
+      1. Shank (minor diameter, from 0.3 mm under the head to the tip) vs every printed part as installed:
+         any overlap means the screw bottoms out in a blind hole or clips a wall (> 0.05 mm^3 fails).
+      2. Thread engagement in the insert / nut / tapped part along the screw axis: >= 3.0 mm for M3 inserts,
+         the full nut height for nuts, >= 5.0 mm for the M4 inserts.
+    """
+    solid = union([parts[k] for k in ("top_mount_carriage_block", "top_mount_core", "heatsink_mount", "probe_mount",
+                                      "heatsink_fan_mount", "part_cooling_duct", "blower_mount")])
+    yf, ym = P.SPINE_Y_FRONT, P.clamp_y_mate
+    hs_back = P.NOZZLE_Y + P.HS_D / 2.0
+    bz0 = P.blower_z0
+    # (name, axis, (u, v) position, seat coordinate, direction, length, minor diameter, (engage start, engage end), need)
+    S = []
+    for (x, y) in P.SHELF_SCREWS:
+        S.append((f"Shelf_M3x10_({x:+.0f})", "z", (x, y), P.BLOWER_Z1 + 3.2, +1, 10.0, 2.4, (P.LEG_Z_BOT, P.LEG_Z_BOT + 4.0), 3.0))
+    for (x, y) in P.DUCT_ARM_SCREWS:
+        S.append((f"Duct_M3x10_({y:+.0f})", "z", (x, y), P.LEG_Z_BOT, -1, 10.0, 2.4, (P.BLOWER_Z1, P.BLOWER_Z1 - 4.0), 3.0))
+    for i, (x, y) in enumerate(P.blower_ears):
+        S.append((f"Blower_ear{i + 1}_M3x18", "z", (x, y), bz0, +1, 18.0, 2.4, (P.BLOWER_Z1, P.BLOWER_Z1 + 4.0), 3.0))
+    for (x, z) in P.H_SPINE_SCREWS:
+        S.append((f"Heatsink_mount_M3x10_({x:+.0f},{z:.0f})", "y", (x, z), hs_back, +1, 10.0, 2.4, (yf, yf + 4.0), 3.0))
+    for z in P.SLOT_SPINE_ZS:
+        S.append((f"Probe_mount_M3x10_(Z{z:.0f})", "y", (-P.SLOT_SPINE_X, z), P.SLOT_Y0 + P.SLOT_CBORE, +1, 10.0, 2.4, (yf, yf + 4.0), 3.0))
+    for sx in (-1, 1):
+        S.append((f"Heatsink_M3x25_({sx:+d})", "y", (sx * P.HS_BOLT_X, P.HS_BOLT_Z), -51.4, +1, 25.0, 2.4, (hs_back, hs_back + 4.0), 3.0))
+    for (sx, sz) in P.M4_SCREWS:
+        S.append((f"Core_M4x12_({sx:+.0f},{sz:+.1f})", "y", (sx, sz), yf, +1, P.M4_SCREW_L, 3.2, (ym, ym + 8.0), 5.0))
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            S.append((f"Fan4010_M3x18_({sx:+d},{sz:+d})", "y", (sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0), P.FAN4010_Y_FRONT - 10.0,
+                      +1, 18.0, 2.4, (-50.5, -50.5 + 2.4), 2.4))
+    S.append(("Probe_pinch_M3x10", "x", (P.PROBE_PINCH_Y, P.PROBE_PINCH_Z), P.PROBE_X - 4.3, +1, 10.0, 2.4,
+              (P.PROBE_X + 5.7 - 2.4, P.PROBE_X + 5.7), 2.4))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            S.append((f"Carriage_M3x8_({sx:+d},{sy:+d})", "z", (sx * P.CARRIAGE_HOLE_DX / 2.0, sy * P.CARRIAGE_HOLE_DY / 2.0),
+                      P.SADDLE_Z1, -1, 8.0, 2.4, (P.CARRIAGE_Z1, P.CARRIAGE_Z1 - 3.0), 3.0))
+    mk = {"x": lambda uv, a, b, d: xcyl(uv[0], uv[1], a, b, d), "y": lambda uv, a, b, d: ycyl(uv[0], uv[1], a, b, d),
+          "z": lambda uv, a, b, d: zcyl(uv[0], uv[1], a, b, d)}
+    rows, bad = [], []
+    for (name, ax, uv, seat, dr, L, d, (e0, e1), need) in S:
+        a, b = sorted([seat + dr * 0.3, seat + dr * L])
+        clash = float((mk[ax](uv, a, b, d) ^ solid).volume())
+        tip = seat + dr * L
+        engage = max(0.0, (min(tip * dr, max(e0 * dr, e1 * dr)) - min(e0 * dr, e1 * dr)))
+        ok = clash <= 0.05 and engage >= need - 1e-6
+        rows.append({"screw": name, "shank_clash_mm3": round(clash, 3), "engagement_mm": round(engage, 2), "ok": ok})
+        if not ok:
+            bad.append(rows[-1])
+    return {"screws_checked": len(rows), "failures": bad, "screws": rows, "lengths_ok": len(bad) == 0}
 
 
 def check_p3_airtightness(P, parts):
@@ -1407,12 +1460,13 @@ def main():
     pairs_checked, th_collisions, clearances = check_toolhead_collisions(P, installed, hw)
     fasteners_checked, blocked_fasteners = check_fastener_access(P, installed, hw)
     fastener_insertion = check_fastener_insertion_and_seating(P, hw)
+    screw_lengths = check_screw_lengths(P, installed)
     p3_airtight = check_p3_airtightness(P, installed)
     contact_order = check_sensorless_contact_order(P, installed, hw, xjoints)
     gantry_res, frame_parts, route_both_belts = simulate_gantry(P, installed, hw, xjoints)
 
     report = {
-        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 14 — top mount + 5 modular parts, flat 5015 on a shelf, one-way right-side duct; real motor/idler mounts & full 3D belt sim)",
+        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 15.1 — flat spine + 5 bolt-on parts, flat 5015 on a shelf, one-way right-side duct; real motor/idler mounts & full 3D belt sim)",
         "step_verification": {
             "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
             "Y_BELT_mm": P.Y_BELT, "Z_BELT_A_mm": P.Z_BELT_A, "Z_BELT_B_mm": P.Z_BELT_B,
@@ -1430,11 +1484,13 @@ def main():
             "blocked": blocked_fasteners,
         },
         "fastener_insertion_and_seating": fastener_insertion,
+        "screw_length_audit": screw_lengths,
         "p3_duct_airtightness": p3_airtight,
         "sensorless_contact_order": contact_order,
         "gantry_simulation": gantry_res,
         "all_clear": (len(th_collisions) == 0 and len(blocked_fasteners) == 0
                       and fastener_insertion["insertion_ok"]
+                      and screw_lengths["lengths_ok"]
                       and p3_airtight["airtight_ok"]
                       and contact_order["all_contact_orders_ok"]
                       and gantry_res["poses_with_collisions"] == 0
@@ -1469,6 +1525,10 @@ def main():
     print(f"Gantry collisions (real mounts/XJoints)  : {gantry_res['poses_with_collisions']} / {gantry_res['poses_tested']} poses")
     print(f"3D Belts vs Real Mounts clearance        : {gantry_res['belt_3d_clearance_vs_real_mounts']}")
     print(f"Belt length variation                    : {gantry_res['belt_length_variation_mm']} mm")
+    sl = report["screw_length_audit"]
+    print(f"Screw lengths (shank + engagement)       : {sl['screws_checked'] - len(sl['failures'])} / {sl['screws_checked']} OK")
+    for fl in sl["failures"]:
+        print(f"  SCREW: {fl}")
     print(f"ALL CLEAR                                : {report['all_clear']}")
 
 
