@@ -12,7 +12,7 @@ Sliced files: [`dist/hypercube_300v2_x1c_petg_hs_sliced.zip`](dist/hypercube_300
 | 2 | Stepper mount bottom L/R + top L/R (4) | none | 3h 58m | 83 g |
 | 3 | Front tower L/R, Flux-insert version (2), front tension plate (2) | none, brim | 2h 06m | 50 g |
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
-| 5 | **P1a carriage block** (1), **P1b core** (1), **H hotend module** (1), **PR M12 probe module** (1), **P2 CR-10/4010 shroud** (1), **P3 dual-jet duct** (1), **P4 blower shelf** (1) | tree | 5h 04m | 102 g |
+| 5 | **P1a carriage block** (1), **P1b core** (1), **H hotend module** (1), **PR M12 probe module** (1), **P2 CR-10/4010 shroud** (1), **P3 dual-jet duct** (1), **P4 blower shelf** (1) | tree | 5h 03m | 102 g |
 | 6 | **W connector plate** (1), **RB right brace module** (1), Y homing bumper L/R (2) | none, brim | 1h 10m | 17 g |
 | 7 | Rear split-loom arm (1), nozzle brush base (1) + holder (1) | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |

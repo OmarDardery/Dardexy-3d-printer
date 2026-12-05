@@ -18,7 +18,7 @@ Print the batches in order: each one holds the parts for the next build stage, s
 | 2 | `batch2_rear_corners_petg_hs.gcode.3mf` | **Rear corners:** 4 stepper mounts | 3h 58m | 83 g |
 | 3 | `batch3_front_corners_petg_hs.gcode.3mf` | **Front corners:** 2 front towers (sleeved for Flux 4.25 mm inserts), 2 tension plates | 2h 06m | 50 g |
 | 4 | `batch4_xjoints_petg_hs.gcode.3mf` | **X-joints:** 4 X-joint halves (bottoms sleeved for Flux inserts), 8/9/10 mm idler spacers, flange spacers | 3h 04m | 59 g |
-| 5 | `batch5_toolhead_body_petg_hs.gcode.3mf` | **Toolhead body:** P1a carriage block, P1b core, H hotend module, PR M12 probe module, P2 CR-10/4010 shroud, P3 dual-jet duct, P4 blower shelf (tree supports, build plate only) | 5h 04m | 102 g |
+| 5 | `batch5_toolhead_body_petg_hs.gcode.3mf` | **Toolhead body:** P1a carriage block, P1b core, H hotend module, PR M12 probe module, P2 CR-10/4010 shroud, P3 dual-jet duct, P4 blower shelf (tree supports, build plate only) | 5h 03m | 102 g |
 | 6 | `batch6_toolhead_small_petg_hs.gcode.3mf` | **Toolhead small parts:** W connector plate, RB right brace module, 2 Y homing bumpers | 1h 10m | 17 g |
 | 7 | `batch7_extras_petg_hs.gcode.3mf` | **Extras:** rear split-loom arm, nozzle brush base + holder | 2h 10m | 50 g |
 
