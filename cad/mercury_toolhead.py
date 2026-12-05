@@ -33,9 +33,10 @@ Rev 3 Fixes (Addressing CAD Section Review of 11f7a4b):
        Z = [+21.0, +38.0] (centered cleanly on the real XJoint_Top flat inboard walls!).
 
 Generates watertight, print-oriented STLs in `stl/toolhead/` (and `*_installed.stl`):
-  1. p1_unified_top_front_body.stl   — Unified MGN12H saddle + sensorless bumpers + umbilical ear
-                                       + GT2 spine + CR-10 heatsink mount + M12 clamp + 5015/duct flange
-  2. p1b_2screw_belt_clamp.stl       — 2-screw front-of-2020 belt clamp plate w/ alignment pocket
+  1. p1a_carriage_block.stl          — MGN12H saddle + sensorless bumpers + umbilical ear + belt-clamp
+                                       leg with 4x M4 heat-set inserts (Rev 9)
+  2. p1b_front_body.stl              — GT2 toothed spine + CR-10 heatsink mount + M12 clamp + 5015/duct
+                                       flange; 4x M4x12 into P1a clamp the belts (Rev 9)
   3. p2_cr10_4010_shroud.stl         — 4010 funnel shroud onto the CR-10 heatsink (side nut slots)
   4. p3_uniflow_5015_hollow_duct.stl — Airtight hollow 5015 part-cooling duct (1.6 mm uniform walls)
   5. y_homing_bumper_left.stl        — Inboard-side auto-squaring +Y hard-stop (Left Y-2020)
@@ -80,7 +81,7 @@ class ToolheadParams:
     M3_HEAD_D: float = 6.10       # M3 SHCS head counterbore diameter
     M3_SHCS_HEAD_H: float = 3.00  # Nominal M3 SHCS socket head height (DIN 912)
     M3_NUT_AF: float = 5.65       # M3 hex nut across-flats (sliding captive slot)
-    M3_NUT_PRESS_AF: float = 5.55 # M3 hex nut snug press-fit (stays put during assembly on P1b)
+    M3_NUT_PRESS_AF: float = 5.55 # M3 hex nut snug press-fit (stays put during assembly)
     M3_NUT_H: float = 2.60        # M3 hex nut trap depth (2.4 nominal + 0.2 clearance)
 
     # --- P1 Top Saddle, Sensorless Homing Bumpers & Rear Umbilical Ear ---
@@ -97,12 +98,21 @@ class ToolheadParams:
     SPINE_X: float = 22.0         # Half-width (44 mm total; clamps belts from |X|=10..22 = 6 GT2 teeth)
     SPINE_Z_BOT: float = -6.0
 
-    # --- P1b Belt Clamp Plate (sits behind belts, clears 2020 beam at Y=-10 & MGN12H at Y=-13.5) ---
-    CLAMP_Y_BACK: float = -14.7   # +4.7 mm clear of 2020 beam, +1.2 mm clear of MGN12H carriage
-    CLAMP_Z0: float = 0.0
-    CLAMP_Z1: float = 20.0
-    CLAMP_SCREW_X: float = 17.2   # 2x M3x12 at X = +-17.2, Z = +10.0 (clear of heatsink mount & 5015 flange)
-    CLAMP_SCREW_Z: float = 10.0
+    # --- Rev 9 split: P1a carriage block (behind the belts) + P1b front body, split at Y = clamp_y_mate ---
+    #     P1a's flat front face clamps the belts into P1b's toothed channels; 4x M4x12 SHCS from the
+    #     front of P1b into M4 heat-set inserts (Flux 25584: OD 6, L 8) in P1a's leg.
+    LEG_Y_BACK_LOW: float = -11.0   # Leg below Z=20: 1.0 mm clear of 2020 beam front (Y=-10)
+    LEG_Y_BACK_HIGH: float = -14.5  # Leg Z=20..33: 1.0 mm clear of MGN12H front (Y=-13.5)
+    LEG_Z_BOT: float = -8.5
+    M4_SCREWS: tuple = ((0.0, 5.0), (0.0, 15.0), (-15.0, -2.5), (15.0, -2.5))  # (X, Z); |X|<10 = no belt
+    M4_CLEAR_D: float = 4.40
+    M4_HEAD_D: float = 7.40        # M4 SHCS head 7.0
+    M4_INSERT_D: float = 5.60      # Hole for 6.0 OD knurled insert
+    M4_INSERT_DEPTH: float = 8.60  # Insert 8.0 long
+    M4_SCREW_L: float = 12.0
+    LIP_X: float = 8.0             # P1b top lip hooks over P1a (carries hotend weight, locates in X)
+    LIP_Y_BACK: float = -16.5
+    LIP_Z0: float = 35.0
 
     # --- Hotend: Creality CR-10 heatsink (20 x 12 x 27) + bimetal heatbreak + Volcano block (Rev 7) ---
     #     Heatsink bolts flat to P1 with 2x M3x25 through its top block (holes 14 apart, along Y);
@@ -257,7 +267,9 @@ def drop_to_bed(M):
 
 # --------------------------------------------------------------------------- P1: Unified Body
 def build_p1(P: ToolheadParams):
-    """P1: Unified Top MGN12H Saddle + Sensorless Homing Bumpers + Rear Umbilical Ear
+    """Rev 9: returns (P1a carriage block, P1b front body), split at Y = clamp_y_mate.
+
+    Formerly P1: Unified Top MGN12H Saddle + Sensorless Homing Bumpers + Rear Umbilical Ear
     + Front Spine w/ GT2 Teeth + CR-10 Heatsink Mount + Front-Pinch M12 Split Clamp
     + Mirrored 5015 & Duct Right Flange.
 
@@ -295,20 +307,17 @@ def build_p1(P: ToolheadParams):
                        P.BUMPER_Z0, P.CARRIAGE_Z1 + 0.01)
 
     # 2. Front Spine (Z = -6.0 .. +33.0)
-    spine_clamp = box(-P.SPINE_X, P.SPINE_X, yf, ym, P.CLAMP_Z0, P.CARRIAGE_Z1 + 0.01)
-    spine_lower = box(-P.SPINE_X, P.FLANGE_X0 + 0.01, yf, -22.5, P.SPINE_Z_BOT, P.CLAMP_Z0 + 0.01)
-    spine_upper_rib = prism_x(-P.SPINE_X, P.SPINE_X, [
-        (ym - 0.01, P.CARRIAGE_Z1 + 0.01),
-        (P.CLAMP_Y_BACK, P.CARRIAGE_Z1 + 0.01),
-        (P.CLAMP_Y_BACK, 26.5),
-        (ym - 0.01, 20.85),
+    spine_clamp = box(-P.SPINE_X, P.SPINE_X, yf, ym + 0.01, 0.0, P.CARRIAGE_Z1 + 0.01)
+    spine_lower = box(-P.SPINE_X, P.FLANGE_X0 + 0.01, yf, ym + 0.01, P.LEG_Z_BOT, 0.01)
+    # P1a leg: behind the belts, in front of the 2020 beam / MGN12H (screwed to by P1b)
+    leg_low = box(-P.SPINE_X, P.SPINE_X, ym - 0.01, P.LEG_Y_BACK_LOW, P.LEG_Z_BOT, 19.0)
+    # 45 deg step from the low leg (Y=-11) to the high leg (Y=-14.5): prints upside-down without support,
+    # 1.06 mm clear of the carriage's bottom-front edge
+    leg_step = prism_x(-P.SPINE_X, P.SPINE_X, [
+        (ym - 0.01, 18.99), (P.LEG_Y_BACK_LOW, 18.99),
+        (P.LEG_Y_BACK_HIGH, 19.0 + (P.LEG_Y_BACK_LOW - P.LEG_Y_BACK_HIGH)), (ym - 0.01, 22.6),
     ])
-    p1b_reg_boss = prism_x(-4.5, 4.5, [
-        (ym - 0.01, 13.0),
-        (ym + 1.5, 13.0),
-        (ym + 1.5, 8.5),
-        (ym - 0.01, 7.0),
-    ])
+    leg_high = box(-P.SPINE_X, P.SPINE_X, ym - 0.01, P.LEG_Y_BACK_HIGH, 19.99, P.CARRIAGE_Z1 + 0.01)
 
     # 3. CR-10 Heatsink Mount Block (heatsink rear face Y=-33.0 bolts flat to it; Z = 0 .. top of heatsink)
     #    45 deg ramp above it so it prints upside-down with no support.
@@ -385,7 +394,7 @@ def build_p1(P: ToolheadParams):
         top_plate, probe_col, brace_L, brace_R0, brace_R1, exh_wall, exh_floor,
         saddle, umbilical_ear,
         bumper_L_arm, bumper_L_pad, bumper_R_arm, bumper_R_pad,
-        spine_clamp, spine_lower, spine_upper_rib, p1b_reg_boss,
+        spine_clamp, spine_lower, leg_low, leg_step, leg_high,
         hs_block, hs_ramp,
         flange_upper, flange_sweep, flange_lower, flange_tie,
         m12_ring, m12_arm, m12_gusset, m12_ear_L, m12_ear_R,
@@ -402,14 +411,14 @@ def build_p1(P: ToolheadParams):
         cuts.append(box(sx * 7.5 - 2.5, sx * 7.5 + 2.5, 18.2, 20.8, P.CARRIAGE_Z1 - 1.0, P.SADDLE_Z1 + 1.0))
     cuts.append(zcyl(0.0, 20.5, P.CARRIAGE_Z1 - 1.0, P.SADDLE_Z1 + 1.0, P.M3_CLEAR_D))
 
-    belt_teeth = []
+    belt_cuts, belt_teeth = [], []
     ch_d = ym - ybf
     for zc in (P.Z_BELT_A, P.Z_BELT_B):
         z0, z1 = zc - 3.15, zc + 3.15
         for sgn in (-1, 1):
             xa, xb = sorted([sgn * 10.0, sgn * (P.SPINE_X + 1.0)])
-            cuts.append(box(xa, xb, ybf, ym + 0.5, z0, z1))
-            cuts.append(prism_x(xa, xb, [
+            belt_cuts.append(box(xa, xb, ybf, ym + 0.5, z0, z1))
+            belt_cuts.append(prism_x(xa, xb, [
                 (ybf, z0 + 0.01),
                 (ym + 0.5, z0 + 0.01),
                 (ym + 0.5, z0 - ch_d - 0.5),
@@ -418,10 +427,16 @@ def build_p1(P: ToolheadParams):
                 xt = sgn * (11.0 + 2.0 * k)
                 belt_teeth.append(box(xt - 0.48, xt + 0.48, ybf - 0.15, ybf + 0.65, z0 + 0.05, z1 - 0.05))
 
-    for sgn in (-1, 1):
-        bx = sgn * P.CLAMP_SCREW_X
-        cuts.append(ycyl(bx, P.CLAMP_SCREW_Z, yf - 1.0, ym + 1.0, P.M3_CLEAR_D))
-        cuts.append(ycyl(bx, P.CLAMP_SCREW_Z, -50.0, yf + 1.2, P.M3_HEAD_D))
+    # 4x M4: clearance + front counterbore (head seats on the spine front Y=yf) in P1b,
+    # heat-set insert holes in P1a. Teardrops point to the bed (both print upside-down).
+    b_cuts, a_cuts = [], []
+    for (sx, sz) in P.M4_SCREWS:
+        b_cuts.append(teardrop_y(sx, sz, yf - 0.5, ym + 0.5, P.M4_CLEAR_D, up_z=-1.0))
+        b_cuts.append(teardrop_y(sx, sz, -62.0, yf, P.M4_HEAD_D, up_z=-1.0))
+        a_cuts.append(teardrop_y(sx, sz, ym - 0.5, ym + P.M4_INSERT_DEPTH, P.M4_INSERT_D, up_z=-1.0))
+    # P1b top lip hooks over P1a (slot in P1a's saddle)
+    lip = box(-P.LIP_X, P.LIP_X, ym - 0.01, P.LIP_Y_BACK, P.LIP_Z0, P.SADDLE_Z1)
+    a_cuts.append(box(-P.LIP_X - 0.2, P.LIP_X + 0.2, ym - 1.0, P.LIP_Y_BACK + 0.2, P.LIP_Z0 - 0.2, P.SADDLE_Z1 + 1.0))
 
     # Bowden coupler clearance above the heatsink
     cuts.append(zcyl(P.NOZZLE_X, ny, P.HS_Z1 + 0.05, P.SADDLE_Z1 + 1.0, P.COUPLER_CLEAR_D))
@@ -456,22 +471,12 @@ def build_p1(P: ToolheadParams):
     cuts.append(hex_prism_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z,
                             P.PROBE_X + 5.7 - P.M3_NUT_H, P.PROBE_X + 6.5, P.M3_NUT_PRESS_AF, flat_top=True))
 
-    P1 = (solid - union(cuts)) + union(belt_teeth)
-    P1 = P1 ^ box(-60.0, 55.0, -85.0, 30.0, -30.0, P.SADDLE_Z1)
-    return P1
-
-
-# --------------------------------------------------------------------------- P1b: 2-Screw Belt Clamp
-def build_p1b(P: ToolheadParams):
-    ym = P.clamp_y_mate
-    yb = P.CLAMP_Y_BACK
-    plate = box(-P.SPINE_X, P.SPINE_X, ym, yb, P.CLAMP_Z0, P.CLAMP_Z1)
-    cuts = [box(-4.8, 4.8, ym - 0.5, ym + 1.8, 6.7, 13.3)]
-    for sgn in (-1, 1):
-        bx = sgn * P.CLAMP_SCREW_X
-        cuts.append(ycyl(bx, P.CLAMP_SCREW_Z, ym - 1.0, yb + 1.0, P.M3_CLEAR_D))
-        cuts.append(hex_prism_y(bx, P.CLAMP_SCREW_Z, yb - P.M3_NUT_H, yb + 0.5, P.M3_NUT_PRESS_AF, flat_top=True))
-    return plate - union(cuts)
+    body = (solid - union(cuts)) ^ box(-60.0, 55.0, -85.0, 30.0, -30.0, P.SADDLE_Z1)
+    P1a = (body ^ box(-60.0, 55.0, ym, 30.0, -30.0, P.SADDLE_Z1)) - union(a_cuts)
+    # brace_R1 sliver ahead of ym (behind the blower) stays off P1b
+    P1b = (body ^ box(-60.0, P.FLANGE_X1, -85.0, ym, -30.0, P.SADDLE_Z1)) - union(belt_cuts + b_cuts)
+    P1b = P1b + union(belt_teeth) + lip
+    return P1a, P1b
 
 
 # --------------------------------------------------------------------------- P2: CR-10 Heatsink 4010 Shroud
@@ -798,8 +803,7 @@ def build_all(out_dir=None, P=None):
     out_dir = out_dir or os.path.join(root, "stl", "toolhead")
     os.makedirs(out_dir, exist_ok=True)
 
-    p1 = build_p1(P)
-    p1b = build_p1b(P)
+    p1a, p1b = build_p1(P)
     p2 = build_p2(P)
     p3 = build_p3(P)
     yb_L = build_y_homing_bumper(P, "left")
@@ -807,8 +811,8 @@ def build_all(out_dir=None, P=None):
     bushing = build_idler_bushing(height=30.0)
 
     installed = {
-        "p1_unified_top_front_body": p1,
-        "p1b_2screw_belt_clamp": p1b,
+        "p1a_carriage_block": p1a,
+        "p1b_front_body": p1b,
         "p2_cr10_4010_shroud": p2,
         "p3_uniflow_5015_hollow_duct": p3,
         "y_homing_bumper_left": yb_L,
@@ -819,8 +823,8 @@ def build_all(out_dir=None, P=None):
     #   - y_homing_bumper_left  : Rotate -90 deg around Y (x_inboard=+23 face flat on bed, bolt hole vertical -> 0 support!)
     #   - y_homing_bumper_right : Rotate +90 deg around Y (x_inboard=-23 face flat on bed, bolt hole vertical -> 0 support!)
     printed = {
-        "p1_unified_top_front_body": drop_to_bed(p1.rotate([180, 0, 0])),
-        "p1b_2screw_belt_clamp": drop_to_bed(p1b.rotate([-90, 0, 0])),
+        "p1a_carriage_block": drop_to_bed(p1a.rotate([180, 0, 0])),
+        "p1b_front_body": drop_to_bed(p1b.rotate([180, 0, 0])),
         "p2_cr10_4010_shroud": drop_to_bed(p2.rotate([90, 0, 0])),
         "p3_uniflow_5015_hollow_duct": drop_to_bed(p3.rotate([180, 0, 0])),
         "y_homing_bumper_left": drop_to_bed(yb_L.rotate([0, 90, 0])),

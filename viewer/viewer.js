@@ -86,7 +86,7 @@ import * as T from 'three';
       return mesh;
     }
     attach('P1','main',head,'P1');
-    attach('P1b','clamp',head,'P1b',[0,38,0]);
+    attach('P1b','clamp',head,'P1b',[0,-22,0]);
     attach('P2','shroud',head,'P2',[0,-37,0]);
     attach('P3','duct',head,'P3',[26,-8,-39]);
     attach('Hotend','metal',head,'hotend',[0,0,-37]);
@@ -98,7 +98,8 @@ import * as T from 'three';
     attach('SHCS_all_external','bright',head,'fasteners');
     attach('SHCS_HS_recessed','metal',head,'fasteners',[0,-47,0]);
     attach('Nuts_P2_4010','metal',head,'fasteners',[0,-37,0]);
-    attach('SHCS_BeltClamp_recessed','metal',head,'fasteners');
+    attach('SHCS_M4_P1b','metal',head,'fasteners',[0,-40,0]);
+    attach('Inserts_M4_P1a','probe',head,'fasteners');
     attach('Nuts_P1_HS','metal',head,'fasteners');
     attach('StopL','duct',shop); attach('StopR','duct',shop);
 

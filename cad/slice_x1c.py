@@ -181,10 +181,10 @@ PLATES = [
             Z + "XJoint_left_top.stl", Z + "XJoint_right_top.stl",
             Z + "a_Xjoint_8mm_Idler_Spacers.stl", Z + "a_Xjoint_9mm_Idler_Spacers.stl",
             Z + "a_Xjoint_10mm_Idler_Spacers.stl", Z + "a_FlangeSpacer_pair.stl"]),
-    _plate(5, "toolhead_body", "Toolhead Body P1 + CR-10/4010 Shroud P2 (Tree Slim Supports)", "tree",
-           [T + "p1_unified_top_front_body.stl", T + "p2_cr10_4010_shroud.stl"]),
-    _plate(6, "toolhead_small", "Belt Clamp P1b + Volcano Duct P3 + Y Bumpers (0 Sup, 4mm Brim)", "nosup_brim",
-           [T + "p1b_2screw_belt_clamp.stl", T + "p3_uniflow_5015_hollow_duct.stl",
+    _plate(5, "toolhead_body", "Toolhead P1a Carriage Block + P1b Front Body + P2 Shroud (Tree Slim Supports)", "tree",
+           [T + "p1a_carriage_block.stl", T + "p1b_front_body.stl", T + "p2_cr10_4010_shroud.stl"]),
+    _plate(6, "toolhead_small", "Volcano Duct P3 + Y Bumpers (0 Sup, 4mm Brim)", "nosup_brim",
+           [T + "p3_uniflow_5015_hollow_duct.stl",
             T + "y_homing_bumper_left.stl", T + "y_homing_bumper_right.stl"]),
     _plate(7, "extras", "Rear Split-Loom Arm + Nozzle Brush Base & Holder (0 Sup, 0 Brim)", "nosup_nobrim",
            [Z + "RearSplitloomArm_V1-1-0.stl", T + "nozzle_brush_base.stl", T + "nozzle_brush_holder.stl"]),
@@ -356,7 +356,7 @@ def render_preview(summaries):
             col = palette[idx % len(palette)]
             w, h = pl["x1"] - pl["x0"], pl["y1"] - pl["y0"]
             ax.add_patch(Rectangle((pl["x0"], pl["y0"]), w, h, fc=col, ec="#0f172a", lw=1.2, alpha=0.35))
-            short = pl["name"].replace(".stl", "").replace("a_stepper_mount_", "stp_").replace("a_front_tower_", "ft_").replace("front_tension_plate_", "ftp_").replace("y_homing_bumper_", "yb_").replace("p1_unified_top_front_body", "P1 Body").replace("p1b_2screw_belt_clamp", "P1b Clamp").replace("p2_cr10_4010_shroud", "P2 Shroud").replace("p3_uniflow_5015_hollow_duct", "P3 Volcano Duct").replace("m5_idler_shims_x32", "32x M5 Shims").replace("m5_idler_shims_x4_extra", "4x Shims").replace("_flux425", " [F425]")
+            short = pl["name"].replace(".stl", "").replace("a_stepper_mount_", "stp_").replace("a_front_tower_", "ft_").replace("front_tension_plate_", "ftp_").replace("y_homing_bumper_", "yb_").replace("p1a_carriage_block", "P1a Block").replace("p1b_front_body", "P1b Body").replace("p2_cr10_4010_shroud", "P2 Shroud").replace("p3_uniflow_5015_hollow_duct", "P3 Volcano Duct").replace("m5_idler_shims_x32", "32x M5 Shims").replace("m5_idler_shims_x4_extra", "4x Shims").replace("_flux425", " [F425]")
             ax.text(pl["x0"] + w / 2, pl["y0"] + h / 2, short, ha="center", va="center", fontsize=6.5, fontweight="bold", color="#0f172a")
         ax.grid(True, alpha=0.25)
         ax.set_xlabel("X (mm)"); ax.set_ylabel("Y (mm)")
