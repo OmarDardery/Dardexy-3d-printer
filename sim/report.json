@@ -16,9 +16,9 @@
       "p1b_to_mgn12h_carriage_mm": 1.2,
       "blower_5015_to_belts_mm": 0.92,
       "flange_to_belts_mm": 0.92,
-      "v6_fins_to_p1_spine_mm": 1.25,
+      "heatsink_to_p1_spine_mm": 6.4,
       "p2_to_p1_flange_mm": 0.8,
-      "p2_v6_head_to_4010_nut_y_gap_mm": 0.9,
+      "p2_hs_head_to_4010_nut_y_gap_mm": 0.9,
       "p3_lowest_point_above_nozzle_mm": -7.49,
       "p3_to_heater_block_x_mm": 4.5,
       "x_bumper_left_margin_over_m12_ring_mm": 2.0,
@@ -36,8 +36,8 @@
   "fastener_insertion_and_seating": {
     "sweeps": {
       "p2_4010_nuts_slide_in_max_mm3": 0.0,
-      "p1_v6_nuts_slide_in_max_mm3": 0.0,
-      "v6_m3x25_insertion_with_4010_nuts_seated_max_mm3": 0.0,
+      "p1_hs_nuts_slide_in_max_mm3": 0.0,
+      "hs_m3x25_insertion_with_4010_nuts_seated_max_mm3": 0.0,
       "fan4010_m3x16_insertion_max_mm3": 0.0
     },
     "issues": [],
@@ -59,9 +59,9 @@
       ]
     ],
     "plugged_3d_cavity_sealed_ok": true,
-    "wall_thickness_samples": 4806,
-    "wall_min_mm": 1.06,
-    "wall_p05_mm": 1.442,
+    "wall_thickness_samples": 4872,
+    "wall_min_mm": 1.066,
+    "wall_p05_mm": 1.447,
     "wall_median_mm": 1.6,
     "wall_thickness_ok": true,
     "z_slices_checked": 44,

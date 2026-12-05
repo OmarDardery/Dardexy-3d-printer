@@ -1,6 +1,6 @@
 # HyperCube 300 V2 → ZeroG Mercury One.1 Linear-Rail Conversion (`3× MGN12H`, Sensorless Homing + M12 Probe)
 
-Converts the existing **HyperCube 300 V2** (`440 × 400 mm` internal / `480 × 440 mm` outer 2020 V-slot frame) from linear rods to a **ZeroG Mercury One.1 CoreXY linear-rail gantry** using **3× MGN12H** linear rails, official stock ZeroG printed gantry towers & X-joints, **sensorless X/Y homing** with auto-squaring hard-stops, and a finalized custom **E3D V6 + 4010 + Mirrored 5015 + M12 Probe** toolhead.
+Converts the existing **HyperCube 300 V2** (`440 × 400 mm` internal / `480 × 440 mm` outer 2020 V-slot frame) from linear rods to a **ZeroG Mercury One.1 CoreXY linear-rail gantry** using **3× MGN12H** linear rails, official stock ZeroG printed gantry towers & X-joints, **sensorless X/Y homing** with auto-squaring hard-stops, and a custom **CR-10 heatsink + bimetal + Volcano, 4010 + Mirrored 5015 + M12 Probe** toolhead (Rev 7).
 
 > **Building it? Start with [`BUILD_KIT.md`](BUILD_KIT.md)**, which has the 3 ready-sliced X1C prints and a priced Cairo shopping list (Flux / 3duino).
 
@@ -12,6 +12,8 @@ In **Gantry**, all 12 stock ZeroG Mercury One.1 gantry STLs (front tension tower
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 ![toolhead views](docs/img/mercury_toolhead_views.png)
+
+**Rev 7 hotend:** the toolhead now carries the existing Creality CR-10 hotend: the 20 × 12 × 27 mm red heatsink (push-fit coupler on top), a bimetal heatbreak, the Volcano block with a 0.4 CHT nozzle, a 50 W heater and a cartridge NTC 100K thermistor. The heatsink bolts flat to P1 with 2× M3×25 through its top block; the same screws hold P2, a 4010 funnel shroud whose side cheeks force the air through the fins. The heater block and nozzle stay exactly where the V6 version had them (tip `Z = -44.0`), so P3, the probe offset, the brush and every Z check are unchanged. `cad/mercury_simulate.py`: 0 / 207 collision pairs, 0 / 17 blocked fasteners, all insertion and nut sweeps 0.000 mm³.
 
 ---
 
@@ -84,9 +86,9 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 
 | File | Qty | Volume | Print Orientation | Supports (`cad/printcheck.py`) |
 | :--- | :---: | :---: | :--- | :--- |
-| [`p1_unified_top_front_body.stl`](stl/toolhead/p1_unified_top_front_body.stl) | 1 | 43.2 cm³ | **Upside-down** (saddle, bumpers, umbilical ear & flange top flat on bed, `2637 mm²` contact) | Minimal tree support under M12 probe ring (`2.8 cm²`) |
+| [`p1_unified_top_front_body.stl`](stl/toolhead/p1_unified_top_front_body.stl) | 1 | 39.8 cm³ | **Upside-down** (saddle, bumpers, umbilical ear & flange top flat on bed, `2637 mm²` contact) | Minimal tree support under M12 probe ring (`2.8 cm²`) |
 | [`p1b_2screw_belt_clamp.stl`](stl/toolhead/p1b_2screw_belt_clamp.stl) | 1 | 4.7 cm³ | **Flat on clamping face** (press-fit M3 nut traps facing up) | **None** (`0.0 mm²`) |
-| [`p2_merged_v6_4010_shroud.stl`](stl/toolhead/p2_merged_v6_4010_shroud.stl) | 1 | 6.6 cm³ | **Front 4010 face flat on bed** (all M3 bolt holes vertical) | Single pop-out column **from bed** inside front V6 groove collar (`2.8 cm²`; `3.1 mm²` on part) |
+| [`p2_cr10_4010_shroud.stl`](stl/toolhead/p2_cr10_4010_shroud.stl) | 1 | 5.6 cm³ | **Front 4010 face flat on bed** (all M3 bolt holes vertical) | Tree supports on Batch 5 (`4.4 mm²` on part, none from bed) |
 | [`p3_uniflow_5015_hollow_duct.stl`](stl/toolhead/p3_uniflow_5015_hollow_duct.stl) | 1 | 4.1 cm³ | **Inlet-down** (Volcano `-8.5 mm` drop; flat straight-neck top inlet & rear tab on bed) | Optional touch-bed-only support under external nozzle lip (**never internal**) |
 | [`y_homing_bumper_left.stl`](stl/toolhead/y_homing_bumper_left.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
 | [`y_homing_bumper_right.stl`](stl/toolhead/y_homing_bumper_right.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
@@ -123,8 +125,8 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 | :--- | :--- | :--- |
 | **MGN12H Top Mount (`P1`)** | `4× M3×8 SHCS` | `20 × 20 mm` pattern (`X=±10, Y=±10`), 100% unobstructed from top |
 | **2-Screw Belt Clamp (`P1` ↔ `P1b`)** | `2× M3×12 SHCS` + `2× M3 hex nuts` | `X = ±17.2, Z = +10.0`; press-fit flat-top nuts in `P1b`, center alignment boss |
-| **E3D V6 Groove Clamp (`P2` ↔ `P1`)** | **`2× M3×25 SHCS`** + `2× M3 hex nuts` | `X = ±12.0, Z = +16.25`; heads seat forward (`Y=-54.4..-51.4`), `+0.90 mm` clear ahead of 4010 nuts; straight-in side nut slots in `P1` (right slot passes cleanly through flange face) |
-| **4010 Heatsink Fan (`P2`)** | **`4× M3×16` (or `M3×18`) SHCS** + `4× M3 hex nuts` | `32 × 32 mm` pattern; flat-top side-entry nut slots at `Y=-50.5..-47.9` (`0.0 mm³` slide-in clash with V6 screws already seated!) |
+| **CR-10 Heatsink + P2 Shroud (`P2` ↔ heatsink ↔ `P1`)** | **`2× M3×25 SHCS`** + `2× M3 hex nuts` | `X = ±7.0, Z = +6.0` (heatsink top-block holes, 14 mm apart); heads recessed in P2 under the 4010 (`Y=-54.4..-51.4`); nuts drop into P1 from above |
+| **4010 Heatsink Fan (`P2`)** | **`4× M3×16` (or `M3×18`) SHCS** + `4× M3 hex nuts` | `32 × 32 mm` pattern; flat-top side-entry nut slots at `Y=-50.5..-47.9` (`0.0 mm³` slide-in clash with heatsink screws already seated!) |
 | **Mirrored 5015 Blower (`P1` Flange)** | `2× M3×20 SHCS` + `2× M3 hex nuts` | Ears at `(Y=-67.5, Z=+32.0)` & `(Y=-27.5, Z=-7.0)`; intake faces `+X`; `3 mm` SHCS heads at `X=+42.3` sit `1.7 mm` inside `+X` bumper (`+44.0`) |
 | **Uniflow 5015 Duct (`P3` ↔ `P1`)** | `2× M3×8 SHCS` + `2× M3 hex nuts` | Open-air rear tab `(Y=-33.0 / -25.5, Z=-15.5)`; full `+X` hex-key access |
 | **M12 Probe Pinch (`P1`)** | `1× M3×12 SHCS` + `1× M3 hex nut` | Front pinch ears (`Y=-51.0, Z=0.0`); bolt enters from open `-X` side |
@@ -161,7 +163,7 @@ probe_count: 5, 5
 
 ### Nozzle brush (Batch 7)
 
-The bed-mounted brass brush sits in the only free strip the nozzle can reach, bed X -15 to -1. [`cad/nozzle_brush.py`](cad/nozzle_brush.py) builds [`nozzle_brush_base.stl`](stl/toolhead/nozzle_brush_base.stl) (25.8 cm³) and [`nozzle_brush_holder.stl`](stl/toolhead/nozzle_brush_holder.stl) (8.4 cm³); neither needs supports. The macro is [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg). Setup is in [BUILD_KIT](BUILD_KIT.md), build note 8.
+The bed-mounted brass brush sits in the only free strip the nozzle can reach, bed X -15 to -1. [`cad/nozzle_brush.py`](cad/nozzle_brush.py) builds [`nozzle_brush_base.stl`](stl/toolhead/nozzle_brush_base.stl) (25.8 cm³) and [`nozzle_brush_holder.stl`](stl/toolhead/nozzle_brush_holder.stl) (8.4 cm³); neither needs supports. The macro is [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg). Setup is in [BUILD_KIT](BUILD_KIT.md), build note 9.
 
 ### Z axis (Batches 8-11)
 

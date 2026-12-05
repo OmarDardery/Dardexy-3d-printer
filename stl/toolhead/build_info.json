@@ -39,24 +39,20 @@
     "CLAMP_SCREW_Z": 10.0,
     "NOZZLE_X": 0.0,
     "NOZZLE_Y": -39.0,
-    "V6_COLLAR_BOT_Z0": 10.0,
-    "V6_NECK_Z0": 13.0,
-    "V6_NECK_Z1": 19.0,
-    "V6_COLLAR_TOP_Z1": 22.7,
-    "V6_COLLAR_D": 16.3,
-    "V6_NECK_D": 12.3,
-    "V6_CLAMP_X": 16.0,
-    "V6_BOLT_X": 12.0,
-    "V6_BOLT_Z": 16.25,
-    "V6_SPLIT_GAP": 0.4,
+    "HS_W": 20.0,
+    "HS_D": 12.0,
+    "HS_Z0": -17.0,
+    "HS_Z1": 10.0,
+    "HS_BOLT_X": 7.0,
+    "HS_BOLT_Z": 6.0,
+    "HS_MOUNT_X": 12.0,
+    "COUPLER_CLEAR_D": 14.0,
     "FAN4010_Y_FRONT": -54.5,
     "FAN4010_THICK": 3.0,
     "FAN4010_Z_CTR": -3.0,
     "FAN4010_BORE_D": 38.0,
     "FAN4010_HOLE_DXY": 32.0,
-    "BAFFLE_Z0": -18.8,
-    "BAFFLE_Z1": -16.8,
-    "HEATBREAK_CUTOUT_D": 14.0,
+    "SHROUD_CHEEK_Y1": -34.0,
     "FLANGE_X0": 20.8,
     "FLANGE_X1": 24.3,
     "BLOWER_Y_CTR": -47.5,
@@ -106,9 +102,9 @@
   },
   "parts": {
     "p1_unified_top_front_body": {
-      "volume_cm3": 43.16,
+      "volume_cm3": 39.75,
       "watertight": true,
-      "genus": 19,
+      "genus": 18,
       "bounds_installed_min": [
         -39.5,
         -73.0,
@@ -145,8 +141,8 @@
         5.65
       ]
     },
-    "p2_merged_v6_4010_shroud": {
-      "volume_cm3": 6.55,
+    "p2_cr10_4010_shroud": {
+      "volume_cm3": 5.64,
       "watertight": true,
       "genus": 12,
       "bounds_installed_min": [
@@ -156,13 +152,13 @@
       ],
       "bounds_installed_max": [
         20.0,
-        -39.2,
-        22.7
+        -34.0,
+        17.0
       ],
       "extents_print": [
         40.0,
-        45.7,
-        15.3
+        40.0,
+        20.5
       ]
     },
     "p3_uniflow_5015_hollow_duct": {

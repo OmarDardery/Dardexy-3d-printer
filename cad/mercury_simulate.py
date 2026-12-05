@@ -223,17 +223,14 @@ def build_toolhead_hardware(P: ToolheadParams):
         box(11.0, 65.0, yb0, yb1, P.Z_BELT_B - 3.0, P.Z_BELT_B + 3.0),
     ])
 
-    v6_groove = union([
-        zcyl(0.0, ny, 19.0, 22.7, 16.0),
-        zcyl(0.0, ny, 13.0, 19.0, 12.0),
-        zcyl(0.0, ny, 10.0, 13.0, 16.0),
-    ])
-    v6_heatsink = zcyl(0.0, ny, -16.0, 10.0, 22.3)
-    v6_heatbreak = zcyl(0.0, ny, -19.0, -16.0, 3.5)
-    v6_heater_block = box(-11.5, 11.5, ny - 8.0, ny + 8.0, -30.5 - P.HOTEND_VOLCANO_DROP, -19.0)
-    v6_nozzle = m3.Manifold.cylinder(5.0, 0.6, 3.5, 48).translate([0.0, ny, -35.5 - P.HOTEND_VOLCANO_DROP])
-    v6_collet = zcyl(0.0, ny, 22.7, 45.0, 8.0)
-    e3d_v6 = union([v6_groove, v6_heatsink, v6_heatbreak, v6_heater_block, v6_nozzle, v6_collet])
+    # Creality CR-10 heatsink (20 x 12 x 27, fins modelled solid) + bimetal heatbreak + Volcano block
+    heatsink = box(-P.HS_W / 2.0, P.HS_W / 2.0, ny - P.HS_D / 2.0, ny + P.HS_D / 2.0, P.HS_Z0, P.HS_Z1)
+    heatsink = heatsink - union([ycyl(sx * P.HS_BOLT_X, P.HS_BOLT_Z, ny - 10.0, ny + 10.0, 3.2) for sx in (-1, 1)])
+    heatbreak = zcyl(0.0, ny, -19.0, P.HS_Z0, 3.0)
+    heater_block = box(-11.5, 11.5, ny - 8.0, ny + 8.0, -30.5 - P.HOTEND_VOLCANO_DROP, -19.0)
+    nozzle = m3.Manifold.cylinder(5.0, 0.6, 3.5, 48).translate([0.0, ny, -35.5 - P.HOTEND_VOLCANO_DROP])
+    coupler = union([zcyl(0.0, ny, P.HS_Z1, P.HS_Z1 + 12.0, 12.7, 6), zcyl(0.0, ny, P.HS_Z1 + 12.0, 45.0, 4.0)])
+    hotend = union([heatsink, heatbreak, heater_block, nozzle, coupler])
 
     fan_4010 = box(-20.0, 20.0, P.FAN4010_Y_FRONT - 10.0, P.FAN4010_Y_FRONT,
                    P.FAN4010_Z_CTR - 20.0, P.FAN4010_Z_CTR + 20.0)
@@ -275,10 +272,10 @@ def build_toolhead_hardware(P: ToolheadParams):
     installed_fasteners = union([shcs_5015, shcs_p3, shcs_m12, shcs_4010, shcs_mgn12])
 
     # Recessed SHCS heads + full M3 shanks (Ø3.0 mm)
-    shcs_v6_rec = union([
+    shcs_hs_rec = union([
         union([
-            ycyl(sgn * P.V6_BOLT_X, P.V6_BOLT_Z, -54.4, -51.4, hd_d),
-            ycyl(sgn * P.V6_BOLT_X, P.V6_BOLT_Z, -51.4, -26.4, 3.0),   # M3x25 SHCS
+            ycyl(sgn * P.HS_BOLT_X, P.HS_BOLT_Z, -54.4, -51.4, hd_d),
+            ycyl(sgn * P.HS_BOLT_X, P.HS_BOLT_Z, -51.4, -26.4, 3.0),   # M3x25 SHCS
         ])
         for sgn in (-1, 1)
     ])
@@ -295,8 +292,8 @@ def build_toolhead_hardware(P: ToolheadParams):
         hex_prism_y(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, -50.5, -50.5 + nut_t, nut_af, flat_top=True)
         for sx in (-1, 1) for sz in (-1, 1)
     ])
-    nuts_p1_v6 = union([
-        hex_prism_y(sgn * P.V6_BOLT_X, P.V6_BOLT_Z, -30.5, -30.5 + nut_t, nut_af, flat_top=True)
+    nuts_p1_hs = union([
+        hex_prism_y(sgn * P.HS_BOLT_X, P.HS_BOLT_Z, -30.5, -30.5 + nut_t, nut_af, flat_top=False)
         for sgn in (-1, 1)
     ])
     nuts_p1b_belt = union([
@@ -319,19 +316,19 @@ def build_toolhead_hardware(P: ToolheadParams):
         "Belt_B_free": belt_B_free,
         "Belt_A_full": belt_A_full,
         "Belt_B_full": belt_B_full,
-        "E3D_V6_hotend": e3d_v6,
-        "V6_heater_block": v6_heater_block,
-        "V6_heatsink": v6_heatsink,
+        "Hotend": hotend,
+        "Heater_block": heater_block,
+        "Heatsink": heatsink,
         "Fan_4010": fan_4010,
         "Blower_5015": blower_5015,
         "M12_probe": m12_probe,
         "SHCS_5015": shcs_5015,
         "SHCS_M12": shcs_m12,
         "SHCS_all_external": installed_fasteners,
-        "SHCS_V6_recessed": shcs_v6_rec,
+        "SHCS_HS_recessed": shcs_hs_rec,
         "SHCS_BeltClamp_recessed": shcs_belt_rec,
         "Nuts_P2_4010": nuts_p2_4010,
-        "Nuts_P1_V6": nuts_p1_v6,
+        "Nuts_P1_HS": nuts_p1_hs,
         "Nuts_P1b_BeltClamp": nuts_p1b_belt,
         "Nuts_P1_Flange": nuts_p1_flange,
         "Nut_P1_M12": nut_p1_m12,
@@ -342,22 +339,22 @@ def check_toolhead_collisions(P, parts, hw):
     items = {
         "P1_body": parts["p1_unified_top_front_body"],
         "P1b_belt_clamp": parts["p1b_2screw_belt_clamp"],
-        "P2_v6_4010_shroud": parts["p2_merged_v6_4010_shroud"],
+        "P2_cr10_4010_shroud": parts["p2_cr10_4010_shroud"],
         "P3_5015_duct": parts["p3_uniflow_5015_hollow_duct"],
         "2020_X_beam": hw["2020_X_beam"],
         "MGN12_X_rail": hw["MGN12_X_rail"],
         "MGN12H_carriage": hw["MGN12H_carriage"],
         "Belt_A_free": hw["Belt_A_free"],
         "Belt_B_free": hw["Belt_B_free"],
-        "E3D_V6_hotend": hw["E3D_V6_hotend"],
+        "Hotend": hw["Hotend"],
         "Fan_4010": hw["Fan_4010"],
         "Blower_5015": hw["Blower_5015"],
         "M12_probe": hw["M12_probe"],
         "SHCS_all_external": hw["SHCS_all_external"],
-        "SHCS_V6_recessed": hw["SHCS_V6_recessed"],
+        "SHCS_HS_recessed": hw["SHCS_HS_recessed"],
         "SHCS_BeltClamp_recessed": hw["SHCS_BeltClamp_recessed"],
         "Nuts_P2_4010": hw["Nuts_P2_4010"],
-        "Nuts_P1_V6": hw["Nuts_P1_V6"],
+        "Nuts_P1_HS": hw["Nuts_P1_HS"],
         "Nuts_P1b_BeltClamp": hw["Nuts_P1b_BeltClamp"],
         "Nuts_P1_Flange": hw["Nuts_P1_Flange"],
         "Nut_P1_M12": hw["Nut_P1_M12"],
@@ -365,7 +362,7 @@ def check_toolhead_collisions(P, parts, hw):
     # Only ignore self-mating screw shank <-> its own nut and rail <-> carriage!
     ignore_pairs = {
         frozenset(["MGN12_X_rail", "MGN12H_carriage"]),
-        frozenset(["SHCS_V6_recessed", "Nuts_P1_V6"]),
+        frozenset(["SHCS_HS_recessed", "Nuts_P1_HS"]),
         frozenset(["SHCS_BeltClamp_recessed", "Nuts_P1b_BeltClamp"]),
     }
     names = list(items.keys())
@@ -384,7 +381,7 @@ def check_toolhead_collisions(P, parts, hw):
                 collisions.append({"a": a, "b": b, "overlap_mm3": round(float(vol), 3)})
 
     t_p3 = to_trimesh(parts["p3_uniflow_5015_hollow_duct"])
-    t_hb = to_trimesh(hw["V6_heater_block"])
+    t_hb = to_trimesh(hw["Heater_block"])
     clamp_A_bite = float((parts["p1_unified_top_front_body"] ^ hw["Belt_A_full"]).volume())
     clamp_B_bite = float((parts["p1_unified_top_front_body"] ^ hw["Belt_B_full"]).volume())
 
@@ -393,9 +390,9 @@ def check_toolhead_collisions(P, parts, hw):
         "p1b_to_mgn12h_carriage_mm": round(-13.5 - P.CLAMP_Y_BACK, 2),
         "blower_5015_to_belts_mm": round(P.belt_y_front - (P.BLOWER_Y_CTR + 25.0), 2),
         "flange_to_belts_mm": round(P.belt_y_front - (-22.5), 2),
-        "v6_fins_to_p1_spine_mm": round(P.SPINE_Y_FRONT - (P.NOZZLE_Y + 22.3 / 2.0), 2),
+        "heatsink_to_p1_spine_mm": round(P.SPINE_Y_FRONT - (P.NOZZLE_Y + P.HS_D / 2.0), 2),
         "p2_to_p1_flange_mm": round(P.FLANGE_X0 - 20.0, 2),
-        "p2_v6_head_to_4010_nut_y_gap_mm": round(-50.5 - (-51.4), 2),
+        "p2_hs_head_to_4010_nut_y_gap_mm": round(-50.5 - (-51.4), 2),
         "p3_lowest_point_above_nozzle_mm": round(float(t_p3.bounds[0][2]) - (-35.5), 2),
         "p3_to_heater_block_x_mm": round(float(t_p3.bounds[0][0]) - float(t_hb.bounds[1][0]), 2),
         "x_bumper_left_margin_over_m12_ring_mm": round((P.PROBE_X - P.PROBE_OUTER_D / 2.0) - P.BUMPER_X_LEFT, 2),
@@ -408,11 +405,11 @@ def check_toolhead_collisions(P, parts, hw):
 
 
 def check_fastener_access(P, parts, hw):
-    p1, p2, p3 = parts["p1_unified_top_front_body"], parts["p2_merged_v6_4010_shroud"], parts["p3_uniflow_5015_hollow_duct"]
+    p1, p2, p3 = parts["p1_unified_top_front_body"], parts["p2_cr10_4010_shroud"], parts["p3_uniflow_5015_hollow_duct"]
     d_tool = 5.8
-    all_parts = union([p1, p2, p3, hw["E3D_V6_hotend"], hw["Fan_4010"], hw["Blower_5015"], hw["M12_probe"]])
+    all_parts = union([p1, p2, p3, hw["Hotend"], hw["Fan_4010"], hw["Blower_5015"], hw["M12_probe"]])
     step_belts = p1
-    step_v6 = union([p1, p2, hw["E3D_V6_hotend"], hw["Blower_5015"], hw["M12_probe"]])
+    step_hs = union([p1, p2, hw["Hotend"], hw["Blower_5015"], hw["M12_probe"]])
 
     checks = []
     for sx in (-1, 1):
@@ -421,7 +418,7 @@ def check_fastener_access(P, parts, hw):
     for sx in (-1, 1):
         checks.append((f"BeltClamp_({sx:+d})", ycyl(sx * P.CLAMP_SCREW_X, P.CLAMP_SCREW_Z, -85.0, P.SPINE_Y_FRONT + 1.1, d_tool), step_belts))
     for sx in (-1, 1):
-        checks.append((f"V6Clamp_({sx:+d})", ycyl(sx * P.V6_BOLT_X, P.V6_BOLT_Z, -85.0, -51.5, d_tool), step_v6))
+        checks.append((f"HeatsinkScrew_({sx:+d})", ycyl(sx * P.HS_BOLT_X, P.HS_BOLT_Z, -85.0, -51.5, d_tool), step_hs))
     for sx in (-1, 1):
         for sz in (-1, 1):
             checks.append((f"Fan4010_({sx:+d},{sz:+d})", ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, -95.0, P.FAN4010_Y_FRONT - 10.2, d_tool), all_parts))
@@ -442,22 +439,22 @@ def check_fastener_access(P, parts, hw):
 def check_fastener_insertion_and_seating(P, hw):
     """Swept-motion assembly audit directly on the exported P1 & P2 installed STLs:
       1. Slide all 4x nominal M3 nuts (5.5 AF x 2.4 mm, flat-top) straight into P2's
-         side-entry slots with both V6 M3x25 SHCS already fully seated (0.000 mm^3 clash!).
-      2. Slide both nominal M3 nuts straight into P1's V6 side-entry slots (0.000 mm^3!).
-      3. Insert & seat both V6 M3x25 SHCS (head + shank) through P2+P1 with all 4x P2
+         side-entry slots with both heatsink M3x25 SHCS already fully seated (0.000 mm^3 clash!).
+      2. Slide both nominal M3 nuts straight into P1's heatsink side-entry slots (0.000 mm^3!).
+      3. Insert & seat both heatsink M3x25 SHCS (head + shank) through P2+P1 with all 4x P2
          4010 nuts ALREADY seated (order-independent assembly: 0.000 mm^3 clash!).
-      4. Insert & seat all 4x 4010 M3x16 SHCS into P2 with both V6 screws seated (0.000 mm^3!).
+      4. Insert & seat all 4x 4010 M3x16 SHCS into P2 with both heatsink screws seated (0.000 mm^3!).
     """
     p1_stl = from_trimesh(trimesh.load(os.path.join(ROOT, "stl", "toolhead", "p1_unified_top_front_body_installed.stl")))
-    p2_stl = from_trimesh(trimesh.load(os.path.join(ROOT, "stl", "toolhead", "p2_merged_v6_4010_shroud_installed.stl")))
+    p2_stl = from_trimesh(trimesh.load(os.path.join(ROOT, "stl", "toolhead", "p2_cr10_4010_shroud_installed.stl")))
 
     nut_af, nut_t = 5.5, 2.4
     hd_d, hd_h = 5.5, P.M3_SHCS_HEAD_H
     issues = []
     sweeps = {}
 
-    # 1. P2 4010 side-entry nut slide-in (all 4 corners) with V6 screws seated
-    obs_p2_nut = union([p2_stl, hw["SHCS_V6_recessed"]])
+    # 1. P2 4010 side-entry nut slide-in (all 4 corners) with heatsink screws seated
+    obs_p2_nut = union([p2_stl, hw["SHCS_HS_recessed"]])
     max_p2_nut = 0.0
     for sx in (-1, 1):
         for sz in (-1, 1):
@@ -471,28 +468,28 @@ def check_fastener_insertion_and_seating(P, hw):
     if max_p2_nut > 0.01:
         issues.append(f"P2 4010 nut slide-in clash: {max_p2_nut:.3f} mm3")
 
-    # 2. P1 V6 side-entry nut slide-in (both sides — sweeping all the way outside X=+24.3 flange!)
+    # 2. P1 heatsink top-entry nut drop-in (both sides, from 12 mm above the seat)
     max_p1_nut = 0.0
     for sgn in (-1, 1):
-        nut0 = hex_prism_y(sgn * P.V6_BOLT_X, P.V6_BOLT_Z, -30.5, -30.5 + nut_t, nut_af, flat_top=True)
-        for dx in np.linspace(0.0, 16.0, 33):
-            v = float((nut0.translate([sgn * float(dx), 0.0, 0.0]) ^ p1_stl).volume())
+        nut0 = hex_prism_y(sgn * P.HS_BOLT_X, P.HS_BOLT_Z, -30.5, -30.5 + nut_t, nut_af, flat_top=False)
+        for dz in np.linspace(0.0, 12.0, 25):
+            v = float((nut0.translate([0.0, 0.0, float(dz)]) ^ p1_stl).volume())
             max_p1_nut = max(max_p1_nut, v)
-    sweeps["p1_v6_nuts_slide_in_max_mm3"] = round(max_p1_nut, 4)
+    sweeps["p1_hs_nuts_slide_in_max_mm3"] = round(max_p1_nut, 4)
     if max_p1_nut > 0.01:
-        issues.append(f"P1 V6 nut slide-in clash: {max_p1_nut:.3f} mm3")
+        issues.append(f"P1 heatsink nut slide-in clash: {max_p1_nut:.3f} mm3")
 
-    # 3. V6 M3x25 SHCS full insertion & seating with ALL 4x P2 4010 nuts already seated!
-    obs_v6_ins = union([p1_stl, p2_stl, hw["Nuts_P2_4010"]])
-    max_v6_ins = 0.0
+    # 3. heatsink M3x25 SHCS full insertion & seating with ALL 4x P2 4010 nuts already seated!
+    obs_hs_ins = union([p1_stl, p2_stl, hw["Nuts_P2_4010"]])
+    max_hs_ins = 0.0
     for dy in np.linspace(-25.0, 0.0, 26):
-        v = float((hw["SHCS_V6_recessed"].translate([0.0, float(dy), 0.0]) ^ obs_v6_ins).volume())
-        max_v6_ins = max(max_v6_ins, v)
-    sweeps["v6_m3x25_insertion_with_4010_nuts_seated_max_mm3"] = round(max_v6_ins, 4)
-    if max_v6_ins > 0.01:
-        issues.append(f"V6 M3x25 insertion clash: {max_v6_ins:.3f} mm3")
+        v = float((hw["SHCS_HS_recessed"].translate([0.0, float(dy), 0.0]) ^ obs_hs_ins).volume())
+        max_hs_ins = max(max_hs_ins, v)
+    sweeps["hs_m3x25_insertion_with_4010_nuts_seated_max_mm3"] = round(max_hs_ins, 4)
+    if max_hs_ins > 0.01:
+        issues.append(f"Heatsink M3x25 insertion clash: {max_hs_ins:.3f} mm3")
 
-    # 4. 4010 M3x16 SHCS insertion & seating (head+shank) vs P2 + V6 screws
+    # 4. 4010 M3x16 SHCS insertion & seating (head+shank) vs P2 + heatsink screws
     shcs_4010_full = union([
         union([
             ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, P.FAN4010_Y_FRONT - 10.0 - hd_h, P.FAN4010_Y_FRONT - 10.0, hd_d),
@@ -500,7 +497,7 @@ def check_fastener_insertion_and_seating(P, hw):
         ])
         for sx in (-1, 1) for sz in (-1, 1)
     ])
-    obs_4010_ins = union([p2_stl, hw["SHCS_V6_recessed"]])
+    obs_4010_ins = union([p2_stl, hw["SHCS_HS_recessed"]])
     max_4010_ins = 0.0
     for dy in np.linspace(-16.0, 0.0, 17):
         v = float((shcs_4010_full.translate([0.0, float(dy), 0.0]) ^ obs_4010_ins).volume())
@@ -838,9 +835,9 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
     toolhead_solid = union([
         toolhead_parts["p1_unified_top_front_body"],
         toolhead_parts["p1b_2screw_belt_clamp"],
-        toolhead_parts["p2_merged_v6_4010_shroud"],
+        toolhead_parts["p2_cr10_4010_shroud"],
         toolhead_parts["p3_uniflow_5015_hollow_duct"],
-        hw["E3D_V6_hotend"],
+        hw["Hotend"],
         hw["Fan_4010"],
         hw["Blower_5015"],
         hw["M12_probe"],
@@ -1058,14 +1055,14 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
 
         _add_mesh(ax, installed["p1_unified_top_front_body"], "#2563eb", 0.85)
         _add_mesh(ax, installed["p1b_2screw_belt_clamp"].translate([0, dy_p1b, 0]), "#dc2626", 0.90)
-        _add_mesh(ax, installed["p2_merged_v6_4010_shroud"].translate([0, dy_p2, 0]), "#059669", 0.85)
+        _add_mesh(ax, installed["p2_cr10_4010_shroud"].translate([0, dy_p2, 0]), "#059669", 0.85)
         _add_mesh(ax, installed["p3_uniflow_5015_hollow_duct"].translate([dx_p3, 0, dz_p3]), "#f59e0b", 0.85)
         if not exploded:
             _add_mesh(ax, hw["2020_X_beam"], "#9ca3af", 0.25, lw=0.25)
             _add_mesh(ax, hw["MGN12H_carriage"], "#4b5563", 0.35, lw=0.25)
             _add_mesh(ax, hw["Belt_A_full"], "#111827", 0.75, lw=0.1)
             _add_mesh(ax, hw["Belt_B_full"], "#374151", 0.75, lw=0.1)
-            _add_mesh(ax, hw["E3D_V6_hotend"], "#d97706", 0.40, lw=0.1)
+            _add_mesh(ax, hw["Hotend"], "#d97706", 0.40, lw=0.1)
             _add_mesh(ax, hw["Fan_4010"], "#1f2937", 0.18, lw=0.2)
             _add_mesh(ax, hw["Blower_5015"], "#6366f1", 0.20, lw=0.15)
             _add_mesh(ax, hw["M12_probe"], "#0891b2", 0.35, lw=0.1)
@@ -1076,7 +1073,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         ax.view_init(elev=elev, azim=azim)
         ax.set_title(title, fontsize=11, fontweight="bold")
         ax.set_xlabel("X"); ax.set_ylabel("Y"); ax.set_zlabel("Z")
-    plt.suptitle("ZeroG Mercury One.1 Toolhead Rev 3 (Airtight P3 + X=+44 Bumper Clearing 5015 SHCS Heads)",
+    plt.suptitle("ZeroG Mercury One.1 Toolhead Rev 7 (CR-10 Heatsink + Bimetal + Volcano, 4010 Funnel Shroud)",
                  fontsize=13, fontweight="bold")
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_toolhead_views.png"), dpi=160)
@@ -1086,17 +1083,17 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 7), facecolor="white")
     t_p1 = to_trimesh(installed["p1_unified_top_front_body"])
     t_p1b = to_trimesh(installed["p1b_2screw_belt_clamp"])
-    t_p2 = to_trimesh(installed["p2_merged_v6_4010_shroud"])
+    t_p2 = to_trimesh(installed["p2_cr10_4010_shroud"])
     for xcut, ax, title in [
         (P.CLAMP_SCREW_X, ax1, f"YZ Section at X = +{P.CLAMP_SCREW_X} mm (Belt Clamp Screw & Channels)"),
-        (0.0,             ax2, "YZ Centerline Section at X = 0.0 mm (V6 Groove, P1b Reg Boss, Umbilical Ear)"),
+        (0.0,             ax2, "YZ Centerline Section at X = 0.0 mm (CR-10 Heatsink, P1b Reg Boss, Umbilical Ear)"),
     ]:
         for tm, col, lbl in [
             (t_p1, "#2563eb", "P1 Body"), (t_p1b, "#dc2626", "P1b Belt Clamp"),
-            (t_p2, "#059669", "P2 V6+4010 Shroud"), (to_trimesh(hw["2020_X_beam"]), "#9ca3af", "2020 X-Beam"),
+            (t_p2, "#059669", "P2 CR-10+4010 Shroud"), (to_trimesh(hw["2020_X_beam"]), "#9ca3af", "2020 X-Beam"),
             (to_trimesh(hw["MGN12_X_rail"]), "#6b7280", "MGN12 Rail"), (to_trimesh(hw["MGN12H_carriage"]), "#374151", "MGN12H Carriage"),
             (to_trimesh(hw["Belt_A_full"]), "#f97316", "Belt A (Z=+5)"), (to_trimesh(hw["Belt_B_full"]), "#eab308", "Belt B (Z=+15)"),
-            (to_trimesh(hw["E3D_V6_hotend"]), "#b45309", "E3D V6"), (to_trimesh(hw["Fan_4010"]), "#1f2937", "4010 Fan"),
+            (to_trimesh(hw["Hotend"]), "#b45309", "CR-10 Heatsink + Volcano"), (to_trimesh(hw["Fan_4010"]), "#1f2937", "4010 Fan"),
         ]:
             sec = tm.section(plane_origin=[xcut, 0, 0], plane_normal=[1, 0, 0])
             if sec is None: continue
@@ -1119,7 +1116,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     plate_items = [
         ("P1 Body\n(Upside-Down)", printed["p1_unified_top_front_body"], "#2563eb"),
         ("P1b Clamp\n(Flat)", printed["p1b_2screw_belt_clamp"], "#dc2626"),
-        ("P2 Shroud\n(Face-Down)", printed["p2_merged_v6_4010_shroud"], "#059669"),
+        ("P2 Shroud\n(Face-Down)", printed["p2_cr10_4010_shroud"], "#059669"),
         ("P3 Duct\n(Inlet-Down)", printed["p3_uniflow_5015_hollow_duct"], "#f59e0b"),
         ("Y Bumper L\n(Flat, 0 sup)", printed["y_homing_bumper_left"], "#ec4899"),
         ("Y Bumper R\n(Flat, 0 sup)", printed["y_homing_bumper_right"], "#db2777"),
@@ -1156,7 +1153,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     _add_mesh(ax1, box(-236, -224, -155.5, 194.5, -19.85, -11.85), "#334155", 0.80)
     _add_mesh(ax1, box(224, 236, -155.5, 194.5, -19.85, -11.85), "#334155", 0.80)
     _add_mesh(ax1, installed["p1_unified_top_front_body"], "#2563eb", 0.90)
-    _add_mesh(ax1, installed["p2_merged_v6_4010_shroud"], "#059669", 0.90)
+    _add_mesh(ax1, installed["p2_cr10_4010_shroud"], "#059669", 0.90)
     _add_mesh(ax1, installed["p3_uniflow_5015_hollow_duct"], "#f59e0b", 0.90)
     ax1.set_xlim(-260, 260); ax1.set_ylim(-240, 270); ax1.set_zlim(-60, 100)
     ax1.set_box_aspect([520, 510, 160]); ax1.view_init(elev=28, azim=-50)
@@ -1221,8 +1218,8 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     ax1.legend(loc="upper right", fontsize=8)
 
     # Panel 2 (Top-Right): XZ Section Through E3D Volcano Hotend & P3 Outlet at Y = -39.0 mm (Nozzle Plane!)
-    t_v6 = to_trimesh(hw["E3D_V6_hotend"])
-    for tm, col, lbl, lw in [(t_v6, "#475569", f"E3D Volcano Hotend (block bot Z={z_block_bot:.1f}, tip Z={z_nozzle_tip:.1f})", 2.0),
+    t_v6 = to_trimesh(hw["Hotend"])
+    for tm, col, lbl, lw in [(t_v6, "#475569", f"CR-10 + Volcano Hotend (block bot Z={z_block_bot:.1f}, tip Z={z_nozzle_tip:.1f})", 2.0),
                              (t_p3, "#d97706", "P3 Volcano Duct Wall Section (Y=-39.0)", 2.3)]:
         s = tm.section(plane_origin=[0, P.NOZZLE_Y, 0], plane_normal=[0, 1, 0])
         if s:

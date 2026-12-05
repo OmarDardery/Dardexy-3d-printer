@@ -34,9 +34,9 @@ Rev 3 Fixes (Addressing CAD Section Review of 11f7a4b):
 
 Generates watertight, print-oriented STLs in `stl/toolhead/` (and `*_installed.stl`):
   1. p1_unified_top_front_body.stl   — Unified MGN12H saddle + sensorless bumpers + umbilical ear
-                                       + GT2 spine + V6 rear cradle + M12 clamp + 5015/duct flange
+                                       + GT2 spine + CR-10 heatsink mount + M12 clamp + 5015/duct flange
   2. p1b_2screw_belt_clamp.stl       — 2-screw front-of-2020 belt clamp plate w/ alignment pocket
-  3. p2_merged_v6_4010_shroud.stl    — Merged front E3D V6 groove clamp + 4010 shroud (side nut slots)
+  3. p2_cr10_4010_shroud.stl         — 4010 funnel shroud onto the CR-10 heatsink (side nut slots)
   4. p3_uniflow_5015_hollow_duct.stl — Airtight hollow 5015 part-cooling duct (1.6 mm uniform walls)
   5. y_homing_bumper_left.stl        — Inboard-side auto-squaring +Y hard-stop (Left Y-2020)
   6. y_homing_bumper_right.stl       — Inboard-side auto-squaring +Y hard-stop (Right Y-2020)
@@ -101,32 +101,30 @@ class ToolheadParams:
     CLAMP_Y_BACK: float = -14.7   # +4.7 mm clear of 2020 beam, +1.2 mm clear of MGN12H carriage
     CLAMP_Z0: float = 0.0
     CLAMP_Z1: float = 20.0
-    CLAMP_SCREW_X: float = 17.2   # 2x M3x12 at X = +-17.2, Z = +10.0 (100% clear of V6 cradle & 5015 flange!)
+    CLAMP_SCREW_X: float = 17.2   # 2x M3x12 at X = +-17.2, Z = +10.0 (clear of heatsink mount & 5015 flange)
     CLAMP_SCREW_Z: float = 10.0
 
-    # --- E3D V6 Hotend (shifted -6.0 mm in Y to clear true Mercury One.1 belts) ---
+    # --- Hotend: Creality CR-10 heatsink (20 x 12 x 27) + bimetal heatbreak + Volcano block (Rev 7) ---
+    #     Heatsink bolts flat to P1 with 2x M3x25 through its top block (holes 14 apart, along Y);
+    #     the same 2 screws clamp P2 to its front face. Heater block & nozzle stay where the V6 put them.
     NOZZLE_X: float = 0.0
-    NOZZLE_Y: float = -39.0       # +1.25 mm clear behind Ø22.3 heatsink fins from spine Y=-26.6
-    V6_COLLAR_BOT_Z0: float = 10.0
-    V6_NECK_Z0: float = 13.0
-    V6_NECK_Z1: float = 19.0
-    V6_COLLAR_TOP_Z1: float = 22.7
-    V6_COLLAR_D: float = 16.3
-    V6_NECK_D: float = 12.3
-    V6_CLAMP_X: float = 16.0
-    V6_BOLT_X: float = 12.0       # 2x M3x20 clamp bolts at X = +-12.0, Z = +16.25
-    V6_BOLT_Z: float = 16.25
-    V6_SPLIT_GAP: float = 0.40
+    NOZZLE_Y: float = -39.0       # Heatsink Y = -45.0 .. -33.0 (6.4 mm in front of spine Y=-26.6)
+    HS_W: float = 20.0            # Heatsink width (X)
+    HS_D: float = 12.0            # Heatsink depth (Y), mounting holes run through this
+    HS_Z0: float = -17.0          # Heatsink bottom (2.0 mm heatbreak neck above Volcano block top Z=-19.0)
+    HS_Z1: float = 10.0           # Heatsink top (27 mm tall); top block Z = 2 .. 10
+    HS_BOLT_X: float = 7.0        # 2x M3x25 at X = +-7.0 (14 mm spacing), Z = +6.0 (top block centre)
+    HS_BOLT_Z: float = 6.0
+    HS_MOUNT_X: float = 12.0      # P1 mount block half-width
+    COUPLER_CLEAR_D: float = 14.0 # Bowden push-fit coupler (1/8" thread) clearance above heatsink
 
-    # --- P2 Merged V6 Clamp + 4010 Heatsink Shroud ---
+    # --- P2 4010 Heatsink Shroud (funnel onto the CR-10 heatsink fins) ---
     FAN4010_Y_FRONT: float = -54.5  # Faceplate Y = -54.5 .. -51.5 (3.0 mm thick)
     FAN4010_THICK: float = 3.0
     FAN4010_Z_CTR: float = -3.0     # Covers Z = -23.0 .. +17.0
     FAN4010_BORE_D: float = 38.0
     FAN4010_HOLE_DXY: float = 32.0
-    BAFFLE_Z0: float = -18.8
-    BAFFLE_Z1: float = -16.8
-    HEATBREAK_CUTOUT_D: float = 14.0
+    SHROUD_CHEEK_Y1: float = -34.0  # Side cheeks hug the heatsink to Y=-34 (air forced through the fins)
 
     # --- Mirrored 5015 Radial Blower (mounted on P1 right flange, intake facing +X) ---
     FLANGE_X0: float = 20.8       # +0.8 mm clear of P2 faceplate (X=+20.0)
@@ -259,7 +257,7 @@ def drop_to_bed(M):
 # --------------------------------------------------------------------------- P1: Unified Body
 def build_p1(P: ToolheadParams):
     """P1: Unified Top MGN12H Saddle + Sensorless Homing Bumpers + Rear Umbilical Ear
-    + Front Spine w/ GT2 Teeth + Rear V6 Cradle + Front-Pinch M12 Split Clamp
+    + Front Spine w/ GT2 Teeth + CR-10 Heatsink Mount + Front-Pinch M12 Split Clamp
     + Mirrored 5015 & Duct Right Flange.
 
     Print orientation: UPSIDE-DOWN (Z = SADDLE_Z1 = +38.0 flat on the build plate).
@@ -268,7 +266,6 @@ def build_p1(P: ToolheadParams):
     ym = P.clamp_y_mate           # -20.35 (mating face with P1b)
     ybf = P.belt_y_front          # -21.58 (front face of belt = channel floor)
     ny = P.NOZZLE_Y               # -39.0
-    y_split_rear = ny + P.V6_SPLIT_GAP / 2.0   # -38.8
 
     # 1. Top MGN12H Saddle (Z = +33.0 .. +38.0, 5.0 mm thick)
     saddle = box(-P.SADDLE_X, P.FLANGE_X1, yf, P.SADDLE_Y_BACK, P.CARRIAGE_Z1, P.SADDLE_Z1)
@@ -312,31 +309,14 @@ def build_p1(P: ToolheadParams):
         (ym - 0.01, 7.0),
     ])
 
-    # 3. Rear E3D V6 Groove Cradle (lower-outer corners beveled 45 deg for belt-clamp hex-key access)
-    v6_rear_block = prism_y(y_split_rear, yf + 0.01, [
-        (-13.2, P.V6_COLLAR_BOT_Z0),
-        (13.2, P.V6_COLLAR_BOT_Z0),
-        (P.V6_CLAMP_X, 13.5),
-        (P.V6_CLAMP_X, P.V6_COLLAR_TOP_Z1),
-        (-P.V6_CLAMP_X, P.V6_COLLAR_TOP_Z1),
-        (-P.V6_CLAMP_X, 13.5),
-    ])
-    ramp_dy = yf - y_split_rear
-    v6_ramp_L = prism_x(-P.V6_CLAMP_X, -6.5, [
-        (y_split_rear, P.V6_COLLAR_TOP_Z1 - 0.01),
-        (yf + 0.01, P.V6_COLLAR_TOP_Z1 - 0.01),
-        (yf + 0.01, P.V6_COLLAR_TOP_Z1 + ramp_dy),
-    ])
-    v6_ramp_R = prism_x(6.5, P.V6_CLAMP_X, [
-        (y_split_rear, P.V6_COLLAR_TOP_Z1 - 0.01),
-        (yf + 0.01, P.V6_COLLAR_TOP_Z1 - 0.01),
-        (yf + 0.01, P.V6_COLLAR_TOP_Z1 + ramp_dy),
-    ])
-    y_collet_back = ny + 6.2
-    v6_ramp_C = prism_x(-6.6, 6.6, [
-        (y_collet_back, P.V6_COLLAR_TOP_Z1 - 0.01),
-        (yf + 0.01, P.V6_COLLAR_TOP_Z1 - 0.01),
-        (yf + 0.01, P.V6_COLLAR_TOP_Z1 + (yf - y_collet_back)),
+    # 3. CR-10 Heatsink Mount Block (heatsink rear face Y=-33.0 bolts flat to it; Z = 0 .. top of heatsink)
+    #    45 deg ramp above it so it prints upside-down with no support.
+    hs_y_back = ny + P.HS_D / 2.0                 # -33.0
+    hs_block = box(-P.HS_MOUNT_X, P.HS_MOUNT_X, hs_y_back, yf + 0.01, 0.0, P.HS_Z1)
+    hs_ramp = prism_x(-P.HS_MOUNT_X, P.HS_MOUNT_X, [
+        (hs_y_back, P.HS_Z1 - 0.01),
+        (yf + 0.01, P.HS_Z1 - 0.01),
+        (yf + 0.01, P.HS_Z1 + (yf - hs_y_back)),
     ])
 
     # 4. Mirrored 5015 + P3 Duct Right Flange (X = +20.8 .. +24.3, flush on bed at Z=+38!)
@@ -377,7 +357,7 @@ def build_p1(P: ToolheadParams):
         saddle, umbilical_ear,
         bumper_L_arm, bumper_L_pad, bumper_R_arm, bumper_R_pad,
         spine_clamp, spine_lower, spine_upper_rib, p1b_reg_boss,
-        v6_rear_block, v6_ramp_L, v6_ramp_R, v6_ramp_C,
+        hs_block, hs_ramp,
         flange_upper, flange_sweep, flange_lower, flange_tie,
         m12_ring, m12_arm, m12_gusset, m12_ear_L, m12_ear_R,
     ] + nut_bosses)
@@ -414,19 +394,17 @@ def build_p1(P: ToolheadParams):
         cuts.append(ycyl(bx, P.CLAMP_SCREW_Z, yf - 1.0, ym + 1.0, P.M3_CLEAR_D))
         cuts.append(ycyl(bx, P.CLAMP_SCREW_Z, -50.0, yf + 1.2, P.M3_HEAD_D))
 
-    cuts.append(zcyl(P.NOZZLE_X, ny, P.V6_COLLAR_BOT_Z0 - 0.5, P.V6_NECK_Z0 + 0.02, P.V6_COLLAR_D))
-    cuts.append(zcyl(P.NOZZLE_X, ny, P.V6_NECK_Z0 - 0.1, P.V6_NECK_Z1 + 0.1, P.V6_NECK_D))
-    cuts.append(zcyl(P.NOZZLE_X, ny, P.V6_NECK_Z1 - 0.02, P.V6_COLLAR_TOP_Z1 + 0.5, P.V6_COLLAR_D))
-    cuts.append(zcyl(P.NOZZLE_X, ny, P.V6_COLLAR_TOP_Z1 - 0.1, P.SADDLE_Z1 + 1.0, 12.2))
+    # Bowden coupler clearance above the heatsink
+    cuts.append(zcyl(P.NOZZLE_X, ny, P.HS_Z1 + 0.05, P.SADDLE_Z1 + 1.0, P.COUPLER_CLEAR_D))
 
+    # 2x M3x25 heatsink/P2 screws + top-entry captive nuts (drop in from above, through the ramp;
+    # the M12 arm blocks side entry on the left)
     for sgn in (-1, 1):
-        vx = sgn * P.V6_BOLT_X
-        cuts.append(teardrop_y(vx, P.V6_BOLT_Z, y_split_rear - 1.0, -24.5, P.M3_CLEAR_D, up_z=-1.0))
+        vx = sgn * P.HS_BOLT_X
+        cuts.append(teardrop_y(vx, P.HS_BOLT_Z, hs_y_back - 1.0, -24.5, P.M3_CLEAR_D, up_z=-1.0))
         y_nut0, y_nut1 = -30.5, -30.5 + P.M3_NUT_H + 0.2
-        cuts.append(hex_prism_y(vx, P.V6_BOLT_Z, y_nut0, y_nut1, P.M3_NUT_AF, flat_top=True))
-        x_out_slot = (P.FLANGE_X1 + 1.0) if sgn > 0 else -(P.V6_CLAMP_X + 1.0)
-        xa, xb = sorted([vx, x_out_slot])
-        cuts.append(box(xa, xb, y_nut0, y_nut1, P.V6_BOLT_Z - P.M3_NUT_AF / 2.0, P.V6_BOLT_Z + P.M3_NUT_AF / 2.0))
+        cuts.append(hex_prism_y(vx, P.HS_BOLT_Z, y_nut0, y_nut1, P.M3_NUT_AF, flat_top=False))
+        cuts.append(box(vx - P.M3_NUT_AF / 2.0, vx + P.M3_NUT_AF / 2.0, y_nut0, y_nut1, P.HS_BOLT_Z, P.HS_Z1 + 12.0))
 
     for (ey, ez) in [P.BLOWER_EAR1, P.BLOWER_EAR2,
                      (P.DUCT_MOUNT_YS[0], P.DUCT_MOUNT_Z), (P.DUCT_MOUNT_YS[1], P.DUCT_MOUNT_Z)]:
@@ -460,63 +438,68 @@ def build_p1b(P: ToolheadParams):
     return plate - union(cuts)
 
 
-# --------------------------------------------------------------------------- P2: Merged V6 + 4010 Shroud
+# --------------------------------------------------------------------------- P2: CR-10 Heatsink 4010 Shroud
 def build_p2(P: ToolheadParams):
-    """P2 (Rev 5): Merged E3D V6 Front Clamp + 4010 Heatsink Shroud.
+    """P2 (Rev 7): 4010 shroud that funnels the fan onto the CR-10 heatsink fins.
 
-    Fastener separation along Y (order-independent assembly — ZERO clashes!):
-      - V6 clamp M3x25 SHCS heads (Ø5.5 x 3.0 mm) seat forward at Y = -54.4 .. -51.4
-        (0.1 mm recessed behind Y=-54.5 faceplate so 4010 fan sits flat).
-      - 0.90 mm solid wall separates V6 screw seats (-51.4) from 4010 nut pockets (-50.5).
-      - All 4x 4010 captive M3 nuts (5.5 AF x 2.4 mm) sit rearward at Y = -50.5 .. -47.9
-        in true flat-top side-entry slots (horizontal flats Z = fz +- AF/2) so nuts slide
-        straight in from +-X without corner interference AND V6 M3x25 bolts insert/seat
-        completely clear of seated 4010 nuts!
+    - Faceplate Y = -54.5 .. -51.5 carries the 4010 (4x M3x16 into side-entry captive nuts at Y = -50.5 .. -47.9).
+    - Funnel narrows from the Ø37 fan bore to the 21 x 27 heatsink face (Y = -45.3), then two side
+      cheeks hug the heatsink to Y = -34 so the air must pass through the fins and out the back.
+    - Two Ø9 bosses (X = +-7, Z = +6) press on the heatsink's top block; the 2x M3x25 heatsink screws
+      pass through them (heads recessed at Y = -54.4 .. -51.4, under the fan) into P1's captive nuts.
     """
     yf = P.FAN4010_Y_FRONT
     yb_fp = yf + P.FAN4010_THICK
     ny = P.NOZZLE_Y
-    y_split_front = ny - P.V6_SPLIT_GAP / 2.0
     zc = P.FAN4010_Z_CTR
     z_fp0, z_fp1 = zc - 20.0, zc + 20.0
+    hs_front = ny - P.HS_D / 2.0           # -45.0
+    y_out = hs_front - 0.3                 # funnel exit
+    hw_in = P.HS_W / 2.0 + 0.5             # 10.5
+    z_in0, z_in1 = -14.5, P.HS_Z1 + 0.2   # floor over the solid bottom block (fins start Z=-12): 2.8 mm over the Volcano sock
+    wall = 1.7
 
-    y_v6_seat = -51.4         # Seated V6 M3x25 SHCS head: Y = -54.4 .. -51.4
-    y_fn_nut0 = -50.5         # 4010 captive M3 nut pocket: Y = -50.5 .. -47.9 (2.6 mm for 2.4 mm nut)
-    y_fn_nut1 = -47.9
+    y_seat = -51.4                         # Seated M3x25 SHCS head: Y = -54.4 .. -51.4
+    y_fn_nut0, y_fn_nut1 = -50.5, -47.9    # 4010 captive M3 nuts
 
     faceplate = box(-20.0, 20.0, yf, yb_fp, z_fp0, z_fp1)
-    merge_collar = box(-P.V6_CLAMP_X, P.V6_CLAMP_X, yf, -45.5, 16.2, P.V6_COLLAR_TOP_Z1)
-    v6_front_block = box(-P.V6_CLAMP_X, P.V6_CLAMP_X, -48.0, y_split_front,
-                         P.V6_COLLAR_BOT_Z0, P.V6_COLLAR_TOP_Z1)
-    v6_bridge = box(-17.7, 17.7, yb_fp - 0.01, -47.99, 10.0, 16.25)
-    side_L = box(-17.7, -15.3, yb_fp - 0.01, -43.5, P.BAFFLE_Z0, 16.5)
-    side_R = box(15.3, 17.7, yb_fp - 0.01, -43.5, P.BAFFLE_Z0, 16.5)
-    baffle_bot = box(-17.7, 17.7, yb_fp - 0.01, -39.5, P.BAFFLE_Z0, P.BAFFLE_Z1)
+    outer = m3.Manifold.batch_hull([
+        box(-20.0, 20.0, yb_fp - 0.02, yb_fp, z_fp0, z_fp1),
+        box(-hw_in - wall, hw_in + wall, y_out - 0.01, y_out, z_in0 - wall, z_in1 + wall),
+    ])
+    inner = m3.Manifold.batch_hull([
+        ycyl(0.0, zc, yf - 1.0, yb_fp, 37.0),
+        box(-hw_in, hw_in, y_out - 0.01, y_out + 0.5, z_in0, z_in1),
+    ])
+    cheeks = union([
+        box(sx * hw_in if sx > 0 else -hw_in - wall, hw_in + wall if sx > 0 else -hw_in,
+            y_out - 0.01, P.SHROUD_CHEEK_Y1, z_in0, P.HS_Z1)
+        for sx in (-1, 1)
+    ])
 
     fan_pads = []
     for sx in (-1, 1):
         for sz in (-1, 1):
             fz = zc + sz * P.FAN4010_HOLE_DXY / 2.0
-            # Lower pads stop at Y=-47.0 (clear in front of heater block); upper pads extend to -46.5
             y_pad_back = -46.5 if sz > 0 else -47.0
             x_in = 12.1 if sz > 0 else 12.5
             xa, xb = sorted([sx * x_in, sx * 20.0])
             fan_pads.append(box(xa, xb, yb_fp - 0.01, y_pad_back, fz - 3.9, fz + 3.9))
 
-    solid = union([faceplate, merge_collar, v6_front_block, v6_bridge, side_L, side_R, baffle_bot] + fan_pads)
+    # Screw bosses + a stiffening rib across the bore (sits in front of the solid top block)
+    bosses = union([ycyl(sx * P.HS_BOLT_X, P.HS_BOLT_Z, yf, hs_front, 9.0) for sx in (-1, 1)]
+                   + [box(-19.0, 19.0, yf, hs_front, P.HS_BOLT_Z - 2.0, P.HS_BOLT_Z + 2.0)])
+    bosses = bosses ^ union([outer, faceplate,
+                             box(-hw_in - wall, hw_in + wall, y_out - 0.02, hs_front, z_in0 - wall, z_in1 + wall)])
 
-    cuts = [
-        ycyl(0.0, zc, yf - 1.0, -47.95, P.FAN4010_BORE_D),
-        zcyl(P.NOZZLE_X, ny, P.V6_COLLAR_BOT_Z0 - 0.5, P.V6_NECK_Z0 + 0.02, P.V6_COLLAR_D),
-        zcyl(P.NOZZLE_X, ny, P.V6_NECK_Z0 - 0.1, P.V6_NECK_Z1 + 0.1, P.V6_NECK_D),
-        zcyl(P.NOZZLE_X, ny, P.V6_NECK_Z1 - 0.02, P.V6_COLLAR_TOP_Z1 + 0.5, P.V6_COLLAR_D),
-        zcyl(P.NOZZLE_X, ny, P.BAFFLE_Z1 - 0.01, P.V6_COLLAR_BOT_Z0 + 0.05, 23.6),
-        zcyl(P.NOZZLE_X, ny, P.BAFFLE_Z0 - 1.0, P.BAFFLE_Z1 + 1.0, P.HEATBREAK_CUTOUT_D),
-    ]
-    for sgn in (-1, 1):
-        vx = sgn * P.V6_BOLT_X
-        cuts.append(ycyl(vx, P.V6_BOLT_Z, yf - 1.0, y_split_front + 1.0, P.M3_CLEAR_D))
-        cuts.append(ycyl(vx, P.V6_BOLT_Z, yf - 1.0, y_v6_seat, P.M3_HEAD_D))
+    solid = union([faceplate, outer] + fan_pads) - inner
+    solid = union([solid, cheeks, bosses])
+
+    cuts = []
+    for sx in (-1, 1):
+        vx = sx * P.HS_BOLT_X
+        cuts.append(ycyl(vx, P.HS_BOLT_Z, yf - 1.0, hs_front + 1.0, P.M3_CLEAR_D))
+        cuts.append(ycyl(vx, P.HS_BOLT_Z, yf - 1.0, y_seat, P.M3_HEAD_D))
 
     for sx in (-1, 1):
         for sz in (-1, 1):
@@ -527,8 +510,7 @@ def build_p2(P: ToolheadParams):
             xa, xb = sorted([fx, sx * 21.0])
             cuts.append(box(xa, xb, y_fn_nut0, y_fn_nut1, fz - P.M3_NUT_AF / 2.0, fz + P.M3_NUT_AF / 2.0))
 
-    P2 = solid - union(cuts)
-    return P2 ^ box(-25.0, 25.0, yf - 1.0, y_split_front, -25.0, 25.0)
+    return solid - union(cuts)
 
 
 # --------------------------------------------------------------------------- P3: Airtight Uniflow 5015 Duct (Rev 3)
@@ -791,7 +773,7 @@ def build_all(out_dir=None, P=None):
     installed = {
         "p1_unified_top_front_body": p1,
         "p1b_2screw_belt_clamp": p1b,
-        "p2_merged_v6_4010_shroud": p2,
+        "p2_cr10_4010_shroud": p2,
         "p3_uniflow_5015_hollow_duct": p3,
         "y_homing_bumper_left": yb_L,
         "y_homing_bumper_right": yb_R,
@@ -803,7 +785,7 @@ def build_all(out_dir=None, P=None):
     printed = {
         "p1_unified_top_front_body": drop_to_bed(p1.rotate([180, 0, 0])),
         "p1b_2screw_belt_clamp": drop_to_bed(p1b.rotate([-90, 0, 0])),
-        "p2_merged_v6_4010_shroud": drop_to_bed(p2.rotate([90, 0, 0])),
+        "p2_cr10_4010_shroud": drop_to_bed(p2.rotate([90, 0, 0])),
         "p3_uniflow_5015_hollow_duct": drop_to_bed(p3.rotate([180, 0, 0])),
         "y_homing_bumper_left": drop_to_bed(yb_L.rotate([0, 90, 0])),
         "y_homing_bumper_right": drop_to_bed(yb_R.rotate([0, -90, 0])),

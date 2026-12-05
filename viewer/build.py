@@ -21,7 +21,7 @@ from mercury_toolhead import ToolheadParams, box, to_trimesh, union, xcyl, ycyl,
 CUSTOM = {
     "P1": "p1_unified_top_front_body",
     "P1b": "p1b_2screw_belt_clamp",
-    "P2": "p2_merged_v6_4010_shroud",
+    "P2": "p2_cr10_4010_shroud",
     "P3": "p3_uniflow_5015_hollow_duct",
     "StopL": "y_homing_bumper_left",
     "StopR": "y_homing_bumper_right",
@@ -281,9 +281,9 @@ def build(destination):
     outer = params.FLANGE_X1 + 15
     hardware["Blower_5015"] -= xcyl(params.BLOWER_Y_CTR, params.BLOWER_Z_CTR, outer - 2, outer + 1, 34, 64)
     for name in (
-        "E3D_V6_hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe",
-        "MGN12H_carriage", "SHCS_all_external", "SHCS_V6_recessed", "Nuts_P2_4010",
-        "SHCS_BeltClamp_recessed", "Nuts_P1_V6",
+        "Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe",
+        "MGN12H_carriage", "SHCS_all_external", "SHCS_HS_recessed", "Nuts_P2_4010",
+        "SHCS_BeltClamp_recessed", "Nuts_P1_HS",
     ):
         meshes[name] = pack(to_trimesh(hardware[name]))
     for name, solid in load_real_stock_xjoints(bottom_suffix="_flux425").items():

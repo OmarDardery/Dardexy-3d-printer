@@ -1,6 +1,6 @@
 # Build Kit — What to Print & What to Buy (Cairo, Dec 2026)
 
-Toolhead: this repo's own V6 toolhead (P1/P1b/P2/P3), used with a **V6 Bowden heatsink + V6 bi-metal heatbreak** and your existing **Volcano block/nozzle**, M12 probe, 4010 fan and 5015 blower. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired).
+Toolhead: this repo's own toolhead (P1/P1b/P2/P3, Rev 7), built around your existing hotend: **CR-10 heatsink + bimetal heatbreak + Volcano block**, 50 W / 24 V heater, metal-cased NTC 100K thermistor, 0.4 Volcano CHT nozzle. Also reused: M12 probe, 4010 fan and 5015 blower. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired).
 
 ---
 
@@ -16,11 +16,11 @@ Print the batches in order: each one holds the parts for the next build stage, s
 | 2 | `batch2_rear_corners_petg_hs.gcode.3mf` | **Rear corners:** 4 stepper mounts | 3h 58m | 83 g |
 | 3 | `batch3_front_corners_petg_hs.gcode.3mf` | **Front corners:** 2 front towers (sleeved for Flux 4.25 mm inserts), 2 tension plates | 2h 06m | 50 g |
 | 4 | `batch4_xjoints_petg_hs.gcode.3mf` | **X-joints:** 4 X-joint halves (bottoms sleeved for Flux inserts), 8/9/10 mm idler spacers, flange spacers | 3h 04m | 59 g |
-| 5 | `batch5_toolhead_body_petg_hs.gcode.3mf` | **Toolhead body:** P1 body, P2 V6/4010 shroud (tree supports, build plate only) | 2h 36m | 50 g |
+| 5 | `batch5_toolhead_body_petg_hs.gcode.3mf` | **Toolhead body:** P1 body, P2 CR-10/4010 shroud (tree supports, build plate only) | 2h 21m | 46 g |
 | 6 | `batch6_toolhead_small_petg_hs.gcode.3mf` | **Toolhead small parts:** P1b belt clamp, P3 Volcano duct, 2 Y homing bumpers | 1h 06m | 17 g |
 | 7 | `batch7_extras_petg_hs.gcode.3mf` | **Extras:** rear split-loom arm, nozzle brush base + holder | 2h 10m | 50 g |
 
-**Total: about 15.6 h and 320 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
+**Total: about 15.4 h and 316 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
 
 - The Z axis prints (batches 8-11) are in section 4.
 - The enclosure prints (batches 12-14) and acrylic panels are in section 5.
@@ -58,10 +58,8 @@ Prices are live from the stores' online catalogs (3 Dec 2026) and may change.
 | 1 pack | M3×30 SHCS | 24966 | 18 | 18 |
 | 2 packs | M3 hex nut | 24566 | 5 | 10 |
 | 2 packs | M3 flat washer | 25386 | 3 | 6 |
-| 1 | E3D V6 heatsink – **Bowden** | B01D54S1 | 45 | 45 |
-| 1 | Bimetal E3D V6 heatbreak (titanium/copper) | 26918 | 125 | 125 |
 | 1 | Mini Wire Brush Set, 3 pcs (use the **brass** one for the nozzle brush) | 26721 | 35 | 35 |
-| | | | **Flux total** | **≈ 5,495 EGP** |
+| | | | **Flux total** | **≈ 5,325 EGP** |
 
 ### 3duino.com
 | Qty | Item | Unit | Total |
@@ -78,18 +76,17 @@ Prices are live from the stores' online catalogs (3 Dec 2026) and may change.
 |---:|---|
 | 1 pack | M3×16 SHCS (Flux has none). Used for the tension towers (2) and 4010 fan (4) |
 
-**Grand total: ≈ 5,765 EGP**
+**Grand total: ≈ 5,595 EGP**
 
 ### Check at the counter
 - **M5×60:** needs **≥ 30 mm of smooth, unthreaded shank**. Reject fully threaded bolts, and prefer 8.8 grade (12.9 is very hard to cut). Every pin must let an F695 slide on without forcing.
 - **20T idler (B01D32S1):** the listing says "teeth: 0". Confirm it has 20 teeth and an internal bearing.
-- **V6 Bowden heatsink:** confirm it includes the PC4 push-fit collet. If not, add a PC4 collet (27221, 15 EGP) and clip (27222, 3 EGP).
 - **M5 shim washers:** must be **0.9-1.0 mm** thick. Flux's M5 washers (25384) are 1.25 mm and **won't fit** the idler pockets.
 - **Belt:** do **not** substitute Flux's PU steel-core belt (22899 / 23804).
 
 ### Reused from the HyperCube
-NEMA17 A/B motors and their 20T 5 mm-bore pulleys, Volcano heater block + nozzle, M12 probe, 4010 fan, 5015 blower, mainboard, PSU, Z axis and bed.
-Not reused: the old belts (2× 1,778 mm is too short) and the CR-10 heatsink and heatbreak, which are replaced by the V6 parts above.
+NEMA17 A/B motors and their 20T 5 mm-bore pulleys, the whole hotend (CR-10 heatsink + push-fit coupler, bimetal heatbreak, Volcano block, 0.4 CHT nozzle, 50 W heater, cartridge thermistor, sock), M12 probe, 4010 fan, 5015 blower, mainboard, PSU, Z axis and bed.
+Not reused: the old belts (2× 1,778 mm is too short).
 
 ---
 
@@ -102,9 +99,14 @@ Not reused: the old belts (2× 1,778 mm is too short) and the CR-10 heatsink and
    - The washers' 10 mm OD covers part of the bearing shields. If a bearing drags, swap that washer for a printed one: `stl/toolhead/m5_idler_shims_x32.stl` (1.0 mm, 8 mm OD) is still in the repo.
    - **Don't use 1.25 mm washers** (Flux 25384): 3 of them + 2 bearings is 11.75 mm, which won't fit the 11.2 mm pocket.
 5. **M12 probe:** with the Volcano, the probe sits 8.5 mm lower in P1's clamp, so check it has enough thread. Klipper offset: `x_offset: -28.0`, `y_offset: 0.0`.
-6. **Homing:** the Y bumpers in Batch 6 are the sensorless hard stops. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
-7. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.
-8. **Nozzle brush (Batch 7):** the only free strip the nozzle can reach is **bed X -15 to -1** (left of the bed), so the brush goes there and wipes along Y.
+6. **Hotend (Rev 7):**
+   - **Heatsink screws:** 2× M3×25 go through P2's bosses (heads under the fan), through the heatsink's top-block holes, into 2 nuts dropped into P1 from above (pockets behind the heatsink). Fit order: nuts into P1 → heatsink against P1 → P2 → screws → 4010 fan last.
+   - Turn the heatsink so its **set screw faces the front**; with the fan off you reach it through the fan opening.
+   - The design assumes the usual 2 mm gap between heatsink and heater block (nozzle tip 54 mm below the heatsink top). If yours differs, check the duct aim (it should point just below the nozzle tip).
+   - Klipper: `sensor_type: Generic 3950` for the NTC 100K cartridge; run `PID_CALIBRATE HEATER=extruder TARGET=250`. Start PETG-HS at about 18-20 mm³/s max volumetric speed and raise it after a flow test.
+7. **Homing:** the Y bumpers in Batch 6 are the sensorless hard stops. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
+8. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.
+9. **Nozzle brush (Batch 7):** the only free strip the nozzle can reach is **bed X -15 to -1** (left of the bed), so the brush goes there and wipes along Y.
    - Cut the brass brush's head off its handle (keep about 35-40 mm). Clamp it in the holder channel (fits heads up to 12 mm wide) with 2x M3x12 into the drop-in nuts.
    - Bolt the base's plate to the **outside face of a bed-frame 2020** (2x M3x8 + T-nuts, slots give 23 mm of height adjustment). The gusset goes on the side away from the extrusion.
    - Fix the holder to the shelf with 2x M3x16 + washer + nut. The cross-shaped foot lets the channel run along Y whether the extrusion runs along Y (side rail) or along X (front rail).
@@ -119,7 +121,7 @@ Not reused: the old belts (2× 1,778 mm is too short) and the CR-10 heatsink and
 | M3×12 | 5 | Belt clamp 2, probe pinch 1, brush clamp 2 |
 | M3×16 | 8 | Tension towers 2, 4010 fan 4, brush holder 2 |
 | M3×20 | 8 | Stepper towers 6, 5015 blower 2 |
-| M3×25 | 2 | V6 clamp |
+| M3×25 | 2 | Heatsink + P2 shroud |
 | M3×30 | 6 | X-joint tops |
 | M5×8 / ×10 / ×12 / ×20 / ×50 | 4 / 2 / 4 / 2 / 4 | Tension plates / Y bumpers / X-joints / tension towers / stepper towers |
 | M3 T-nut / M5 T-nut | 48 / 16 | |
@@ -201,7 +203,7 @@ Reused: your 2 Z NEMA17s (if you need new ones: Flux 22942, 17HS8401S 48 mm, 500
 | Sides | X ±249 | X-joints (X ±243.5) | 5.5 mm |
 | Rear | Y 256 | Rear stepper mounts and XY motors | 4 mm |
 | Door | Y −234 | Front tension plates (Y −224) | 10 mm |
-| Lid | Z +130 (150 mm above the frame) | XY motors (top ≈ +74; the V6 top is at +45) | 56 mm |
+| Lid | Z +130 (150 mm above the frame) | XY motors (top ≈ +74; the hotend coupler top is at about +42) | 56 mm |
 
 **Frame stiffening:** every frame joint the panels cover now has a gusset corner bracket. There are 12 in all, 4 on each side face and 4 on the rear. Each one bolts into both the vertical and the rail with 2 M5 each, and also holds the panel. The 2 bottom front joints get flat brackets. The top front joints are taken by the Mercury tension plates.
 
