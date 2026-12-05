@@ -1,5 +1,5 @@
 {
-  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Rev 5 \u2014 Real Motor/Idler Mounts & Full 3D Belt Sim)",
+  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 9 \u2014 two-part body; real motor/idler mounts & full 3D belt sim)",
   "step_verification": {
     "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
     "Y_BELT_mm": -20.89,
@@ -15,6 +15,8 @@
       "p1a_leg_to_2020_beam_mm": 1.0,
       "p1a_leg_to_mgn12h_carriage_mm": 1.0,
       "m4_thread_engagement_mm": 5.75,
+      "belt_A_to_m4_hardware_min_gap_mm": 1.72,
+      "belt_B_to_m4_hardware_min_gap_mm": 8.2,
       "m4_tip_to_insert_hole_bottom_mm": 2.85,
       "m4_insert_hole_to_leg_back_mm": 0.75,
       "blower_5015_to_belts_mm": 2.02,
@@ -39,7 +41,7 @@
   "fastener_insertion_and_seating": {
     "sweeps": {
       "p2_4010_nuts_slide_in_max_mm3": 0.0,
-      "p1_hs_nuts_slide_in_max_mm3": 0.0,
+      "p1b_hs_inserts_press_in_max_mm3": 0.0,
       "hs_m3x25_insertion_with_4010_nuts_seated_max_mm3": 0.0,
       "fan4010_m3x16_insertion_max_mm3": 0.0
     },

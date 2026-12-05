@@ -413,7 +413,7 @@ def main():
             zf.write(p, s["file"])
         zf.write(rep_path, "slice_summary.json")
         zf.write(png, "x1c_sliced_plates_preview.png")
-        for extra in ("BUILD_KIT.md", "klipper/clean_nozzle.cfg"):
+        for extra in ("BUILD_KIT.md", "PARTS_LIST.md", "klipper/clean_nozzle.cfg"):
             zf.write(os.path.join(ROOT, extra), os.path.basename(extra))
         dxf_dir = os.path.join(ROOT, "dxf", "enclosure")
         if os.path.isdir(dxf_dir):

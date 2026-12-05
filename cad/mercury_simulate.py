@@ -11,9 +11,9 @@ Performs five rigorous, self-contained checks using the real stock ZeroG XJoint 
      - +Y sweep (real XJoint_L/R_Bottom + MGN12H Y-carriage + y_homing_bumper_left/right):
        proves XJoint_Bottom contacts bumper FIRST at Y_beam=+173.85 mm while MGN12H Y-carriage
        has 0.000 mm^3 contact at every step (even +1.0 mm past stop) and +2.00 mm rail remaining!
-     - -X sweep (toolhead + M12 + pinch screw vs real XJoint_L): proves P1 -X bumper hits FIRST!
+     - -X sweep (toolhead + M12 + pinch screw vs real XJoint_L): proves P1a -X bumper hits FIRST!
      - +X sweep (toolhead + 5015 + installed M3x20 SHCS heads at X=+42.3 vs real XJoint_R):
-       proves P1 +X bumper (X=+44.0) hits FIRST while installed 5015 screw heads remain clear!
+       proves P1a +X bumper (X=+44.0) hits FIRST while installed 5015 screw heads remain clear!
   5. Full HyperCube 300 V2 (480x440 outer / 440x400 internal) 25-Pose CoreXY Simulation +
      Frame-Centered vs. Shifted 300x300 mm Bed & M12 Probe Reach Analysis.
 
@@ -297,8 +297,10 @@ def build_toolhead_hardware(P: ToolheadParams):
         hex_prism_y(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, -50.5, -50.5 + nut_t, nut_af, flat_top=True)
         for sx in (-1, 1) for sz in (-1, 1)
     ])
-    nuts_p1_hs = union([
-        hex_prism_y(sgn * P.HS_BOLT_X, P.HS_BOLT_Z, -30.5, -30.5 + nut_t, nut_af, flat_top=False)
+    hs_y_back = P.NOZZLE_Y + P.HS_D / 2.0
+    inserts_hs = union([
+        ycyl(sgn * P.HS_BOLT_X, P.HS_BOLT_Z, hs_y_back + 0.05, hs_y_back + 4.0, P.HS_INSERT_D)
+        - ycyl(sgn * P.HS_BOLT_X, P.HS_BOLT_Z, hs_y_back - 1.0, hs_y_back + 5.0, 3.05)
         for sgn in (-1, 1)
     ])
     nuts_p1_flange = union([
@@ -329,7 +331,7 @@ def build_toolhead_hardware(P: ToolheadParams):
         "SHCS_HS_recessed": shcs_hs_rec,
         "SHCS_M4_P1b": shcs_m4_rec,
         "Nuts_P2_4010": nuts_p2_4010,
-        "Nuts_P1_HS": nuts_p1_hs,
+        "Inserts_M3_P1b_HS": inserts_hs,
         "Inserts_M4_P1a": inserts_m4,
         "Nuts_P1_Flange": nuts_p1_flange,
         "Nut_P1_M12": nut_p1_m12,
@@ -355,7 +357,7 @@ def check_toolhead_collisions(P, parts, hw):
         "SHCS_HS_recessed": hw["SHCS_HS_recessed"],
         "SHCS_M4_P1b": hw["SHCS_M4_P1b"],
         "Nuts_P2_4010": hw["Nuts_P2_4010"],
-        "Nuts_P1_HS": hw["Nuts_P1_HS"],
+        "Inserts_M3_P1b_HS": hw["Inserts_M3_P1b_HS"],
         "Inserts_M4_P1a": hw["Inserts_M4_P1a"],
         "Nuts_P1_Flange": hw["Nuts_P1_Flange"],
         "Nut_P1_M12": hw["Nut_P1_M12"],
@@ -363,7 +365,7 @@ def check_toolhead_collisions(P, parts, hw):
     # Only ignore self-mating screw shank <-> its own nut and rail <-> carriage!
     ignore_pairs = {
         frozenset(["MGN12_X_rail", "MGN12H_carriage"]),
-        frozenset(["SHCS_HS_recessed", "Nuts_P1_HS"]),
+        frozenset(["SHCS_HS_recessed", "Inserts_M3_P1b_HS"]),
         frozenset(["SHCS_M4_P1b", "Inserts_M4_P1a"]),
     }
     names = list(items.keys())
@@ -386,11 +388,21 @@ def check_toolhead_collisions(P, parts, hw):
     clamp_A_bite = float((parts["p1b_front_body"] ^ hw["Belt_A_full"]).volume())
     clamp_B_bite = float((parts["p1b_front_body"] ^ hw["Belt_B_full"]).volume())
     m4_tip_y = P.SPINE_Y_FRONT + P.M4_SCREW_L
+    # Belts (full clamped length, incl. the ends in the tooth channels) vs the M4 screws & inserts
+    m4_hw = to_trimesh(hw["SHCS_M4_P1b"] + hw["Inserts_M4_P1a"])
+    belt_m4_gap = {}
+    for bn in ("Belt_A_full", "Belt_B_full"):
+        tb = to_trimesh(hw[bn])
+        _, d, _ = trimesh.proximity.closest_point(tb, m4_hw.sample(20000))
+        overlap = float((hw[bn] ^ (hw["SHCS_M4_P1b"] + hw["Inserts_M4_P1a"])).volume())
+        belt_m4_gap[bn] = round(float(d.min()), 2) if overlap == 0.0 else -1.0
 
     clearances = {
         "p1a_leg_to_2020_beam_mm": round(-10.0 - P.LEG_Y_BACK_LOW, 2),
         "p1a_leg_to_mgn12h_carriage_mm": round(-13.5 - P.LEG_Y_BACK_HIGH, 2),
         "m4_thread_engagement_mm": round(m4_tip_y - P.clamp_y_mate, 2),
+        "belt_A_to_m4_hardware_min_gap_mm": belt_m4_gap["Belt_A_full"],
+        "belt_B_to_m4_hardware_min_gap_mm": belt_m4_gap["Belt_B_full"],
         "m4_tip_to_insert_hole_bottom_mm": round(P.clamp_y_mate + P.M4_INSERT_DEPTH - m4_tip_y, 2),
         "m4_insert_hole_to_leg_back_mm": round(P.LEG_Y_BACK_LOW - (P.clamp_y_mate + P.M4_INSERT_DEPTH), 2),
         "blower_5015_to_belts_mm": round(P.belt_y_front - (P.BLOWER_Y_CTR + 25.0), 2),
@@ -447,7 +459,7 @@ def check_fastener_insertion_and_seating(P, hw):
     """Swept-motion assembly audit directly on the exported P1 & P2 installed STLs:
       1. Slide all 4x nominal M3 nuts (5.5 AF x 2.4 mm, flat-top) straight into P2's
          side-entry slots with both heatsink M3x25 SHCS already fully seated (0.000 mm^3 clash!).
-      2. Slide both nominal M3 nuts straight into P1's heatsink side-entry slots (0.000 mm^3!).
+      2. Press both heatsink M3 heat-set inserts into P1b's heatsink face (0.000 mm^3).
       3. Insert & seat both heatsink M3x25 SHCS (head + shank) through P2+P1 with all 4x P2
          4010 nuts ALREADY seated (order-independent assembly: 0.000 mm^3 clash!).
       4. Insert & seat all 4x 4010 M3x16 SHCS into P2 with both heatsink screws seated (0.000 mm^3!).
@@ -475,16 +487,14 @@ def check_fastener_insertion_and_seating(P, hw):
     if max_p2_nut > 0.01:
         issues.append(f"P2 4010 nut slide-in clash: {max_p2_nut:.3f} mm3")
 
-    # 2. P1 heatsink top-entry nut drop-in (both sides, from 12 mm above the seat)
-    max_p1_nut = 0.0
-    for sgn in (-1, 1):
-        nut0 = hex_prism_y(sgn * P.HS_BOLT_X, P.HS_BOLT_Z, -30.5, -30.5 + nut_t, nut_af, flat_top=False)
-        for dz in np.linspace(0.0, 12.0, 25):
-            v = float((nut0.translate([0.0, 0.0, float(dz)]) ^ p1_stl).volume())
-            max_p1_nut = max(max_p1_nut, v)
-    sweeps["p1_hs_nuts_slide_in_max_mm3"] = round(max_p1_nut, 4)
-    if max_p1_nut > 0.01:
-        issues.append(f"P1 heatsink nut slide-in clash: {max_p1_nut:.3f} mm3")
+    # 2. (Rev 9.1) heatsink M3 inserts: pressed straight in from P1b's heatsink face along +Y
+    max_p1_ins = 0.0
+    for dy in np.linspace(-10.0, 0.0, 21):
+        v = float((hw["Inserts_M3_P1b_HS"].translate([0.0, float(dy), 0.0]) ^ p1_stl).volume())
+        max_p1_ins = max(max_p1_ins, v)
+    sweeps["p1b_hs_inserts_press_in_max_mm3"] = round(max_p1_ins, 4)
+    if max_p1_ins > 0.01:
+        issues.append(f"P1b heatsink insert path clash: {max_p1_ins:.3f} mm3")
 
     # 3. heatsink M3x25 SHCS full insertion & seating with ALL 4x P2 4010 nuts already seated!
     obs_hs_ins = union([p1_stl, p2_stl, hw["Nuts_P2_4010"]])
@@ -1080,7 +1090,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         ax.view_init(elev=elev, azim=azim)
         ax.set_title(title, fontsize=11, fontweight="bold")
         ax.set_xlabel("X"); ax.set_ylabel("Y"); ax.set_zlabel("Z")
-    plt.suptitle("ZeroG Mercury One.1 Toolhead Rev 7 (CR-10 Heatsink + Bimetal + Volcano, 4010 Funnel Shroud)",
+    plt.suptitle("ZeroG Mercury One.1 Toolhead Rev 9 (P1a + P1b two-part body, CR-10 Heatsink + Volcano, 4010 Funnel Shroud)",
                  fontsize=13, fontweight="bold")
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_toolhead_views.png"), dpi=160)
@@ -1291,7 +1301,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     for tm, z_sl, col, lbl in [
         (t_xjRt, 23.0, "#475569", "Real XJoint_R_Top (Z=+23)"),
         (t_xjRb, -5.0, "#94a3b8", "Real XJoint_R_Bottom (Z=-5)"),
-        (to_trimesh(installed["p1_all"].translate([x_stop_R, 0.0, 0.0])), 23.0, "#2563eb", "P1 +X Bumper (X=+44.0, HITS FIRST!)"),
+        (to_trimesh(installed["p1_all"].translate([x_stop_R, 0.0, 0.0])), 23.0, "#2563eb", "P1a +X Bumper (X=+44.0, HITS FIRST!)"),
     ]:
         s = tm.section(plane_origin=[0, 0, z_sl], plane_normal=[0, 0, 1])
         if s:
@@ -1331,7 +1341,7 @@ def main():
     gantry_res, frame_parts, route_both_belts = simulate_gantry(P, installed, hw, xjoints)
 
     report = {
-        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Rev 5 — Real Motor/Idler Mounts & Full 3D Belt Sim)",
+        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 9 — two-part body; real motor/idler mounts & full 3D belt sim)",
         "step_verification": {
             "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
             "Y_BELT_mm": P.Y_BELT, "Z_BELT_A_mm": P.Z_BELT_A, "Z_BELT_B_mm": P.Z_BELT_B,
@@ -1366,7 +1376,7 @@ def main():
     render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts)
 
     print("\n=== REV 5 FULL VERIFICATION SUMMARY ===")
-    print(f"Toolhead collisions (all SHCS + 13 nuts) : {len(th_collisions)} / {pairs_checked} pairs")
+    print(f"Toolhead collisions (screws, nuts, inserts): {len(th_collisions)} / {pairs_checked} pairs")
     for c in th_collisions: print("  COLLISION:", c)
     print(f"Fastener access                          : {len(blocked_fasteners)} / {fasteners_checked} blocked")
     for b in blocked_fasteners: print("  BLOCKED:", b)

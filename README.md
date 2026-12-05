@@ -2,7 +2,7 @@
 
 Converts the existing **HyperCube 300 V2** (`440 × 400 mm` internal / `480 × 440 mm` outer 2020 V-slot frame) from linear rods to a **ZeroG Mercury One.1 CoreXY linear-rail gantry** using **3× MGN12H** linear rails, official stock ZeroG printed gantry towers & X-joints, **sensorless X/Y homing** with auto-squaring hard-stops, and a custom **CR-10 heatsink + bimetal + Volcano, 4010 + Mirrored 5015 + M12 Probe** toolhead (Rev 7).
 
-> **Building it? Start with [`BUILD_KIT.md`](BUILD_KIT.md)**, which has the 3 ready-sliced X1C prints and a priced Cairo shopping list (Flux / 3duino).
+> **Building it? Start with [`BUILD_KIT.md`](BUILD_KIT.md)** (14 ready-sliced X1C plates, assembly notes) and [`PARTS_LIST.md`](PARTS_LIST.md) (every printed part, the consolidated priced Cairo shopping list and reused parts).
 
 **Direct print-ready STL bundle:** [`dist/hypercube_300v2_mercury_one1_stls.zip`](https://github.com/OmarDardery/hypercube-reimagined/raw/main/dist/hypercube_300v2_mercury_one1_stls.zip)
 
@@ -17,7 +17,7 @@ In **Gantry**, all 12 stock ZeroG Mercury One.1 gantry STLs (front tension tower
 
 **Rev 8 stiffness:** the P1 body is now a closed box around the hotend. A 5 mm top plate (flush with the saddle, so it prints on the bed) runs over the hotend and ties the spine, heatsink mount, 5015/duct flange and a new probe column together. Both X bumpers are braced forward into the body above Belt B (Z ≥ 20.5, 1.5 mm inboard of each strike face). A baffle behind the heatsink sends the fin exhaust sideways instead of down onto the Volcano block, and the 5015 moved 1.1 mm forward so it clears the belts by 2.0 mm (was 0.92). The plate has lightening windows, a Ø14 coupler hole, drop-in slots for the 2 heatsink nuts and 4 zip-tie slots for the hotend wires. Measured on P1 sections just in front of the spine: nose-down bending stiffness (second moment) ×4.2 at Y = −28 and ×3.8 at Y = −31, sideways ×1.2–1.6; P1 grows from 39.8 to 51.3 cm³.
 
-**Rev 9 two-part body:** the body is split at the belt plane. **P1a** (carriage block) bolts on top of the MGN12H and drops a leg in front of the carriage/beam (1.0 mm clear of each) whose flat face clamps the belts. **P1b** (front body) carries the GT2 tooth channels, CR-10 heatsink mount, M12 clamp, 5015/duct flange and the Rev 8 box structure, and fastens to P1a with **4× M4×12 into Flux M4 heat-set inserts** (6 mm OD × 8 mm): 2 at the centre (X 0, Z 5 / 15, where there is no belt) and 2 below belt A (X ±15, Z −2.5); 5.75 mm thread engagement. A top lip on P1b hooks over P1a to carry the hotend's weight and locate it in X. The hotend's nose-down moment loads the screws in tension and presses P1b's top against P1a. The belts can be re-seated without taking P1a off the carriage. Sim: 0/207 collisions, 0/19 blocked fasteners, contact order OK, 0/25 gantry poses.
+**Rev 9 two-part body:** the body is split at the belt plane. **P1a** (carriage block) bolts on top of the MGN12H and drops a leg in front of the carriage/beam (1.0 mm clear of each) whose flat face clamps the belts. **P1b** (front body) carries the GT2 tooth channels, CR-10 heatsink mount, M12 clamp, 5015/duct flange and the Rev 8 box structure, and fastens to P1a with **4× M4×12 into Flux M4 heat-set inserts** (6 mm OD × 8 mm): 2 at the centre (X 0, Z 5 / 15, where there is no belt) and 2 below belt A (X ±15, Z −2.5); 5.75 mm thread engagement. A top lip on P1b hooks over P1a to carry the hotend's weight and locate it in X. The hotend's nose-down moment loads the screws in tension and presses P1b's top against P1a. The belts can be re-seated without taking P1a off the carriage. Rev 9.1 trims it: the bumper braces stay on P1a only, P1a's leg has two back-side pockets (−3.9 cm³ total), and the heatsink screws go into 2 Flux M3 inserts in P1b instead of top-entry nuts (removes the slots through the top plate and gives a 1.45 mm wall to the M4 counterbores). Belts vs M4 hardware: ≥ 1.72 mm (belt A), ≥ 8.2 mm (belt B). Sim: 0/207 collisions, 0/19 blocked fasteners, contact order OK, 0/25 gantry poses.
 
 ![toolhead rev 9](docs/img/toolhead_rev9_all_views.png)
 
@@ -49,7 +49,7 @@ Every datum was extracted from ZeroG's official STEP assembly (`ZeroGDesign/docs
 - **Belt Y-Plane (`Y_BELT`):** **`Y = -20.890 mm`** (`-21.58 .. -20.20`, all 4 ends teeth facing `-Y`), `Z_BELT_A = +5.0 mm`, `Z_BELT_B = +15.0 mm`. `P1b` has carved GT2 2 mm-pitch comb teeth (6 per belt end); `P1a`'s flat front face clamps the belts into them (0.15 mm squeeze) via 4× M4×12 into heat-set inserts.
 - **2020 X-Beam Cut Length:** **`440 mm`** (`= X_in`, NOT `430 mm`, so the top M5 X-Joint T-nut engages fully).
 - **Linear Rails (Top-Mounted `MGN12H`):** **`1× 400 mm` X-rail** (`411 mm` clear between X-Joints) + **`2× 350 mm` Y-rails** placed at **`Y = -155.5 .. +194.5 mm`** (`+19.5 mm` from Front Tower `-175`, `+0.5 mm` from Rear Stepper Tower `+195`).
-- **Toolhead Serviceability & Access:** All `17 / 17` fasteners use captive M3 hex nuts (zero heat-sets on toolhead) with unobstructed hex-key access, order-independent straight-in flat-top nut slots on `P1` & `P2`, open-air rear mounting tab on `P3`, and a rear umbilical strain-relief ear on `P1` paired with ZeroG's bundled [`RearSplitloomArm_V1-1-0.stl`](stl/zerog_m1_1/RearSplitloomArm_V1-1-0.stl).
+- **Toolhead Serviceability & Access:** All `19 / 19` toolhead fasteners have unobstructed hex-key access in assembly order (captive M3 nuts in `P1b`/`P2`, 4 M4 inserts in `P1a`, 2 M3 inserts in `P1b`'s heatsink face), open-air rear mounting tab on `P3`, and a rear umbilical strain-relief ear on `P1a` paired with ZeroG's bundled [`RearSplitloomArm_V1-1-0.stl`](stl/zerog_m1_1/RearSplitloomArm_V1-1-0.stl).
 
 ![belt clamp cross section](docs/img/mercury_belt_clamp_section.png)
 
@@ -92,8 +92,8 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 
 | File | Qty | Volume | Print Orientation | Supports (`cad/printcheck.py`) |
 | :--- | :---: | :---: | :--- | :--- |
-| [`p1a_carriage_block.stl`](stl/toolhead/p1a_carriage_block.stl) | 1 | 31.4 cm³ | **Upside-down** (saddle, bumpers & umbilical ear flat on bed, `2272 mm²` contact); 4× M4 insert holes horizontal | **None** (`0.0 mm²`) |
-| [`p1b_front_body.stl`](stl/toolhead/p1b_front_body.stl) | 1 | 31.8 cm³ | **Upside-down** (top plate & flange top flat on bed, `1474 mm²` contact) | Minimal tree support under M12 probe ring (`2.5 cm²`) |
+| [`p1a_carriage_block.stl`](stl/toolhead/p1a_carriage_block.stl) | 1 | 28.9 cm³ | **Upside-down** (saddle, bumpers & umbilical ear flat on bed, `2272 mm²` contact); 4× M4 insert holes horizontal | **None** (`0.0 mm²`) |
+| [`p1b_front_body.stl`](stl/toolhead/p1b_front_body.stl) | 1 | 30.4 cm³ | **Upside-down** (top plate & flange top flat on bed, `1416 mm²` contact) | Minimal tree support under M12 probe ring (`2.5 cm²`) |
 | [`p2_cr10_4010_shroud.stl`](stl/toolhead/p2_cr10_4010_shroud.stl) | 1 | 5.6 cm³ | **Front 4010 face flat on bed** (all M3 bolt holes vertical) | Tree supports on Batch 5 (`4.4 mm²` on part, none from bed) |
 | [`p3_uniflow_5015_hollow_duct.stl`](stl/toolhead/p3_uniflow_5015_hollow_duct.stl) | 1 | 4.1 cm³ | **Inlet-down** (Volcano `-8.5 mm` drop; flat straight-neck top inlet & rear tab on bed) | Optional touch-bed-only support under external nozzle lip (**never internal**) |
 | [`y_homing_bumper_left.stl`](stl/toolhead/y_homing_bumper_left.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
@@ -126,12 +126,12 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 | 2 | GT2 6 mm belt (~`2.0 m` per belt; simulated loop ≈ `1.84 m` each) |
 | 20 + 2 + 2 | `20× F695-2RS` bearings + `2× 20T` 5 mm-bore toothed idlers + `2× 20T` 5 mm-bore motor pulleys + `10×` `5×30 mm` pins + M5 shims *(or reuse HyperCube 3 mm-bore idlers with `8× idler_bushing_5to3_30mm_x8.stl` + `M3×35` SHCS)* |
 
-### Toolhead Fasteners (captive M3 hex nuts + 4 M4 heat-set inserts in P1a)
+### Toolhead Fasteners (captive M3 hex nuts + 4 M4 inserts in P1a + 2 M3 inserts in P1b)
 | Location | Fasteners | Notes |
 | :--- | :--- | :--- |
 | **MGN12H Top Mount (`P1a`)** | `4× M3×8 SHCS` | `20 × 20 mm` pattern (`X=±10, Y=±10`), 100% unobstructed from top |
 | **Belt clamp / body joint (`P1b` → `P1a`)** | **`4× M4×12 SHCS`** + `4× M4 heat-set inserts` (Flux 25584) | `(X, Z) = (0, 5), (0, 15), (±15, −2.5)`; heads seat on P1b's spine front (`Y=-26.6`), driven before the hotend goes on; top lip locates P1b |
-| **CR-10 Heatsink + P2 Shroud (`P2` ↔ heatsink ↔ `P1b`)** | **`2× M3×25 SHCS`** + `2× M3 hex nuts` | `X = ±7.0, Z = +6.0` (heatsink top-block holes, 14 mm apart); heads recessed in P2 under the 4010 (`Y=-54.4..-51.4`); nuts drop into P1 from above |
+| **CR-10 Heatsink + P2 Shroud (`P2` ↔ heatsink ↔ `P1b`)** | **`2× M3×25 SHCS`** + `2× M3 heat-set inserts` (Flux 25583, in P1b) | `X = ±7.0, Z = +6.0` (heatsink top-block holes, 14 mm apart); heads recessed in P2 under the 4010 (`Y=-54.4..-51.4`); inserts flush in P1b's heatsink face |
 | **4010 Heatsink Fan (`P2`)** | **`4× M3×16` (or `M3×18`) SHCS** + `4× M3 hex nuts` | `32 × 32 mm` pattern; flat-top side-entry nut slots at `Y=-50.5..-47.9` (`0.0 mm³` slide-in clash with heatsink screws already seated!) |
 | **Mirrored 5015 Blower (`P1b` Flange)** | `2× M3×20 SHCS` + `2× M3 hex nuts` | Ears at `(Y=-67.5, Z=+32.0)` & `(Y=-27.5, Z=-7.0)`; intake faces `+X`; `3 mm` SHCS heads at `X=+42.3` sit `1.7 mm` inside `+X` bumper (`+44.0`) |
 | **Uniflow 5015 Duct (`P3` ↔ `P1b`)** | `2× M3×8 SHCS` + `2× M3 hex nuts` | Open-air rear tab `(Y=-33.0 / -25.5, Z=-15.5)`; full `+X` hex-key access |

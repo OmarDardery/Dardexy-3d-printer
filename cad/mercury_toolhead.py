@@ -113,6 +113,11 @@ class ToolheadParams:
     LIP_X: float = 8.0             # P1b top lip hooks over P1a (carries hotend weight, locates in X)
     LIP_Y_BACK: float = -16.5
     LIP_Z0: float = 35.0
+    LEG_POCKET_X: tuple = (4.5, 19.5)  # Rev 9.1: back-side lightening pockets in P1a's leg (between inserts)
+    LEG_POCKET_Z: tuple = (2.5, 17.0)
+    LEG_FRONT_WALL: float = 3.5        # solid wall left behind the belt clamp face
+    HS_INSERT_D: float = 3.80          # Rev 9.1: heatsink M3 screws -> Flux 4.25 OD x 4 inserts in P1b
+    HS_INSERT_DEPTH: float = 4.60
 
     # --- Hotend: Creality CR-10 heatsink (20 x 12 x 27) + bimetal heatbreak + Volcano block (Rev 7) ---
     #     Heatsink bolts flat to P1 with 2x M3x25 through its top block (holes 14 apart, along Y);
@@ -374,8 +379,9 @@ def build_p1(P: ToolheadParams):
     #    c) Bumper braces: fill from the bumper pads forward to the spine/flange, above Belt B
     #       (Z >= 20.5; belt top Z=18) and 1.5 mm inboard of each strike face.
     z_br = 20.5
-    brace_L = box(P.BUMPER_X_LEFT + 1.5, -P.SPINE_X + 0.01, yf, P.BUMPER_Y0 + 0.01, z_br, P.SADDLE_Z1)
-    brace_R0 = box(P.SPINE_X - 0.01, P.FLANGE_X1, yf, P.BUMPER_Y0 + 0.01, z_br, P.SADDLE_Z1)
+    # (Rev 9.1: braces live on P1a only, Y >= mating face)
+    brace_L = box(P.BUMPER_X_LEFT + 1.5, -P.SPINE_X + 0.01, ym - 0.01, P.BUMPER_Y0 + 0.01, z_br, P.SADDLE_Z1)
+    brace_R0 = box(P.SPINE_X - 0.01, P.FLANGE_X1, ym - 0.01, P.BUMPER_Y0 + 0.01, z_br, P.SADDLE_Z1)
     brace_R1 = box(P.FLANGE_X1 - 0.01, P.BUMPER_X_RIGHT - 1.5, P.FLANGE_Y_REAR + 1.6, P.BUMPER_Y0 + 0.01,
                    z_br, P.SADDLE_Z1)
     #    d) Heatsink exhaust baffle: floor under the 6.4 mm gap behind the heatsink (Z = -14 .. -12,
@@ -434,6 +440,10 @@ def build_p1(P: ToolheadParams):
         b_cuts.append(teardrop_y(sx, sz, yf - 0.5, ym + 0.5, P.M4_CLEAR_D, up_z=-1.0))
         b_cuts.append(teardrop_y(sx, sz, -62.0, yf, P.M4_HEAD_D, up_z=-1.0))
         a_cuts.append(teardrop_y(sx, sz, ym - 0.5, ym + P.M4_INSERT_DEPTH, P.M4_INSERT_D, up_z=-1.0))
+    # Rev 9.1: lightening pockets from the back of P1a's leg (open towards the 2020 beam)
+    for sgn in (-1, 1):
+        xa, xb = sorted([sgn * P.LEG_POCKET_X[0], sgn * P.LEG_POCKET_X[1]])
+        a_cuts.append(box(xa, xb, ym + P.LEG_FRONT_WALL, P.LEG_Y_BACK_LOW + 1.0, P.LEG_POCKET_Z[0], P.LEG_POCKET_Z[1]))
     # P1b top lip hooks over P1a (slot in P1a's saddle)
     lip = box(-P.LIP_X, P.LIP_X, ym - 0.01, P.LIP_Y_BACK, P.LIP_Z0, P.SADDLE_Z1)
     a_cuts.append(box(-P.LIP_X - 0.2, P.LIP_X + 0.2, ym - 1.0, P.LIP_Y_BACK + 0.2, P.LIP_Z0 - 0.2, P.SADDLE_Z1 + 1.0))
@@ -441,14 +451,13 @@ def build_p1(P: ToolheadParams):
     # Bowden coupler clearance above the heatsink
     cuts.append(zcyl(P.NOZZLE_X, ny, P.HS_Z1 + 0.05, P.SADDLE_Z1 + 1.0, P.COUPLER_CLEAR_D))
 
-    # 2x M3x25 heatsink/P2 screws + top-entry captive nuts (drop in from above, through the ramp;
-    # the M12 arm blocks side entry on the left)
+    # 2x M3x25 heatsink/P2 screws into M3 heat-set inserts (Flux 25583, 4.25 OD x 4) pressed into
+    # P1b's heatsink face (Rev 9.1: replaces the top-entry nut slots -> 1.45 mm wall to the M4 counterbores)
     for sgn in (-1, 1):
         vx = sgn * P.HS_BOLT_X
         cuts.append(teardrop_y(vx, P.HS_BOLT_Z, hs_y_back - 1.0, -24.5, P.M3_CLEAR_D, up_z=-1.0))
-        y_nut0, y_nut1 = -30.5, -30.5 + P.M3_NUT_H + 0.2
-        cuts.append(hex_prism_y(vx, P.HS_BOLT_Z, y_nut0, y_nut1, P.M3_NUT_AF, flat_top=False))
-        cuts.append(box(vx - P.M3_NUT_AF / 2.0, vx + P.M3_NUT_AF / 2.0, y_nut0, y_nut1, P.HS_BOLT_Z, P.SADDLE_Z1 + 1.0))
+        cuts.append(teardrop_y(vx, P.HS_BOLT_Z, hs_y_back - 1.0, hs_y_back + P.HS_INSERT_DEPTH, P.HS_INSERT_D, up_z=-1.0))
+        cuts.append(ycyl(vx, P.HS_BOLT_Z, hs_y_back - 1.0, hs_y_back + 0.3, 4.3))   # lead-in
 
     # Top plate: lightening windows (also wire pass-throughs) + 4 zip-tie slots for the hotend wires
     for (xa, xb, ya, yb) in [(-14.0, -9.0, -56.0, -44.0), (9.0, 17.0, -56.0, -44.0),

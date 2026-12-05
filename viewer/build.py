@@ -283,7 +283,7 @@ def build(destination):
     for name in (
         "Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe",
         "MGN12H_carriage", "SHCS_all_external", "SHCS_HS_recessed", "Nuts_P2_4010",
-        "SHCS_M4_P1b", "Inserts_M4_P1a", "Nuts_P1_HS",
+        "SHCS_M4_P1b", "Inserts_M4_P1a", "Inserts_M3_P1b_HS",
     ):
         meshes[name] = pack(to_trimesh(hardware[name]))
     for name, solid in load_real_stock_xjoints(bottom_suffix="_flux425").items():

@@ -100,7 +100,7 @@ import * as T from 'three';
     attach('Nuts_P2_4010','metal',head,'fasteners',[0,-37,0]);
     attach('SHCS_M4_P1b','metal',head,'fasteners',[0,-40,0]);
     attach('Inserts_M4_P1a','probe',head,'fasteners');
-    attach('Nuts_P1_HS','metal',head,'fasteners');
+    attach('Inserts_M3_P1b_HS','probe',head,'fasteners');
     attach('StopL','duct',shop); attach('StopR','duct',shop);
 
     const detailParts = [];

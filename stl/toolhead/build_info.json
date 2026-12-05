@@ -61,6 +61,17 @@
     "LIP_X": 8.0,
     "LIP_Y_BACK": -16.5,
     "LIP_Z0": 35.0,
+    "LEG_POCKET_X": [
+      4.5,
+      19.5
+    ],
+    "LEG_POCKET_Z": [
+      2.5,
+      17.0
+    ],
+    "LEG_FRONT_WALL": 3.5,
+    "HS_INSERT_D": 3.8,
+    "HS_INSERT_DEPTH": 4.6,
     "NOZZLE_X": 0.0,
     "NOZZLE_Y": -39.0,
     "HS_W": 20.0,
@@ -127,7 +138,7 @@
   },
   "parts": {
     "p1a_carriage_block": {
-      "volume_cm3": 31.4,
+      "volume_cm3": 28.86,
       "watertight": true,
       "genus": 7,
       "bounds_installed_min": [
@@ -147,9 +158,9 @@
       ]
     },
     "p1b_front_body": {
-      "volume_cm3": 31.82,
+      "volume_cm3": 30.42,
       "watertight": true,
-      "genus": 21,
+      "genus": 17,
       "bounds_installed_min": [
         -38.0,
         -74.1,
