@@ -17,8 +17,7 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | 2 | Stepper mount bottom L/R + top L/R (4) | none | 3h 58m | 83 g |
 | 3 | Front tower L/R, Flux-insert version (2), front tension plate (2) | none, brim | 2h 06m | 50 g |
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
-| 5a | Toolhead, **PETG-HS**: top mount (carriage block + core), heatsink mount, probe mount (1 each) | tree (build plate only) | 2h 17m | 50 g |
-| 5b | Toolhead, **ASA**: heatsink fan mount, blower mount, part-cooling duct (1 each) | tree (build plate only) | 1h 33m | 21 g ASA |
+| 5 | Toolhead: **top mount** (carriage block + core), **heatsink mount**, **heatsink fan mount**, **probe mount**, **blower mount**, **part-cooling duct** (1 each) | tree (build plate only) | 3h 33m | 75 g |
 | 6 | Y homing bumper L/R (2) | none, brim | 31m | 8 g |
 | 7 | Rear split-loom arm (1), nozzle brush base (1) + holder (1) | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |
@@ -29,11 +28,10 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | 13 | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 21m | 258 g |
 | 14 | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1) | none | 4h 42m | 108 g |
 
-**Total ≈ 65.3 h: ≈ 1.53 kg PETG-HS + 21 g ASA** (batch 8 counted twice), so buy **2 kg PETG-HS** and a little ASA (or ABS) for 5b.
+**Total ≈ 65.0 h and ≈ 1.55 kg PETG-HS** (batch 8 counted twice), so buy **2 kg PETG-HS**.
 
 **Material:**
-- Print the **heatsink fan mount, part-cooling duct and blower mount in ASA or ABS** (PETG softens at about 80 °C). The duct is 3.1 mm from the heater block and the blower mount about 5 mm.
-- Everything else is fine in PETG-HS.
+- All parts are PETG-HS. The heatsink fan mount, duct and blower mount sit near the heater block (duct 3.1 mm, blower mount ≈ 5 mm) and PETG softens at about 80 °C: fit the silicone sock, do the BUILD_KIT 7a sag check, and print a spare duct.
 
 **Settings** (already in the sliced files): 0.20 mm layers, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40 % infill.
 
@@ -125,7 +123,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 8 | M5 hex nut (Z arms) | counter / Flux | — |
 | 2 | 10 × 3 mm neodymium magnet | Ampere / Uge-One counter | — |
 | 2 | Steel M5 flat washer (door catch) | counter | — |
-| 2 kg + ~60 g | PETG-HS + ASA/ABS (fan mount, duct, blower mount) | any | — |
+| 2 kg | PETG-HS | any | — |
 
 **Grand total ≈ 8,032 EGP** + acrylic + counter items + filament.
 

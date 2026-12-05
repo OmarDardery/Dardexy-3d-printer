@@ -38,7 +38,7 @@ Interfaces: [MODULES.md](MODULES.md). Check dimensions for assembly: [`docs/img/
 
 - **Mass and balance:** moving mass about 202 g, CoM (−1.3, −22.3, 4.2) mm relative to the X-rail.
 - **Volcano only:** a V6 tip would sit 7 mm under the blower, which is too close for any duct.
-- **Material:** print the fan mount, duct and blower mount in **ASA or ABS** (Batch 5b). The duct sits 3.1 mm from the heater block and the blower mount about 5 mm from it, so PETG (Tg ≈ 80 °C) will sag. Always fit the silicone sock.
+- **Material:** everything prints in **PETG-HS**. The duct (3.1 mm from the heater block), blower mount (≈ 5 mm) and fan mount are near PETG's ≈ 80 °C softening point, so the **silicone sock is mandatory**, run the sag check in BUILD_KIT 7a, and keep a spare duct.
 
 ## Key numbers
 
