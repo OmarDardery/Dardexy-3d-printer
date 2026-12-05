@@ -244,8 +244,8 @@ def build_toolhead_hardware(P: ToolheadParams):
     shcs_5015 = union([zcyl(e1x, e1y, bz0 - hd_h, bz0, hd_d), zcyl(e2x, e2y, bz0 - 2.0 - hd_h, bz0 - 2.0, hd_d)])
     ax_, ay_ = P.DUCT_ARM_SCREW
     shcs_p3 = zcyl(ax_, ay_, P.LEG_Z_BOT, P.LEG_Z_BOT + hd_h, hd_d)
-    # Rev 11 module screws: vertical heads on the top plate, horizontal heads on the module fronts, fan-mount tower screws on the top plate
-    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)] + list(P.FAN_TOP_SCREWS)
+    # Rev 11 module screws: vertical heads on the top plate, horizontal heads on the module fronts
+    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]
     y_pr_seat = P.SLOT_Y0 + P.SLOT_CBORE          # PR spine-screw head counterbored 2 mm
     shcs_mod = union([zcyl(x, y, P.SADDLE_Z1, P.SADDLE_Z1 + hd_h, hd_d) for (x, y) in top_pts]
                      + [ycyl(x, z, P.NOZZLE_Y + P.HS_D / 2.0 - hd_h, P.NOZZLE_Y + P.HS_D / 2.0, hd_d) for (x, z) in P.H_SPINE_SCREWS]
@@ -402,7 +402,6 @@ def check_toolhead_collisions(P, parts, hw):
         "m4_tip_to_insert_hole_bottom_mm": round(P.clamp_y_mate + P.M4_INSERT_DEPTH - m4_tip_y, 2),
         "m4_insert_hole_to_leg_back_mm": round(P.LEG_Y_BACK_LOW - (P.clamp_y_mate + P.M4_INSERT_DEPTH), 2),
         "toolhead_rear_Y_blower_mm": round(P.BLOWER_CY + 25.0, 2),
-        "p4_ribs_to_2020_beam_y_mm": round(11.0 - 10.0, 2),
         "p4_shelf_under_2020_beam_mm": 0.5,
         "blower_bottom_above_nozzle_tip_mm": round(P.blower_z0 - z_tip, 2),
         "blower_screw_heads_above_nozzle_tip_mm": round(float(to_trimesh(hw["SHCS_5015"]).bounds[0][2]) - z_tip, 2),
@@ -447,7 +446,7 @@ def check_fastener_access(P, parts, hw):
         for sz in (-1, 1):
             checks.append((f"Fan4010_({sx:+d},{sz:+d})", ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, -95.0, P.FAN4010_Y_FRONT - 10.2, d_tool), all_parts))
     # module screws: vertical from above the top plate, horizontal from the front (H/slots)
-    for (x, y) in list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)] + list(P.FAN_TOP_SCREWS):
+    for (x, y) in list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]:
         checks.append((f"ModuleTop_({x:+.0f},{y:+.1f})", zcyl(x, y, P.SADDLE_Z1 + 3.2, 120.0, d_tool), all_parts))
     hs_y_back = P.NOZZLE_Y + P.HS_D / 2.0
     for (x, z) in P.H_SPINE_SCREWS:

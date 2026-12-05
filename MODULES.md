@@ -1,4 +1,4 @@
-# Toolhead Modules — Interface Spec (Rev 12)
+# Toolhead Modules — Interface Spec (Rev 13)
 
 The toolhead has 6 modular parts. Everything mounts to the **top mount**.
 
@@ -6,9 +6,9 @@ The toolhead has 6 modular parts. Everything mounts to the **top mount**.
 |---|---|---|
 | **Top mount** (2-piece belt clamp: carriage block + core) | `top_mount_carriage_block`, `top_mount_core` | MGN12H |
 | **Heatsink mount** | `heatsink_mount` | Core: centre slot |
-| **Heatsink fan mount** (4010) | `heatsink_fan_mount` | Heatsink screws + 2× M3 into the top plate |
+| **Heatsink fan mount** (4010) | `heatsink_fan_mount` | The 2 heatsink screws |
 | **Probe mount** (M12) | `probe_mount` | Core: left slot |
-| **Blower mount** (5015) | `blower_mount` | Carriage + carriage-block leg |
+| **Blower mount** (5015) | `blower_mount` | Carriage-block leg |
 | **Part-cooling duct** | `part_cooling_duct` | Blower mount |
 
 The right side of the core is a fixed brace. A part that keeps to the envelope and fixings below fits without touching the top mount. Source: [`cad/mercury_toolhead.py`](cad/mercury_toolhead.py) (`build_p1`, `build_p2`, `build_p3`, `build_p4`).
@@ -47,7 +47,7 @@ Rules:
 - Keep out of the heatsink-mount spine screw heads (X ±7, Z 26, Ø5.5 forward of Y −33) and the 4 M4 heads (X 0 Z 5/15, X ±15 Z −2.5); these are driven before the modules go on.
 - Forward of the envelope (Y < −34.5), a module may grow as far as it needs, as long as it stays clear of:
   - The duct: the front jet runs at X 8..22, Z −35..−25.
-  - The 4010/fan mount: Y −64.5..−48.5, and its towers (X −4..4 and 10.5..16.5, Y −54.5..−48.5, up to Z 32.8).
+  - The 4010/fan mount: Y −64.5..−51.
   - The X-bumper strike faces at X ±39.5.
 - Re-run `cad/mercury_simulate.py` after any change: it must stay ALL CLEAR.
 
@@ -57,7 +57,7 @@ Rules:
 - Coupler: Ø14 hole through the top plate at the nozzle axis.
 - A different hotend needs:
   - a new heatsink mount with the same 4 fixings;
-  - a new fan mount (keep the 2 tower screws);
+  - a new fan mount;
   - **a new duct too, unless the new nozzle tip is also at Z −44.** The duct's jets are aimed at Z −46.95 for the Volcano, so a different tip height means a new duct. A V6 (tip Z −35.5) leaves only 7 mm under the blower, which is too little for any duct, so V6 is not supported.
 
 ## Probe slot (left) — making another probe module
@@ -72,13 +72,13 @@ Rules:
 
 ## Heatsink fan mount interface
 
-- Held by the 2 heatsink M3×25 (through its bosses) and 2× M3×8 down through the top plate at (X 0 and 13.5, Y −51.5) into inserts in its towers. The towers stop 0.2 mm under the top plate.
-- The towers leave the tool paths to the heatsink-mount (X ±7) and probe-mount (X −16) spine screws clear, so the probe mount can be changed with the fan mount on.
+- Held by the 2 heatsink M3×25 through its bosses; its cheeks hug the heatsink.
+- The probe mount can be changed with the fan mount on.
 - 4010: 4× M3×16 + nuts.
 
 ## Blower mount interface
 
-- The blower mount hangs from the carriage (flange under the 2 rear MGN12H M3×8) and from the carriage block's leg: 2× M3×10 at (X ±7, Y −15.5), from below.
+- A flat shelf (Z −13.5..−0.5, 0.5 mm under the beam) bolted under the carriage block's leg: 2× M3×10 at (X ±7, Y −15.5), from below. Shelf section I ≈ 1,900 mm⁴; first mode ≥ 500 Hz with the blower and duct.
 - 5015: flat, intake down, at Z −28.5..−13.5, centre (X 9.5, Y 0.4). Ears go up into 2 inserts in its underside:
   - Ear 1 at (29.5, 20.9).
   - Ear 2 at (−10.5, −18.1); this screw also clamps the duct's tab.
@@ -98,7 +98,7 @@ Rules:
   - ≥ 3.08 mm from the block.
 - A replacement duct must keep the inlet, both fixings and the 1.8 mm tip clearance; check it with `check_p3_airtightness` in the sim.
 
-- Nothing mounts on top of the blower mount: its rear plate ends at the flange (Z 38). A toolhead board, if wanted, needs its own bracket.
+- Nothing mounts on top of the blower mount. A toolhead board, if wanted, needs its own bracket.
 
 ## Checklist for a new module
 

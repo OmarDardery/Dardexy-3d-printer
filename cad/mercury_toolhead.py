@@ -135,9 +135,6 @@ class ToolheadParams:
     FAN4010_THICK: float = 3.0
     FAN4010_Z_CTR: float = -3.0     # Covers Z = -23.0 .. +17.0
     FAN4010_HOLE_DXY: float = 32.0
-    FAN_TOP_SCREWS: tuple = ((0.0, -51.5), (13.5, -51.5))   # (X, Y) 2x M3x8 down through the top plate into the fan mount
-    FAN_TOWERS: tuple = ((-4.0, 4.0), (10.5, 16.5))        # X ranges of 2 towers up to the top plate (0.2 mm gap); tool paths to the H (X +-7) and PR (X -16) spine screws stay clear
-    FAN_TOWER_Y: tuple = (-54.5, -48.5)
     SHROUD_CHEEK_Y1: float = -34.0  # Side cheeks hug the heatsink to Y=-34 (air forced through the fins)
 
     # --- Rev 11: 5015 lying FLAT under the beam (intake facing DOWN), hung from P4's shelf ---
@@ -145,14 +142,7 @@ class ToolheadParams:
     #     under the P1a/P1b legs (top Z = LEG_Z_BOT). Blower outline (sim model): scroll R25 about
     #     (CX, CY) + outlet chute X CX+5..CX+25 facing -Y; ears at (CX+20, CY+20.5) and (CX-20, CY-18.5).
     #     Rear edge Y = CY+25 = +25.4 -> 1.25 mm in front of the rear stepper mounts at the +Y stop.
-    P4_FLANGE_X: float = 20.0      # flange X +-20, Y 4..14, Z 35..38 (pocket in P1a)
-    P4_FLANGE_Y0: float = 4.0
-    P4_FLANGE_Z0: float = 35.0
-    P4_PLATE_Y0: float = 14.0      # flange root Y 14..20 (Z 30..38); rear plate Y 16..20 full height
-    P4_PLATE_Y1: float = 20.0
-    P4_X0: float = -22.0
     P4_SHELF_FLOOR: float = 0.0    # 0 = open ribbed frame (the 5015's top face is closed; it hangs from its ears)
-    P4_X1: float = 26.5
     SHELF_SCREWS: tuple = ((-7.0, -15.5), (7.0, -15.5))   # 2x M3x10 up into inserts in P1a's leg bottom
     BLOWER_T: float = 15.0
     BLOWER_CX: float = 9.5         # outlet X 14.5..34.5 -> right of the heater block (sock X <= 13)
@@ -345,8 +335,6 @@ def build_p1(P: ToolheadParams):
         xa, xb = sorted([sgn * P.LEG_POCKET_X[0], sgn * P.LEG_POCKET_X[1]])
         a_cuts.append(box(xa, xb, ym + P.LEG_FRONT_WALL, P.LEG_Y_BACK_LOW + 1.0, P.LEG_POCKET_Z[0], P.LEG_POCKET_Z[1]))
     a_cuts.append(box(-P.LIP_X - 0.2, P.LIP_X + 0.2, ym - 1.0, P.LIP_Y_BACK + 0.2, P.LIP_Z0 - 0.2, P.SADDLE_Z1 + 1.0))
-    a_cuts.append(box(-P.P4_FLANGE_X - 0.2, P.P4_FLANGE_X + 0.2, P.P4_FLANGE_Y0 - 0.2, P.SADDLE_Y_BACK + 1.0,
-                      P.P4_FLANGE_Z0, P.SADDLE_Z1 + 1.0))
     # Rev 11: 2x M3 inserts in the leg bottom for P4's shelf
     for (sx, sy) in P.SHELF_SCREWS:
         a_cuts.append(zcyl(sx, sy, P.LEG_Z_BOT - 1.0, P.LEG_Z_BOT + P.MOD_INSERT_DEPTH, P.MOD_INSERT_D))
@@ -386,7 +374,7 @@ def build_p1(P: ToolheadParams):
     for sgn in (-1, 1):
         core_cuts.append(teardrop_y(sgn * P.HS_BOLT_X, P.HS_BOLT_Z, yf - 1.0, -24.5, P.M3_CLEAR_D, up_z=-1.0))
     # top-plate clearance holes for the vertical module screws (heads sit on the plate top)
-    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)] + list(P.FAN_TOP_SCREWS)
+    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]
     for (x, y) in top_pts:
         core_cuts.append(zcyl(x, y, z_top - 1.0, P.SADDLE_Z1 + 1.0, P.M3_CLEAR_D))
     # bowden coupler, lightening windows / wire pass-throughs, zip-tie slots, probe-nut notch
@@ -440,14 +428,14 @@ def build_p1(P: ToolheadParams):
     m12_ear_L = box(P.PROBE_X - 4.3, P.PROBE_X - 1.1, -54.5, P.PROBE_Y - 7.5, P.PROBE_Z0, P.PROBE_Z1)
     m12_ear_R = box(P.PROBE_X + 1.1, P.PROBE_X + 5.7, -54.5, P.PROBE_Y - 7.5, P.PROBE_Z0, P.PROBE_Z1)
     PR = union([pr_post, m12_ring, m12_arm, m12_gusset, m12_ear_L, m12_ear_R])
-    pr_cuts = list(m4_mod)
+    pr_cuts = [teardrop_y(sx, sz, -62.0, yf + 0.01, P.M4_HEAD_D, up_z=1.0) for (sx, sz) in P.M4_SCREWS]  # prints ring-down
     pr_cuts.append(zcyl(P.PROBE_X, P.PROBE_Y, P.PROBE_Z0 - 1.0, P.PROBE_Z1 + 1.0, P.PROBE_BORE_D))
     pr_cuts.append(zcyl(P.PROBE_X, P.PROBE_Y, P.PROBE_Z1 + 0.01, P.SADDLE_Z1 + 2.0, 19.6))
     pr_cuts.append(box(P.PROBE_X - 1.1, P.PROBE_X + 1.1, -56.0, P.PROBE_Y, P.PROBE_Z0 - 1.0, P.PROBE_Z1 + 1.0))
-    pr_cuts.append(teardrop_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z, P.PROBE_X - 6.0, P.PROBE_X + 7.0, P.M3_CLEAR_D, up_z=-1.0))
+    pr_cuts.append(teardrop_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z, P.PROBE_X - 6.0, P.PROBE_X + 7.0, P.M3_CLEAR_D, up_z=1.0))
     pr_cuts.append(hex_prism_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z,
                                P.PROBE_X + 5.7 - P.M3_NUT_H, P.PROBE_X + 6.5, P.M3_NUT_PRESS_AF, flat_top=True))
-    pr_cuts.append(teardrop_y(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, P.SLOT_Y0 - 1.0, yf + 1.0, P.M3_CLEAR_D, up_z=-1.0))
+    pr_cuts.append(teardrop_y(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, P.SLOT_Y0 - 1.0, yf + 1.0, P.M3_CLEAR_D, up_z=1.0))
     pr_cuts.append(ycyl(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, P.SLOT_Y0 - 1.0, P.SLOT_Y0 + P.SLOT_CBORE, P.M3_HEAD_D))
     pr_cuts.append(zcyl(-17.0, P.SLOT_TOP_Y, z_top - P.MOD_INSERT_DEPTH, z_top + 1.0, P.MOD_INSERT_D))
     PR = PR - union(pr_cuts)
@@ -512,11 +500,6 @@ def build_p2(P: ToolheadParams):
 
     solid = union([faceplate, outer] + fan_pads) - inner
     solid = union([solid, cheeks, bosses])
-    # Rev 12: 2 towers from the faceplate top up to the top plate (0.2 mm gap); 2x M3x8 from above into inserts,
-    # so the fan mount is located on the top mount, not only by the heatsink screws
-    ty0, ty1 = P.FAN_TOWER_Y
-    z_tw = P.CARRIAGE_Z1 - 0.2
-    solid = union([solid] + [box(tx0, tx1, ty0, ty1, z_fp1 - 0.01, z_tw) for (tx0, tx1) in P.FAN_TOWERS])
 
     cuts = []
     for sx in (-1, 1):
@@ -533,8 +516,6 @@ def build_p2(P: ToolheadParams):
             xa, xb = sorted([fx, sx * 21.0])
             cuts.append(box(xa, xb, y_fn_nut0, y_fn_nut1, fz - P.M3_NUT_AF / 2.0, fz + P.M3_NUT_AF / 2.0))
 
-    for (x, y) in P.FAN_TOP_SCREWS:
-        cuts.append(zcyl(x, y, z_tw - P.MOD_INSERT_DEPTH, z_tw + 1.0, P.MOD_INSERT_D))
     return solid - union(cuts)
 
 
@@ -692,23 +673,18 @@ def _shelf_footprint(P: ToolheadParams, z0, z1):
 
 
 def build_p4(P: ToolheadParams):
-    """P4 (Rev 11): C-bracket around the beam carrying the flat 5015 underneath.
+    """Blower mount (Rev 13): a flat shelf under the beam carrying the flat 5015 underneath.
 
-    - Flange (X +-20, Y 4..14, Z 35..38) in P1a's saddle pocket, clamped by the 2 rear MGN12H screws.
-    - Rear plate behind the carriage/beam (Y 16..20), tied to the flange by the flange root (Z 30..38).
-      (Rev 12.1: the W cap / board upright was removed.)
-    - Shelf: Z -13.5 .. -8.5 under the P1a/P1b legs, thickened to Z -0.5 under/behind the beam; 2x M3x10 up
-      into inserts in P1a's leg (counterbored heads); 5015 hangs from 2 inserts in its underside;
-      front-right arm takes P3's boss screw.
-    Prints as installed (shelf underside on the bed), tree supports under the flange.
+    - Shelf Z -13.5 .. -8.5 under the carriage-block leg, thickened to Z -0.5 under/behind the beam
+      (0.5 mm under the beam's bottom face); 2x M3x10 up into inserts in the leg (counterbored heads).
+    - 5015 hangs from 2 inserts in its underside; front-right arm takes the duct's boss screw.
+    - Rev 13: the rear plate and carriage flange (left over from the Rev 10 rear blower) were removed.
+    Prints as installed, shelf underside on the bed.
     """
     zs1, zs_leg = P.BLOWER_Z1, P.LEG_Z_BOT
-    y0, y1 = P.P4_PLATE_Y0, P.P4_PLATE_Y1
     ax, ay = P.DUCT_ARM_SCREW
+    y1 = 20.0                                                                           # shelf pocket stops at y1 - 4
     parts = [
-        box(-P.P4_FLANGE_X, P.P4_FLANGE_X, P.P4_FLANGE_Y0, y0 + 0.01, P.P4_FLANGE_Z0, P.SADDLE_Z1),
-        box(P.P4_X0, P.P4_X1, y1 - 4.0, y1, zs1, P.SADDLE_Z1),                            # rear plate (4 mm)
-        box(-P.P4_FLANGE_X, P.P4_FLANGE_X, y0, y1, 29.99, P.SADDLE_Z1),                    # flange root
         _shelf_footprint(P, zs1, zs_leg),
         _shelf_footprint(P, zs1, -0.5) ^ box(-60.0, 60.0, 10.5, 30.0, zs1, -5.0),       # behind the beam
         _shelf_footprint(P, zs1, -0.5) ^ box(22.5, 60.0, -40.0, 30.0, zs1, 0.0),        # right of the legs
@@ -716,26 +692,19 @@ def build_p4(P: ToolheadParams):
     for rx in (-13.5, 9.5, 30.0):                                                       # ribs under the beam
         parts.append(_shelf_footprint(P, zs1, -0.5) ^ box(rx - 1.5, rx + 1.5, -10.5, 10.5, zs1, 0.0))
     parts += [
-        box(22.5, ax + 4.0, ay - 5.0, -20.0, zs1, zs_leg),                                 # P3 arm
+        box(22.5, ax + 4.0, ay - 5.0, -20.0, zs1, zs_leg),                                 # duct arm
     ]
-    # right side rib (the plate ends at X -22 on the left, so there is no left rib)
-    parts.append(prism_x(23.5, 26.5, [(11.0, 20.0), (y1, 20.0), (y1, P.SADDLE_Z1), (7.0, P.SADDLE_Z1), (7.0, 24.0)]))
-    parts.append(box(23.5, 26.5, 11.0, y1, zs1, 20.01))
-    body = union(parts) ^ box(-60, 60, -60, 25.4, zs1, P.SADDLE_Z1)
+    body = union(parts) ^ box(-60, 60, -60, 25.4, zs1, -0.5)
 
-    cuts = [zcyl(sx * P.CARRIAGE_HOLE_DX / 2.0, P.CARRIAGE_HOLE_DY / 2.0, P.P4_FLANGE_Z0 - 1.0,
-                 P.SADDLE_Z1 + 1.0, P.M3_CLEAR_D) for sx in (-1, 1)]
+    cuts = []
     for (x, y) in P.SHELF_SCREWS:
         cuts.append(zcyl(x, y, zs1 - 1.0, zs_leg + 1.0, P.M3_CLEAR_D))
         cuts.append(zcyl(x, y, zs1 - 1.0, zs1 + 3.2, P.M3_HEAD_D))
     for (x, y) in P.blower_ears:
         cuts.append(zcyl(x, y, zs1 - 1.0, zs1 + P.MOD_INSERT_DEPTH, P.MOD_INSERT_D))
     cuts.append(zcyl(ax, ay, zs1 - 1.0, zs_leg + 1.0, P.M3_CLEAR_D))
-    cuts.append(box(-10.0, 10.0, y1 - 5.0, y1 + 1.0, 2.0, 18.0))                         # plate windows
-    for (xa, xb) in ((-19.0, -13.0), (13.0, 20.5)):
-        cuts.append(box(xa, xb, y1 - 5.0, y1 + 1.0, 2.0, 18.0))
     # Rev 11.1 lightening: open the shelf into a frame (or pocket it to P4_SHELF_FLOOR), keeping a 3 mm rim,
-    # 3 mm ribs (under-beam ribs + 2 cross ribs), bosses round every screw/insert and the P3 arm
+    # 3 mm ribs (under-beam ribs + 2 cross ribs), bosses round every screw/insert and the duct arm
     zf = zs1 + P.P4_SHELF_FLOOR if P.P4_SHELF_FLOOR > 0 else zs1 - 1.0
     pocket = union([zcyl(P.BLOWER_CX, P.BLOWER_CY, zf, 1.0, 44.0),
                     box(P.BLOWER_CX - 22.0, P.BLOWER_CX + 22.0, P.SPINE_Y_FRONT + 3.0, P.BLOWER_CY, zf, 1.0)])
@@ -825,7 +794,7 @@ def build_all(out_dir=None, P=None):
         "top_mount_carriage_block": [180, 0, 0],
         "top_mount_core": [180, 0, 0],
         "heatsink_mount": [180, 0, 0],
-        "probe_mount": [180, 0, 0],
+        "probe_mount": [0, 0, 0],
         "heatsink_fan_mount": [90, 0, 0],
         "part_cooling_duct": [180, 0, 0],
         "blower_mount": [0, 0, 0],

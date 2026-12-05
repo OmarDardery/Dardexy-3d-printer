@@ -2,6 +2,14 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 13 — simpler prints
+- **Blower mount is a flat shelf.** The rear plate and carriage flange (left over from the Rev 10 rear blower) duplicated the 2 leg screws, so they were removed. 21.5 → 12.4 cm³, 51.5 → 13 mm tall, no supports. The carriage block's flange pocket is filled (no supports now). Shelf check: I ≈ 1,900 mm⁴, first mode ≥ 500 Hz, joint margin ~200×.
+- **Probe mount prints ring-down** (as installed): support 220 → 5 mm², bed contact 50 → 275 mm².
+- **Fan-mount towers removed:** the 2 heatsink screws hold it, as in Rev 11 (−2 M3×8, −2 inserts).
+- Duct: a 15° orientation search found nothing better that still sits stably on the bed; unchanged.
+- Toolhead support area 1,332 → 478 mm²; plate 5 5h 03m → 4h 22m, 99 → 85 g (most of it the duct). Mass 208.1 g, CoM (−1.4, −22.9, 4.1).
+- **Sim:** ALL CLEAR. 0/250 collisions, 0/26 blocked fasteners, 0/25 gantry poses.
+
 ## Rev 12.1 — board upright removed
 - The toolhead-board upright (ex-W plate) and the rear cap that carried it are gone. The blower mount is now 21.5 cm³ and 51.5 mm tall on the bed; 4 optional inserts dropped.
 - Mass 217.4 g (−9.2 g), CoM (−1.1, −21.5, 4.8): 1.9 mm lower.
