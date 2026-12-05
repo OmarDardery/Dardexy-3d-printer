@@ -85,7 +85,7 @@ Prices are live from the stores' online catalogs (3 Dec 2026) and may change.
 - **Belt:** do **not** substitute Flux's PU steel-core belt (22899 / 23804).
 
 ### Reused from the HyperCube
-NEMA17 A/B motors and their 20T 5 mm-bore pulleys, the whole hotend (CR-10 heatsink + push-fit coupler, bimetal heatbreak, Volcano block, 0.4 CHT nozzle, 50 W heater, cartridge thermistor, sock), M12 probe, 4010 fan, 5015 blower, mainboard, PSU, Z axis and bed.
+NEMA17 A/B motors and their 20T 5 mm-bore pulleys, the whole hotend (CR-10 heatsink + push-fit coupler, bimetal heatbreak, Volcano block, 0.4 CHT nozzle, 50 W heater, cartridge thermistor, sock), M12 probe, 4010 fan, 5015 blower, mainboard, PSU and bed (the Z axis is new: section 4).
 Not reused: the old belts (2× 1,778 mm is too short).
 
 ---
