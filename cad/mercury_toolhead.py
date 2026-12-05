@@ -87,10 +87,9 @@ class ToolheadParams:
     # --- P1 Top Saddle, Sensorless Homing Bumpers & Rear Umbilical Ear ---
     SADDLE_Z1: float = 38.0       # 5.0 mm saddle thickness above MGN12H top (Z=33) -> M3x8 fits cleanly
     SADDLE_X: float = 23.0        # Core saddle half-width
-    SADDLE_Y_BACK: float = 15.0
-    UMBILICAL_Y_BACK: float = 25.0 # Rear strain-relief ear extending flush at Z=+33..+38 (0 support!)
+    SADDLE_Y_BACK: float = 14.0   # Rev 10: P4 plate starts at Y=14
     BUMPER_X_LEFT: float = -39.5  # Strikes XJoint_L_Top (+2.0 mm proud of M12 ring at -37.5)
-    BUMPER_X_RIGHT: float = 44.0  # Strikes XJoint_R_Top (+1.7 mm proud of 5015 M3 SHCS head at +42.3!)
+    BUMPER_X_RIGHT: float = 39.5  # Rev 10: symmetric with the left (blower moved to the back)
     BUMPER_Y0: float = -15.5      # Centered squarely on real XJoint_Top flat inboard wall (Y=[-16.33,+13.56])
     BUMPER_Y1: float = -7.0       # +1.0 mm clear in front of MGN12 X-rail (Y=[-6.0, +6.0])!
     BUMPER_Z0: float = 21.0       # +1.0 mm above 2020 X-beam, +3.0 mm above Belt B, hits XJoint_Top (Z<=26.85)
@@ -141,33 +140,41 @@ class ToolheadParams:
     FAN4010_HOLE_DXY: float = 32.0
     SHROUD_CHEEK_Y1: float = -34.0  # Side cheeks hug the heatsink to Y=-34 (air forced through the fins)
 
-    # --- Mirrored 5015 Radial Blower (mounted on P1 right flange, intake facing +X) ---
-    FLANGE_X0: float = 20.8       # +0.8 mm clear of P2 faceplate (X=+20.0)
-    FLANGE_X1: float = 24.3       # 3.5 mm thick; 5015 sits at X = +24.3 .. +39.3 (M3 SHCS heads -> +42.3)
-    BLOWER_Y_CTR: float = -48.6   # Rev 8: scroll R=25 -> rear edge Y=-23.6 (2.0 mm clear of belts Y=-21.58)
-    BLOWER_Z_CTR: float = 11.5
-    BLOWER_EAR1: tuple = (-68.6, 32.0)   # Top-Front ear (Y, Z)
-    BLOWER_EAR2: tuple = (-28.6, -7.0)   # Bot-Rear ear (Y, Z)
-    BLOWER_OUT_X_CTR: float = 31.8       # 24.3 + 7.5
-    BLOWER_OUT_Y_CTR: float = -63.6      # -48.6 - 15.0 (20 mm wide: -73.6 .. -53.6)
-    FLANGE_Y_REAR: float = -23.6         # Flange rear edge = blower rear edge (2.0 mm in front of belts)
-    BLOWER_OUT_Z: float = -13.5
+    # --- Rev 10: 5015 blower at the BACK on P4 (rear bracket), upright, intake facing +Y, outlet down ---
+    #     P4's flange sits flush in a pocket in P1a's saddle, clamped by the 2 rear MGN12H screws.
+    #     Blower rear face Y=+32 -> at the +Y stop (beam +173.85) it ends at +205.85, 1.15 mm in front of
+    #     the rear XY motors (Y >= 207, Z >= 25.65).
+    P4_FLANGE_X: float = 20.0      # flange X +-20, Y 4..14, Z 35..38 (pocket in P1a)
+    P4_FLANGE_Y0: float = 4.0
+    P4_FLANGE_Z0: float = 35.0
+    P4_PLATE_Y0: float = 14.0      # plate Y 14..17 above Z 22 (behind the carriage), Y 13..17 below
+    P4_PLATE_Y0_LOW: float = 13.0
+    P4_PLATE_Y1: float = 17.0      # = blower front face
+    P4_X0: float = -26.5
+    P4_X1: float = 26.5
+    P4_Z_TOP: float = 91.0         # zip-tie slots above the blower (strain relief, replaces the old ear)
+    P4_Z_BOT: float = -9.0
+    BLOWER_T: float = 15.0
+    BLOWER_X_CTR: float = 0.0
+    # Rev 10: the whole 5015 sits above the rear stepper mounts (top Z 25.65 at the +Y stop, X +-165):
+    # behind Y +25.65 nothing may hang below Z 26.65 unless |X| <= 14.2.
+    BLOWER_Z_CTR: float = 60.0     # scroll R=25 -> Z 35 .. 85
+    BLOWER_OUT_X_CTR: float = 15.0 # outlet 20 x 15 (X 5..25, Y 17..32), face at Z = 35 (BLOWER_Z_CTR - 25)
+    BLOWER_OUT_Z: float = 35.0
+    BLOWER_EAR1: tuple = (20.0, 80.5)    # (X, Z) top ear, outlet side
+    BLOWER_EAR2: tuple = (-20.0, 41.5)   # (X, Z) bottom ear
+    DUCT_MOUNTS: tuple = ((-9.0, -3.0), (-9.0, 12.0))  # P3 left tab -> P4 lower-left plate, M3x8 from the back
 
     # --- P3 Uniflow Hollow 5015 Duct (Volcano -8.5 mm drop: 3D-sealed elbow, slope-compensated walls & 25 deg aim!) ---
     HOTEND_VOLCANO_DROP: float = 8.5 # Volcano heater block is 8.5 mm longer than standard V6 (tip Z=-44.0 vs -35.5)
     DUCT_WALL: float = 1.60         # 4 perimeters @ 0.40 mm line width (slope-compensated perpendicular)
-    DUCT_INLET_W: float = 15.4      # X inner width (15.0 blower + 0.4)
-    DUCT_INLET_L: float = 20.4      # Y inner length (20.0 blower + 0.4)
-    DUCT_NECK_H: float = 2.0        # Straight vertical neck Z = -13.5 .. -15.5 (100% continuous inlet wall)
-    DUCT_OUT_X: float = 16.0        # +4.5 mm thermal clearance from heater block (+3.0 mm w/ silicone sock)
-    DUCT_OUT_Y: float = -39.0       # Aligned with nozzle Y
+    DUCT_INLET_W: float = 16.5      # X inner; outer = the 5015 outlet footprint (20 x 15), butt joint
+    DUCT_INLET_L: float = 11.5      # Y inner
+    DUCT_OUT_D: float = 16.0        # exit centre 16 mm behind the nozzle (+Y side), Y = -23.0
     DUCT_OUT_PITCH_DEG: float = 25.0 # Straight aiming chute pitch (hits Z=-46.7 = 2.7 mm below Volcano nozzle tip)
     DUCT_AIM_Z: float = -46.7       # Target centerline Z at X=0 (Volcano tip Z=-44.0; block bot Z=-39.0). Rev 6: lowered 1.2 mm
-    DUCT_OUT_Z: float = -39.24      # Exit inner centerline Z = DUCT_AIM_Z + DUCT_OUT_X * tan(25 deg)
     DUCT_OUT_W: float = 16.0        # Converging slot width along Y
     DUCT_OUT_H: float = 3.6         # Converging slot height perpendicular to 25 deg flow (~58 mm^2 exit area)
-    DUCT_MOUNT_Z: float = -15.5     # 2x M3x8 bolts below 5015 body (Z=-13.5) and above front 2020 (Z=-19.85)
-    DUCT_MOUNT_YS: tuple = (-33.0, -25.5)  # Open-air rear tab: 0.000 mm^3 hex-key obstruction from +X!
 
     # --- M12 Inductive Probe Split Clamp (left side of P1, front-facing pinch ears!) ---
     PROBE_X: float = -28.0        # Probe offset from nozzle: X = -28.0, Y = 0.0
@@ -286,11 +293,7 @@ def build_p1(P: ToolheadParams):
     ny = P.NOZZLE_Y               # -39.0
 
     # 1. Top MGN12H Saddle (Z = +33.0 .. +38.0, 5.0 mm thick)
-    saddle = box(-P.SADDLE_X, P.FLANGE_X1, yf, P.SADDLE_Y_BACK, P.CARRIAGE_Z1, P.SADDLE_Z1)
-
-    # 1b. Rear Umbilical Cable Strain-Relief Ear (flush at Z = +33..+38 -> 0 support upside-down!)
-    umbilical_ear = box(-12.0, 12.0, P.SADDLE_Y_BACK - 0.01, P.UMBILICAL_Y_BACK,
-                        P.CARRIAGE_Z1, P.SADDLE_Z1)
+    saddle = box(-P.SADDLE_X, P.SADDLE_X, yf, P.SADDLE_Y_BACK, P.CARRIAGE_Z1, P.SADDLE_Z1)
 
     # 1c. Integrated Rigid Sensorless Homing Bumpers (Rev 3):
     #     - Bridge out from Top Saddle (Z = +33..+38) to X = -39.5 (Left) & X = +44.0 (Right)
@@ -301,19 +304,19 @@ def build_p1(P: ToolheadParams):
     #         * +4.7 mm behind & +3.0 mm above Belt B (Y=[-21.58,-20.20], Z=[12,18])
     #         * Strikes DEAD-FLAT CENTER of real XJoint_L_Top / XJoint_R_Top (Y=[-16.33,+13.56], Z=[10,26.85])!
     #         * Left (-39.5): +2.0 mm proud of M12 ring (-37.5)
-    #         * Right (+44.0): +1.7 mm proud of installed 5015 M3x20 SHCS heads (+42.3)!
+    #         * Right (+39.5): symmetric (Rev 10, nothing on the right side any more)
     bumper_L_arm = box(P.BUMPER_X_LEFT, -P.SADDLE_X + 0.01, P.BUMPER_Y0, P.BUMPER_Y1,
                        P.CARRIAGE_Z1, P.SADDLE_Z1)
     bumper_L_pad = box(P.BUMPER_X_LEFT, -24.3, P.BUMPER_Y0, P.BUMPER_Y1,
                        P.BUMPER_Z0, P.CARRIAGE_Z1 + 0.01)
-    bumper_R_arm = box(P.FLANGE_X1 - 0.01, P.BUMPER_X_RIGHT, P.BUMPER_Y0, P.BUMPER_Y1,
+    bumper_R_arm = box(P.SADDLE_X - 0.01, P.BUMPER_X_RIGHT, P.BUMPER_Y0, P.BUMPER_Y1,
                        P.CARRIAGE_Z1, P.SADDLE_Z1)
     bumper_R_pad = box(24.3, P.BUMPER_X_RIGHT, P.BUMPER_Y0, P.BUMPER_Y1,
                        P.BUMPER_Z0, P.CARRIAGE_Z1 + 0.01)
 
     # 2. Front Spine (Z = -6.0 .. +33.0)
     spine_clamp = box(-P.SPINE_X, P.SPINE_X, yf, ym + 0.01, 0.0, P.CARRIAGE_Z1 + 0.01)
-    spine_lower = box(-P.SPINE_X, P.FLANGE_X0 + 0.01, yf, ym + 0.01, P.LEG_Z_BOT, 0.01)
+    spine_lower = box(-P.SPINE_X, P.SPINE_X, yf, ym + 0.01, P.LEG_Z_BOT, 0.01)
     # P1a leg: behind the belts, in front of the 2020 beam / MGN12H (screwed to by P1b)
     leg_low = box(-P.SPINE_X, P.SPINE_X, ym - 0.01, P.LEG_Y_BACK_LOW, P.LEG_Z_BOT, 19.0)
     # 45 deg step from the low leg (Y=-11) to the high leg (Y=-14.5): prints upside-down without support,
@@ -334,30 +337,6 @@ def build_p1(P: ToolheadParams):
         (yf + 0.01, P.HS_Z1 + (yf - hs_y_back)),
     ])
 
-    # 4. Mirrored 5015 + P3 Duct Right Flange (X = +20.8 .. +24.3, flush on bed at Z=+38!)
-    yfr, yff = P.FLANGE_Y_REAR, P.BLOWER_Y_CTR - 25.5
-    flange_upper = box(P.FLANGE_X0, P.FLANGE_X1, yff, yfr, 26.5, P.SADDLE_Z1)
-    flange_sweep = prism_x(P.FLANGE_X0, P.FLANGE_X1, [
-        (yff, 26.51),
-        (yfr, 26.51),
-        (yfr, 2.5),
-        (-49.0, 2.5),
-    ])
-    flange_lower = box(P.FLANGE_X0, P.FLANGE_X1, -49.0, yfr, -18.5, 2.51)
-    flange_tie = box(P.FLANGE_X0 - 2.0, P.FLANGE_X1, yf, yfr, P.SPINE_Z_BOT, P.SADDLE_Z1)
-
-    nut_bosses = []
-    for (ey, ez) in [P.BLOWER_EAR1, P.BLOWER_EAR2,
-                     (P.DUCT_MOUNT_YS[0], P.DUCT_MOUNT_Z), (P.DUCT_MOUNT_YS[1], P.DUCT_MOUNT_Z)]:
-        b_rad = 4.8
-        nut_bosses.append(xcyl(ey, ez, P.FLANGE_X0 - 1.5, P.FLANGE_X0 + 0.02, 2.0 * b_rad))
-        nut_bosses.append(prism_y(ey - b_rad, ey + b_rad, [
-            (P.FLANGE_X0 - 1.5, ez),
-            (P.FLANGE_X0 + 0.02, ez),
-            (P.FLANGE_X0 + 0.02, ez + b_rad + 1.6),
-            (P.FLANGE_X0 - 1.5, ez + b_rad * 0.4),
-        ]))
-
     # 5. M12 Inductive Probe Split-Clamp C-Ring (front-facing pinch ears)
     m12_ring = zcyl(P.PROBE_X, P.PROBE_Y, P.PROBE_Z0, P.PROBE_Z1, P.PROBE_OUTER_D)
     m12_arm = box(-25.5, -16.0, -34.5, -22.5, P.PROBE_Z0, P.PROBE_Z1)
@@ -373,17 +352,18 @@ def build_p1(P: ToolheadParams):
     #    a) Top plate over the hotend (Z = +33 .. +38, flush with the saddle -> prints on the bed),
     #       tying spine, heatsink mount, flange and probe column together. Stops at Y=-58 so the
     #       5015 top-front ear nut can still slide in.
-    top_plate = box(-21.0, P.FLANGE_X0 + 0.01, -58.0, yf + 0.01, P.CARRIAGE_Z1, P.SADDLE_Z1)
+    top_plate = box(-21.0, 21.0, -58.0, yf + 0.01, P.CARRIAGE_Z1, P.SADDLE_Z1)
     #    b) Probe column: wall from the probe arm up to the top plate (probe bore cut trims it)
     probe_col = box(-21.0, -16.0, -34.5, yf + 0.01, P.PROBE_Z1 - 0.01, P.CARRIAGE_Z1 + 0.01)
+    #       Rev 10: matching right column (replaces the old blower flange as the box's right wall);
+    #       starts at Z=1.5 so the X=+15 M4 hex key passes under it
+    right_col = box(16.0, 21.0, -34.5, yf + 0.01, 1.5, P.CARRIAGE_Z1 + 0.01)
     #    c) Bumper braces: fill from the bumper pads forward to the spine/flange, above Belt B
     #       (Z >= 20.5; belt top Z=18) and 1.5 mm inboard of each strike face.
     z_br = 20.5
     # (Rev 9.1: braces live on P1a only, Y >= mating face)
     brace_L = box(P.BUMPER_X_LEFT + 1.5, -P.SPINE_X + 0.01, ym - 0.01, P.BUMPER_Y0 + 0.01, z_br, P.SADDLE_Z1)
-    brace_R0 = box(P.SPINE_X - 0.01, P.FLANGE_X1, ym - 0.01, P.BUMPER_Y0 + 0.01, z_br, P.SADDLE_Z1)
-    brace_R1 = box(P.FLANGE_X1 - 0.01, P.BUMPER_X_RIGHT - 1.5, P.FLANGE_Y_REAR + 1.6, P.BUMPER_Y0 + 0.01,
-                   z_br, P.SADDLE_Z1)
+    brace_R = box(P.SPINE_X - 0.01, P.BUMPER_X_RIGHT - 1.5, ym - 0.01, P.BUMPER_Y0 + 0.01, z_br, P.SADDLE_Z1)
     #    d) Heatsink exhaust baffle: floor under the 6.4 mm gap behind the heatsink (Z = -14 .. -12,
     #       level with the heatsink's solid bottom block) + back wall, so fin exhaust leaves sideways
     #       instead of blowing down on the Volcano block. 45 deg chamfer -> no support upside-down.
@@ -397,14 +377,13 @@ def build_p1(P: ToolheadParams):
     ])
 
     solid = union([
-        top_plate, probe_col, brace_L, brace_R0, brace_R1, exh_wall, exh_floor,
-        saddle, umbilical_ear,
+        top_plate, probe_col, right_col, brace_L, brace_R, exh_wall, exh_floor,
+        saddle,
         bumper_L_arm, bumper_L_pad, bumper_R_arm, bumper_R_pad,
         spine_clamp, spine_lower, leg_low, leg_step, leg_high,
         hs_block, hs_ramp,
-        flange_upper, flange_sweep, flange_lower, flange_tie,
         m12_ring, m12_arm, m12_gusset, m12_ear_L, m12_ear_R,
-    ] + nut_bosses)
+    ])
 
     # --- SUBTRACTIONS ---
     cuts = []
@@ -413,9 +392,6 @@ def build_p1(P: ToolheadParams):
             cuts.append(zcyl(sx * P.CARRIAGE_HOLE_DX / 2.0, sy * P.CARRIAGE_HOLE_DY / 2.0,
                              P.CARRIAGE_Z1 - 1.0, P.SADDLE_Z1 + 1.0, P.M3_CLEAR_D))
 
-    for sx in (-1, 1):
-        cuts.append(box(sx * 7.5 - 2.5, sx * 7.5 + 2.5, 18.2, 20.8, P.CARRIAGE_Z1 - 1.0, P.SADDLE_Z1 + 1.0))
-    cuts.append(zcyl(0.0, 20.5, P.CARRIAGE_Z1 - 1.0, P.SADDLE_Z1 + 1.0, P.M3_CLEAR_D))
 
     belt_cuts, belt_teeth = [], []
     ch_d = ym - ybf
@@ -447,6 +423,9 @@ def build_p1(P: ToolheadParams):
     # P1b top lip hooks over P1a (slot in P1a's saddle)
     lip = box(-P.LIP_X, P.LIP_X, ym - 0.01, P.LIP_Y_BACK, P.LIP_Z0, P.SADDLE_Z1)
     a_cuts.append(box(-P.LIP_X - 0.2, P.LIP_X + 0.2, ym - 1.0, P.LIP_Y_BACK + 0.2, P.LIP_Z0 - 0.2, P.SADDLE_Z1 + 1.0))
+    # Rev 10: pocket for P4's flange (flush, located in X by the pocket walls)
+    a_cuts.append(box(-P.P4_FLANGE_X - 0.2, P.P4_FLANGE_X + 0.2, P.P4_FLANGE_Y0 - 0.2, P.SADDLE_Y_BACK + 1.0,
+                      P.P4_FLANGE_Z0, P.SADDLE_Z1 + 1.0))
 
     # Bowden coupler clearance above the heatsink
     cuts.append(zcyl(P.NOZZLE_X, ny, P.HS_Z1 + 0.05, P.SADDLE_Z1 + 1.0, P.COUPLER_CLEAR_D))
@@ -463,14 +442,8 @@ def build_p1(P: ToolheadParams):
     for (xa, xb, ya, yb) in [(-14.0, -9.0, -56.0, -44.0), (9.0, 17.0, -56.0, -44.0),
                              (-14.0, -9.0, -36.0, -31.5), (11.0, 17.0, -36.0, -31.5)]:
         cuts.append(box(xa, xb, ya, yb, P.CARRIAGE_Z1 - 1.0, P.SADDLE_Z1 + 1.0))
-    for (zx, zy) in [(-17.5, -48.0), (-17.5, -41.0), (18.0, -38.0), (18.0, -29.5)]:
+    for (zx, zy) in [(-17.5, -48.0), (-17.5, -41.0), (18.0, -38.0), (18.0, -45.0)]:
         cuts.append(box(zx - 1.0, zx + 1.0, zy - 2.25, zy + 2.25, P.CARRIAGE_Z1 - 1.0, P.SADDLE_Z1 + 1.0))
-
-    for (ey, ez) in [P.BLOWER_EAR1, P.BLOWER_EAR2,
-                     (P.DUCT_MOUNT_YS[0], P.DUCT_MOUNT_Z), (P.DUCT_MOUNT_YS[1], P.DUCT_MOUNT_Z)]:
-        cuts.append(teardrop_x(ey, ez, P.FLANGE_X0 - 2.5, P.FLANGE_X1 + 1.0, P.M3_CLEAR_D, up_z=-1.0))
-        cuts.append(hex_prism_x(ey, ez, P.FLANGE_X0 - 2.0, P.FLANGE_X0 - 1.5 + P.M3_NUT_H,
-                                P.M3_NUT_AF, flat_top=True))
 
     cuts.append(zcyl(P.PROBE_X, P.PROBE_Y, P.PROBE_Z0 - 1.0, P.PROBE_Z1 + 1.0, P.PROBE_BORE_D))
     cuts.append(zcyl(P.PROBE_X, P.PROBE_Y, P.PROBE_Z1 + 0.01, P.SADDLE_Z1 + 2.0, 19.6))
@@ -480,10 +453,9 @@ def build_p1(P: ToolheadParams):
     cuts.append(hex_prism_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z,
                             P.PROBE_X + 5.7 - P.M3_NUT_H, P.PROBE_X + 6.5, P.M3_NUT_PRESS_AF, flat_top=True))
 
-    body = (solid - union(cuts)) ^ box(-60.0, 55.0, -85.0, 30.0, -30.0, P.SADDLE_Z1)
-    P1a = (body ^ box(-60.0, 55.0, ym, 30.0, -30.0, P.SADDLE_Z1)) - union(a_cuts)
-    # brace_R1 sliver ahead of ym (behind the blower) stays off P1b
-    P1b = (body ^ box(-60.0, P.FLANGE_X1, -85.0, ym, -30.0, P.SADDLE_Z1)) - union(belt_cuts + b_cuts)
+    body = (solid - union(cuts)) ^ box(-60.0, 60.0, -85.0, 30.0, -30.0, P.SADDLE_Z1)
+    P1a = (body ^ box(-60.0, 60.0, ym, 30.0, -30.0, P.SADDLE_Z1)) - union(a_cuts)
+    P1b = (body ^ box(-60.0, 60.0, -85.0, ym, -30.0, P.SADDLE_Z1)) - union(belt_cuts + b_cuts)
     P1b = P1b + union(belt_teeth) + lip
     return P1a, P1b
 
@@ -606,149 +578,141 @@ def _loft_closed_solid(rings):
                                tri_verts=np.asarray(tm.faces, np.uint32)))
 
 
-def build_p3(P: ToolheadParams):
-    """P3 (Rev 4): 100% 3D-Airtight Hollow 5015 Duct with Slope-Compensated Walls & 25 deg Aiming Chute.
+def _unit(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
 
-    Fixes both Rev 3 P3 issues while leaving P1/P1b/P2/Y-bumpers untouched:
-      1. Zero Elbow Leaks (verified by 3D volumetric plugged-cavity test!):
-         - Downward plenum shifts X inward first (Z = -15.5 .. -19.0) so its -X outer wall clears
-           P1's lower flange (X=24.3, Y>=-49.0) without any wall thinning, and completes its
-           Y transition onto Y = -39.0 at the elbow base (X = [26.2, 33.0], Z = -26.8).
-         - Slope-compensated outer offset (`w * sqrt(1 + (dwall/dz)^2)`) preserves true >=1.6 mm
-           perpendicular wall thickness along the slanted front/rear plenum slopes (~1.2 mm min,
-           1.60 mm median across >6,000 interior surface samples).
-         - Nozzle outer loft starts +w (+1.6 mm) behind nozzle inner loft (`X = 34.6` vs `33.0`),
-           eliminating the Rev 3 coplanar-endcap opening at Z = -26.5 mm!
-      2. True Downward Nozzle Aim (clears heater block, aims 1.5 mm below nozzle tip!):
-         - Final 7.5 mm (X = 23.5 -> 16.0) is a strictly linear 25.0 deg downward converging chute
-           (16.0 x 3.6 mm perpendicular exit, ~58 mm^2) whose projected centerline passes
-           1.14 mm BELOW the heater block bottom (Z=-31.64 vs -30.50 at X=11.5) and meets
-           the nozzle axis at Z = -37.00 mm (1.50 mm below the Z=-35.50 nozzle tip), while the
-           lowest outer lip stays safely at Z = -33.29 mm (+2.21 mm above nozzle tip!).
-    """
-    z_top = P.BLOWER_OUT_Z                        # -13.5
-    z_neck = z_top - P.DUCT_NECK_H                # -15.5 (straight 2.0 mm vertical collar)
-    z_y_done = -26.8                              # Y-sweep completes here (preserves front-2020 clearance & tab bridge)
-    z_plen_bot_in = z_y_done - P.HOTEND_VOLCANO_DROP  # -35.3 inner elbow floor (-8.5 mm Volcano drop)
-    w = P.DUCT_WALL                               # 1.60 mm
+
+def _section_ring(c, u, v, hu, hv, r, n_arc=5):
+    """Rounded-rectangle ring (3D points) centred at c in the plane spanned by unit vectors u, v."""
+    c, u, v = np.asarray(c, float), _unit(u), _unit(v)
+    return np.array([c + px * u + py * v for px, py in _rounded_rect_pts(hu, hv, r, n_arc)])
+
+
+def _sphere_dirs(R):
+    d = [np.array([i, j, k], float) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1) if (i, j, k) != (0, 0, 0)]
+    return [R * x / np.linalg.norm(x) for x in d]
+
+
+def _tube(rings, grow=0.0):
+    """Union of convex hulls of consecutive rings; grow > 0 = Minkowski-style offset (outer wall)."""
+    dirs = _sphere_dirs(grow) if grow > 0 else [np.zeros(3)]
+    clouds = [np.vstack([ring + d for d in dirs]) for ring in rings]
+    return union([m3.Manifold.hull_points(np.vstack([clouds[i], clouds[i + 1]]).tolist())
+                  for i in range(len(clouds) - 1)])
+
+
+def p3_inner_sections(P: ToolheadParams):
+    """P3 (Rev 10) air path: 5015 outlet (behind the carriage, Z 35, facing down) -> 45 deg step forward ->
+    down behind the beam (clear of the carriage Y 13.5 and the rear stepper mounts) -> under the X beam and the
+    P1a/P1b legs -> straight 25 deg chute aimed at the nozzle from behind (+Y side)."""
     tan_p = math.tan(math.radians(P.DUCT_OUT_PITCH_DEG))
-    cos_p = math.cos(math.radians(P.DUCT_OUT_PITCH_DEG))
-    wz = w / cos_p                                # vertical offset for true 1.60 mm perp wall
-    x_elbow = 33.0
-    x_straight = 23.5
-    x_out = P.DUCT_OUT_X                          # 16.0
-    y_out = P.DUCT_OUT_Y                          # -39.0
+    f = np.array([0.0, -math.cos(math.radians(P.DUCT_OUT_PITCH_DEG)), -math.sin(math.radians(P.DUCT_OUT_PITCH_DEG))])
+    vf = np.array([0.0, -math.sin(math.radians(P.DUCT_OUT_PITCH_DEG)), math.cos(math.radians(P.DUCT_OUT_PITCH_DEG))])
+    X, Y = np.array([1.0, 0, 0]), np.array([0, 1.0, 0])
+    y_in = (P.P4_PLATE_Y1 + P.BLOWER_T / 2.0)                 # 24.5 (blower mid-thickness)
+    hu_in, hv_in = P.DUCT_INLET_W / 2.0, P.DUCT_INLET_L / 2.0
+    zo = P.BLOWER_OUT_Z
+    d_start, d_out = 23.5, P.DUCT_OUT_D
+    n2 = _unit([0.0, -1.0, -0.85])
+    v2 = _unit([0.0, -n2[2], n2[1]])
+    if v2[2] < 0:
+        v2 = -v2
+    secs = [
+        ((P.BLOWER_OUT_X_CTR, y_in, zo), X, Y, hu_in, hv_in, 1.5),                      # inlet (Z 35)
+        ((P.BLOWER_OUT_X_CTR, y_in, zo - 1.0), X, Y, hu_in, hv_in, 1.5),
+        # 45 deg step forward: inner rear Y 30.25 -> 23.4 before dropping below Z 27 (stepper mounts)
+        ((14.0, 19.825, zo - 8.0), X, Y, 9.0, 3.575, 1.5),                               # Y 16.25..23.4
+        ((12.0, 18.0, 5.0), X, Y, 9.0, 4.75, 1.5),                                       # behind the beam
+        ((10.0, 17.0, -4.0), X, Y, 9.0, 4.75, 1.5),
+        ((6.0, 4.0, -20.0), X, v2, 12.0, 4.5, 2.0),                                     # under the beam
+        ((0.0, P.NOZZLE_Y + d_start, P.DUCT_AIM_Z + d_start * tan_p), X, vf, 8.0, 2.3, 1.3),  # chute start
+        ((0.0, P.NOZZLE_Y + d_out, P.DUCT_AIM_Z + d_out * tan_p), X, vf, 8.0, P.DUCT_OUT_H / 2.0, 1.0),  # exit
+    ]
+    return secs, f
 
-    def z_chute(x):
-        return P.DUCT_AIM_Z + x * tan_p
 
-    # --- Part 1: Downward Plenum (strictly horizontal Z-rings with slope-compensated walls) ---
-    def _plen_inner_bounds(z):
-        if z >= z_neck:
-            sx, sy = 0.0, 0.0
-        else:
-            tx = np.clip((z_neck - z) / 3.5, 0.0, 1.0)
-            sx = 3 * tx**2 - 2 * tx**3
-            ty = np.clip((z_neck - z) / (z_neck - z_y_done), 0.0, 1.0)
-            sy = 0.45 * ty + 0.55 * (3 * ty**2 - 2 * ty**3)
-        x0 = (1.0 - sx) * (P.BLOWER_OUT_X_CTR - P.DUCT_INLET_W / 2.0) + sx * 26.2
-        x1 = (1.0 - sy) * (P.BLOWER_OUT_X_CTR + P.DUCT_INLET_W / 2.0) + sy * x_elbow
-        cy = (1.0 - sy) * P.BLOWER_OUT_Y_CTR + sy * y_out
-        dy = (1.0 - sy) * P.DUCT_INLET_L + sy * P.DUCT_OUT_W
-        rc = (1.0 - sy) * 2.2 + sy * 1.6
-        return x0, x1, cy - dy / 2.0, cy + dy / 2.0, rc
+def p3_outer(P: ToolheadParams, extra: float = 0.0):
+    """P3 outer skin (optionally grown by `extra`, e.g. as a clearance cut for P4)."""
+    secs, f = p3_inner_sections(P)
+    w = P.DUCT_WALL + 0.15 + extra
+    rings = [_section_ring(*sc) for sc in secs]
+    c_in, c_out = np.asarray(secs[0][0]), np.asarray(secs[-1][0])
+    outer = _tube(rings, grow=w)
+    outer = outer.trim_by_plane([0.0, 0.0, -1.0], -(c_in[2] + extra))           # keep z <= inlet plane
+    outer = outer.trim_by_plane((-f).tolist(), float(-(c_out @ f) - extra))     # keep behind the exit plane
+    return outer
 
-    def plenum_rings(offset_wall, extend_top=0.0):
-        z_bot = z_plen_bot_in - offset_wall
-        zs = (list(np.linspace(z_top, z_neck, 4, endpoint=False))
-              + list(np.linspace(z_neck, z_y_done, 24, endpoint=False))
-              + list(np.linspace(z_y_done, z_bot, 12)))
-        rings = []
-        eps = 0.05
-        for idx, z in enumerate(zs):
-            zc = max(z, z_plen_bot_in)
-            x0, x1, y0, y1, rc = _plen_inner_bounds(zc)
-            if offset_wall > 0.0:
-                za, zb = min(z_top, zc + eps), max(z_plen_bot_in, zc - eps)
-                xa0, xa1, ya0, ya1, _ = _plen_inner_bounds(za)
-                xb0, xb1, yb0, yb1, _ = _plen_inner_bounds(zb)
-                dz_s = max(1e-4, za - zb)
-                ramp = np.clip((z_top - z) / 1.5, 0.0, 1.0)
-                wx0 = offset_wall * (1.0 + ramp * (math.hypot(1.0, (xa0 - xb0) / dz_s) - 1.0))
-                wx1 = offset_wall * (1.0 + ramp * (math.hypot(1.0, (xa1 - xb1) / dz_s) - 1.0))
-                wy0 = offset_wall * (1.0 + ramp * (math.hypot(1.0, (ya0 - yb0) / dz_s) - 1.0))
-                wy1 = offset_wall * (1.0 + ramp * (math.hypot(1.0, (ya1 - yb1) / dz_s) - 1.0))
-                ox0, ox1, oy0, oy1 = x0 - wx0, x1 + wx1, y0 - wy0, y1 + wy1
-                r_use = rc + offset_wall
-            else:
-                ox0, ox1, oy0, oy1, r_use = x0, x1, y0, y1, rc
-            cx, cy = 0.5 * (ox0 + ox1), 0.5 * (oy0 + oy1)
-            hw, hh = 0.5 * (ox1 - ox0), 0.5 * (oy1 - oy0)
-            pts2d = _rounded_rect_pts(hw, hh, r_use, n_arc=5)
-            if idx == 0 and extend_top > 0.0:
-                rings.append(np.array([[cx + px, cy + py, z + extend_top] for px, py in pts2d]))
-            rings.append(np.array([[cx + px, cy + py, z] for px, py in pts2d]))
-        return rings
 
-    plen_outer = _loft_closed_solid(plenum_rings(offset_wall=w, extend_top=0.0))
-    plen_inner = _loft_closed_solid(plenum_rings(offset_wall=0.0, extend_top=4.0))
+def build_p3(P: ToolheadParams):
+    """P3 (Rev 10): hollow 5015 duct from the raised rear blower to the nozzle.
 
-    # --- Part 2: Sealed Elbow + Straight 25.0 deg Converging Aiming Chute (X = 33.0 -> 16.0) ---
-    def nozzle_rings(offset_wall, extend_out=0.0):
-        # Outer starts +w behind inner (X = 34.6 vs 33.0) so elbow back wall is 100% solid!
-        x0 = x_elbow + offset_wall
-        xs = list(np.linspace(x0, x_straight, 12, endpoint=False)) + list(np.linspace(x_straight, x_out, 10))
-        rings = []
-        for idx, x in enumerate(xs):
-            cy = y_out
-            dy = P.DUCT_OUT_W
-            if x >= x_straight:
-                u = np.clip((x_elbow - x) / (x_elbow - x_straight), 0.0, 1.0)
-                s = 3 * u**2 - 2 * u**3
-                z0, z1 = -23.6 - P.HOTEND_VOLCANO_DROP, z_chute(x_straight)
-                m1 = -tan_p * (x_elbow - x_straight)
-                cz = (2 * u**3 - 3 * u**2 + 1) * z0 + (-2 * u**3 + 3 * u**2) * z1 + (u**3 - u**2) * m1
-                dz = (1.0 - s) * 6.4 + s * (4.6 / cos_p)
-                rc = (1.0 - s) * 1.6 + s * 1.3
-                wz_here = max(w, wz)
-            else:
-                v = (x_straight - x) / (x_straight - x_out)
-                cz = z_chute(x)
-                h_perp = (1.0 - v) * 4.6 + v * P.DUCT_OUT_H
-                dz = h_perp / cos_p
-                rc = (1.0 - v) * 1.3 + v * 1.0
-                wz_here = wz
-            hy = dy / 2.0 + offset_wall
-            hz = dz / 2.0 + (wz_here if offset_wall > 0 else 0.0)
-            r_use = rc + (offset_wall if offset_wall > 0 else 0.0)
-            pts2d = _rounded_rect_pts(hy, hz, r_use, n_arc=5)
-            rings.append(np.array([[x, cy + py, cz + pz] for py, pz in pts2d]))
-            if idx == len(xs) - 1 and extend_out > 0.0:
-                rings.append(np.array([[x - extend_out, cy + py, cz - tan_p * extend_out + pz] for py, pz in pts2d]))
-        return rings
+    - Inlet: butt-joins the 5015 outlet face (Z = 35); outer = the outlet footprint (20 x 15).
+    - 45 deg step forward, then straight down behind the beam (outer Y 11.5..25.15, never behind
+      Y +25.65 below Z 26.65 -> clears the stock rear stepper mounts at the +Y stop), under the X beam
+      and the P1a/P1b legs.
+    - Straight 25 deg chute, 16 x 3.6 mm exit 16 mm behind the nozzle, aimed 2.7 mm below the tip.
+    - Walls: Minkowski offset of the air path (>= 1.6 mm everywhere).
+    - Left tab (Y 17..20) bolts to P4's lower-left plate with 2x M3x8 from the back into nuts in P4.
+    """
+    secs, f = p3_inner_sections(P)
+    rings = [_section_ring(*sc) for sc in secs]
+    inner = _tube([rings[0] + np.array([0, 0, 4.0])] + rings + [rings[-1] + 6.0 * f])
+    outer = p3_outer(P)
+    xs = [mx for (mx, _) in P.DUCT_MOUNTS]
+    zs = [mz for (_, mz) in P.DUCT_MOUNTS]
+    tx0, tx1, tz0, tz1 = min(xs) - 4.0, 3.0, min(zs) - 4.5, max(zs) + 4.5
+    tab = prism_y(P.P4_PLATE_Y1, P.P4_PLATE_Y1 + 3.0,                                   # 45 deg top: no support
+                  [(tx0, tz0), (tx1, tz0), (tx1, tz1 + (tx1 - tx0)), (tx0, tz1)])     # when printed inlet-down
+    body = union([outer, tab]) - inner
+    holes = [teardrop_y(mx, mz, P.P4_PLATE_Y1 - 1.0, P.P4_PLATE_Y1 + 4.0, P.M3_CLEAR_D, up_z=-1.0)
+             for (mx, mz) in P.DUCT_MOUNTS]
+    return body - union(holes)
 
-    noz_outer = _loft_closed_solid(nozzle_rings(offset_wall=w, extend_out=0.0))
-    noz_inner = _loft_closed_solid(nozzle_rings(offset_wall=0.0, extend_out=5.0))
 
-    outer_solid = union([plen_outer, noz_outer]) ^ box(x_out, 100.0, -100.0, 100.0, -100.0, z_top)
-    inner_cavity = union([plen_inner, noz_inner])
+# --------------------------------------------------------------------------- P4: Rear 5015 Bracket
+def build_p4(P: ToolheadParams):
+    """P4 (Rev 10): rear blower bracket.
 
-    # Open-air rear mounting tab (X = +24.3 .. +27.5, Y = -51.0 .. -22.5, Z = -18.8 .. -13.5)
-    tab = box(P.FLANGE_X1, P.FLANGE_X1 + 3.2, -51.0, -22.5, -18.8, z_top)
-    tab_bridge = m3.Manifold.hull_points([
-        [P.FLANGE_X1, -51.5, z_top], [P.FLANGE_X1 + 3.2, -51.5, z_top],
-        [P.FLANGE_X1, -40.5, z_top], [P.FLANGE_X1 + 3.2, -40.5, z_top],
-        [P.FLANGE_X1, -51.5, -18.8], [P.FLANGE_X1 + 3.2, -51.5, -18.8],
-        [P.FLANGE_X1, -37.0, -18.8], [P.FLANGE_X1 + 3.2, -37.0, -18.8],
-        [27.5, -51.5, -24.5], [27.5, -39.0, -24.5],
-        [30.5, -51.5, -21.5], [30.5, -42.0, -21.5],
-    ])
+    - Flange (X +-20, Y 4..14, Z 35..38) sits flush in a pocket in P1a's saddle; the 2 rear MGN12H
+      M3x8 screws (X +-10, Y +10) clamp P4 + P1a to the carriage.
+    - Plate behind the carriage (Y 14..17, Z 22..91) carries the 5015 on its back face above the
+      rear stepper mounts (2x M3x20 from the back, nuts in front pockets); window under the blower
+      outlet for P3's neck (P3 envelope + 0.4 mm subtracted).
+    - Lower-left plate (Y 13..17, 1 mm behind the beam) takes P3's tab (2x M3x8, nuts in P4).
+    - Side ribs (X +-23.5..26.5) run up the back of the plate; 2 gussets tie the flange to the plate;
+      zip-tie slots above the blower replace P1a's old umbilical ear.
+    Prints flat on its back face (Y = 17), no supports.
+    """
+    y0, y0l, y1 = P.P4_PLATE_Y0, P.P4_PLATE_Y0_LOW, P.P4_PLATE_Y1
+    fx = P.P4_FLANGE_X
+    xs_m = [mx for (mx, _) in P.DUCT_MOUNTS]
+    parts = [
+        box(-fx, fx, P.P4_FLANGE_Y0, y0 + 0.01, P.P4_FLANGE_Z0, P.SADDLE_Z1),           # flange
+        box(P.P4_X0, P.P4_X1, y0, y1, 21.99, P.P4_Z_TOP),                              # upper plate
+        box(P.P4_X0, max(xs_m) + 9.0, y0l, y1, P.P4_Z_BOT, 22.0),                       # lower-left plate
+    ]
+    for sgn in (-1, 1):
+        xa, xb = sorted([sgn * 23.5, sgn * P.P4_X1])
+        parts.append(box(xa, xb, 7.0, y1, 20.0, P.SADDLE_Z1))                           # side ribs (clear rail Y<=6)
+        parts.append(box(xa, xb, 9.0, y1, P.SADDLE_Z1 - 0.01, 62.0))                    # up the plate front
+        parts.append(prism_x(xa, xb, [(9.0, 61.99), (y0 + 0.01, 61.99), (y0 + 0.01, 76.0)]))
+        ga, gb = sorted([sgn * 13.5, sgn * 16.5])
+        parts.append(prism_x(ga, gb, [(P.P4_FLANGE_Y0, P.SADDLE_Z1 - 0.01), (y0 + 0.01, P.SADDLE_Z1 - 0.01),
+                                       (y0 + 0.01, P.SADDLE_Z1 + 9.0)]))               # flange gussets
+    parts.append(box(-26.49, -23.5, 11.0, y1, P.P4_Z_BOT, 20.01))                        # left lower rib (clear beam)
+    for (ex, ez) in [P.BLOWER_EAR1, P.BLOWER_EAR2]:
+        parts.append(box(ex - 4.5, ex + 4.5, y0l, y1, max(ez - 4.5, P.SADDLE_Z1 + 0.2), ez + 4.5))  # ear bosses (nut depth)
+    body = union(parts) - p3_outer(P, 0.4)                                               # P3 neck window
 
-    body = union([outer_solid, tab, tab_bridge]) - inner_cavity
-    cuts = [box(P.FLANGE_X0 - 5.0, P.FLANGE_X1, -49.0, -22.0, -20.5, z_top + 1.0)]
-    for my in P.DUCT_MOUNT_YS:
-        cuts.append(teardrop_x(my, P.DUCT_MOUNT_Z, P.FLANGE_X1 - 1.0, P.FLANGE_X1 + 6.0,
-                               P.M3_CLEAR_D, up_z=-1.0))
+    cuts = [zcyl(sx * P.CARRIAGE_HOLE_DX / 2.0, P.CARRIAGE_HOLE_DY / 2.0, P.P4_FLANGE_Z0 - 1.0,
+                 P.SADDLE_Z1 + 1.0, P.M3_CLEAR_D) for sx in (-1, 1)]
+    for (bx, bz) in [P.BLOWER_EAR1, P.BLOWER_EAR2] + list(P.DUCT_MOUNTS):
+        cuts.append(ycyl(bx, bz, y0l - 1.0, y1 + 1.0, P.M3_CLEAR_D))
+        cuts.append(hex_prism_y(bx, bz, y0l - 0.5, y0l + P.M3_NUT_H, P.M3_NUT_PRESS_AF, flat_top=True))
+    # Zip-tie slots above the blower (strain relief for the toolhead cables)
+    for zx in (-8.0, 8.0):
+        cuts.append(box(zx - 2.25, zx + 2.25, y0 - 1.0, y1 + 1.0, P.P4_Z_TOP - 5.0, P.P4_Z_TOP - 3.0))
     return body - union(cuts)
 
 
@@ -815,6 +779,7 @@ def build_all(out_dir=None, P=None):
     p1a, p1b = build_p1(P)
     p2 = build_p2(P)
     p3 = build_p3(P)
+    p4 = build_p4(P)
     yb_L = build_y_homing_bumper(P, "left")
     yb_R = build_y_homing_bumper(P, "right")
     bushing = build_idler_bushing(height=30.0)
@@ -824,6 +789,7 @@ def build_all(out_dir=None, P=None):
         "p1b_front_body": p1b,
         "p2_cr10_4010_shroud": p2,
         "p3_uniflow_5015_hollow_duct": p3,
+        "p4_rear_blower_bracket": p4,
         "y_homing_bumper_left": yb_L,
         "y_homing_bumper_right": yb_R,
         "idler_bushing_5to3_30mm_x8": bushing,
@@ -836,6 +802,7 @@ def build_all(out_dir=None, P=None):
         "p1b_front_body": drop_to_bed(p1b.rotate([180, 0, 0])),
         "p2_cr10_4010_shroud": drop_to_bed(p2.rotate([90, 0, 0])),
         "p3_uniflow_5015_hollow_duct": drop_to_bed(p3.rotate([180, 0, 0])),
+        "p4_rear_blower_bracket": drop_to_bed(p4.rotate([-90, 0, 0])),
         "y_homing_bumper_left": drop_to_bed(yb_L.rotate([0, 90, 0])),
         "y_homing_bumper_right": drop_to_bed(yb_R.rotate([0, -90, 0])),
         "idler_bushing_5to3_30mm_x8": drop_to_bed(bushing),

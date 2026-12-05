@@ -23,6 +23,7 @@ CUSTOM = {
     "P1b": "p1b_front_body",
     "P2": "p2_cr10_4010_shroud",
     "P3": "p3_uniflow_5015_hollow_duct",
+    "P4": "p4_rear_blower_bracket",
     "StopL": "y_homing_bumper_left",
     "StopR": "y_homing_bumper_right",
 }
@@ -278,12 +279,12 @@ def build(destination):
     hardware["FanRotor"] = ycyl(0, fan_z, fan_y - 9, fan_y - 1, 14, 48) + box(
         -19, 19, fan_y - 2, fan_y - 1, fan_z - 1.3, fan_z + 1.3
     )
-    outer = params.FLANGE_X1 + 15
-    hardware["Blower_5015"] -= xcyl(params.BLOWER_Y_CTR, params.BLOWER_Z_CTR, outer - 2, outer + 1, 34, 64)
+    rear = params.P4_PLATE_Y1 + params.BLOWER_T            # 5015 intake faces the back
+    hardware["Blower_5015"] -= ycyl(params.BLOWER_X_CTR, params.BLOWER_Z_CTR, rear - 2, rear + 1, 34, 64)
     for name in (
         "Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe",
         "MGN12H_carriage", "SHCS_all_external", "SHCS_HS_recessed", "Nuts_P2_4010",
-        "SHCS_M4_P1b", "Inserts_M4_P1a", "Inserts_M3_P1b_HS",
+        "SHCS_M4_P1b", "Inserts_M4_P1a", "Inserts_M3_P1b_HS", "Nuts_P4",
     ):
         meshes[name] = pack(to_trimesh(hardware[name]))
     for name, solid in load_real_stock_xjoints(bottom_suffix="_flux425").items():

@@ -22,10 +22,9 @@
     "M3_NUT_H": 2.6,
     "SADDLE_Z1": 38.0,
     "SADDLE_X": 23.0,
-    "SADDLE_Y_BACK": 15.0,
-    "UMBILICAL_Y_BACK": 25.0,
+    "SADDLE_Y_BACK": 14.0,
     "BUMPER_X_LEFT": -39.5,
-    "BUMPER_X_RIGHT": 44.0,
+    "BUMPER_X_RIGHT": 39.5,
     "BUMPER_Y0": -15.5,
     "BUMPER_Y1": -7.0,
     "BUMPER_Z0": 21.0,
@@ -88,39 +87,48 @@
     "FAN4010_BORE_D": 38.0,
     "FAN4010_HOLE_DXY": 32.0,
     "SHROUD_CHEEK_Y1": -34.0,
-    "FLANGE_X0": 20.8,
-    "FLANGE_X1": 24.3,
-    "BLOWER_Y_CTR": -48.6,
-    "BLOWER_Z_CTR": 11.5,
+    "P4_FLANGE_X": 20.0,
+    "P4_FLANGE_Y0": 4.0,
+    "P4_FLANGE_Z0": 35.0,
+    "P4_PLATE_Y0": 14.0,
+    "P4_PLATE_Y0_LOW": 13.0,
+    "P4_PLATE_Y1": 17.0,
+    "P4_X0": -26.5,
+    "P4_X1": 26.5,
+    "P4_Z_TOP": 91.0,
+    "P4_Z_BOT": -9.0,
+    "BLOWER_T": 15.0,
+    "BLOWER_X_CTR": 0.0,
+    "BLOWER_Z_CTR": 60.0,
+    "BLOWER_OUT_X_CTR": 15.0,
+    "BLOWER_OUT_Z": 35.0,
     "BLOWER_EAR1": [
-      -68.6,
-      32.0
+      20.0,
+      80.5
     ],
     "BLOWER_EAR2": [
-      -28.6,
-      -7.0
+      -20.0,
+      41.5
     ],
-    "BLOWER_OUT_X_CTR": 31.8,
-    "BLOWER_OUT_Y_CTR": -63.6,
-    "FLANGE_Y_REAR": -23.6,
-    "BLOWER_OUT_Z": -13.5,
+    "DUCT_MOUNTS": [
+      [
+        -9.0,
+        -3.0
+      ],
+      [
+        -9.0,
+        12.0
+      ]
+    ],
     "HOTEND_VOLCANO_DROP": 8.5,
     "DUCT_WALL": 1.6,
-    "DUCT_INLET_W": 15.4,
-    "DUCT_INLET_L": 20.4,
-    "DUCT_NECK_H": 2.0,
-    "DUCT_OUT_X": 16.0,
-    "DUCT_OUT_Y": -39.0,
+    "DUCT_INLET_W": 16.5,
+    "DUCT_INLET_L": 11.5,
+    "DUCT_OUT_D": 16.0,
     "DUCT_OUT_PITCH_DEG": 25.0,
     "DUCT_AIM_Z": -46.7,
-    "DUCT_OUT_Z": -39.24,
     "DUCT_OUT_W": 16.0,
     "DUCT_OUT_H": 3.6,
-    "DUCT_MOUNT_Z": -15.5,
-    "DUCT_MOUNT_YS": [
-      -33.0,
-      -25.5
-    ],
     "PROBE_X": -28.0,
     "PROBE_Y": -39.0,
     "PROBE_BORE_D": 12.3,
@@ -138,43 +146,43 @@
   },
   "parts": {
     "p1a_carriage_block": {
-      "volume_cm3": 28.86,
+      "volume_cm3": 25.24,
       "watertight": true,
-      "genus": 7,
+      "genus": 4,
       "bounds_installed_min": [
         -39.5,
         -20.35,
         -8.5
       ],
       "bounds_installed_max": [
-        44.0,
-        25.0,
+        39.5,
+        14.0,
         38.0
       ],
       "extents_print": [
-        83.5,
-        45.35,
+        79.0,
+        34.35,
         46.5
       ]
     },
     "p1b_front_body": {
-      "volume_cm3": 30.42,
+      "volume_cm3": 24.74,
       "watertight": true,
-      "genus": 17,
+      "genus": 12,
       "bounds_installed_min": [
         -38.0,
-        -74.1,
-        -20.3
+        -58.0,
+        -14.0
       ],
       "bounds_installed_max": [
-        24.3,
+        38.0,
         -16.5,
         38.0
       ],
       "extents_print": [
-        62.3,
-        57.6,
-        58.3
+        76.0,
+        41.5,
+        52.0
       ]
     },
     "p2_cr10_4010_shroud": {
@@ -198,23 +206,43 @@
       ]
     },
     "p3_uniflow_5015_hollow_duct": {
-      "volume_cm3": 4.16,
+      "volume_cm3": 10.38,
       "watertight": true,
-      "genus": 3,
+      "genus": -5,
       "bounds_installed_min": [
-        16.0,
-        -75.95,
-        -42.99
+        -13.0,
+        -24.47,
+        -42.35
       ],
       "bounds_installed_max": [
-        41.11,
-        -22.5,
-        -13.5
+        25.0,
+        32.0,
+        35.0
       ],
       "extents_print": [
-        25.11,
-        53.45,
-        29.49
+        38.0,
+        56.47,
+        77.35
+      ]
+    },
+    "p4_rear_blower_bracket": {
+      "volume_cm3": 16.71,
+      "watertight": true,
+      "genus": 8,
+      "bounds_installed_min": [
+        -26.5,
+        4.0,
+        -9.0
+      ],
+      "bounds_installed_max": [
+        26.5,
+        17.0,
+        91.0
+      ],
+      "extents_print": [
+        53.0,
+        100.0,
+        13.0
       ]
     },
     "y_homing_bumper_left": {

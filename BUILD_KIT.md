@@ -2,7 +2,7 @@
 
 Full consolidated parts list: [PARTS_LIST.md](PARTS_LIST.md).
 
-Toolhead: this repo's own toolhead (P1a/P1b/P2/P3, Rev 9: two-part body), built around your existing hotend: **CR-10 heatsink + bimetal heatbreak + Volcano block**, 50 W / 24 V heater, metal-cased NTC 100K thermistor, 0.4 Volcano CHT nozzle. Also reused: M12 probe, 4010 fan and 5015 blower. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired).
+Toolhead: this repo's own toolhead (P1a/P1b/P2/P3/P4, Rev 10: two-part body + rear 5015 bracket), built around your existing hotend: **CR-10 heatsink + bimetal heatbreak + Volcano block**, 50 W / 24 V heater, metal-cased NTC 100K thermistor, 0.4 Volcano CHT nozzle. Also reused: M12 probe, 4010 fan and 5015 blower. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired).
 
 ---
 
@@ -18,16 +18,16 @@ Print the batches in order: each one holds the parts for the next build stage, s
 | 2 | `batch2_rear_corners_petg_hs.gcode.3mf` | **Rear corners:** 4 stepper mounts | 3h 58m | 83 g |
 | 3 | `batch3_front_corners_petg_hs.gcode.3mf` | **Front corners:** 2 front towers (sleeved for Flux 4.25 mm inserts), 2 tension plates | 2h 06m | 50 g |
 | 4 | `batch4_xjoints_petg_hs.gcode.3mf` | **X-joints:** 4 X-joint halves (bottoms sleeved for Flux inserts), 8/9/10 mm idler spacers, flange spacers | 3h 04m | 59 g |
-| 5 | `batch5_toolhead_body_petg_hs.gcode.3mf` | **Toolhead body:** P1a carriage block, P1b front body, P2 CR-10/4010 shroud (tree supports, build plate only) | 3h 12m | 68 g |
-| 6 | `batch6_toolhead_small_petg_hs.gcode.3mf` | **Toolhead small parts:** P3 Volcano duct, 2 Y homing bumpers | 56m | 13 g |
+| 5 | `batch5_toolhead_body_petg_hs.gcode.3mf` | **Toolhead body:** P1a carriage block, P1b front body, P2 CR-10/4010 shroud, P3 Volcano duct (tree supports, build plate only) | 3h 34m | 71 g |
+| 6 | `batch6_toolhead_small_petg_hs.gcode.3mf` | **Toolhead small parts:** P4 rear blower bracket, 2 Y homing bumpers | 1h 06m | 25 g |
 | 7 | `batch7_extras_petg_hs.gcode.3mf` | **Extras:** rear split-loom arm, nozzle brush base + holder | 2h 10m | 50 g |
 
-**Total: about 16.1 h and 334 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
+**Total: about 16.6 h and 349 g.** All 7 files are sliced for the X1C (0.4 nozzle, PETG-HS, **Textured PEI plate**) and checked: gcode checksums, every part matches the repo STLs, and everything is on the bed.
 
 - The Z axis prints (batches 8-11) are in section 4.
 - The enclosure prints (batches 12-14) and acrylic panels are in section 5.
 - Batch 4 includes all three idler spacer sizes. Measure your 20T toothed idler's height and keep the matching set (1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm).
-- Prefer ASA or ABS for P2 and P3 if you have it, since they sit next to the hotend. PETG-HS works but can soften near the heater block.
+- Prefer ASA or ABS for P2 and P3 if you have it, since they sit next to the hotend (P4 is fine in PETG-HS). PETG-HS works but can soften near the heater block.
 
 ---
 
@@ -103,16 +103,19 @@ Not reused: the old belts (2× 1,778 mm is too short).
    - The washers' 10 mm OD covers part of the bearing shields. If a bearing drags, swap that washer for a printed one: `stl/toolhead/m5_idler_shims_x32.stl` (1.0 mm, 8 mm OD) is still in the repo.
    - **Don't use 1.25 mm washers** (Flux 25384): 3 of them + 2 bearings is 11.75 mm, which won't fit the 11.2 mm pocket.
 5. **M12 probe:** with the Volcano, the probe sits 8.5 mm lower in P1b's clamp, so check it has enough thread. Klipper offset: `x_offset: -28.0`, `y_offset: 0.0`.
-6. **Toolhead body (Rev 9, two parts):**
+6. **Toolhead body (Rev 10: two parts + rear bracket):**
    - **P1a carriage block** bolts on top of the MGN12H (4× M3×8 from above). Its leg hangs in front of the carriage and 2020 beam; its flat front face is one side of the belt clamp.
-   - **P1b front body** carries the toothed belt channels, the CR-10 heatsink mount, the M12 clamp and the 5015/duct flange. Its top lip hooks over P1a (carries the hotend's weight and centres it in X).
-   - **Order:** P1a onto the carriage → lay both belt ends into P1b's toothed channels (teeth into teeth). **Cut each end to end at the channel's inner wall (X ±10, 6 teeth engaged)**: a longer end stops P1b closing and would reach the centre screws → hook P1b's lip over P1a → 4× **M4×12** from the front into the inserts (2 at the centre, 2 low at X ±15; reach them through the counterbores before the hotend goes on). Tighten evenly; the belts take a 0.15 mm squeeze. Then fit the heatsink, P2, fans, P3 and the probe.
+   - **P1b front body** carries the toothed belt channels, the CR-10 heatsink mount, the M12 clamp. Its top lip hooks over P1a (carries the hotend's weight and centres it in X).
+   - **P4 rear bracket** carries the 5015 upright behind the carriage, above the rear motor mounts. Its flange drops into the pocket in P1a's saddle; the 2 rear carriage screws clamp both.
+   - **Before fitting:** press 4 M3 nuts into P4's front pockets (2 blower ears high on the plate, 2 in the lower-left plate for P3). The beam is in front of them once P4 is on.
+   - **Order:** P1a + P4 onto the carriage (P4's flange in the saddle pocket, then the 4× M3×8) → lay both belt ends into P1b's toothed channels (teeth into teeth). **Cut each end to end at the channel's inner wall (X ±10, 6 teeth engaged)**: a longer end stops P1b closing and would reach the centre screws → hook P1b's lip over P1a → 4× **M4×12** from the front into the inserts (2 at the centre, 2 low at X ±15; reach them through the counterbores before the hotend goes on). Tighten evenly; the belts take a 0.15 mm squeeze. Then fit the heatsink, P2, the 4010 and the probe. Then fit P3 from behind: its inlet goes up against the 5015 outlet position, and its left tab takes 2× M3×8 from the back. Finally fit the 5015 onto P4's back face (outlet down onto P3's inlet, intake facing back) with 2× M3×20 from the back. A strip of thin foam tape around the outlet/inlet joint seals it.
+   - X travel is symmetric (±165 mm, bumpers at ±39.5). The blower clears the rear motor mounts by 1.25-1.5 mm at the back corners, so don't add anything behind the blower or below it at the back.
    - To re-tension or re-seat a belt later, only the hotend, P2 and those 4 screws come off; P1a stays on the carriage.
 7. **Hotend (Rev 7):**
    - **Heatsink screws:** 2× M3×25 go through P2's bosses (heads under the fan), through the heatsink's top-block holes, into the 2 M3 inserts in P1b's heatsink face. Fit order: heatsink against P1b → P2 → screws → 4010 fan last.
    - Turn the heatsink so its **set screw faces the front**; with the fan off you reach it through the fan opening.
    - The design assumes the usual 2 mm gap between heatsink and heater block (nozzle tip 54 mm below the heatsink top). If yours differs, check the duct aim (it should point just below the nozzle tip).
-   - Wiring: run the heater, thermistor, fan and probe wires up through the top-plate windows and fix them with small zip ties (2-2.5 mm wide) through the 4 slots beside the probe and the flange, then on to the rear strain-relief ear.
+   - Wiring: run the heater, thermistor, fan and probe wires up through the top-plate windows and fix them with small zip ties (2-2.5 mm wide) through the slots beside the probe, then up the back of P4 to the 2 zip-tie slots above the blower.
    - Klipper: `sensor_type: Generic 3950` for the NTC 100K cartridge; run `PID_CALIBRATE HEATER=extruder TARGET=250`. Start PETG-HS at about 18-20 mm³/s max volumetric speed and raise it after a flow test.
 8. **Homing:** the Y bumpers in Batch 6 are the sensorless hard stops. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
 9. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.
@@ -127,16 +130,16 @@ Not reused: the old belts (2× 1,778 mm is too short).
 ### Fastener usage (for checking the counts)
 | Screw | Used | Where |
 |---|---:|---|
-| M3×8 | 62 | Rails 44 (every hole), X-joint bottoms 8, cable arm 2, P1a → carriage 4, P3 duct 2, brush base 2 |
+| M3×8 | 62 | Rails 44 (every hole), X-joint bottoms 8, cable arm 2, P1a + P4 → carriage 4, P3 duct → P4 2, brush base 2 |
 | M3×12 | 3 | Probe pinch 1, brush clamp 2 |
 | M4×12 | 4 | P1b → P1a (into M4 inserts) |
 | M3×16 | 8 | Tension towers 2, 4010 fan 4, brush holder 2 |
-| M3×20 | 8 | Stepper towers 6, 5015 blower 2 |
+| M3×20 | 8 | Stepper towers 6, 5015 blower → P4 2 |
 | M3×25 | 2 | Heatsink + P2 shroud |
 | M3×30 | 6 | X-joint tops |
 | M5×8 / ×10 / ×12 / ×20 / ×50 | 4 / 2 / 4 / 2 / 4 | Tension plates / Y bumpers / X-joints / tension towers / stepper towers |
 | M3 T-nut / M5 T-nut | 48 / 16 | |
-| M3 nut / M3 washer | 13 / 12 | |
+| M3 nut / M3 washer | 13 / 12 | Toolhead: P2 4, P4 4, probe 1 |
 
 ---
 

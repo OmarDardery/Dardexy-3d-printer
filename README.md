@@ -19,7 +19,17 @@ In **Gantry**, all 12 stock ZeroG Mercury One.1 gantry STLs (front tension tower
 
 **Rev 9 two-part body:** the body is split at the belt plane. **P1a** (carriage block) bolts on top of the MGN12H and drops a leg in front of the carriage/beam (1.0 mm clear of each) whose flat face clamps the belts. **P1b** (front body) carries the GT2 tooth channels, CR-10 heatsink mount, M12 clamp, 5015/duct flange and the Rev 8 box structure, and fastens to P1a with **4× M4×12 into Flux M4 heat-set inserts** (6 mm OD × 8 mm): 2 at the centre (X 0, Z 5 / 15, where there is no belt) and 2 below belt A (X ±15, Z −2.5); 5.75 mm thread engagement. A top lip on P1b hooks over P1a to carry the hotend's weight and locate it in X. The hotend's nose-down moment loads the screws in tension and presses P1b's top against P1a. The belts can be re-seated without taking P1a off the carriage. Rev 9.1 trims it: the bumper braces stay on P1a only, P1a's leg has two back-side pockets (−3.9 cm³ total), and the heatsink screws go into 2 Flux M3 inserts in P1b instead of top-entry nuts (removes the slots through the top plate and gives a 1.45 mm wall to the M4 counterbores). Belts vs M4 hardware: ≥ 1.72 mm (belt A), ≥ 8.2 mm (belt B). Sim: 0/207 collisions, 0/19 blocked fasteners, contact order OK, 0/25 gantry poses.
 
-![toolhead rev 9](docs/img/toolhead_rev9_all_views.png)
+**Rev 10 rear blower:** the 5015 moves from P1b's right-side flange to a new rear bracket, **P4**.
+- **P4 mounting:** its 3 mm flange sits flush in a pocket in P1a's saddle and is clamped by the 2 rear MGN12H M3×8 screws.
+- **Blower position:** it hangs upright behind the carriage (Y 17..32, outlet down, intake facing back).
+- **Why it sits so high:** the blower is entirely above Z 35, so at the +Y limit it clears the stock rear stepper mounts (top Z 25.65, reaching inboard to frame X ≈ 180). The margin is 1.25 / 1.5 mm at the left / right rear corners, measured against the real STLs and the NEMA17 bodies.
+- **P3 route:** it butt-joins the outlet and steps forward at 45°. It then drops behind the beam (clear of the carriage and of the motor mounts) and runs under the beam and P1a's leg into the same 25° chute. It aims 2.7 mm below the Volcano tip, now from behind.
+- **P3 mounting:** a left tab, with 2× M3×8 into nuts in P4.
+- **Symmetric X stops:** the side flange and blower bosses are gone, so the X bumpers are symmetric (±39.5) and X travel is **±165 (330 mm)**.
+- **Mass balance:** the centre of mass moves from Y −28.9 to **Y −17.0 mm** (rail = 0) and up toward the carriage (Z 8.7 → 15.2). Estimated moving mass is ~212 g (+14 g).
+- **Sim:** 0/228 collisions, 0/19 blocked fasteners, P3 sealed (13.4 cm³ air path, wall ≥ 1.55 mm), contact order OK, 0/25 gantry poses.
+
+![toolhead rev 9](docs/img/toolhead_rev10_all_views.png)
 
 ---
 
@@ -49,7 +59,7 @@ Every datum was extracted from ZeroG's official STEP assembly (`ZeroGDesign/docs
 - **Belt Y-Plane (`Y_BELT`):** **`Y = -20.890 mm`** (`-21.58 .. -20.20`, all 4 ends teeth facing `-Y`), `Z_BELT_A = +5.0 mm`, `Z_BELT_B = +15.0 mm`. `P1b` has carved GT2 2 mm-pitch comb teeth (6 per belt end); `P1a`'s flat front face clamps the belts into them (0.15 mm squeeze) via 4× M4×12 into heat-set inserts.
 - **2020 X-Beam Cut Length:** **`440 mm`** (`= X_in`, NOT `430 mm`, so the top M5 X-Joint T-nut engages fully).
 - **Linear Rails (Top-Mounted `MGN12H`):** **`1× 400 mm` X-rail** (`411 mm` clear between X-Joints) + **`2× 350 mm` Y-rails** placed at **`Y = -155.5 .. +194.5 mm`** (`+19.5 mm` from Front Tower `-175`, `+0.5 mm` from Rear Stepper Tower `+195`).
-- **Toolhead Serviceability & Access:** All `19 / 19` toolhead fasteners have unobstructed hex-key access in assembly order (captive M3 nuts in `P1b`/`P2`, 4 M4 inserts in `P1a`, 2 M3 inserts in `P1b`'s heatsink face), open-air rear mounting tab on `P3`, and a rear umbilical strain-relief ear on `P1a` paired with ZeroG's bundled [`RearSplitloomArm_V1-1-0.stl`](stl/zerog_m1_1/RearSplitloomArm_V1-1-0.stl).
+- **Toolhead Serviceability & Access:** All `19 / 19` toolhead fasteners have unobstructed hex-key access in assembly order (captive M3 nuts in `P1b`/`P2`, 4 M4 inserts in `P1a`, 2 M3 inserts in `P1b`'s heatsink face), open-air left mounting tab on `P3`, and zip-tie strain-relief slots at the top of `P4` paired with ZeroG's bundled [`RearSplitloomArm_V1-1-0.stl`](stl/zerog_m1_1/RearSplitloomArm_V1-1-0.stl).
 
 ![belt clamp cross section](docs/img/mercury_belt_clamp_section.png)
 
@@ -64,10 +74,10 @@ All frame-referenced coordinates use **`(0, 0)` at the center of the `440 × 400
 | **Frame 2020 Internal / Outer (X × Y)** | **`440 × 400 mm`** / **`480 × 440 mm`** | Existing HyperCube 300 V2 frame (`500 mm` Z verticals) |
 | **2020 X-Gantry Beam** | **`440 mm`** × 1 | `X = [-220, +220]`, bottom face `19.85 mm` above top of frame 2020s |
 | **Linear Rails (`MGN12H`)** | **`1× 400 mm` X + `2× 350 mm` Y** | Y-rails at `Y = [-155.5, +194.5] mm` |
-| **Collision-Free Nozzle Reach (Frame Coords)** | **`X = [-165.0, +160.5]`**, **`Y = [-167.75, +134.35]`** | **`325.5 × 302.1 mm`** soft travel (`0 / 25` poses); physical hard stops at **`X = -166.0 / +161.5`**, **`Y_nozzle = +134.85`** |
+| **Collision-Free Nozzle Reach (Frame Coords)** | **`X = [-165.0, +165.0]`**, **`Y = [-167.75, +134.35]`** | **`330.0 × 302.1 mm`** soft travel (`0 / 25` poses); physical hard stops at **`X = ±166.0`** (symmetric, Rev 10), **`Y_nozzle = +134.85`** |
 | **Nozzle Local Datum (E3D Volcano)** | `X = 0.0, Y = -39.0, Z = -44.0 mm` | Volcano nozzle tip (`-8.5 mm` lower than V6) sits `24.15 mm` below top face of frame 2020s |
-| **M12 Probe Offset (Klipper)** | **`x_offset: -28.0, y_offset: 0.0`** | Probe reach in frame coords: **`X = [-193.0, +132.5]`**, **`Y = [-167.75, +134.35]`** (slide M12 probe `8.5 mm` lower in `P1` split clamp) |
-| **Part-Cooling Duct Clearances & Aim (Volcano, Rev 6)** | **`+1.01 mm`** lowest lip above Volcano nozzle tip (lowered 1.2 mm in Rev 6) / **`+4.50 mm`** side clearance from block / **`25.0°` aim** | `1` sealed 3D cavity (`4.46 cm³`), `1.06 / 1.60 mm` min/median wall (`44Z/6X` slices, `0` leaks), aims **`2.70 mm`** below the Volcano nozzle tip (`Z=-46.70`), `2.34 mm` below the block |
+| **M12 Probe Offset (Klipper)** | **`x_offset: -28.0, y_offset: 0.0`** | Probe reach in frame coords: **`X = [-193.0, +137.0]`**, **`Y = [-167.75, +134.35]`** (slide M12 probe `8.5 mm` lower in `P1` split clamp) |
+| **Part-Cooling Duct Clearances & Aim (Volcano, Rev 10 rear-fed)** | **`+1.65 mm`** lowest lip above the Volcano nozzle tip / **`6.55 mm`** min gap to the block / **`25.0°` aim** | `1` sealed 3D cavity (`13.4 cm³`), `1.55 / 1.73 mm` min/median wall (`31` path sections, `0` leaks), aims **`2.7 mm`** below the nozzle tip (`Z=-46.7`), `3.9 mm` under the 2020 beam |
 | **CoreXY Belt Constancy** | **`±0.0031 mm`** | Verified across 25 poses (`+10/+10` & `-10/+10` per `10 mm` move) |
 | **Verification Audits** | **`0 / 207` pairs · `0 / 17` screws · `0.0 mm³` nut/screw sweeps · `1` sealed 3D cavity · `3 / 3` stops · `0 / 25` poses** | Full JSON in [`sim/report.json`](sim/report.json) |
 
@@ -92,10 +102,11 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 
 | File | Qty | Volume | Print Orientation | Supports (`cad/printcheck.py`) |
 | :--- | :---: | :---: | :--- | :--- |
-| [`p1a_carriage_block.stl`](stl/toolhead/p1a_carriage_block.stl) | 1 | 28.9 cm³ | **Upside-down** (saddle, bumpers & umbilical ear flat on bed, `2272 mm²` contact); 4× M4 insert holes horizontal | **None** (`0.0 mm²`) |
-| [`p1b_front_body.stl`](stl/toolhead/p1b_front_body.stl) | 1 | 30.4 cm³ | **Upside-down** (top plate & flange top flat on bed, `1416 mm²` contact) | Minimal tree support under M12 probe ring (`2.5 cm²`) |
+| [`p1a_carriage_block.stl`](stl/toolhead/p1a_carriage_block.stl) | 1 | 25.2 cm³ | **Upside-down** (saddle & bumpers flat on bed, `2272 mm²` contact); 4× M4 insert holes horizontal | **None** (`0.0 mm²`) |
+| [`p1b_front_body.stl`](stl/toolhead/p1b_front_body.stl) | 1 | 24.7 cm³ | **Upside-down** (top plate flat on bed, `1416 mm²` contact) | Minimal tree support under M12 probe ring (`2.5 cm²`) |
 | [`p2_cr10_4010_shroud.stl`](stl/toolhead/p2_cr10_4010_shroud.stl) | 1 | 5.6 cm³ | **Front 4010 face flat on bed** (all M3 bolt holes vertical) | Tree supports on Batch 5 (`4.4 mm²` on part, none from bed) |
-| [`p3_uniflow_5015_hollow_duct.stl`](stl/toolhead/p3_uniflow_5015_hollow_duct.stl) | 1 | 4.1 cm³ | **Inlet-down** (Volcano `-8.5 mm` drop; flat straight-neck top inlet & rear tab on bed) | Optional touch-bed-only support under external nozzle lip (**never internal**) |
+| [`p3_uniflow_5015_hollow_duct.stl`](stl/toolhead/p3_uniflow_5015_hollow_duct.stl) | 1 | 10.4 cm³ | **Inlet-down** (77 mm tall; inlet ring on bed) | Tree supports on Batch 5 under the exit lip only (`~28 mm²`, external; `~1 mm²` internal) |
+| [`p4_rear_blower_bracket.stl`](stl/toolhead/p4_rear_blower_bracket.stl) | 1 | 16.7 cm³ | **Flat on its back face** (`4178 mm²` contact) | **None** (nut-pocket roofs bridge) |
 | [`y_homing_bumper_left.stl`](stl/toolhead/y_homing_bumper_left.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
 | [`y_homing_bumper_right.stl`](stl/toolhead/y_homing_bumper_right.stl) | **1** | 3.7 cm³ | **Flat on inboard side face** (`328 mm²` bed contact) | **None** (`0.0 mm²`) |
 | [`idler_bushing_5to3_30mm_x8.stl`](stl/toolhead/idler_bushing_5to3_30mm_x8.stl) | 0 or 8 | 0.3 cm³ | Upright (optional — **only** if reusing HyperCube `3 mm`-bore idlers) | **None** (`0.0 mm²`) |
@@ -133,8 +144,9 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 | **Belt clamp / body joint (`P1b` → `P1a`)** | **`4× M4×12 SHCS`** + `4× M4 heat-set inserts` (Flux 25584) | `(X, Z) = (0, 5), (0, 15), (±15, −2.5)`; heads seat on P1b's spine front (`Y=-26.6`), driven before the hotend goes on; top lip locates P1b |
 | **CR-10 Heatsink + P2 Shroud (`P2` ↔ heatsink ↔ `P1b`)** | **`2× M3×25 SHCS`** + `2× M3 heat-set inserts` (Flux 25583, in P1b) | `X = ±7.0, Z = +6.0` (heatsink top-block holes, 14 mm apart); heads recessed in P2 under the 4010 (`Y=-54.4..-51.4`); inserts flush in P1b's heatsink face |
 | **4010 Heatsink Fan (`P2`)** | **`4× M3×16` (or `M3×18`) SHCS** + `4× M3 hex nuts` | `32 × 32 mm` pattern; flat-top side-entry nut slots at `Y=-50.5..-47.9` (`0.0 mm³` slide-in clash with heatsink screws already seated!) |
-| **Mirrored 5015 Blower (`P1b` Flange)** | `2× M3×20 SHCS` + `2× M3 hex nuts` | Ears at `(Y=-67.5, Z=+32.0)` & `(Y=-27.5, Z=-7.0)`; intake faces `+X`; `3 mm` SHCS heads at `X=+42.3` sit `1.7 mm` inside `+X` bumper (`+44.0`) |
-| **Uniflow 5015 Duct (`P3` ↔ `P1b`)** | `2× M3×8 SHCS` + `2× M3 hex nuts` | Open-air rear tab `(Y=-33.0 / -25.5, Z=-15.5)`; full `+X` hex-key access |
+| **P4 rear bracket → carriage** | shares the 2 rear MGN12H `M3×8` | P4's flange sits in P1a's saddle pocket; fit P4 together with P1a |
+| **Rear 5015 Blower (`P4`)** | `2× M3×20 SHCS` + `2× M3 hex nuts` | Ears at `(X, Z) = (+20, 80.5)` & `(−20, 41.5)`, driven from the back; nuts pressed into P4's front pockets **before** P4 goes on; intake faces `+Y` |
+| **Uniflow 5015 Duct (`P3` ↔ `P4`)** | `2× M3×8 SHCS` + `2× M3 hex nuts` | Left tab `(X, Z) = (−9, −3)` & `(−9, 12)`, driven from the back; nuts in P4's lower-left plate |
 | **M12 Probe Pinch (`P1b`)** | `1× M3×12 SHCS` + `1× M3 hex nut` | Front pinch ears (`Y=-51.0, Z=0.0`); bolt enters from open `-X` side |
 
 ---
@@ -147,7 +159,7 @@ All toolhead & stop STLs in [`stl/toolhead/`](stl/toolhead/) are exported **in t
 [stepper_x]
 position_min: -16.0          # Physical -X stop (frame X=-166.0 -> 16.0 mm left of bed X=0 at frame -150.0)
 position_endstop: -16.0      # Measure actual stop relative to your bed left edge before relying on edge coords!
-position_max: 310.5          # Soft limit 1.0 mm shy of +X physical stop (frame X=+161.5 -> bed X=311.5)
+position_max: 315.0          # Soft limit 1.0 mm shy of +X physical stop (frame X=+166.0 -> bed X=316.0)
 homing_retract_dist: 0       # Required for TMC2209 StallGuard sensorless homing
 
 [stepper_y]
@@ -163,7 +175,7 @@ y_offset: 0.0
 
 [bed_mesh]
 mesh_min: 10, 10
-mesh_max: 278, 290           # Max probe X = 310.5 + (-28) = 282.5 mm on bed (17.5 mm inset from right bed edge)
+mesh_max: 283, 290           # Max probe X = 315.0 + (-28) = 287.0 mm on bed (13 mm inset from right bed edge)
 probe_count: 5, 5
 ```
 
@@ -186,7 +198,7 @@ The bed-mounted brass brush sits in the only free strip the nozzle can reach, be
 ```bash
 pip install manifold3d trimesh numpy scipy pillow matplotlib shapely networkx rtree
 python3 cad/mercury_toolhead.py   # generates stl/toolhead/*.stl + build_info.json
-python3 cad/mercury_simulate.py   # runs 207-pair + 17-screw + swept nut/screw + 3D plugged-cavity P3 + real-STL stop + 25-pose audit
+python3 cad/mercury_simulate.py   # runs 228-pair + 17-screw + swept nut/screw + 3D plugged-cavity P3 + real-STL stop + 25-pose audit
 python3 cad/printcheck.py stl/toolhead/*.stl
 ```
 
