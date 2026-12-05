@@ -2,6 +2,14 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 14 — one-way duct from the right
+- The part-cooling duct is now a single path on the right of the hotend: forward from the 5015 outlet, down to the block's bottom at the nozzle line, then left into one 18 × 3 mm jet (54 mm², was 2 × 42 mm²). Measured: 26.2°, 2.95 mm below the tip, 2.3 mm under the block, 3.12 mm from it; lowest point 1.82 mm above the tip; sealed, wall ≥ 1.07 mm.
+- Duct 6.6 → 3.6 cm³; support 458 → 32 mm², bed contact 72 → 134 mm². Plate 5: 4h 22m → 3h 52m, 85 → 79 g.
+- Fixing: 2× M3×10 through the lengthened blower-mount arm (the ear-2 tab and the rear branch are gone).
+- Trade-off: cooling comes from one side, so left-facing overhangs get less air than with the front + rear pair.
+- Mass 205.7 g, CoM (−1.3, −22.7, 4.7).
+- **Sim:** ALL CLEAR. 0/250 collisions, 0/27 blocked fasteners, 0/25 gantry poses.
+
 ## Rev 13 — simpler prints
 - **Blower mount is a flat shelf.** The rear plate and carriage flange (left over from the Rev 10 rear blower) duplicated the 2 leg screws, so they were removed. 21.5 → 12.4 cm³, 51.5 → 13 mm tall, no supports. The carriage block's flange pocket is filled (no supports now). Shelf check: I ≈ 1,900 mm⁴, first mode ≥ 500 Hz, joint margin ~200×.
 - **Probe mount prints ring-down** (as installed): support 220 → 5 mm², bed contact 50 → 275 mm².

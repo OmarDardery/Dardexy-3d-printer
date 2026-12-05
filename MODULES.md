@@ -1,4 +1,4 @@
-# Toolhead Modules — Interface Spec (Rev 13)
+# Toolhead Modules — Interface Spec (Rev 14)
 
 The toolhead has 6 modular parts. Everything mounts to the **top mount**.
 
@@ -46,7 +46,7 @@ Rules:
 - A replacement heatsink mount needs the key pocket: X −4.2..4.2, Y −31.4..−28.0, 1.3 mm deep from its top face.
 - Keep out of the heatsink-mount spine screw heads (X ±7, Z 26, Ø5.5 forward of Y −33) and the 4 M4 heads (X 0 Z 5/15, X ±15 Z −2.5); these are driven before the modules go on.
 - Forward of the envelope (Y < −34.5), a module may grow as far as it needs, as long as it stays clear of:
-  - The duct: the front jet runs at X 8..22, Z −35..−25.
+  - The duct: X 14.5..37 on the right of the block, Y −49.8..−24.6, Z −42.2..−13.5.
   - The 4010/fan mount: Y −64.5..−51.
   - The X-bumper strike faces at X ±39.5.
 - Re-run `cad/mercury_simulate.py` after any change: it must stay ALL CLEAR.
@@ -58,7 +58,7 @@ Rules:
 - A different hotend needs:
   - a new heatsink mount with the same 4 fixings;
   - a new fan mount;
-  - **a new duct too, unless the new nozzle tip is also at Z −44.** The duct's jets are aimed at Z −46.95 for the Volcano, so a different tip height means a new duct. A V6 (tip Z −35.5) leaves only 7 mm under the blower, which is too little for any duct, so V6 is not supported.
+  - **a new duct too, unless the new nozzle tip is also at Z −44.** The duct's jet is aimed at Z −46.95 for the Volcano, so a different tip height means a new duct. A V6 (tip Z −35.5) leaves only 7 mm under the blower, which is too little for any duct, so V6 is not supported.
 
 ## Probe slot (left) — making another probe module
 
@@ -81,7 +81,7 @@ Rules:
 - A flat shelf (Z −13.5..−0.5, 0.5 mm under the beam) bolted under the carriage block's leg: 2× M3×10 at (X ±7, Y −15.5), from below. Shelf section I ≈ 1,900 mm⁴; first mode ≥ 500 Hz with the blower and duct.
 - 5015: flat, intake down, at Z −28.5..−13.5, centre (X 9.5, Y 0.4). Ears go up into 2 inserts in its underside:
   - Ear 1 at (29.5, 20.9).
-  - Ear 2 at (−10.5, −18.1); this screw also clamps the duct's tab.
+  - Ear 2 at (−10.5, −18.1).
 - Outlet window: X 14.5..34.5, Y −24.6, Z −28.5..−13.5.
 - Keep the intake (below the blower) open, ≥ 10 mm.
 - Rear limit: nothing behind **Y 25.4** below Z 26.65 (rear stepper mounts at the +Y stop).
@@ -89,13 +89,12 @@ Rules:
 ## Part-cooling duct interface
 
 - Inlet: 16.5 × 11.5 mm at (X 24.5, Y −24.6, Z −21), sealed with foam tape against the blower outlet.
-- Fixings:
-  - Ear-2 tab.
-  - 1× M3×10 down through the blower mount's front-right arm at (X 33, Y −31) into an insert in the duct's boss.
-- Jets:
-  - Front and rear, 26.2°, aimed at Z −46.95 (2.95 mm below the tip).
+- Path: forward along the right of the heater block, down to the block's bottom at the nozzle line (Y −39), then left.
+- Fixings: 2× M3×10 down through the blower mount's front-right arm at (X 33, Y −31) and (X 33, Y −41) into inserts in the duct's 2 bosses.
+- Jet:
+  - One, from the right: 18 × 3 mm exit centred 16 mm right of the nozzle, 26.2°, aimed at Z −46.95 (2.95 mm below the tip); it passes 2.3 mm under the block.
   - Lowest point 1.82 mm above the tip.
-  - ≥ 3.08 mm from the block.
+  - ≥ 3.12 mm from the block.
 - A replacement duct must keep the inlet, both fixings and the 1.8 mm tip clearance; check it with `check_p3_airtightness` in the sim.
 
 - Nothing mounts on top of the blower mount. A toolhead board, if wanted, needs its own bracket.

@@ -1,5 +1,5 @@
 {
-  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 11.1 \u2014 modular core + H/PR modules, flat 5015 on P4 shelf, dual-jet P3; real motor/idler mounts & full 3D belt sim)",
+  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 14 \u2014 top mount + 5 modular parts, flat 5015 on a shelf, one-way right-side duct; real motor/idler mounts & full 3D belt sim)",
   "step_verification": {
     "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
     "Y_BELT_mm": -20.89,
@@ -15,19 +15,19 @@
       "p1a_leg_to_2020_beam_mm": 1.0,
       "p1a_leg_to_mgn12h_carriage_mm": 1.0,
       "m4_thread_engagement_mm": 5.75,
-      "belt_A_to_m4_hardware_min_gap_mm": 1.72,
+      "belt_A_to_m4_hardware_min_gap_mm": 1.71,
       "belt_B_to_m4_hardware_min_gap_mm": 8.21,
       "m4_tip_to_insert_hole_bottom_mm": 2.85,
       "m4_insert_hole_to_leg_back_mm": 0.75,
       "toolhead_rear_Y_blower_mm": 25.4,
       "p4_shelf_under_2020_beam_mm": 0.5,
       "blower_bottom_above_nozzle_tip_mm": 15.5,
-      "blower_screw_heads_above_nozzle_tip_mm": 10.5,
+      "blower_screw_heads_above_nozzle_tip_mm": 12.5,
       "heatsink_to_p1_spine_mm": 6.4,
       "p2_hs_head_to_4010_nut_y_gap_mm": 0.9,
       "p3_lowest_point_above_nozzle_tip_mm": 1.82,
-      "p3_to_heater_block_min_gap_mm": 3.08,
-      "p3_to_m12_probe_min_gap_mm": 15.64,
+      "p3_to_heater_block_min_gap_mm": 3.12,
+      "p3_to_m12_probe_min_gap_mm": 36.65,
       "x_bumper_left_margin_over_m12_ring_mm": 2.0,
       "x_bumpers_symmetric": true,
       "x_bumper_right_margin_over_rest_of_toolhead_mm": 2.5,
@@ -37,7 +37,7 @@
     }
   },
   "fastener_access_audit": {
-    "fasteners_checked": 26,
+    "fasteners_checked": 27,
     "blocked_count": 0,
     "blocked": []
   },
@@ -53,34 +53,34 @@
   },
   "p3_duct_airtightness": {
     "plugged_3d_cavity_count": 1,
-    "plugged_3d_cavity_vol_cm3": 6.837,
+    "plugged_3d_cavity_vol_cm3": 2.883,
     "plugged_3d_cavity_bounds": [
       [
-        -7.0,
-        -64.5,
+        15.49,
+        -48.0,
         -40.56
       ],
       [
         32.75,
-        -11.0,
+        -24.65,
         -15.25
       ]
     ],
     "plugged_3d_cavity_sealed_ok": true,
-    "wall_thickness_samples": 6279,
-    "wall_min_mm": 1.04,
-    "wall_p05_mm": 1.595,
-    "wall_median_mm": 1.689,
+    "wall_thickness_samples": 7923,
+    "wall_min_mm": 1.068,
+    "wall_p05_mm": 1.591,
+    "wall_median_mm": 1.701,
     "wall_thickness_ok": true,
-    "path_sections_checked": 51,
+    "path_sections_checked": 24,
     "path_leaks": [],
     "jet_aim": {
-      "rear": {
-        "sample_Y_mm": [
-          -22.2,
-          -21.9,
-          -21.6,
-          -21.3
+      "right": {
+        "sample_X_mm": [
+          16.8,
+          17.1,
+          17.4,
+          17.7
         ],
         "channel_mid_Z_mm": [
           -38.68,
@@ -95,34 +95,8 @@
           4.23
         ],
         "measured_exit_pitch_deg": 26.19,
-        "projected_Z_at_heater_block_face_mm": -43.01,
-        "clearance_below_heater_block_mm": 4.01,
-        "projected_Z_at_nozzle_mm": -46.95,
-        "distance_below_nozzle_tip_mm": 2.95,
-        "aim_ok": true
-      },
-      "front": {
-        "sample_Y_mm": [
-          -55.8,
-          -56.1,
-          -56.4,
-          -56.7
-        ],
-        "channel_mid_Z_mm": [
-          -38.68,
-          -38.53,
-          -38.39,
-          -38.24
-        ],
-        "channel_height_vertical_mm": [
-          3.76,
-          3.91,
-          4.07,
-          4.23
-        ],
-        "measured_exit_pitch_deg": 26.19,
-        "projected_Z_at_heater_block_face_mm": -43.01,
-        "clearance_below_heater_block_mm": 4.01,
+        "projected_Z_at_heater_block_face_mm": -41.29,
+        "clearance_below_heater_block_mm": 2.29,
         "projected_Z_at_nozzle_mm": -46.95,
         "distance_below_nozzle_tip_mm": 2.95,
         "aim_ok": true

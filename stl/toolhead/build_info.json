@@ -97,10 +97,17 @@
     "BLOWER_CX": 9.5,
     "BLOWER_CY": 0.4,
     "BLOWER_Z1": -13.5,
-    "DUCT_ARM_SCREW": [
-      33.0,
-      -31.0
+    "DUCT_ARM_SCREWS": [
+      [
+        33.0,
+        -31.0
+      ],
+      [
+        33.0,
+        -41.0
+      ]
     ],
+    "DUCT_BOSS_Z0": -26.0,
     "HOTEND_VOLCANO_DROP": 8.5,
     "DUCT_WALL": 1.6,
     "DUCT_INLET_W": 16.5,
@@ -109,7 +116,7 @@
     "DUCT_START_D": 19.0,
     "DUCT_OUT_PITCH_DEG": 25.0,
     "DUCT_AIM_Z": -46.7,
-    "DUCT_OUT_W": 14.0,
+    "DUCT_OUT_W": 18.0,
     "DUCT_OUT_H": 3.0,
     "MOD_INSERT_D": 4.0,
     "MOD_INSERT_DEPTH": 4.6,
@@ -267,32 +274,32 @@
       ]
     },
     "part_cooling_duct": {
-      "volume_cm3": 6.64,
+      "volume_cm3": 3.64,
       "watertight": true,
-      "genus": -6,
+      "genus": 0,
       "bounds_installed_min": [
-        -14.5,
-        -66.25,
+        14.5,
+        -49.75,
         -42.18
       ],
       "bounds_installed_max": [
         37.0,
-        -9.25,
+        -24.6,
         -13.5
       ],
       "extents_print": [
-        51.5,
-        57.0,
+        22.5,
+        25.15,
         28.68
       ]
     },
     "blower_mount": {
-      "volume_cm3": 12.35,
+      "volume_cm3": 13.03,
       "watertight": true,
-      "genus": 9,
+      "genus": 10,
       "bounds_installed_min": [
         -15.5,
-        -36.0,
+        -46.0,
         -13.5
       ],
       "bounds_installed_max": [
@@ -302,7 +309,7 @@
       ],
       "extents_print": [
         52.5,
-        61.4,
+        71.4,
         13.0
       ]
     },

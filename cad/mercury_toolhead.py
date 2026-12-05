@@ -148,18 +148,19 @@ class ToolheadParams:
     BLOWER_CX: float = 9.5         # outlet X 14.5..34.5 -> right of the heater block (sock X <= 13)
     BLOWER_CY: float = 0.4
     BLOWER_Z1: float = -13.5       # blower top (on the shelf); bottom Z = -28.5 (intake)
-    DUCT_ARM_SCREW: tuple = (33.0, -31.0)   # P3 boss under P4's front-right arm, M3x10 from the top
+    DUCT_ARM_SCREWS: tuple = ((33.0, -31.0), (33.0, -41.0))   # 2 duct bosses under the blower mount's arm, M3x10 from the top
+    DUCT_BOSS_Z0: float = -26.0
 
     # --- P3 dual-jet duct: one 5015 -> front jet + rear jet (opposed, along Y = the block's short side) ---
     HOTEND_VOLCANO_DROP: float = 8.5 # Volcano heater block is 8.5 mm longer than standard V6 (tip Z=-44.0 vs -35.5)
     DUCT_WALL: float = 1.60         # 4 perimeters @ 0.40 mm line width
     DUCT_INLET_W: float = 16.5      # X inner; outer = the 5015 outlet footprint (20 x 15), butt joint
     DUCT_INLET_L: float = 11.5      # Z inner
-    DUCT_OUT_D: float = 16.0        # exit centres 16 mm in front of / behind the nozzle
+    DUCT_OUT_D: float = 16.0        # exit centre 16 mm right of the nozzle
     DUCT_START_D: float = 19.0      # straight aiming chute from 19 to 16 mm (manifolds upstream of 22.5)
     DUCT_OUT_PITCH_DEG: float = 25.0
-    DUCT_AIM_Z: float = -46.7       # both jets aim 2.7 mm below the Volcano tip (Z -44)
-    DUCT_OUT_W: float = 14.0        # each exit 14 x 3 mm (2 x 42 mm^2)
+    DUCT_AIM_Z: float = -46.7       # jet aims 2.7 mm below the Volcano tip (Z -44)
+    DUCT_OUT_W: float = 18.0        # one exit 18 x 3 mm (54 mm^2), Y-wide
     DUCT_OUT_H: float = 3.0
 
     # --- Rev 11 modules: P1b core (spine + top plate) + hotend module H + left/right slot modules ---
@@ -557,19 +558,17 @@ def _tube(rings, grow=0.0):
                   for i in range(len(clouds) - 1)])
 
 
-def _jet_frames(P: ToolheadParams, sign):
-    """sign=+1: rear jet (air flows -Y), sign=-1: front jet (air flows +Y). Returns (f, vf)."""
+def _jet_frame(P: ToolheadParams):
+    """Single right-side jet (Rev 14): air flows -X and down at DUCT_OUT_PITCH_DEG. Returns (f, vf)."""
     c, s_ = math.cos(math.radians(P.DUCT_OUT_PITCH_DEG)), math.sin(math.radians(P.DUCT_OUT_PITCH_DEG))
-    f = np.array([0.0, -sign * c, -s_])
-    vf = np.array([0.0, -sign * s_, c])
-    return f, vf
+    return np.array([-c, 0.0, -s_]), np.array([-s_, 0.0, c])
 
 
 def p3_inner_sections(P: ToolheadParams):
-    """P3 (Rev 11) air path: flat 5015 outlet (X 14.5..34.5, face Y -24.6, facing -Y) ->
-    FRONT branch: forward along the right of the block, under the 4010 fan, 25 deg chute from the front;
-    REAR branch: dives in front of the outlet, back under the blower's front edge, 25 deg chute from behind.
-    Returns {"front": secs, "rear": secs} (shared first 2 sections) and the exit flow dirs."""
+    """Duct (Rev 14) air path: flat 5015 outlet (X 14.5..34.5, face Y -24.6, facing -Y) -> forward along the
+    right of the heater block -> down to the block's bottom at the nozzle line (Y -39) -> left into a 25 deg
+    chute that fires one flat jet from the right, aimed just below the tip.
+    Returns ({"right": secs}, {"right": f})."""
     tan_p = math.tan(math.radians(P.DUCT_OUT_PITCH_DEG))
     X, Y, Z = np.array([1.0, 0, 0]), np.array([0, 1.0, 0]), np.array([0, 0, 1.0])
     x0, x1, yface, z0, z1 = P.blower_outlet
@@ -578,28 +577,17 @@ def p3_inner_sections(P: ToolheadParams):
     ds, do = P.DUCT_START_D, P.DUCT_OUT_D
     hw, hh = P.DUCT_OUT_W / 2.0, P.DUCT_OUT_H / 2.0
     ny, az = P.NOZZLE_Y, P.DUCT_AIM_Z
-    common = [
+    f, vf = _jet_frame(P)
+    secs = [
         ((xc, yface, zc), X, Z, hu_in, hv_in, 1.5),
         ((xc, yface - 1.0, zc), X, Z, hu_in, hv_in, 1.5),
+        ((xc - 1.5, -32.0, -25.0), X, Z, 6.5, 5.0, 1.5),                        # forward
+        ((xc - 1.0, ny - 2.0, -31.5), np.array([1.0, -1.0, 0.0]), Z, 6.0, 4.0, 1.5),   # down + turn left
+        ((ds + 3.0, ny, az + (ds + 3.0) * tan_p + 0.6), Y, Z, hw - 0.5, 2.6, 1.5),
+        ((ds, ny, az + ds * tan_p), Y, vf, hw, 2.2, 1.2),
+        ((do, ny, az + do * tan_p), Y, vf, hw, hh, 1.0),
     ]
-    ff, vff = _jet_frames(P, -1)
-    fr, vfr = _jet_frames(P, +1)
-    front = common + [
-        ((xc - 2.0, -33.0, -25.0), X, Z, 6.0, 5.5, 1.5),
-        ((xc - 2.5, -45.0, -31.0), X, Z, 5.5, 4.5, 1.5),
-        ((19.0, -56.5, -33.0), np.array([1.0, -1.0, 0.0]), Z, 4.5, 4.5, 1.5),
-        ((8.0, ny - 22.5, -34.0), Y, Z, 3.0, 4.5, 1.5),
-        ((0.0, ny - ds, az + ds * tan_p), X, vff, hw, 2.2, 1.2),
-        ((0.0, ny - do, az + do * tan_p), X, vff, hw, hh, 1.0),
-    ]
-    rear = common + [
-        ((xc - 1.5, -29.5, -31.0), X, Y, 6.0, 2.6, 1.2),
-        ((18.0, -15.0, -35.5), np.array([0.6, 0.8, 0.0]), Z, 5.0, 3.0, 1.5),
-        ((2.0, ny + 22.5, -36.0), Y, Z, 3.0, 4.0, 1.5),
-        ((0.0, ny + ds, az + ds * tan_p), X, vfr, hw, 2.2, 1.2),
-        ((0.0, ny + do, az + do * tan_p), X, vfr, hw, hh, 1.0),
-    ]
-    return {"front": front, "rear": rear}, {"front": ff, "rear": fr}
+    return {"right": secs}, {"right": f}
 
 
 def _blower_keepout(P: ToolheadParams, extra=0.0):
@@ -612,14 +600,14 @@ def p3_outer(P: ToolheadParams, extra: float = 0.0):
     secs_d, f_d = p3_inner_sections(P)
     w = P.DUCT_WALL + 0.15 + extra
     outs = []
-    for k in ("front", "rear"):
+    for k in secs_d:
         secs = secs_d[k]
         rings = [_section_ring(*sc) for sc in secs]
         o = _tube(rings, grow=w)
         c_out, f, vf = np.asarray(secs[-1][0]), f_d[k], np.asarray(secs[-1][2])
-        Xd = np.array([1.0, 0.0, 0.0])
-        cutter = m3.Manifold.hull_points([(c_out + a * Xd + b * vf + t * f).tolist()     # local cut at the exit plane
-                                          for a in (-10.5, 10.5) for b in (-6.0, 6.0) for t in (extra, 10.0)])
+        Wd = _unit(secs[-1][1])
+        cutter = m3.Manifold.hull_points([(c_out + a * Wd + b * vf + t * f).tolist()     # local cut at the exit plane
+                                          for a in (-12.5, 12.5) for b in (-6.0, 6.0) for t in (extra, 10.0)])
         outs.append(o - cutter)
     return union(outs) - _blower_keepout(P, -extra)
 
@@ -627,38 +615,27 @@ def p3_outer(P: ToolheadParams, extra: float = 0.0):
 def p3_inner(P: ToolheadParams):
     secs_d, f_d = p3_inner_sections(P)
     ins = []
-    for k in ("front", "rear"):
+    for k in secs_d:
         rings = [_section_ring(*sc) for sc in secs_d[k]]
         ins.append(_tube([rings[0] + np.array([0, 4.0, 0])] + rings + [rings[-1] + 6.0 * f_d[k]]))
     return union(ins)
 
 
 def build_p3(P: ToolheadParams):
-    """P3 (Rev 11): hollow dual-jet duct under the flat 5015.
+    """Part-cooling duct (Rev 14): one-way duct under the flat 5015, on the right of the hotend.
 
     - Inlet butt-joins the 5015 outlet (outer = 20 x 15 outlet footprint, X 14.5..34.5, face Y -24.6).
-    - Front branch runs forward right of the heater block (>= 1.5 mm from the sock), turns under the 4010
-      fan and fires a 14 x 3 mm jet from the front; rear branch dives, runs back under the blower's front
-      edge (outside the intake) and fires the mirror jet from behind. Both: 25 deg, aimed 2.7 mm below the tip.
-    - Fixing: boss under P4's front-right arm (insert, M3x10 from the top) + tab under the blower's
-      front-left ear (the ear's M3x20 passes through the tab into the shelf insert).
+    - Runs forward right of the heater block, drops to the block's bottom at the nozzle line and turns left
+      into a 25 deg chute: one DUCT_OUT_W x DUCT_OUT_H jet from the right, aimed DUCT_AIM_Z (below the tip).
+    - Fixing: 2 bosses under the blower mount's front-right arm (inserts, M3x10 from the top).
     """
-    ex2, ey2 = P.blower_ears[1]
-    bz0 = P.blower_z0
-    ax, ay = P.DUCT_ARM_SCREW
-    tab = union([
-        box(ex2 - 4.0, -3.0, ey2 - 4.0, ey2 + 3.9, bz0 - 2.0, bz0),
-        box(-6.0, -3.0, -21.5, -16.0, -35.0, bz0),                              # web down to the rear branch
-    ])
-    boss = union([
-        zcyl(ax, ay, -24.0, P.BLOWER_Z1, 8.0),
-        box(28.0, ax, ay - 3.5, ay + 3.5, -24.0, P.BLOWER_Z1),
-    ])
-    body = union([p3_outer(P), tab, boss]) - p3_inner(P)
-    holes = [
-        zcyl(ex2, ey2, bz0 - 3.0, bz0 + 0.5, P.M3_CLEAR_D),
-        zcyl(ax, ay, P.BLOWER_Z1 - P.MOD_INSERT_DEPTH, P.BLOWER_Z1 + 1.0, P.MOD_INSERT_D),
-    ]
+    bosses = []
+    for (bx, by) in P.DUCT_ARM_SCREWS:
+        bosses.append(zcyl(bx, by, P.DUCT_BOSS_Z0, P.BLOWER_Z1, 8.0))
+        bosses.append(box(bx - 6.0, bx, by - 3.5, by + 3.5, P.DUCT_BOSS_Z0, P.BLOWER_Z1))   # web to the duct
+    body = union([p3_outer(P)] + bosses) - p3_inner(P)
+    holes = [zcyl(bx, by, P.BLOWER_Z1 - P.MOD_INSERT_DEPTH, P.BLOWER_Z1 + 1.0, P.MOD_INSERT_D)
+             for (bx, by) in P.DUCT_ARM_SCREWS]
     return body - union(holes)
 
 
@@ -682,7 +659,8 @@ def build_p4(P: ToolheadParams):
     Prints as installed, shelf underside on the bed.
     """
     zs1, zs_leg = P.BLOWER_Z1, P.LEG_Z_BOT
-    ax, ay = P.DUCT_ARM_SCREW
+    arm = P.DUCT_ARM_SCREWS
+    ax = max(x for x, _ in arm); ay = min(y for _, y in arm)                         # arm reaches the front screw
     y1 = 20.0                                                                           # shelf pocket stops at y1 - 4
     parts = [
         _shelf_footprint(P, zs1, zs_leg),
@@ -702,7 +680,8 @@ def build_p4(P: ToolheadParams):
         cuts.append(zcyl(x, y, zs1 - 1.0, zs1 + 3.2, P.M3_HEAD_D))
     for (x, y) in P.blower_ears:
         cuts.append(zcyl(x, y, zs1 - 1.0, zs1 + P.MOD_INSERT_DEPTH, P.MOD_INSERT_D))
-    cuts.append(zcyl(ax, ay, zs1 - 1.0, zs_leg + 1.0, P.M3_CLEAR_D))
+    for (x, y) in arm:
+        cuts.append(zcyl(x, y, zs1 - 1.0, zs_leg + 1.0, P.M3_CLEAR_D))
     # Rev 11.1 lightening: open the shelf into a frame (or pocket it to P4_SHELF_FLOOR), keeping a 3 mm rim,
     # 3 mm ribs (under-beam ribs + 2 cross ribs), bosses round every screw/insert and the duct arm
     zf = zs1 + P.P4_SHELF_FLOOR if P.P4_SHELF_FLOOR > 0 else zs1 - 1.0
@@ -711,7 +690,7 @@ def build_p4(P: ToolheadParams):
     pocket = pocket ^ box(-60.0, 60.0, -60.0, y1 - 4.0, zf, 1.0)
     keep = [box(rx - 1.5, rx + 1.5, -60.0, 60.0, zs1, 2.0) for rx in (-13.5, 9.5, 30.0)]
     keep += [box(-60.0, 60.0, ry - 1.5, ry + 1.5, zs1, 2.0) for ry in (-12.0, 10.5)]
-    keep += [zcyl(x, y, zs1, 2.0, 11.0) for (x, y) in list(P.SHELF_SCREWS) + list(P.blower_ears) + [(ax, ay)]]
+    keep += [zcyl(x, y, zs1, 2.0, 11.0) for (x, y) in list(P.SHELF_SCREWS) + list(P.blower_ears) + list(arm)]
     keep.append(box(22.5 - 1.5, ax + 5.5, ay - 6.5, -18.5, zs1, 2.0))
     cuts.append(pocket - union(keep))
     return body - union(cuts)

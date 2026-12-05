@@ -5,7 +5,7 @@ Checks, on the exported STLs and the real stock ZeroG STLs in `stl/zerog_m1_1/`:
      installed screw head, nut and insert (pairs listed in sim/report.json).
   2. Hex-key access corridor for every toolhead fastener, in assembly order.
   3. Swept nut slide-in and screw insertion (P2 4010 nuts, heatsink inserts and screws).
-  4. P3 dual-jet duct: plugged-cavity airtightness, wall thickness, leak sections and ray-measured jet aim.
+  4. Part-cooling duct (single right-side jet): plugged-cavity airtightness, wall thickness, leak sections and ray-measured jet aim.
   5. Sensorless contact order (-X, +X, +Y) against the real X-joints and Y bumpers.
   6. 25-pose CoreXY gantry sweep, 3D belts vs the real mounts, belt-length constancy, bed and probe reach.
   Ends with "ALL CLEAR: True" when every check passes.
@@ -241,9 +241,8 @@ def build_toolhead_hardware(P: ToolheadParams):
     hd_d, hd_h = 5.5, P.M3_SHCS_HEAD_H
     nut_af, nut_t = 5.5, 2.4
     (e1x, e1y), (e2x, e2y) = P.blower_ears
-    shcs_5015 = union([zcyl(e1x, e1y, bz0 - hd_h, bz0, hd_d), zcyl(e2x, e2y, bz0 - 2.0 - hd_h, bz0 - 2.0, hd_d)])
-    ax_, ay_ = P.DUCT_ARM_SCREW
-    shcs_p3 = zcyl(ax_, ay_, P.LEG_Z_BOT, P.LEG_Z_BOT + hd_h, hd_d)
+    shcs_5015 = union([zcyl(e1x, e1y, bz0 - hd_h, bz0, hd_d), zcyl(e2x, e2y, bz0 - hd_h, bz0, hd_d)])
+    shcs_p3 = union([zcyl(x, y, P.LEG_Z_BOT, P.LEG_Z_BOT + hd_h, hd_d) for (x, y) in P.DUCT_ARM_SCREWS])
     # Rev 11 module screws: vertical heads on the top plate, horizontal heads on the module fronts
     top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]
     y_pr_seat = P.SLOT_Y0 + P.SLOT_CBORE          # PR spine-screw head counterbored 2 mm
@@ -452,15 +451,15 @@ def check_fastener_access(P, parts, hw):
     for (x, z) in P.H_SPINE_SCREWS:
         checks.append((f"H_spine_({x:+.0f},{z:+.0f})", ycyl(x, z, -95.0, hs_y_back - 3.2, d_tool), all_parts))
     checks.append(("PR_spine", ycyl(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, -95.0, P.SLOT_Y0 + P.SLOT_CBORE - 3.2, d_tool), all_parts))
-    # blower ears & shelf screws: driven from below with P3 off (P3's tab screw = ear 2, driven last)
+    # blower ears & shelf screws: driven from below with the duct off
     e1, e2 = P.blower_ears
     checks.append(("Blower5015_ear1", zcyl(e1[0], e1[1], -120.0, bz0 - 3.2, d_tool), all_parts))
-    checks.append(("Blower5015_ear2_through_P3_tab", zcyl(e2[0], e2[1], -120.0, bz0 - 5.2, 3.0), all_parts))
+    checks.append(("Blower5015_ear2", zcyl(e2[0], e2[1], -120.0, bz0 - 3.2, d_tool), all_parts))
     for (x, y) in P.SHELF_SCREWS:
         checks.append((f"Shelf_to_P1a_({x:+.0f})", zcyl(x, y, -120.0, P.BLOWER_Z1 - 0.2, d_tool),
                        union([p1, p2, p4, hw["Hotend"], hw["M12_probe"]])))
-    ax_, ay_ = P.DUCT_ARM_SCREW
-    checks.append(("DuctP3_arm", zcyl(ax_, ay_, P.LEG_Z_BOT + 3.2, 120.0, d_tool), all_parts))
+    for (x, y) in P.DUCT_ARM_SCREWS:
+        checks.append((f"Duct_arm_({y:+.0f})", zcyl(x, y, P.LEG_Z_BOT + 3.2, 120.0, d_tool), all_parts))
     checks.append(("M12_pinch_bolt", xcyl(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z, -85.0, P.PROBE_X - 4.5, d_tool), all_parts))
 
     blocked = []
@@ -547,7 +546,7 @@ def check_fastener_insertion_and_seating(P, hw):
 
 
 def check_p3_airtightness(P, parts):
-    """Rev 11 verification of the dual-jet P3 duct (exported installed STL):
+    """Rev 14 verification of the single-jet duct (exported installed STL):
       1. Plugged-cavity test: cap the inlet (outlet face plane Y = CY-25) and both exit planes, subtract from an
          envelope and require exactly 1 sealed air volume reaching the inlet and both exits.
       2. Wall thickness sampled over the cavity (away from the caps): min >= 1.0, median >= 1.5 mm.
@@ -566,16 +565,18 @@ def check_p3_airtightness(P, parts):
     z_nozzle_tip = -35.5 - drop
     secs_d, f_d = p3_inner_sections(P)
     X = np.array([1.0, 0.0, 0.0])
-    c_in = np.asarray(secs_d["front"][0][0])
+    keys = list(secs_d)
+    c_in = np.asarray(secs_d[keys[0]][0][0])
 
     # 1. plugged cavity
     plugs = [box(c_in[0] - 13.0, c_in[0] + 13.0, c_in[1] - 0.05, c_in[1] + 3.0, c_in[2] - 10.0, c_in[2] + 10.0)]
     s_out = {}
-    for k in ("front", "rear"):
+    W = {k: np.asarray(secs_d[k][-1][1], float) / np.linalg.norm(secs_d[k][-1][1]) for k in keys}   # exit width axis
+    for k in keys:
         c_out, f, vf = np.asarray(secs_d[k][-1][0]), f_d[k], np.asarray(secs_d[k][-1][2])
         s_out[k] = float(c_out @ f)
-        plugs.append(m3.Manifold.hull_points([(c_out + a * X + b * vf + t * f).tolist()
-                                              for a in (-10.0, 10.0) for b in (-5.5, 5.5) for t in (-0.15, 2.0)]))
+        plugs.append(m3.Manifold.hull_points([(c_out + a * W[k] + b * vf + t * f).tolist()
+                                              for a in (-11.0, 11.0) for b in (-5.5, 5.5) for t in (-0.15, 2.0)]))
     plugged = union([p3_m] + plugs)
     env_b = box(-40.0, 60.0, -80.0, 20.0, -60.0, 5.0)
     shells = to_trimesh(env_b - plugged).split(only_watertight=False)
@@ -593,18 +594,19 @@ def check_p3_airtightness(P, parts):
         cavity_bounds = [[round(float(v), 2) for v in bb[0]], [round(float(v), 2) for v in bb[1]]]
         def _reaches(k):
             rel = cav.vertices - np.asarray(secs_d[k][-1][0])
-            return bool(np.any((np.abs(rel @ f_d[k]) < 0.5) & (np.abs(rel[:, 0]) < 9.0) & (np.abs(rel[:, 1]) < 6.0)))
-        reach = _reaches("front") and _reaches("rear")
+            vk = np.asarray(secs_d[k][-1][2])
+            return bool(np.any((np.abs(rel @ f_d[k]) < 0.5) & (np.abs(rel @ W[k]) < 9.0) & (np.abs(rel @ vk) < 6.0)))
+        reach = all(_reaches(k) for k in keys)
         cavity_ok = (bb[1][1] >= c_in[1] - 0.25 and reach and cavity_vol_cm3 > 2.0)
         ext = ext_shells[0].copy()
         ext.invert()
         np.random.seed(42)
         pts, _ = trimesh.sample.sample_surface(cav, 10000)
         mask = (pts[:, 1] < c_in[1] - 0.7)
-        for k in ("front", "rear"):                       # drop samples on the exit caps (local box per exit)
+        for k in keys:                                    # drop samples on the exit caps (local box per exit)
             rel = pts - np.asarray(secs_d[k][-1][0])
             vfk = np.asarray(secs_d[k][-1][2])
-            near = (np.abs(rel[:, 0]) < 14.0) & (np.abs(rel @ vfk) < 7.0) & ((rel @ f_d[k]) > -0.8)
+            near = (np.abs(rel @ W[k]) < 14.0) & (np.abs(rel @ vfk) < 7.0) & ((rel @ f_d[k]) > -0.8)
             mask &= ~near
         pts_wall = pts[mask]
         _, dists, _ = trimesh.proximity.closest_point(ext, pts_wall)
@@ -618,11 +620,9 @@ def check_p3_airtightness(P, parts):
     #    plugged duct so planes that also cross an exit opening are judged on the walls only
     t_plug = to_trimesh(plugged)
     leaks, checked = [], 0
-    for k in ("front", "rear"):
+    for k in keys:
         secs = secs_d[k]
         for i in range(len(secs) - 1):
-            if k == "rear" and i == 0:
-                continue
             ca, ua, va = (np.asarray(v, float) for v in secs[i][:3])
             cb, ub, vb = (np.asarray(v, float) for v in secs[i + 1][:3])
             na, nb = np.cross(ua, va), np.cross(ub, vb)
@@ -649,15 +649,16 @@ def check_p3_airtightness(P, parts):
                     leaks.append({"branch": k, "seg": i, "t": round(float(t), 2),
                                   "centre": [round(float(v), 2) for v in c], "enclosed": enclosed})
 
-    # 4. aim audit per jet: vertical rays at X = 0 through d = 16.8..17.7 of each chute -> channel mid-height
+    # 4. aim audit: vertical rays on the nozzle line (Y = NOZZLE_Y) at X = d = 16.8..17.7 inside the chute
     aim = {}
     ds = [16.8, 17.1, 17.4, 17.7]
     tan_p = math.tan(math.radians(P.DUCT_OUT_PITCH_DEG))
-    for k, sgn in (("rear", 1.0), ("front", -1.0)):
-        ys = [P.NOZZLE_Y + sgn * d for d in ds]
+    d_block = 11.5                                          # heater block right face (X)
+    for k in keys:
+        ys = list(ds)
         zm, hgt = [], []
-        for d, yp in zip(ds, ys):
-            hits, _, _ = t_p3.ray.intersects_location([[0.0, yp, 10.0]], [[0.0, 0.0, -1.0]])
+        for d in ds:
+            hits, _, _ = t_p3.ray.intersects_location([[d, P.NOZZLE_Y, 10.0]], [[0.0, 0.0, -1.0]])
             zz = sorted(float(h[2]) for h in hits)
             z_design = P.DUCT_AIM_Z + d * tan_p
             gaps = [(zz[i], zz[i + 1]) for i in range(len(zz) - 1) if zz[i] < z_design < zz[i + 1]]
@@ -666,12 +667,12 @@ def check_p3_airtightness(P, parts):
         slope = float(np.polyfit(ds, zm, 1)[0])
         icpt = float(np.polyfit(ds, zm, 1)[1])
         pitch_deg = round(math.degrees(math.atan(slope)), 2)
-        z_at_block = round(icpt + slope * 8.0, 2)
+        z_at_block = round(icpt + slope * d_block, 2)
         z_at_nozzle = round(icpt, 2)
         ok = (pitch_deg >= 20.0 and z_at_block <= z_block_bot - 0.5
               and (z_nozzle_tip - 3.0) <= z_at_nozzle <= (z_nozzle_tip - 0.5))
         aim[k] = {
-            "sample_Y_mm": [round(v, 2) for v in ys],
+            "sample_X_mm": [round(v, 2) for v in ys],
             "channel_mid_Z_mm": [round(v, 2) for v in zm],
             "channel_height_vertical_mm": [round(v, 2) for v in hgt],
             "measured_exit_pitch_deg": pitch_deg,
@@ -1308,38 +1309,38 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
                 first = False
     ax1.set_aspect("equal"); ax1.set_xlim(-70, 30); ax1.set_ylim(-50, 85); ax1.grid(True, alpha=0.3)
     ax1.set_xlabel("Y (mm, -Y = front)"); ax1.set_ylabel("Z (mm)")
-    ax1.set_title("Rev 11: Flat 5015 under the P4 shelf -> dual-jet P3\n(YZ sections at X=0 solid, X=24 dashed)", fontsize=10.5, fontweight="bold")
+    ax1.set_title("Rev 14: Flat 5015 under the blower mount -> one-way duct\n(YZ sections at X=0 solid, X=24 dashed)", fontsize=10.5, fontweight="bold")
     h_, l_ = ax1.get_legend_handles_labels()
     uniq = dict(zip(l_, h_))
     ax1.legend(uniq.values(), uniq.keys(), loc="upper left", fontsize=7)
 
-    # Panel 2 (Top-Right): YZ section at X = 0 through the Volcano and P3 exit, with the fitted jet
+    # Panel 2 (Top-Right): XZ section at Y = NOZZLE_Y through the Volcano and the duct exit, with the fitted jet
     aims = p3_res["jet_aim"] if p3_res else {}
     for tm, col, lbl, lw in [(to_trimesh(hw["Hotend"]), "#475569", f"Volcano hotend (block bot Z={z_block_bot:.1f}, tip Z={z_nozzle_tip:.1f})", 2.0),
-                             (t_p3, "#d97706", "P3 chute walls (X=0)", 2.3)]:
-        sct = tm.section(plane_origin=[0, 0, 0], plane_normal=[1, 0, 0])
+                             (t_p3, "#d97706", "Duct chute walls (Y=-39)", 2.3)]:
+        sct = tm.section(plane_origin=[0, P.NOZZLE_Y, 0], plane_normal=[0, 1, 0])
         if sct:
             first = True
             for ent in sct.entities:
                 pts = sct.vertices[ent.points]
-                ax_aim.plot(pts[:, 1], pts[:, 2], color=col, lw=lw, label=lbl if first else None)
+                ax_aim.plot(pts[:, 0], pts[:, 2], color=col, lw=lw, label=lbl if first else None)
                 first = False
     tan_p = math.tan(math.radians(P.DUCT_OUT_PITCH_DEG))
     cos_p = math.cos(math.radians(P.DUCT_OUT_PITCH_DEG))
     half_z = (P.DUCT_OUT_H / 2.0) / cos_p
-    for k, sgn, col in (("rear", 1.0, "#0891b2"), ("front", -1.0, "#7c3aed")):
-        ys_ray = P.NOZZLE_Y + sgn * np.linspace(20.0, -2.0, 40)
-        zs_ray = P.DUCT_AIM_Z + np.abs(ys_ray - P.NOZZLE_Y) * tan_p
+    for k, col in (("right", "#7c3aed"),):
+        ys_ray = np.linspace(20.0, -2.0, 40)
+        zs_ray = P.DUCT_AIM_Z + np.abs(ys_ray) * tan_p
         ax_aim.fill_between(ys_ray, zs_ray - half_z, zs_ray + half_z, color=col, alpha=0.15)
         a_ = aims.get(k)
         lbl_aim = (f"{k} jet {a_['measured_exit_pitch_deg']:.1f}° (Z={a_['projected_Z_at_heater_block_face_mm']:.1f} at block, "
                    f"{a_['projected_Z_at_nozzle_mm']:.1f} at nozzle)") if a_ else f"{k} jet 25°"
         ax_aim.plot(ys_ray, zs_ray, color=col, lw=2.0, ls="--", label=lbl_aim)
-    ax_aim.scatter([P.NOZZLE_Y], [z_nozzle_tip], c=["#dc2626"], s=55, zorder=6)
+    ax_aim.scatter([0.0], [z_nozzle_tip], c=["#dc2626"], s=55, zorder=6)
     ax_aim.axhline(z_nozzle_tip, color="#dc2626", ls=":", lw=1.1, alpha=0.6)
-    ax_aim.set_aspect("equal"); ax_aim.set_xlim(-66, -12); ax_aim.set_ylim(-52, -14); ax_aim.grid(True, alpha=0.3)
-    ax_aim.set_xlabel("Y (mm)"); ax_aim.set_ylabel("Z (mm)")
-    ax_aim.set_title("P3 Dual-Jet Aim (YZ at X=0)\nFront + rear jets pass under the Volcano block to the tip", fontsize=10.5, fontweight="bold")
+    ax_aim.set_aspect("equal"); ax_aim.set_xlim(-20, 40); ax_aim.set_ylim(-52, -14); ax_aim.grid(True, alpha=0.3)
+    ax_aim.set_xlabel("X (mm)"); ax_aim.set_ylabel("Z (mm)")
+    ax_aim.set_title("Duct Aim (XZ at Y=-39)\nOne jet from the right passes under the Volcano block to the tip", fontsize=10.5, fontweight="bold")
     ax_aim.legend(loc="upper left", fontsize=7.5)
 
     # Panel 3 (Bottom-Left): Rear +Y Hard-Stop Contact Order (Top XY view at Y_beam = +173.85 mm!)
@@ -1391,7 +1392,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     ax3.set_title(f"+X Hard Stop (X=+{x_stop_R:.1f}, symmetric with -X)\nP1 bumper hits first; blower, P3, P4 clear", fontsize=10.5, fontweight="bold")
     ax3.legend(loc="lower left", fontsize=7)
 
-    plt.suptitle("Rev 11.1 CAD Verification — Flat 5015 + Dual-Jet P3, Aim & Real-STL Contact-Order Sweeps", fontsize=13.5, fontweight="bold")
+    plt.suptitle("Rev 14 CAD Verification — Flat 5015 + Right-Side Duct, Aim & Real-STL Contact-Order Sweeps", fontsize=13.5, fontweight="bold")
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_verification.png"), dpi=160)
     plt.close(fig)
@@ -1414,7 +1415,7 @@ def main():
     gantry_res, frame_parts, route_both_belts = simulate_gantry(P, installed, hw, xjoints)
 
     report = {
-        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 11.1 — modular core + H/PR modules, flat 5015 on P4 shelf, dual-jet P3; real motor/idler mounts & full 3D belt sim)",
+        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 14 — top mount + 5 modular parts, flat 5015 on a shelf, one-way right-side duct; real motor/idler mounts & full 3D belt sim)",
         "step_verification": {
             "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
             "Y_BELT_mm": P.Y_BELT, "Z_BELT_A_mm": P.Z_BELT_A, "Z_BELT_B_mm": P.Z_BELT_B,
