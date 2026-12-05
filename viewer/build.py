@@ -23,7 +23,6 @@ CUSTOM = {
     "P1b": "p1b_core",
     "H": "h_hotend_module",
     "PR": "pr_m12_probe_module",
-    "RB": "rb_right_brace_module",
     "P2": "p2_cr10_4010_shroud",
     "P3": "p3_dual_jet_duct",
     "P4": "p4_blower_shelf",

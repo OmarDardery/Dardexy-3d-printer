@@ -1,6 +1,6 @@
-# Toolhead Modules — Interface Spec (Rev 11)
+# Toolhead Modules — Interface Spec (Rev 11.1)
 
-The toolhead is a fixed **core** (P1a carriage block + P1b core + P4 blower shelf) with bolt-on **modules**. A module that keeps to the envelope and fixings below fits without touching the core. Source: [`cad/mercury_toolhead.py`](cad/mercury_toolhead.py) (`build_p1`, `build_p3`, `build_p4`, `build_w`).
+The toolhead is a fixed **core** (P1a carriage block + P1b core + P4 blower shelf) with 2 bolt-on **modules**: H (hotend) in the centre slot and PR (M12 probe) in the left slot. The right side is a fixed brace, part of the core (it was the RB module in Rev 11). A module that keeps to the envelope and fixings below fits without touching the core. Source: [`cad/mercury_toolhead.py`](cad/mercury_toolhead.py) (`build_p1`, `build_p3`, `build_p4`, `build_w`).
 
 ## Frame
 
@@ -18,18 +18,21 @@ Local toolhead frame, mm:
 | Top plate | X ±21, Y −58..−26.6, **underside Z 33**, top Z 38 |
 | Module insert | M3 heat-set, Ø4.0 × 4.6 deep (Flux 25583) |
 | Clearance hole | M3, teardrop when horizontal |
+| H key | A tab under the top plate (X −4..4, Y −31.2..−28.2, 1 mm tall) sits in a pocket in H's top face, with 0.2 mm clearance per side. It locates the hotend module in X and Y, so the nozzle's side loads don't rely on screw friction. H still prints flat on its top face. |
 
 ## Slots
 
 | Slot | Envelope (X / Y / Z) | Horizontal fixing (into spine) | Vertical fixing (down through top plate) | Default module |
 |---|---|---|---|---|
 | **Centre (H)** | X ±12 / Y −33..−26.6 / Z 0..33 | 2× M3×10 at (X ±7, Z 26) | 2× M3×8 at (X ±8, Y −29.8), insert in the module | `h_hotend_module` |
-| **Left** | X −21..−13 / Y −34.5..−26.6 / Z ≤ 33 | 1× M3×12 at (X −16, Z 25) | 1× M3×8 at (X −17, Y −30.5), insert in the module | `pr_m12_probe_module` |
-| **Right** | X 13..21 / Y −34.5..−26.6 / Z ≤ 33 | 1× M3×12 at (X 16, Z 25) | 1× M3×8 at (X 17, Y −30.5), insert in the module | `rb_right_brace_module` |
+| **Left** | X −21..−13 / Y −34.5..−26.6 / Z ≤ 33 | 1× M3×10 at (X −16, Z 25), head counterbored 2 mm | 1× M3×8 at (X −17, Y −30.5), insert in the module | `pr_m12_probe_module` |
+
+The right side (X 13..21, Y −34.5..−26.6) is solid core: nothing bolts there.
 
 Rules:
 - The **spine inserts belong to the core**; the module carries a clearance hole. The vertical screw goes through the top plate into an insert in the module's top face.
 - The module bears on the spine front and against the top-plate underside. Both screw directions together resist the hotend's nose-down moment.
+- A replacement H needs the key pocket: X −4.2..4.2, Y −31.4..−28.0, 1.3 mm deep from its top face.
 - Keep out of the H spine screw heads (X ±7, Z 26, Ø5.5 forward of Y −33) and the 4 M4 heads (X 0 Z 5/15, X ±15 Z −2.5); these are driven before the modules go on.
 - Forward of the envelope (Y < −34.5), a module may grow as far as it needs, as long as it stays clear of:
   - P3: the front jet runs at X 8..22, Z −35..−25.
@@ -44,11 +47,11 @@ Rules:
 - A different hotend needs:
   - a new H with the same 4 fixings;
   - a new P2;
-  - a duct check: P3's jets aim at Z −46.95 for the Volcano tip at Z −44.
+  - **a new P3 too, unless the new nozzle tip is also at Z −44.** P3's jets are aimed at Z −46.95 for the Volcano, so a different tip height means a new duct. A V6 (tip Z −35.5) leaves only 7 mm under the blower, which is too little for any duct, so V6 is not supported.
 
 ## Probe slot (left) — making another probe module
 
-- M12 inductive probe (default PR): the probe is at X −28 (`x_offset: -28.0`, `y_offset: 0.0`), clamped by a pinch, 1× M3×12 + nut.
+- M12 inductive probe (default PR): the probe is at X −28 (`x_offset: -28.0`, `y_offset: 0.0`), clamped by a pinch, 1× M3×10 + nut.
 - **BLTouch / CR-Touch module:**
   - Same left envelope and 2 fixings; mounting ears 18 mm apart, M3.
   - Place the stowed pin 2.3–4.3 mm above the nozzle tip (Z −41.7..−39.7). Check the datasheet body length for your unit.

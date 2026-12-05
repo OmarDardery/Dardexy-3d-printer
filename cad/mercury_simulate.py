@@ -1,21 +1,14 @@
-"""ZeroG Mercury One.1 + HyperCube 300 V2 Full Gantry, Toolhead & Contact-Order Verification (Rev 3).
+"""ZeroG Mercury One.1 + HyperCube 300 V2: full toolhead + gantry verification (toolhead Rev 11.1).
 
-Performs five rigorous, self-contained checks using the real stock ZeroG XJoint STLs in `stl/zerog_m1_1/`:
-  1. Toolhead 3D Interference Matrix INCLUDING ALL 17 INSTALLED M3 SHCS SCREW HEADS
-     (specifically including the 3.0 mm-tall 5015 blower M3x20 SHCS heads at X = +42.3 mm!)
-  2. Automated 17-Fastener Hex-Driver Corridor Access Audit (0 / 17 blocked)
-  3. P3 Cooling Duct Airtightness Slice Audit:
-     - Slices every 0.5 mm from Z = -13.7 to -24.2 (horizontal plenum) AND X = 24.0..18.7 (nozzle)
-     - Asserts EVERY slice has a closed hollow air channel (0 sidewall leaks!)
-  4. Real-STL Final-3mm Sensorless Homing Contact-Order Sweeps (-X, +X, +Y):
-     - +Y sweep (real XJoint_L/R_Bottom + MGN12H Y-carriage + y_homing_bumper_left/right):
-       proves XJoint_Bottom contacts bumper FIRST at Y_beam=+173.85 mm while MGN12H Y-carriage
-       has 0.000 mm^3 contact at every step (even +1.0 mm past stop) and +2.00 mm rail remaining!
-     - -X sweep (toolhead + M12 + pinch screw vs real XJoint_L): proves P1a -X bumper hits FIRST!
-     - +X sweep (toolhead + 5015 + installed M3x20 SHCS heads at X=+42.3 vs real XJoint_R):
-       proves P1a +X bumper (X=+44.0) hits FIRST while installed 5015 screw heads remain clear!
-  5. Full HyperCube 300 V2 (480x440 outer / 440x400 internal) 25-Pose CoreXY Simulation +
-     Frame-Centered vs. Shifted 300x300 mm Bed & M12 Probe Reach Analysis.
+Checks, on the exported STLs and the real stock ZeroG STLs in `stl/zerog_m1_1/`:
+  1. Toolhead interference matrix: every printed part, hotend, fans, probe, carriage, beam and every
+     installed screw head, nut and insert (pairs listed in sim/report.json).
+  2. Hex-key access corridor for every toolhead fastener, in assembly order.
+  3. Swept nut slide-in and screw insertion (P2 4010 nuts, heatsink inserts and screws).
+  4. P3 dual-jet duct: plugged-cavity airtightness, wall thickness, leak sections and ray-measured jet aim.
+  5. Sensorless contact order (-X, +X, +Y) against the real X-joints and Y bumpers.
+  6. 25-pose CoreXY gantry sweep, 3D belts vs the real mounts, belt-length constancy, bed and probe reach.
+  Ends with "ALL CLEAR: True" when every check passes.
 
 Outputs:
   - sim/report.json
@@ -23,7 +16,7 @@ Outputs:
   - docs/img/mercury_belt_clamp_section.png
   - docs/img/mercury_print_orientations.png
   - docs/img/mercury_gantry_overview.png
-  - docs/img/mercury_rev3_fixes_proof.png
+  - docs/img/mercury_verification.png
 
 Usage:
   python3 cad/mercury_simulate.py
@@ -252,10 +245,11 @@ def build_toolhead_hardware(P: ToolheadParams):
     ax_, ay_ = P.DUCT_ARM_SCREW
     shcs_p3 = zcyl(ax_, ay_, P.LEG_Z_BOT, P.LEG_Z_BOT + hd_h, hd_d)
     # Rev 11 module screws: vertical heads on the top plate, horizontal heads on the module fronts, W on P4's cap
-    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y), (17.0, P.SLOT_TOP_Y)]
+    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]
+    y_pr_seat = P.SLOT_Y0 + P.SLOT_CBORE          # PR spine-screw head counterbored 2 mm
     shcs_mod = union([zcyl(x, y, P.SADDLE_Z1, P.SADDLE_Z1 + hd_h, hd_d) for (x, y) in top_pts]
                      + [ycyl(x, z, P.NOZZLE_Y + P.HS_D / 2.0 - hd_h, P.NOZZLE_Y + P.HS_D / 2.0, hd_d) for (x, z) in P.H_SPINE_SCREWS]
-                     + [ycyl(x, P.SLOT_SPINE_Z, P.SLOT_Y0 - hd_h, P.SLOT_Y0, hd_d) for x in (-P.SLOT_SPINE_X, P.SLOT_SPINE_X)]
+                     + [ycyl(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, y_pr_seat - hd_h, y_pr_seat, hd_d)]
                      + [zcyl(x, 22.5, P.SADDLE_Z1 + 3.0, P.SADDLE_Z1 + 3.0 + hd_h, hd_d) for x in (-13.0, 13.0)])
     shcs_shelf = union([zcyl(x, y, P.BLOWER_Z1, P.BLOWER_Z1 + hd_h, hd_d) for (x, y) in P.SHELF_SCREWS])
     shcs_m12 = xcyl(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z,
@@ -338,7 +332,6 @@ def check_toolhead_collisions(P, parts, hw):
         "P1b_core": parts["p1b_core"],
         "H_hotend_module": parts["h_hotend_module"],
         "PR_m12_probe_module": parts["pr_m12_probe_module"],
-        "RB_right_brace_module": parts["rb_right_brace_module"],
         "W_connector_plate": parts["w_connector_plate"],
         "P2_cr10_4010_shroud": parts["p2_cr10_4010_shroud"],
         "P3_5015_duct": parts["p3_dual_jet_duct"],
@@ -386,7 +379,7 @@ def check_toolhead_collisions(P, parts, hw):
     _, d_p3_hb, _ = trimesh.proximity.closest_point(t_hb, t_p3.sample(30000))
     z_tip = -35.5 - P.HOTEND_VOLCANO_DROP
     rest_R = union([parts["p2_cr10_4010_shroud"], parts["p3_dual_jet_duct"], parts["p4_blower_shelf"],
-                    parts["h_hotend_module"], parts["pr_m12_probe_module"], parts["rb_right_brace_module"],
+                    parts["h_hotend_module"], parts["pr_m12_probe_module"],
                     parts["p1b_core"], parts["w_connector_plate"],
                     hw["Blower_5015"], hw["SHCS_all_external"], hw["Fan_4010"]])
     rest_L = union([rest_R, hw["M12_probe"]])
@@ -432,7 +425,7 @@ def check_toolhead_collisions(P, parts, hw):
 
 
 def check_fastener_access(P, parts, hw):
-    mods = union([parts["h_hotend_module"], parts["pr_m12_probe_module"], parts["rb_right_brace_module"]])
+    mods = union([parts["h_hotend_module"], parts["pr_m12_probe_module"]])
     p1 = union([parts["p1a_carriage_block"], parts["p1b_core"], mods])
     p2, p3, p4, w = (parts["p2_cr10_4010_shroud"], parts["p3_dual_jet_duct"], parts["p4_blower_shelf"],
                      parts["w_connector_plate"])
@@ -457,13 +450,12 @@ def check_fastener_access(P, parts, hw):
         for sz in (-1, 1):
             checks.append((f"Fan4010_({sx:+d},{sz:+d})", ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, -95.0, P.FAN4010_Y_FRONT - 10.2, d_tool), all_parts))
     # module screws: vertical from above the top plate, horizontal from the front (H/slots)
-    for (x, y) in list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y), (17.0, P.SLOT_TOP_Y)]:
+    for (x, y) in list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]:
         checks.append((f"ModuleTop_({x:+.0f},{y:+.1f})", zcyl(x, y, P.SADDLE_Z1 + 3.2, 120.0, d_tool), all_parts))
     hs_y_back = P.NOZZLE_Y + P.HS_D / 2.0
     for (x, z) in P.H_SPINE_SCREWS:
         checks.append((f"H_spine_({x:+.0f},{z:+.0f})", ycyl(x, z, -95.0, hs_y_back - 3.2, d_tool), all_parts))
-    for x in (-P.SLOT_SPINE_X, P.SLOT_SPINE_X):
-        checks.append((f"Slot_spine_({x:+.0f})", ycyl(x, P.SLOT_SPINE_Z, -95.0, P.SLOT_Y0 - 3.2, d_tool), all_parts))
+    checks.append(("PR_spine", ycyl(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, -95.0, P.SLOT_Y0 + P.SLOT_CBORE - 3.2, d_tool), all_parts))
     # blower ears & shelf screws: driven from below with P3 off (P3's tab screw = ear 2, driven last)
     e1, e2 = P.blower_ears
     checks.append(("Blower5015_ear1", zcyl(e1[0], e1[1], -120.0, bz0 - 3.2, d_tool), all_parts))
@@ -901,7 +893,6 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
         toolhead_parts["p1b_core"],
         toolhead_parts["h_hotend_module"],
         toolhead_parts["pr_m12_probe_module"],
-        toolhead_parts["rb_right_brace_module"],
         toolhead_parts["w_connector_plate"],
         toolhead_parts["p2_cr10_4010_shroud"],
         toolhead_parts["p3_dual_jet_duct"],
@@ -1156,7 +1147,6 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         _add_mesh(ax, installed["p1b_core"], "#2563eb", 0.85)
         _add_mesh(ax, installed["h_hotend_module"].translate([0, -10.0 if exploded else 0.0, 0]), "#0ea5e9", 0.85)
         _add_mesh(ax, installed["pr_m12_probe_module"].translate([-12.0 if exploded else 0.0, -10.0 if exploded else 0.0, 0]), "#22c55e", 0.85)
-        _add_mesh(ax, installed["rb_right_brace_module"].translate([12.0 if exploded else 0.0, -10.0 if exploded else 0.0, 0]), "#84cc16", 0.85)
         _add_mesh(ax, installed["w_connector_plate"].translate([0, dy_p4, 12.0 if exploded else 0.0]), "#a855f7", 0.85)
         _add_mesh(ax, installed["p2_cr10_4010_shroud"].translate([0, dy_p2, 0]), "#059669", 0.85)
         _add_mesh(ax, installed["p3_dual_jet_duct"].translate([0, dy_p4, dz_p3]), "#f59e0b", 0.85)
@@ -1177,7 +1167,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         ax.view_init(elev=elev, azim=azim)
         ax.set_title(title, fontsize=11, fontweight="bold")
         ax.set_xlabel("X"); ax.set_ylabel("Y"); ax.set_zlabel("Z")
-    plt.suptitle("ZeroG Mercury One.1 Toolhead Rev 11 (modular: P1a + P1b core + H/PR/RB modules, flat 5015 on P4 shelf, dual-jet P3, W plate)",
+    plt.suptitle("ZeroG Mercury One.1 Toolhead Rev 11.1 (modular: P1a + P1b core + H/PR modules, flat 5015 on P4 shelf, dual-jet P3, W plate)",
                  fontsize=13, fontweight="bold")
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_toolhead_views.png"), dpi=160)
@@ -1223,7 +1213,6 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         ("P1b Core\n(Upside-Down)", printed["p1b_core"], "#2563eb"),
         ("H Hotend Mod.\n(Top-Down)", printed["h_hotend_module"], "#0ea5e9"),
         ("PR M12 Mod.\n(Top-Down)", printed["pr_m12_probe_module"], "#22c55e"),
-        ("RB Brace\n(Top-Down)", printed["rb_right_brace_module"], "#84cc16"),
         ("P2 Shroud\n(Face-Down)", printed["p2_cr10_4010_shroud"], "#059669"),
         ("P3 Duct\n(Inlet-Top-Down)", printed["p3_dual_jet_duct"], "#f59e0b"),
         ("P4 Shelf\n(As Installed)", printed["p4_blower_shelf"], "#7c3aed"),
@@ -1411,9 +1400,9 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     ax3.set_title(f"+X Hard Stop (X=+{x_stop_R:.1f}, symmetric with -X)\nP1 bumper hits first; blower, P3, P4 clear", fontsize=10.5, fontweight="bold")
     ax3.legend(loc="lower left", fontsize=7)
 
-    plt.suptitle("Rev 11 CAD Verification — Flat 5015 + Dual-Jet P3, Aim & Real-STL Contact-Order Sweeps", fontsize=13.5, fontweight="bold")
+    plt.suptitle("Rev 11.1 CAD Verification — Flat 5015 + Dual-Jet P3, Aim & Real-STL Contact-Order Sweeps", fontsize=13.5, fontweight="bold")
     plt.tight_layout()
-    plt.savefig(os.path.join(IMG_DIR, "mercury_rev3_fixes_proof.png"), dpi=160)
+    plt.savefig(os.path.join(IMG_DIR, "mercury_verification.png"), dpi=160)
     plt.close(fig)
 
 
@@ -1421,7 +1410,7 @@ def main():
     os.makedirs(SIM_DIR, exist_ok=True)
     P, installed, printed, build_info = build_all()
     installed["p1b_front_body"] = union([installed[k] for k in ("p1b_core", "h_hotend_module",
-                                                                 "pr_m12_probe_module", "rb_right_brace_module")])
+                                                                 "pr_m12_probe_module")])
     installed["p1_all"] = installed["p1a_carriage_block"] + installed["p1b_front_body"]
     hw = build_toolhead_hardware(P)
     xjoints = load_real_stock_xjoints()
@@ -1434,7 +1423,7 @@ def main():
     gantry_res, frame_parts, route_both_belts = simulate_gantry(P, installed, hw, xjoints)
 
     report = {
-        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 11 — modular core + H/PR/RB modules, flat 5015 on P4 shelf, dual-jet P3; real motor/idler mounts & full 3D belt sim)",
+        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 11.1 — modular core + H/PR modules, flat 5015 on P4 shelf, dual-jet P3; real motor/idler mounts & full 3D belt sim)",
         "step_verification": {
             "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
             "Y_BELT_mm": P.Y_BELT, "Z_BELT_A_mm": P.Z_BELT_A, "Z_BELT_B_mm": P.Z_BELT_B,
@@ -1470,7 +1459,7 @@ def main():
 
     render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts, p3_airtight)
 
-    print("\n=== REV 11 FULL VERIFICATION SUMMARY ===")
+    print("\n=== REV 11.1 FULL VERIFICATION SUMMARY ===")
     print(f"Toolhead collisions (screws, nuts, inserts): {len(th_collisions)} / {pairs_checked} pairs")
     for c in th_collisions: print("  COLLISION:", c)
     print(f"Fastener access                          : {len(blocked_fasteners)} / {fasteners_checked} blocked")

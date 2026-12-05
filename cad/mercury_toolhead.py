@@ -37,7 +37,6 @@ Generates watertight, print-oriented STLs in `stl/toolhead/` (and `*_installed.s
   2. p1b_core.stl                    — Rev 11 core: GT2 toothed spine + top plate; module inserts (see MODULES.md)
      h_hotend_module.stl             — CR-10 heatsink mount (centre slot)
      pr_m12_probe_module.stl         — M12 probe clamp (left slot)
-     rb_right_brace_module.stl       — right brace (right slot)
   3. p2_cr10_4010_shroud.stl         — 4010 funnel shroud onto the CR-10 heatsink (side nut slots)
   4. p3_dual_jet_duct.stl            — Airtight front + rear jet 5015 duct
      p4_blower_shelf.stl             — 5015 flat, intake down, under the beam; hangs from carriage + P1a
@@ -63,8 +62,6 @@ SEG = 96
 @dataclass
 class ToolheadParams:
     # --- Official Mercury One.1 datums (measured from mercury_235_assembly.step) ---
-    BEAM_H: float = 20.0
-    BEAM_W: float = 20.0
     CARRIAGE_X: float = 45.4
     CARRIAGE_Y: float = 27.0
     CARRIAGE_Z0: float = 23.0
@@ -98,7 +95,6 @@ class ToolheadParams:
     BUMPER_Z0: float = 21.0       # +1.0 mm above 2020 X-beam, +3.0 mm above Belt B, hits XJoint_Top (Z<=26.85)
     SPINE_Y_FRONT: float = -26.6  # Front face of spine (-26.6 .. -20.35; 5.02 mm solid ahead of belt)
     SPINE_X: float = 22.0         # Half-width (44 mm total; clamps belts from |X|=10..22 = 6 GT2 teeth)
-    SPINE_Z_BOT: float = -6.0
 
     # --- Rev 9 split: P1a carriage block (behind the belts) + P1b front body, split at Y = clamp_y_mate ---
     #     P1a's flat front face clamps the belts into P1b's toothed channels; 4x M4x12 SHCS from the
@@ -132,14 +128,12 @@ class ToolheadParams:
     HS_Z1: float = 10.0           # Heatsink top (27 mm tall); top block Z = 2 .. 10
     HS_BOLT_X: float = 7.0        # 2x M3x25 at X = +-7.0 (14 mm spacing), Z = +6.0 (top block centre)
     HS_BOLT_Z: float = 6.0
-    HS_MOUNT_X: float = 12.0      # P1 mount block half-width
     COUPLER_CLEAR_D: float = 14.0 # Bowden push-fit coupler (1/8" thread) clearance above heatsink
 
     # --- P2 4010 Heatsink Shroud (funnel onto the CR-10 heatsink fins) ---
     FAN4010_Y_FRONT: float = -54.5  # Faceplate Y = -54.5 .. -51.5 (3.0 mm thick)
     FAN4010_THICK: float = 3.0
     FAN4010_Z_CTR: float = -3.0     # Covers Z = -23.0 .. +17.0
-    FAN4010_BORE_D: float = 38.0
     FAN4010_HOLE_DXY: float = 32.0
     SHROUD_CHEEK_Y1: float = -34.0  # Side cheeks hug the heatsink to Y=-34 (air forced through the fins)
 
@@ -154,8 +148,8 @@ class ToolheadParams:
     P4_PLATE_Y0: float = 14.0      # flange root Y 14..20 (Z 30..38); rear plate Y 16..20 full height
     P4_PLATE_Y1: float = 20.0
     P4_X0: float = -22.0
+    P4_SHELF_FLOOR: float = 0.0    # 0 = open ribbed frame (the 5015's top face is closed; it hangs from its ears)
     P4_X1: float = 26.5
-    SHELF_T: float = 5.0           # shelf Z = BLOWER_Z1 .. LEG_Z_BOT (5 mm: room for 4 mm inserts)
     SHELF_SCREWS: tuple = ((-7.0, -15.5), (7.0, -15.5))   # 2x M3x10 up into inserts in P1a's leg bottom
     BLOWER_T: float = 15.0
     BLOWER_CX: float = 9.5         # outlet X 14.5..34.5 -> right of the heater block (sock X <= 13)
@@ -186,9 +180,13 @@ class ToolheadParams:
     H_TOP_SCREWS: tuple = ((-8.0, -29.8), (8.0, -29.8))   # (X, Y) M3x8 through the top plate into H
     SLOT_X: tuple = (13.0, 21.0)    # side slot posts X +-13..21, Y -34.5 .. -26.6
     SLOT_Y0: float = -34.5
-    SLOT_SPINE_X: float = 16.0      # side modules: 1x M3x12 into the spine at (+-16, Z 25)
+    SLOT_SPINE_X: float = 16.0      # left module: 1x M3x10 into the spine at (-16, Z 25), head counterbored
+    SLOT_CBORE: float = 2.0         # left-module spine-screw head counterbore depth (M3x10 -> 4.1 mm engagement)
+    MOD_KEY_H: float = 1.0          # 1 mm tab under the top plate keys into a pocket in H's top face
+    MOD_KEY_CLR: float = 0.2        # key/pocket clearance per side
+    H_KEY: tuple = (-4.0, 4.0, -31.2, -28.2)   # (x0, x1, y0, y1) of the H key tab
     SLOT_SPINE_Z: float = 25.0
-    SLOT_TOP_Y: float = -30.5       # side modules: 1x M3x8 through the top plate at (+-17, -30.5)
+    SLOT_TOP_Y: float = -30.5       # left module: 1x M3x8 through the top plate at (-17, -30.5)
 
     # --- M12 Inductive Probe Split Clamp (left side of P1, front-facing pinch ears!) ---
     PROBE_X: float = -28.0        # Probe offset from nozzle: X = -28.0, Y = 0.0
@@ -197,7 +195,7 @@ class ToolheadParams:
     PROBE_OUTER_D: float = 19.0
     PROBE_Z0: float = -6.0
     PROBE_Z1: float = 6.0
-    PROBE_PINCH_Y: float = -51.0  # Front pinch ears along Y = -54.5..-47.0; M3x12 bolt horizontal along X!
+    PROBE_PINCH_Y: float = -51.0  # Front pinch ears along Y = -54.5..-47.0; M3x10 bolt horizontal along X!
     PROBE_PINCH_Z: float = 0.0
 
     # --- Rear Y Sensorless Homing Stop (inboard of Y-2020, completely beside & above MGN12H carriage!) ---
@@ -208,7 +206,6 @@ class ToolheadParams:
     Y_BUMPER_REAR_Y: float = 195.00
     Y_BUMPER_X_INB0: float = 14.5   # +1.0 mm laterally outside MGN12H carriage (+13.5)!
     Y_BUMPER_X_INB1: float = 23.0   # Aligns cleanly with XJoint_Bottom rear solid block (x_inboard=[-6.36,+24.06])
-    Y_BUMPER_PAD_Z0: float = 14.5   # +1.5 mm vertically ABOVE MGN12H carriage top (+13.0)!
     Y_BUMPER_PAD_Z1: float = 26.5   # Inside XJoint_Bottom rear wall (Z_above_2020=[+13.0,+29.85])
 
     @property
@@ -306,8 +303,8 @@ def drop_to_bed(M):
 
 # --------------------------------------------------------------------------- P1: Unified Body
 def build_p1(P: ToolheadParams):
-    """Rev 11: returns dict of P1a (carriage block), P1b core (spine + top plate) and the 3 front modules
-    (H hotend post, PR M12 probe module in the left slot, RB brace in the right slot).
+    """Rev 11.1: returns dict of P1a (carriage block), P1b core (spine + top plate + fixed right brace) and the
+    2 front modules (H hotend post, PR M12 probe module in the left slot). A tab under the top plate keys into H's top face.
 
     All print UPSIDE-DOWN (Z = SADDLE_Z1 = +38.0 / module top Z = 33.0 flat on the build plate).
     """
@@ -380,14 +377,14 @@ def build_p1(P: ToolheadParams):
 
     core_cuts = list(belt_cuts) + m4_core
     # module inserts in the spine front (horizontal M3)
-    spine_ins = [(x, z) for (x, z) in P.H_SPINE_SCREWS] + [(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z), (P.SLOT_SPINE_X, P.SLOT_SPINE_Z)]
+    spine_ins = [(x, z) for (x, z) in P.H_SPINE_SCREWS] + [(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z)]
     for (x, z) in spine_ins:
         core_cuts.append(teardrop_y(x, z, yf - 1.0, yf + P.MOD_INSERT_DEPTH, P.MOD_INSERT_D, up_z=-1.0))
     # heatsink M3x25 tips pass into the spine (clearance)
     for sgn in (-1, 1):
         core_cuts.append(teardrop_y(sgn * P.HS_BOLT_X, P.HS_BOLT_Z, yf - 1.0, -24.5, P.M3_CLEAR_D, up_z=-1.0))
     # top-plate clearance holes for the vertical module screws (heads sit on the plate top)
-    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y), (17.0, P.SLOT_TOP_Y)]
+    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]
     for (x, y) in top_pts:
         core_cuts.append(zcyl(x, y, z_top - 1.0, P.SADDLE_Z1 + 1.0, P.M3_CLEAR_D))
     # bowden coupler, lightening windows / wire pass-throughs, zip-tie slots, probe-nut notch
@@ -397,7 +394,17 @@ def build_p1(P: ToolheadParams):
     for (zx, zy) in [(-17.5, -48.0), (-17.5, -41.0), (18.0, -38.0), (18.0, -45.0)]:
         core_cuts.append(box(zx - 1.0, zx + 1.0, zy - 2.25, zy + 2.25, z_top - 1.0, P.SADDLE_Z1 + 1.0))
     core_cuts.append(zcyl(P.PROBE_X, P.PROBE_Y, P.PROBE_Z1 + 0.01, P.SADDLE_Z1 + 2.0, 19.6))
-    P1b = (core - union(core_cuts)) + union(belt_teeth) + lip
+    # Rev 11.1: the right brace is part of the core (was the RB module); lightening window from the front
+    sx0, sx1 = P.SLOT_X
+    core = core + box(sx0, sx1, P.SLOT_Y0, yf + 0.01, 1.5, z_top + 0.01)
+    core_cuts.append(box(sx0 + 2.0, sx1 - 2.0, P.SLOT_Y0 - 1.0, yf - 2.0, 6.0, 20.0))
+    core_cuts += m4_mod
+    # key tab under the top plate into H's top face (positive X/Y location of the hotend module, so the
+    # nozzle's side loads are not carried by screw friction alone)
+    c, k = P.MOD_KEY_CLR, P.MOD_KEY_H
+    kx0, kx1, ky0, ky1 = P.H_KEY
+    key_tab = box(kx0, kx1, ky0, ky1, z_top - k, z_top + 0.01)
+    P1b = (core - union(core_cuts)) + union(belt_teeth) + lip + key_tab
 
     # ---------------- H: hotend module (CR-10 heatsink carrier + exhaust baffle) ----------------
     hs_y_back = ny + P.HS_D / 2.0                 # -33.0
@@ -419,10 +426,10 @@ def build_p1(P: ToolheadParams):
         h_cuts.append(teardrop_y(x, z, hs_y_back - 1.0, yf + 1.0, P.M3_CLEAR_D, up_z=-1.0))
     for (x, y) in P.H_TOP_SCREWS:
         h_cuts.append(zcyl(x, y, z_top - P.MOD_INSERT_DEPTH, z_top + 1.0, P.MOD_INSERT_D))
+    h_cuts.append(box(kx0 - c, kx1 + c, ky0 - c, ky1 + c, z_top - k - 0.3, z_top + 1.0))   # key pocket
     H = H - union(h_cuts)
 
     # ---------------- PR: M12 probe module (left slot) ----------------
-    sx0, sx1 = P.SLOT_X
     pr_post = box(-sx1, -sx0, P.SLOT_Y0, yf, P.PROBE_Z1 - 0.01, z_top)
     m12_ring = zcyl(P.PROBE_X, P.PROBE_Y, P.PROBE_Z0, P.PROBE_Z1, P.PROBE_OUTER_D)
     m12_arm = box(-25.5, -sx0, P.SLOT_Y0, yf, P.PROBE_Z0, P.PROBE_Z1)
@@ -439,18 +446,12 @@ def build_p1(P: ToolheadParams):
     pr_cuts.append(hex_prism_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z,
                                P.PROBE_X + 5.7 - P.M3_NUT_H, P.PROBE_X + 6.5, P.M3_NUT_PRESS_AF, flat_top=True))
     pr_cuts.append(teardrop_y(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, P.SLOT_Y0 - 1.0, yf + 1.0, P.M3_CLEAR_D, up_z=-1.0))
+    pr_cuts.append(ycyl(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, P.SLOT_Y0 - 1.0, P.SLOT_Y0 + P.SLOT_CBORE, P.M3_HEAD_D))
     pr_cuts.append(zcyl(-17.0, P.SLOT_TOP_Y, z_top - P.MOD_INSERT_DEPTH, z_top + 1.0, P.MOD_INSERT_D))
     PR = PR - union(pr_cuts)
     PR = max(PR.decompose(), key=lambda m: m.volume())                                  # drop cut slivers
 
-    # ---------------- RB: right-slot brace (blank module; same interface as PR) ----------------
-    RB = box(sx0, sx1, P.SLOT_Y0, yf, 1.5, z_top)
-    RB = RB - union(list(m4_mod) + [
-        teardrop_y(P.SLOT_SPINE_X, P.SLOT_SPINE_Z, P.SLOT_Y0 - 1.0, yf + 1.0, P.M3_CLEAR_D, up_z=-1.0),
-        zcyl(17.0, P.SLOT_TOP_Y, z_top - P.MOD_INSERT_DEPTH, z_top + 1.0, P.MOD_INSERT_D),
-        box(sx0 + 2.0, sx1 - 2.0, P.SLOT_Y0 - 1.0, yf - 2.0, 6.0, 20.0),     # lightening window
-    ])
-    return {"P1a": P1a, "P1b": P1b, "H": H, "PR": PR, "RB": RB}
+    return {"P1a": P1a, "P1b": P1b, "H": H, "PR": PR}
 
 
 # --------------------------------------------------------------------------- P2: CR-10 Heatsink 4010 Shroud
@@ -540,35 +541,6 @@ def _rounded_rect_pts(hw, hh, r, n_arc=5):
             pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
     return np.array(pts, dtype=float)
 
-
-def _loft_closed_solid(rings):
-    """Build a smooth, watertight, outward-oriented m3.Manifold from a sequence of 3D closed rings."""
-    K = len(rings)
-    N = rings[0].shape[0]
-    verts = list(rings) + [rings[0].mean(axis=0, keepdims=True), rings[-1].mean(axis=0, keepdims=True)]
-    V = np.vstack(verts).astype(np.float64)
-    idx_c0, idx_c1 = K * N, K * N + 1
-    faces = []
-    for k in range(K - 1):
-        b0, b1 = k * N, (k + 1) * N
-        for i in range(N):
-            j = (i + 1) % N
-            faces.append([b0 + i, b0 + j, b1 + j])
-            faces.append([b0 + i, b1 + j, b1 + i])
-    for i in range(N):
-        j = (i + 1) % N
-        faces.append([idx_c0, j, i])
-    b_last = (K - 1) * N
-    for i in range(N):
-        j = (i + 1) % N
-        faces.append([idx_c1, b_last + i, b_last + j])
-    tm = trimesh.Trimesh(vertices=V, faces=np.array(faces, dtype=np.int64), process=True)
-    trimesh.repair.fix_winding(tm)
-    if tm.volume < 0:
-        tm.invert()
-    assert tm.is_watertight and tm.volume > 0, f"Loft invalid: wt={tm.is_watertight}, vol={tm.volume}"
-    return m3.Manifold(m3.Mesh(vert_properties=np.asarray(tm.vertices, np.float32),
-                               tri_verts=np.asarray(tm.faces, np.uint32)))
 
 
 def _unit(v):
@@ -738,11 +710,9 @@ def build_p4(P: ToolheadParams):
     parts += [
         box(22.5, ax + 4.0, ay - 5.0, -20.0, zs1, zs_leg),                                 # P3 arm
     ]
-    for sgn in (-1, 1):
-        xa, xb = sorted([sgn * 23.5, sgn * 26.5])
-        parts.append(prism_x(xa, xb, [(11.0, 20.0), (y1, 20.0), (y1, P.SADDLE_Z1), (7.0, P.SADDLE_Z1), (7.0, 24.0)]))
-        parts.append(box(xa, xb, 11.0, y1, zs1, 20.01))
-    parts.append(box(-23.6, P.P4_X0 + 0.1, y1 - 4.0, y1, zs1, P.SADDLE_Z1))           # tie left rib to the plate
+    # right side rib (the plate ends at X -22 on the left, so there is no left rib)
+    parts.append(prism_x(23.5, 26.5, [(11.0, 20.0), (y1, 20.0), (y1, P.SADDLE_Z1), (7.0, P.SADDLE_Z1), (7.0, 24.0)]))
+    parts.append(box(23.5, 26.5, 11.0, y1, zs1, 20.01))
     body = union(parts) ^ box(-60, 60, -60, 25.4, zs1, P.SADDLE_Z1)
 
     cuts = [zcyl(sx * P.CARRIAGE_HOLE_DX / 2.0, P.CARRIAGE_HOLE_DY / 2.0, P.P4_FLANGE_Z0 - 1.0,
@@ -753,11 +723,22 @@ def build_p4(P: ToolheadParams):
     for (x, y) in P.blower_ears:
         cuts.append(zcyl(x, y, zs1 - 1.0, zs1 + P.MOD_INSERT_DEPTH, P.MOD_INSERT_D))
     cuts.append(zcyl(ax, ay, zs1 - 1.0, zs_leg + 1.0, P.M3_CLEAR_D))
-    cuts.append(box(-10.0, 10.0, y1 - 5.0, y1 + 1.0, 2.0, 18.0))                         # plate window
-    for (hx, hy) in ((-3.0, -1.0), (20.0, -1.0)):                                       # lightening windows
-        cuts.append(zcyl(hx, hy, zs1 - 1.0, 1.0, 14.0))
+    cuts.append(box(-10.0, 10.0, y1 - 5.0, y1 + 1.0, 2.0, 18.0))                         # plate windows
+    for (xa, xb) in ((-19.0, -13.0), (13.0, 20.5)):
+        cuts.append(box(xa, xb, y1 - 5.0, y1 + 1.0, 2.0, 18.0))
     for sx in (-13.0, 13.0):
         cuts.append(zcyl(sx, 22.5, P.SADDLE_Z1 - P.MOD_INSERT_DEPTH, P.SADDLE_Z1 + 1.0, P.MOD_INSERT_D))
+    # Rev 11.1 lightening: open the shelf into a frame (or pocket it to P4_SHELF_FLOOR), keeping a 3 mm rim,
+    # 3 mm ribs (under-beam ribs + 2 cross ribs), bosses round every screw/insert and the P3 arm
+    zf = zs1 + P.P4_SHELF_FLOOR if P.P4_SHELF_FLOOR > 0 else zs1 - 1.0
+    pocket = union([zcyl(P.BLOWER_CX, P.BLOWER_CY, zf, 1.0, 44.0),
+                    box(P.BLOWER_CX - 22.0, P.BLOWER_CX + 22.0, P.SPINE_Y_FRONT + 3.0, P.BLOWER_CY, zf, 1.0)])
+    pocket = pocket ^ box(-60.0, 60.0, -60.0, y1 - 4.0, zf, 1.0)
+    keep = [box(rx - 1.5, rx + 1.5, -60.0, 60.0, zs1, 2.0) for rx in (-13.5, 9.5, 30.0)]
+    keep += [box(-60.0, 60.0, ry - 1.5, ry + 1.5, zs1, 2.0) for ry in (-12.0, 10.5)]
+    keep += [zcyl(x, y, zs1, 2.0, 11.0) for (x, y) in list(P.SHELF_SCREWS) + list(P.blower_ears) + [(ax, ay)]]
+    keep.append(box(22.5 - 1.5, ax + 5.5, ay - 6.5, -18.5, zs1, 2.0))
+    cuts.append(pocket - union(keep))
     return body - union(cuts)
 
 
@@ -849,7 +830,6 @@ def build_all(out_dir=None, P=None):
         "p1b_core": p1["P1b"],
         "h_hotend_module": p1["H"],
         "pr_m12_probe_module": p1["PR"],
-        "rb_right_brace_module": p1["RB"],
         "p2_cr10_4010_shroud": build_p2(P),
         "p3_dual_jet_duct": build_p3(P),
         "p4_blower_shelf": build_p4(P),
@@ -863,7 +843,6 @@ def build_all(out_dir=None, P=None):
         "p1b_core": [180, 0, 0],
         "h_hotend_module": [180, 0, 0],
         "pr_m12_probe_module": [180, 0, 0],
-        "rb_right_brace_module": [180, 0, 0],
         "p2_cr10_4010_shroud": [90, 0, 0],
         "p3_dual_jet_duct": [180, 0, 0],
         "p4_blower_shelf": [0, 0, 0],
@@ -873,7 +852,8 @@ def build_all(out_dir=None, P=None):
         "idler_bushing_5to3_30mm_x8": [0, 0, 0],
     }
     printed = {k: drop_to_bed(M.rotate(rot[k])) for k, M in installed.items()}
-    for old in ("p1b_front_body", "p3_uniflow_5015_hollow_duct", "p4_rear_blower_bracket"):    # Rev 10 names
+    for old in ("p1b_front_body", "p3_uniflow_5015_hollow_duct", "p4_rear_blower_bracket",
+                "rb_right_brace_module"):    # retired names
         for suf in (".stl", "_installed.stl"):
             if os.path.exists(os.path.join(out_dir, old + suf)):
                 os.remove(os.path.join(out_dir, old + suf))

@@ -1,0 +1,63 @@
+# Changelog — toolhead and build
+
+Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
+
+## Rev 11.1 — redundancy cleanup
+- **RB merged into the core.** The right brace was a module only in name: 2 screws and 2 inserts for a 1.5 cm³ part that is never swapped. It is now part of P1b core.
+- **H key.** A 1 mm tab under the top plate sits in a pocket in H's top face (0.2 mm clearance). The nozzle's side loads are carried by geometry, not screw friction. Section stiffness at Y −28 / −31, all parts bonded, vs Rev 10: nose-down 1.27× / 1.14×, sideways 1.30× / 1.15×.
+- **P4 lighter.**
+  - The left side rib was not attached to the plate, so it was removed. The sim passed with or without it.
+  - The shelf is now an open ribbed frame; the 5015's top face is closed, and the blower hangs from its ears.
+  - Two more rear-plate windows.
+  - P4 went from 30.6 to 22.7 cm³. Moving mass went from 232.8 to 225.3 g; CoM is now (−1.1, −19.8, 6.6).
+- **Screws.** PR's spine screw, the shelf, P3 and the probe pinch all use M3×10. The toolhead no longer uses M3×12. M3 inserts: 17 → 15 (plus 4 on W).
+- **Repo.**
+  - Removed the pre-Mercury toolchain (`cad/gantry.py`, `cad/build.py`, `cad/simulate.py`, `cad/source/`).
+  - Removed the duplicate shim generator and STL.
+  - Removed dead code and unused parameters.
+  - History moved here.
+- **Sim:** ALL CLEAR. 0/273 collisions, 0/28 blocked fasteners, 0/25 gantry poses.
+
+## Rev 11 — modular toolhead, low flat blower, dual-jet duct
+- P1b split into a **core** (spine, belt teeth, top plate) and bolt-on modules: H (hotend), PR (M12 probe) and RB (right brace). See [MODULES.md](MODULES.md).
+- The 5015 lies flat, intake down, on **P4 (blower shelf)** under the beam at Z −28.5..−13.5. Its bottom is 15.5 mm above the nozzle tip. Rear edge at Y 25.4, 5.0 mm clear of both stepper bodies.
+- **P3 dual-jet:** front and rear jets at 26.2°, aimed 2.95 mm below the Volcano tip. Sealed, 6.8 cm³ air path, wall ≥ 1.04 mm. Lowest point 1.82 mm above the tip; 3.08 mm from the block.
+- **W connector plate** on P4's rear cap, with a NEMA17 31 mm pattern.
+- Mass about 233 g (+21 g). CoM 8.9 mm lower than Rev 10.
+- V6 dropped: it would leave only 7 mm under the blower.
+- Sim: 0/297 collisions, 0/30 blocked fasteners.
+
+## Rev 10 — rear blower
+- The 5015 moved from P1b's right-side flange to a rear bracket, P4. It hung upright behind the carriage, above the rear stepper mounts (1.25 / 1.5 mm corner margin).
+- P3 ran behind and under the beam into a 25° chute, aimed 2.7 mm below the tip.
+- The X bumpers became symmetric (±39.5), giving X travel of ±165 mm.
+- CoM moved from Y −28.9 to −17.0; mass about 212 g.
+
+## Rev 9 / 9.1 — two-part body
+- The body was split at the belt plane:
+  - **P1a** (carriage block) bolts to the MGN12H; the flat face of its leg clamps the belts.
+  - **P1b** carries the GT2 tooth channels and the hotend, and fastens with 4× M4×12 into heat-set inserts (5.75 mm thread engagement). A top lip carries the weight.
+- Belts can be re-seated without removing P1a.
+- Rev 9.1: leg pockets (−3.9 cm³), and heatsink screws into M3 inserts instead of nuts.
+
+## Rev 8 — stiffness
+- Closed-box P1 with a 5 mm top plate tying the spine, heatsink mount, blower flange and probe column together.
+- Bumpers braced into the body.
+- Exhaust baffle behind the heatsink.
+- Nose-down section stiffness ×4.2 / ×3.8 (at Y −28 / −31); sideways ×1.2–1.6.
+
+## Rev 7 — CR-10 hotend
+- Mounts the existing CR-10 heatsink, bimetal heatbreak and Volcano. The heatsink bolts flat with 2× M3×25, which also hold P2 (the 4010 funnel shroud).
+- Nozzle tip kept at Z −44.
+
+## Rev 6 and earlier
+- **Rev 6:** P3 lowered 1.2 mm for the Volcano.
+- **Rev 5:** P2's V6 screw heads separated from the 4010 nuts along Y; fixed the flat-top hex nut slots (`hex_prism_y`).
+- **Rev 4:**
+  - P3 elbow sealed; checked with a 3D plugged-cavity test.
+  - 25° aiming chute.
+- **Rev 3:**
+  - Airtight P3.
+  - Inboard Y homing bumpers, so the X-joint hits before the MGN12H carriage (checked by a real-STL contact sweep).
+  - Bed-centering and probe-reach analysis.
+  - +X bumper extended past the blower screw heads.

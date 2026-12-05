@@ -1,5 +1,5 @@
 {
-  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 11 \u2014 modular core + H/PR/RB modules, flat 5015 on P4 shelf, dual-jet P3; real motor/idler mounts & full 3D belt sim)",
+  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 11.1 \u2014 modular core + H/PR modules, flat 5015 on P4 shelf, dual-jet P3; real motor/idler mounts & full 3D belt sim)",
   "step_verification": {
     "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
     "Y_BELT_mm": -20.89,
@@ -8,14 +8,14 @@
     "belt_teeth_face": "-Y (front)"
   },
   "toolhead_check": {
-    "pairs_checked": 297,
+    "pairs_checked": 273,
     "collisions_count": 0,
     "collisions": [],
     "clearances": {
       "p1a_leg_to_2020_beam_mm": 1.0,
       "p1a_leg_to_mgn12h_carriage_mm": 1.0,
       "m4_thread_engagement_mm": 5.75,
-      "belt_A_to_m4_hardware_min_gap_mm": 1.72,
+      "belt_A_to_m4_hardware_min_gap_mm": 1.71,
       "belt_B_to_m4_hardware_min_gap_mm": 8.21,
       "m4_tip_to_insert_hole_bottom_mm": 2.85,
       "m4_insert_hole_to_leg_back_mm": 0.75,
@@ -28,7 +28,7 @@
       "p2_hs_head_to_4010_nut_y_gap_mm": 0.9,
       "p3_lowest_point_above_nozzle_tip_mm": 1.82,
       "p3_to_heater_block_min_gap_mm": 3.08,
-      "p3_to_m12_probe_min_gap_mm": 15.75,
+      "p3_to_m12_probe_min_gap_mm": 15.68,
       "x_bumper_left_margin_over_m12_ring_mm": 2.0,
       "x_bumpers_symmetric": true,
       "x_bumper_right_margin_over_rest_of_toolhead_mm": 2.5,
@@ -38,7 +38,7 @@
     }
   },
   "fastener_access_audit": {
-    "fasteners_checked": 30,
+    "fasteners_checked": 28,
     "blocked_count": 0,
     "blocked": []
   },

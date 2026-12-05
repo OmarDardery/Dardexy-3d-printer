@@ -1,7 +1,5 @@
 {
   "params": {
-    "BEAM_H": 20.0,
-    "BEAM_W": 20.0,
     "CARRIAGE_X": 45.4,
     "CARRIAGE_Y": 27.0,
     "CARRIAGE_Z0": 23.0,
@@ -30,7 +28,6 @@
     "BUMPER_Z0": 21.0,
     "SPINE_Y_FRONT": -26.6,
     "SPINE_X": 22.0,
-    "SPINE_Z_BOT": -6.0,
     "LEG_Y_BACK_LOW": -11.0,
     "LEG_Y_BACK_HIGH": -14.5,
     "LEG_Z_BOT": -8.5,
@@ -79,12 +76,10 @@
     "HS_Z1": 10.0,
     "HS_BOLT_X": 7.0,
     "HS_BOLT_Z": 6.0,
-    "HS_MOUNT_X": 12.0,
     "COUPLER_CLEAR_D": 14.0,
     "FAN4010_Y_FRONT": -54.5,
     "FAN4010_THICK": 3.0,
     "FAN4010_Z_CTR": -3.0,
-    "FAN4010_BORE_D": 38.0,
     "FAN4010_HOLE_DXY": 32.0,
     "SHROUD_CHEEK_Y1": -34.0,
     "P4_FLANGE_X": 20.0,
@@ -93,8 +88,8 @@
     "P4_PLATE_Y0": 14.0,
     "P4_PLATE_Y1": 20.0,
     "P4_X0": -22.0,
+    "P4_SHELF_FLOOR": 0.0,
     "P4_X1": 26.5,
-    "SHELF_T": 5.0,
     "SHELF_SCREWS": [
       [
         -7.0,
@@ -153,6 +148,15 @@
     ],
     "SLOT_Y0": -34.5,
     "SLOT_SPINE_X": 16.0,
+    "SLOT_CBORE": 2.0,
+    "MOD_KEY_H": 1.0,
+    "MOD_KEY_CLR": 0.2,
+    "H_KEY": [
+      -4.0,
+      4.0,
+      -31.2,
+      -28.2
+    ],
     "SLOT_SPINE_Z": 25.0,
     "SLOT_TOP_Y": -30.5,
     "PROBE_X": -28.0,
@@ -167,7 +171,6 @@
     "Y_BUMPER_REAR_Y": 195.0,
     "Y_BUMPER_X_INB0": 14.5,
     "Y_BUMPER_X_INB1": 23.0,
-    "Y_BUMPER_PAD_Z0": 14.5,
     "Y_BUMPER_PAD_Z1": 26.5
   },
   "parts": {
@@ -192,9 +195,9 @@
       ]
     },
     "p1b_core": {
-      "volume_cm3": 16.47,
+      "volume_cm3": 18.25,
       "watertight": true,
-      "genus": 13,
+      "genus": 12,
       "bounds_installed_min": [
         -22.0,
         -58.0,
@@ -212,7 +215,7 @@
       ]
     },
     "h_hotend_module": {
-      "volume_cm3": 5.09,
+      "volume_cm3": 5.05,
       "watertight": true,
       "genus": 6,
       "bounds_installed_min": [
@@ -232,7 +235,7 @@
       ]
     },
     "pr_m12_probe_module": {
-      "volume_cm3": 4.64,
+      "volume_cm3": 4.6,
       "watertight": true,
       "genus": 3,
       "bounds_installed_min": [
@@ -249,26 +252,6 @@
         24.5,
         27.9,
         39.0
-      ]
-    },
-    "rb_right_brace_module": {
-      "volume_cm3": 1.53,
-      "watertight": true,
-      "genus": 1,
-      "bounds_installed_min": [
-        13.0,
-        -34.5,
-        1.5
-      ],
-      "bounds_installed_max": [
-        21.0,
-        -26.6,
-        33.0
-      ],
-      "extents_print": [
-        8.0,
-        7.9,
-        31.5
       ]
     },
     "p2_cr10_4010_shroud": {
@@ -312,11 +295,11 @@
       ]
     },
     "p4_blower_shelf": {
-      "volume_cm3": 30.59,
+      "volume_cm3": 22.7,
       "watertight": true,
-      "genus": 10,
+      "genus": 17,
       "bounds_installed_min": [
-        -26.5,
+        -22.0,
         -36.0,
         -13.5
       ],
@@ -326,7 +309,7 @@
         38.0
       ],
       "extents_print": [
-        63.5,
+        59.0,
         61.4,
         51.5
       ]

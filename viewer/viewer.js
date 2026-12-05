@@ -89,7 +89,6 @@ import * as T from 'three';
     attach('P1b','clamp',head,'P1b',[0,-22,0]);
     attach('H','main',head,'H',[0,-34,0]);
     attach('PR','probe',head,'PR',[-30,-30,0]);
-    attach('RB','clamp',head,'RB',[30,-30,0]);
     attach('P2','shroud',head,'P2',[0,-52,0]);
     attach('P3','duct',head,'P3',[0,-10,-40]);
     attach('P4','clamp',head,'P4',[0,30,-10]);
