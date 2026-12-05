@@ -121,6 +121,7 @@
     "MOD_INSERT_D": 4.0,
     "MOD_INSERT_DEPTH": 4.6,
     "H_X": 12.0,
+    "H_X_RIGHT": 21.0,
     "H_SPINE_SCREWS": [
       [
         -7.0,
@@ -129,16 +130,14 @@
       [
         7.0,
         26.0
-      ]
-    ],
-    "H_TOP_SCREWS": [
-      [
-        -8.0,
-        -29.8
       ],
       [
-        8.0,
-        -29.8
+        -7.0,
+        34.0
+      ],
+      [
+        7.0,
+        34.0
       ]
     ],
     "SLOT_X": [
@@ -148,16 +147,10 @@
     "SLOT_Y0": -34.5,
     "SLOT_SPINE_X": 16.0,
     "SLOT_CBORE": 2.0,
-    "MOD_KEY_H": 1.0,
-    "MOD_KEY_CLR": 0.2,
-    "H_KEY": [
-      -4.0,
-      4.0,
-      -31.2,
-      -28.2
+    "SLOT_SPINE_ZS": [
+      25.0,
+      34.0
     ],
-    "SLOT_SPINE_Z": 25.0,
-    "SLOT_TOP_Y": -30.5,
     "PROBE_X": -28.0,
     "PROBE_Y": -39.0,
     "PROBE_BORE_D": 12.3,
@@ -194,12 +187,12 @@
       ]
     },
     "top_mount_core": {
-      "volume_cm3": 18.25,
+      "volume_cm3": 11.78,
       "watertight": true,
-      "genus": 12,
+      "genus": 4,
       "bounds_installed_min": [
         -22.0,
-        -58.0,
+        -26.6,
         -8.5
       ],
       "bounds_installed_max": [
@@ -209,34 +202,34 @@
       ],
       "extents_print": [
         44.0,
-        41.5,
-        46.5
+        46.5,
+        10.1
       ]
     },
     "heatsink_mount": {
-      "volume_cm3": 5.05,
+      "volume_cm3": 7.99,
       "watertight": true,
-      "genus": 6,
+      "genus": 8,
       "bounds_installed_min": [
         -12.0,
         -33.0,
         -14.0
       ],
       "bounds_installed_max": [
-        12.0,
+        21.0,
         -26.6,
-        33.0
+        38.0
       ],
       "extents_print": [
-        24.0,
-        6.4,
-        47.0
+        33.0,
+        52.0,
+        6.4
       ]
     },
     "probe_mount": {
-      "volume_cm3": 4.58,
+      "volume_cm3": 4.83,
       "watertight": true,
-      "genus": 3,
+      "genus": 4,
       "bounds_installed_min": [
         -37.5,
         -54.5,
@@ -245,12 +238,12 @@
       "bounds_installed_max": [
         -13.0,
         -26.6,
-        33.0
+        38.0
       ],
       "extents_print": [
         24.5,
         27.9,
-        39.0
+        44.0
       ]
     },
     "heatsink_fan_mount": {

@@ -16,7 +16,7 @@
       "p1a_leg_to_mgn12h_carriage_mm": 1.0,
       "m4_thread_engagement_mm": 5.75,
       "belt_A_to_m4_hardware_min_gap_mm": 1.71,
-      "belt_B_to_m4_hardware_min_gap_mm": 8.21,
+      "belt_B_to_m4_hardware_min_gap_mm": 8.2,
       "m4_tip_to_insert_hole_bottom_mm": 2.85,
       "m4_insert_hole_to_leg_back_mm": 0.75,
       "toolhead_rear_Y_blower_mm": 25.4,

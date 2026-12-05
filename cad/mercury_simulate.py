@@ -243,12 +243,10 @@ def build_toolhead_hardware(P: ToolheadParams):
     (e1x, e1y), (e2x, e2y) = P.blower_ears
     shcs_5015 = union([zcyl(e1x, e1y, bz0 - hd_h, bz0, hd_d), zcyl(e2x, e2y, bz0 - hd_h, bz0, hd_d)])
     shcs_p3 = union([zcyl(x, y, P.LEG_Z_BOT, P.LEG_Z_BOT + hd_h, hd_d) for (x, y) in P.DUCT_ARM_SCREWS])
-    # Rev 11 module screws: vertical heads on the top plate, horizontal heads on the module fronts
-    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]
-    y_pr_seat = P.SLOT_Y0 + P.SLOT_CBORE          # PR spine-screw head counterbored 2 mm
-    shcs_mod = union([zcyl(x, y, P.SADDLE_Z1, P.SADDLE_Z1 + hd_h, hd_d) for (x, y) in top_pts]
-                     + [ycyl(x, z, P.NOZZLE_Y + P.HS_D / 2.0 - hd_h, P.NOZZLE_Y + P.HS_D / 2.0, hd_d) for (x, z) in P.H_SPINE_SCREWS]
-                     + [ycyl(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, y_pr_seat - hd_h, y_pr_seat, hd_d)])
+    # Rev 15 module screws: all horizontal, heads on the module fronts
+    y_pr_seat = P.SLOT_Y0 + P.SLOT_CBORE          # probe-mount spine-screw heads counterbored 2 mm
+    shcs_mod = union([ycyl(x, z, P.NOZZLE_Y + P.HS_D / 2.0 - hd_h, P.NOZZLE_Y + P.HS_D / 2.0, hd_d) for (x, z) in P.H_SPINE_SCREWS]
+                     + [ycyl(-P.SLOT_SPINE_X, z, y_pr_seat - hd_h, y_pr_seat, hd_d) for z in P.SLOT_SPINE_ZS])
     shcs_shelf = union([zcyl(x, y, P.BLOWER_Z1, P.BLOWER_Z1 + hd_h, hd_d) for (x, y) in P.SHELF_SCREWS])
     shcs_m12 = xcyl(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z,
                     P.PROBE_X - 4.3 - hd_h, P.PROBE_X - 4.3, hd_d)
@@ -444,13 +442,12 @@ def check_fastener_access(P, parts, hw):
     for sx in (-1, 1):
         for sz in (-1, 1):
             checks.append((f"Fan4010_({sx:+d},{sz:+d})", ycyl(sx * 16.0, P.FAN4010_Z_CTR + sz * 16.0, -95.0, P.FAN4010_Y_FRONT - 10.2, d_tool), all_parts))
-    # module screws: vertical from above the top plate, horizontal from the front (H/slots)
-    for (x, y) in list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]:
-        checks.append((f"ModuleTop_({x:+.0f},{y:+.1f})", zcyl(x, y, P.SADDLE_Z1 + 3.2, 120.0, d_tool), all_parts))
+    # module screws: horizontal from the front
     hs_y_back = P.NOZZLE_Y + P.HS_D / 2.0
     for (x, z) in P.H_SPINE_SCREWS:
         checks.append((f"H_spine_({x:+.0f},{z:+.0f})", ycyl(x, z, -95.0, hs_y_back - 3.2, d_tool), all_parts))
-    checks.append(("PR_spine", ycyl(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, -95.0, P.SLOT_Y0 + P.SLOT_CBORE - 3.2, d_tool), all_parts))
+    for z in P.SLOT_SPINE_ZS:
+        checks.append((f"PR_spine_(Z{z:+.0f})", ycyl(-P.SLOT_SPINE_X, z, -95.0, P.SLOT_Y0 + P.SLOT_CBORE - 3.2, d_tool), all_parts))
     # blower ears & shelf screws: driven from below with the duct off
     e1, e2 = P.blower_ears
     checks.append(("Blower5015_ear1", zcyl(e1[0], e1[1], -120.0, bz0 - 3.2, d_tool), all_parts))

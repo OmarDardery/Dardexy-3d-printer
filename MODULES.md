@@ -1,4 +1,4 @@
-# Toolhead Modules — Interface Spec (Rev 14)
+# Toolhead Modules — Interface Spec (Rev 15)
 
 The toolhead has 6 modular parts. Everything mounts to the **top mount**.
 
@@ -11,7 +11,7 @@ The toolhead has 6 modular parts. Everything mounts to the **top mount**.
 | **Blower mount** (5015) | `blower_mount` | Carriage-block leg |
 | **Part-cooling duct** | `part_cooling_duct` | Blower mount |
 
-The right side of the core is a fixed brace. A part that keeps to the envelope and fixings below fits without touching the top mount. Source: [`cad/mercury_toolhead.py`](cad/mercury_toolhead.py) (`build_p1`, `build_p2`, `build_p3`, `build_p4`).
+The core is a flat spine with no top plate: every module bolts to its front face. A part that keeps to the envelope and fixings below fits without touching the top mount. Source: [`cad/mercury_toolhead.py`](cad/mercury_toolhead.py) (`build_p1`, `build_p2`, `build_p3`, `build_p4`).
 
 ## Frame
 
@@ -25,26 +25,21 @@ Local toolhead frame, mm:
 
 | Datum | Value |
 |---|---|
-| Spine front (module bearing face) | **Y −26.6**, X ±22, Z −8.5..33 |
-| Top plate | X ±21, Y −58..−26.6, **underside Z 33**, top Z 38 |
-| Module insert | M3 heat-set, Ø4.0 × 4.6 deep (Flux 25583) |
+| Spine front (module bearing face) | **Y −26.6**, X ±22 up to Z 33, X ±21 from Z 33 to 38; bottom Z −8.5 |
+| Module insert | M3 heat-set, Ø4.0 × 4.6 deep (Flux 25583), in the spine front |
 | Clearance hole | M3, teardrop when horizontal |
-| Heatsink key | A tab under the top plate (X −4..4, Y −31.2..−28.2, 1 mm tall) sits in a pocket in the heatsink mount's top face, with 0.2 mm clearance per side. It locates the heatsink mount in X and Y, so the nozzle's side loads don't rely on screw friction. It still prints flat on its top face. |
 
 ## Slots
 
-| Slot | Envelope (X / Y / Z) | Horizontal fixing (into spine) | Vertical fixing (down through top plate) | Default module |
-|---|---|---|---|---|
-| **Centre (heatsink mount)** | X ±12 / Y −33..−26.6 / Z 0..33 | 2× M3×10 at (X ±7, Z 26) | 2× M3×8 at (X ±8, Y −29.8), insert in the module | `heatsink_mount` |
-| **Left** | X −21..−13 / Y −34.5..−26.6 / Z ≤ 33 | 1× M3×10 at (X −16, Z 25), head counterbored 2 mm | 1× M3×8 at (X −17, Y −30.5), insert in the module | `probe_mount` |
-
-The right side (X 13..21, Y −34.5..−26.6) is solid core: nothing bolts there.
+| Slot | Envelope (X / Y / Z) | Fixing (into spine inserts) | Default module |
+|---|---|---|---|
+| **Centre + right (heatsink mount)** | X −12..21 / Y −33..−26.6 / Z 0..38 | 4× M3×10 at (X ±7, Z 26 / 34) | `heatsink_mount` |
+| **Left (probe)** | X −21..−13 / Y −34.5..−26.6 / Z ≤ 38 | 2× M3×10 at (X −16, Z 25 / 34), heads counterbored 2 mm | `probe_mount` |
 
 Rules:
-- The **spine inserts belong to the core**; the module carries a clearance hole. The vertical screw goes through the top plate into an insert in the module's top face.
-- The module bears on the spine front and against the top-plate underside. Both screw directions together resist the hotend's nose-down moment.
-- A replacement heatsink mount needs the key pocket: X −4.2..4.2, Y −31.4..−28.0, 1.3 mm deep from its top face.
-- Keep out of the heatsink-mount spine screw heads (X ±7, Z 26, Ø5.5 forward of Y −33) and the 4 M4 heads (X 0 Z 5/15, X ±15 Z −2.5); these are driven before the modules go on.
+- The **spine inserts belong to the core**; the module carries clearance holes.
+- The module bears flat on the spine front. Keep the heatsink mount wide (to X 21): without the old top plate it carries the sideways stiffness (1.33× Rev 10; 0.73× if only X ±12).
+- Keep out of the heatsink-mount spine screw heads (X ±7, Z 26/34, Ø5.5 forward of Y −33) and the 4 M4 heads (X 0 Z 5/15, X ±15 Z −2.5); these are driven before the modules go on.
 - Forward of the envelope (Y < −34.5), a module may grow as far as it needs, as long as it stays clear of:
   - The duct: X 14.5..37 on the right of the block, Y −49.8..−24.6, Z −42.2..−13.5.
   - The 4010/fan mount: Y −64.5..−51.
@@ -54,9 +49,9 @@ Rules:
 ## Heatsink mount interface
 
 - Heatsink face (Y −33): 2× M3 inserts at (X ±7, Z 6) for the 2× M3×25 through the fan mount + heatsink. The core has Ø3.4 clearance behind them, to Y −24.5.
-- Coupler: Ø14 hole through the top plate at the nozzle axis.
+- Coupler: Ø14 clearance at the nozzle axis (nothing above the heatsink now).
 - A different hotend needs:
-  - a new heatsink mount with the same 4 fixings;
+  - a new heatsink mount with the same 4 spine fixings;
   - a new fan mount;
   - **a new duct too, unless the new nozzle tip is also at Z −44.** The duct's jet is aimed at Z −46.95 for the Volcano, so a different tip height means a new duct. A V6 (tip Z −35.5) leaves only 7 mm under the blower, which is too little for any duct, so V6 is not supported.
 

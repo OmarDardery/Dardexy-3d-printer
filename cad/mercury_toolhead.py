@@ -168,18 +168,14 @@ class ToolheadParams:
     #     in the spine and vertically from the top plate into M3 inserts in its own top face (Z = 33).
     MOD_INSERT_D: float = 4.0       # Flux 4.25 OD x 4 M3 insert hole
     MOD_INSERT_DEPTH: float = 4.6
-    H_X: float = 12.0               # H post X +-12, Y -33 .. -26.6, Z -14 .. 33
-    H_SPINE_SCREWS: tuple = ((-7.0, 26.0), (7.0, 26.0))   # (X, Z) M3x10 through H into the spine
-    H_TOP_SCREWS: tuple = ((-8.0, -29.8), (8.0, -29.8))   # (X, Y) M3x8 through the top plate into H
+    H_X: float = 12.0               # H post X -12 .. H_X_RIGHT, Y -33 .. -26.6, Z -14 .. 38
+    H_X_RIGHT: float = 21.0         # Rev 15: widened into the old right-brace space (sideways stiffness without a top plate)
+    H_SPINE_SCREWS: tuple = ((-7.0, 26.0), (7.0, 26.0), (-7.0, 34.0), (7.0, 34.0))   # (X, Z) 4x M3x10 through H into the spine
     SLOT_X: tuple = (13.0, 21.0)    # side slot posts X +-13..21, Y -34.5 .. -26.6
     SLOT_Y0: float = -34.5
-    SLOT_SPINE_X: float = 16.0      # left module: 1x M3x10 into the spine at (-16, Z 25), head counterbored
+    SLOT_SPINE_X: float = 16.0      # probe mount: 2x M3x10 into the spine at X -16, heads counterbored
     SLOT_CBORE: float = 2.0         # left-module spine-screw head counterbore depth (M3x10 -> 4.1 mm engagement)
-    MOD_KEY_H: float = 1.0          # 1 mm tab under the top plate keys into a pocket in H's top face
-    MOD_KEY_CLR: float = 0.2        # key/pocket clearance per side
-    H_KEY: tuple = (-4.0, 4.0, -31.2, -28.2)   # (x0, x1, y0, y1) of the H key tab
-    SLOT_SPINE_Z: float = 25.0
-    SLOT_TOP_Y: float = -30.5       # left module: 1x M3x8 through the top plate at (-17, -30.5)
+    SLOT_SPINE_ZS: tuple = (25.0, 34.0)
 
     # --- M12 Inductive Probe Split Clamp (left side of P1, front-facing pinch ears!) ---
     PROBE_X: float = -28.0        # Probe offset from nozzle: X = -28.0, Y = 0.0
@@ -341,11 +337,10 @@ def build_p1(P: ToolheadParams):
         a_cuts.append(zcyl(sx, sy, P.LEG_Z_BOT - 1.0, P.LEG_Z_BOT + P.MOD_INSERT_DEPTH, P.MOD_INSERT_D))
     P1a = (p1a ^ box(-60.0, 60.0, ym, 30.0, -30.0, P.SADDLE_Z1)) - union(a_cuts)
 
-    # ---------------- P1b core: toothed spine + lip + top plate ----------------
+    # ---------------- core: toothed spine + lip (Rev 15: no top plate / right brace) ----------------
     spine = box(-P.SPINE_X, P.SPINE_X, yf, ym, P.LEG_Z_BOT, z_top + 0.01)
-    top_plate = box(-21.0, 21.0, -58.0, yf + 0.01, z_top, P.SADDLE_Z1)
     lip = box(-P.LIP_X, P.LIP_X, ym - 0.01, P.LIP_Y_BACK, P.LIP_Z0, P.SADDLE_Z1)
-    core = union([spine, top_plate, box(-21.0, 21.0, yf, ym, z_top, P.SADDLE_Z1)])
+    core = union([spine, box(-21.0, 21.0, yf, ym, z_top, P.SADDLE_Z1)])
 
     belt_cuts, belt_teeth = [], []
     ch_d = ym - ybf
@@ -368,38 +363,17 @@ def build_p1(P: ToolheadParams):
 
     core_cuts = list(belt_cuts) + m4_core
     # module inserts in the spine front (horizontal M3)
-    spine_ins = [(x, z) for (x, z) in P.H_SPINE_SCREWS] + [(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z)]
+    spine_ins = list(P.H_SPINE_SCREWS) + [(-P.SLOT_SPINE_X, z) for z in P.SLOT_SPINE_ZS]
     for (x, z) in spine_ins:
         core_cuts.append(teardrop_y(x, z, yf - 1.0, yf + P.MOD_INSERT_DEPTH, P.MOD_INSERT_D, up_z=-1.0))
     # heatsink M3x25 tips pass into the spine (clearance)
     for sgn in (-1, 1):
         core_cuts.append(teardrop_y(sgn * P.HS_BOLT_X, P.HS_BOLT_Z, yf - 1.0, -24.5, P.M3_CLEAR_D, up_z=-1.0))
-    # top-plate clearance holes for the vertical module screws (heads sit on the plate top)
-    top_pts = list(P.H_TOP_SCREWS) + [(-17.0, P.SLOT_TOP_Y)]
-    for (x, y) in top_pts:
-        core_cuts.append(zcyl(x, y, z_top - 1.0, P.SADDLE_Z1 + 1.0, P.M3_CLEAR_D))
-    # bowden coupler, lightening windows / wire pass-throughs, zip-tie slots, probe-nut notch
-    core_cuts.append(zcyl(P.NOZZLE_X, ny, P.HS_Z1 + 0.05, P.SADDLE_Z1 + 1.0, P.COUPLER_CLEAR_D))
-    for (xa, xb, ya, yb) in [(-14.0, -9.0, -56.0, -44.0), (9.0, 17.0, -56.0, -44.0)]:
-        core_cuts.append(box(xa, xb, ya, yb, z_top - 1.0, P.SADDLE_Z1 + 1.0))
-    for (zx, zy) in [(-17.5, -48.0), (-17.5, -41.0), (18.0, -38.0), (18.0, -45.0)]:
-        core_cuts.append(box(zx - 1.0, zx + 1.0, zy - 2.25, zy + 2.25, z_top - 1.0, P.SADDLE_Z1 + 1.0))
-    core_cuts.append(zcyl(P.PROBE_X, P.PROBE_Y, P.PROBE_Z1 + 0.01, P.SADDLE_Z1 + 2.0, 19.6))
-    # Rev 11.1: the right brace is part of the core (was the RB module); lightening window from the front
-    sx0, sx1 = P.SLOT_X
-    core = core + box(sx0, sx1, P.SLOT_Y0, yf + 0.01, 1.5, z_top + 0.01)
-    core_cuts.append(box(sx0 + 2.0, sx1 - 2.0, P.SLOT_Y0 - 1.0, yf - 2.0, 6.0, 20.0))
     core_cuts += m4_mod
-    # key tab under the top plate into H's top face (positive X/Y location of the hotend module, so the
-    # nozzle's side loads are not carried by screw friction alone)
-    c, k = P.MOD_KEY_CLR, P.MOD_KEY_H
-    kx0, kx1, ky0, ky1 = P.H_KEY
-    key_tab = box(kx0, kx1, ky0, ky1, z_top - k, z_top + 0.01)
-    P1b = (core - union(core_cuts)) + union(belt_teeth) + lip + key_tab
-
+    P1b = (core - union(core_cuts)) + union(belt_teeth) + lip
     # ---------------- H: hotend module (CR-10 heatsink carrier + exhaust baffle) ----------------
     hs_y_back = ny + P.HS_D / 2.0                 # -33.0
-    h_post = box(-P.H_X, P.H_X, hs_y_back, yf, 0.0, z_top)
+    h_post = box(-P.H_X, P.H_X_RIGHT, hs_y_back, yf, 0.0, P.SADDLE_Z1)
     exh_wall = box(-P.H_X, P.H_X, yf - 2.0, yf, -14.0, 0.01)
     exh_floor = prism_x(-P.H_X, P.H_X, [
         (hs_y_back + 0.3, -14.0), (yf - 1.99, -14.0),
@@ -415,13 +389,11 @@ def build_p1(P: ToolheadParams):
         h_cuts.append(ycyl(vx, P.HS_BOLT_Z, hs_y_back - 1.0, hs_y_back + 0.3, 4.3))
     for (x, z) in P.H_SPINE_SCREWS:
         h_cuts.append(teardrop_y(x, z, hs_y_back - 1.0, yf + 1.0, P.M3_CLEAR_D, up_z=-1.0))
-    for (x, y) in P.H_TOP_SCREWS:
-        h_cuts.append(zcyl(x, y, z_top - P.MOD_INSERT_DEPTH, z_top + 1.0, P.MOD_INSERT_D))
-    h_cuts.append(box(kx0 - c, kx1 + c, ky0 - c, ky1 + c, z_top - k - 0.3, z_top + 1.0))   # key pocket
     H = H - union(h_cuts)
 
     # ---------------- PR: M12 probe module (left slot) ----------------
-    pr_post = box(-sx1, -sx0, P.SLOT_Y0, yf, P.PROBE_Z1 - 0.01, z_top)
+    sx0, sx1 = P.SLOT_X
+    pr_post = box(-sx1, -sx0, P.SLOT_Y0, yf, P.PROBE_Z1 - 0.01, P.SADDLE_Z1)
     m12_ring = zcyl(P.PROBE_X, P.PROBE_Y, P.PROBE_Z0, P.PROBE_Z1, P.PROBE_OUTER_D)
     m12_arm = box(-25.5, -sx0, P.SLOT_Y0, yf, P.PROBE_Z0, P.PROBE_Z1)
     m12_gusset = prism_y(P.SLOT_Y0, yf, [(-25.5, P.PROBE_Z1 - 0.01), (-sx1 + 0.01, P.PROBE_Z1 - 0.01),
@@ -436,9 +408,9 @@ def build_p1(P: ToolheadParams):
     pr_cuts.append(teardrop_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z, P.PROBE_X - 6.0, P.PROBE_X + 7.0, P.M3_CLEAR_D, up_z=1.0))
     pr_cuts.append(hex_prism_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z,
                                P.PROBE_X + 5.7 - P.M3_NUT_H, P.PROBE_X + 6.5, P.M3_NUT_PRESS_AF, flat_top=True))
-    pr_cuts.append(teardrop_y(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, P.SLOT_Y0 - 1.0, yf + 1.0, P.M3_CLEAR_D, up_z=1.0))
-    pr_cuts.append(ycyl(-P.SLOT_SPINE_X, P.SLOT_SPINE_Z, P.SLOT_Y0 - 1.0, P.SLOT_Y0 + P.SLOT_CBORE, P.M3_HEAD_D))
-    pr_cuts.append(zcyl(-17.0, P.SLOT_TOP_Y, z_top - P.MOD_INSERT_DEPTH, z_top + 1.0, P.MOD_INSERT_D))
+    for z in P.SLOT_SPINE_ZS:
+        pr_cuts.append(teardrop_y(-P.SLOT_SPINE_X, z, P.SLOT_Y0 - 1.0, yf + 1.0, P.M3_CLEAR_D, up_z=1.0))
+        pr_cuts.append(ycyl(-P.SLOT_SPINE_X, z, P.SLOT_Y0 - 1.0, P.SLOT_Y0 + P.SLOT_CBORE, P.M3_HEAD_D))
     PR = PR - union(pr_cuts)
     PR = max(PR.decompose(), key=lambda m: m.volume())                                  # drop cut slivers
 
@@ -771,8 +743,8 @@ def build_all(out_dir=None, P=None):
     }
     rot = {
         "top_mount_carriage_block": [180, 0, 0],
-        "top_mount_core": [180, 0, 0],
-        "heatsink_mount": [180, 0, 0],
+        "top_mount_core": [90, 0, 0],                 # front (module) face on the bed
+        "heatsink_mount": [-90, 0, 0],                # spine-side face on the bed
         "probe_mount": [0, 0, 0],
         "heatsink_fan_mount": [90, 0, 0],
         "part_cooling_duct": [180, 0, 0],

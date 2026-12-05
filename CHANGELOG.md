@@ -2,6 +2,15 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 15 — no top plate
+- The core's **top plate, right brace, key tab, windows and zip-tie slots are gone**. The core is a flat toothed spine: 18.2 → 11.8 cm³, prints on its front face, 10 mm tall, no supports.
+- **Heatsink mount** bolts flat to the spine with 4× M3×10 (X ±7, Z 26/34) and is widened to the right (X −12..21) into the old brace space. It prints on its spine-side face, 6.4 mm tall, no supports (8.0 cm³).
+- **Probe mount** bolts with 2× M3×10 into the spine (X −16, Z 25/34).
+- The 3 vertical M3×8 are gone; M3×10 goes 8 → 11. Inserts unchanged in number (they moved into the spine).
+- Stiffness vs Rev 10 (Y −28 / −31, bonded): nose-down 1.25× / 1.23×, sideways 1.33× / 1.31× (Rev 14: 1.27/1.14, 1.30/1.15). Without the widening, sideways would have been 0.73×.
+- Mass 202.4 g, CoM (−1.3, −22.3, 4.2). Plate 5: 3h 52m → 3h 32m, 79 → 75 g.
+- **Sim:** ALL CLEAR. 0/250 collisions, 0/27 blocked fasteners, 0/25 gantry poses.
+
 ## Rev 14 — one-way duct from the right
 - The part-cooling duct is now a single path on the right of the hotend: forward from the 5015 outlet, down to the block's bottom at the nozzle line, then left into one 18 × 3 mm jet (54 mm², was 2 × 42 mm²). Measured: 26.2°, 2.95 mm below the tip, 2.3 mm under the block, 3.12 mm from it; lowest point 1.82 mm above the tip; sealed, wall ≥ 1.07 mm.
 - Duct 6.6 → 3.6 cm³; support 458 → 32 mm², bed contact 72 → 134 mm². Plate 5: 4h 22m → 3h 52m, 85 → 79 g.
