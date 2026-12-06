@@ -3,9 +3,9 @@
   "build_plate": "Bambu Textured PEI Plate (70 C)",
   "filament": "PETG-HS (245 C / 235 C 1st layer, 18 mm3/s max volumetric flow)",
   "process": "0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40% Gyroid infill, 0.15 mm elephant-foot comp",
-  "total_parts": 96,
-  "total_filament_g": 1457.8,
-  "total_time_str": "61h 16m",
+  "total_parts": 95,
+  "total_filament_g": 1445.6,
+  "total_time_str": "60h 58m",
   "plates": [
     {
       "plate_id": 1,
@@ -119,18 +119,17 @@
     {
       "plate_id": 5,
       "file": "batch5_toolhead_body_petg_hs.gcode.3mf",
-      "title": "Batch 5: Toolhead: Carriage Block, Body (with duct), 4010 Fan Shroud (Tree Slim Supports)",
-      "parts_count": 3,
+      "title": "Batch 5: Toolhead: Carriage Block, Body (with duct and 4010 funnel) (Tree Slim Supports)",
+      "parts_count": 2,
       "parts": [
         "toolhead_body.stl",
-        "toolhead_carriage_block.stl",
-        "toolhead_fan_shroud.stl"
+        "toolhead_carriage_block.stl"
       ],
-      "layers": 705,
-      "estimated_time": "3h 52m 39s",
-      "prediction_sec": 13959,
-      "filament_g": 81.63,
-      "filament_m": 26.51,
+      "layers": 737,
+      "estimated_time": "3h 35m 4s",
+      "prediction_sec": 12904,
+      "filament_g": 69.35,
+      "filament_m": 22.53,
       "support_used": true,
       "outside_bed": false,
       "printer_model_id": "BL-P001",

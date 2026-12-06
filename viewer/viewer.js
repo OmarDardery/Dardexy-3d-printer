@@ -77,21 +77,19 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     }
     attach('Block','clamp',head,'Block',[0,25,0]);
     attach('Body','main',head,'Body');
-    attach('Shroud','shroud',head,'Shroud',[0,-60,0]);
-    attach('Hotend','metal',head,'hotend',[0,0,-37]);
+    attach('Hotend','metal',head,'hotend',[0,0,-45]);
     attach('M12_probe','probe',head,'probe',[30,0,-4]);
-    attach('Fan_4010','plastic',head,'fan',[0,-60,0]);
-    attach('FanRotor','metal',head,'fan',[0,-60,0]);
+    attach('Fan_4010','plastic',head,'fan',[0,-35,0]);
+    attach('FanRotor','metal',head,'fan',[0,-35,0]);
     attach('Blower_5015','plastic',head,'blower',[-35,0,0]);
     attach('MGN12H_carriage','metal',head,'rail',[0,16,-18]);
     attach('SHCS_heads','bright',head,'fasteners');
     attach('SHCS_M4','metal',head,'fasteners',[0,-40,0]);
-    attach('Nuts_4010','metal',head,'fasteners',[0,-60,0]);
     attach('Nut_pinch','metal',head,'fasteners');
     attach('Inserts_M4','probe',head,'fasteners',[0,25,0]);
     attach('Inserts_M3_HS','probe',head,'fasteners');
     attach('Inserts_M3_5015','probe',head,'fasteners');
-    attach('Inserts_M3_shroud','probe',head,'fasteners',[0,-60,0]);
+    attach('Inserts_M3_4010','probe',head,'fasteners');
     attach('StopL','duct',shop); attach('StopR','duct',shop);
 
     const detailParts = [];

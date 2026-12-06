@@ -21,7 +21,6 @@ from mercury_toolhead import ToolheadParams, box, to_trimesh, union, xcyl, ycyl,
 CUSTOM = {
     "Block": "toolhead_carriage_block",
     "Body": "toolhead_body",
-    "Shroud": "toolhead_fan_shroud",
     "StopL": "y_homing_bumper_left",
     "StopR": "y_homing_bumper_right",
 }
@@ -281,8 +280,8 @@ def build(destination):
                                     params.BLOWER_X0 + 2, 28, 64)      # 5015 intake faces -X
     for name in (
         "Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe", "MGN12H_carriage",
-        "SHCS_heads", "SHCS_M4", "Nuts_4010", "Nut_pinch", "Inserts_M4", "Inserts_M3_HS", "Inserts_M3_5015",
-        "Inserts_M3_shroud",
+        "SHCS_heads", "SHCS_M4", "Nut_pinch", "Inserts_M4", "Inserts_M3_HS", "Inserts_M3_5015",
+        "Inserts_M3_4010",
     ):
         meshes[name] = pack(to_trimesh(hardware[name]))
     for name, solid in load_real_stock_xjoints(bottom_suffix="_flux425").items():

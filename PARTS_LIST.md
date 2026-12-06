@@ -1,4 +1,4 @@
-# Parts List — HyperCube 300 V2 → ZeroG Mercury One.1 (Toolhead Rev 17.1)
+# Parts List — HyperCube 300 V2 → ZeroG Mercury One.1 (Toolhead Rev 18)
 
 The single list of everything to print and buy: gantry, toolhead, Z axis and enclosure. Prices are in EGP (Cairo, Dec 2026). Assembly: [BUILD_KIT.md](BUILD_KIT.md).
 
@@ -17,7 +17,7 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | 2 | Stepper mount bottom L/R + top L/R (4) | none | 3h 58m | 83 g |
 | 3 | Front tower L/R, Flux-insert version (2), front tension plate (2) | none, brim | 2h 06m | 50 g |
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
-| 5 | Toolhead: **carriage block**, **body** (with the U duct), **4010 fan shroud** (1 each) | tree, blocked inside the duct | 3h 53m | 82 g |
+| 5 | Toolhead: **carriage block**, **body** (with the 4010 funnel and the U duct) (1 each) | tree, blocked inside the duct | 3h 35m | 69 g |
 | 6 | Y homing bumper L/R (2) | none, brim | 31m | 8 g |
 | 7 | Rear split-loom arm (1), nozzle brush base (1) + holder (1) | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |
@@ -28,11 +28,11 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | 13 | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 21m | 258 g |
 | 14 | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1) | none | 4h 42m | 108 g |
 
-**Total ≈ 65.3 h and ≈ 1.56 kg PETG-HS** (batch 8 counted twice), so buy **2 kg PETG-HS**.
+**Total ≈ 65.0 h and ≈ 1.54 kg PETG-HS** (batch 8 counted twice), so buy **2 kg PETG-HS**.
 
 **Material:**
 - All parts are PETG-HS. The body's duct sits 2.75 mm from the heater block and PETG softens at about 80 °C: fit the silicone sock and do the BUILD_KIT 7a sag check. If the duct softens, reprint the body in ASA.
-- **Batch 5 supports:** the body prints upside down with Tree Slim supports on its outside. A support blocker fills the sealed duct, so nothing is left inside the air path; don't re-slice the body from the bare STL without one (`stl/toolhead/slicer/toolhead_body_duct_support_blocker.stl`, added as a *support blocker* part).
+- **Batch 5 supports:** the body prints upside down with small Tree Slim supports on its outside. A support blocker fills the sealed duct, so nothing is left inside the air path; don't re-slice the body from the bare STL without one (`stl/toolhead/slicer/toolhead_body_duct_support_blocker.stl`, added as a *support blocker* part).
 
 **Settings** (already in the sliced files): 0.20 mm layers, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40 % infill.
 
@@ -42,9 +42,8 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 
 | File | Qty | Volume | Print orientation | Supports (`cad/printcheck.py`) |
 |---|:---:|---:|---|---|
-| `toolhead_carriage_block.stl` | 1 | 27.7 cm³ | Upside-down (saddle and bumpers on the bed) | None |
-| `toolhead_body.stl` | 1 | 40.2 cm³ | Upside-down (top plate on the bed), 80 mm tall | Tree on the model (outside of the duct and bosses), 4 mm² from the bed (5015 lower ear); blocker inside the duct |
-| `toolhead_fan_shroud.stl` | 1 | 5.5 cm³ | Faceplate on the bed, 22.5 mm tall | Tree on the model, 37 mm² |
+| `toolhead_carriage_block.stl` | 1 | 21.5 cm³ | Upside-down (saddle and bumpers on the bed) | None |
+| `toolhead_body.stl` | 1 | 39.2 cm³ | Upside-down (spine top and 4010 face on the bed), 80 mm tall | Tree on the model (outside of the duct and funnel), ≈ 68 mm² from the bed (duct's front-left corner, small spots); blocker inside the duct |
 | `y_homing_bumper_left/right.stl` | 1 + 1 | 3.7 cm³ | Inboard side face on the bed | None |
 
 **Optional / fallback STLs** (not on any plate):
@@ -85,21 +84,21 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 |---:|---|---|---:|---:|---|
 | 50 | M3 spring T-nut | 27186 | 5 | 250 | rails, cable arm, brush (48) |
 | 122 | M5 spring T-nut | B03D71 | 5 | 610 | gantry 20, Z 32, enclosure 70 |
-| 20 | M3 knurled insert 4.25 OD × 4 | 25583 | 4 | 80 | X-joints 6, front towers 2, toolhead 6, spare 6 |
-| 6 | **M4 knurled insert 6 OD × 8** | 25584 | 5 | 30 | carriage block 4, spare 2 |
+| 20 | M3 knurled insert 4.25 OD × 4 | 25583 | 4 | 80 | X-joints 6, front towers 2, toolhead 8, spare 4 |
+| 6 | **M4 knurled insert 6 OD × 8** | 25584 | 5 | 30 | carriage block 3, spare 3 |
 | 2 packs | M5×60 SHCS (cut 12× 30 mm idler pins) | 24956 | 28 | 56 | idler pins |
 | 1 pack | M5×50 SHCS | 24973 | 27 | 27 | stepper towers |
 | 2 packs | M5×20 SHCS | 23588 | 16 | 32 | tension towers, Z bed arms |
 | 2 packs | M5×12 SHCS | 24721 | 12 | 24 | X-joints, frame feet |
 | 11 packs | M5×10 SHCS | 24482 | 12 | 132 | Y bumpers, Z holders, enclosure |
 | 1 pack | M5×8 SHCS | 24164 | 12 | 12 | tension plates |
-| 7 packs | M3×8 SHCS | 25340 | 12 | 84 | rails, X-joints, carriage, fan shroud |
+| 7 packs | M3×8 SHCS | 25340 | 12 | 84 | rails, X-joints, carriage |
 | 1 pack | M3×10 SHCS (price ≈, check stock) | — | 12 | 12 | probe pinch |
 | 3 packs | M3×12 SHCS | 25683 | 12 | 36 | brush, Z motors, enclosure handles |
 | 1 pack | **M4×12 SHCS** (hex socket head) | — | 12 | 12 | body → carriage block (belt clamp) |
 | 4 packs | M3×20 SHCS | 25151 | 14 | 56 | stepper towers, Z pinch/bearing |
 | 1 pack | M3×30 SHCS | 24966 | 18 | 18 | X-joint tops |
-| 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 9, Z 32, enclosure 85 |
+| 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 5, Z 32, enclosure 85 |
 | 2 packs | M3 flat washer | 25386 | 3 | 6 | |
 | 1 | Mini wire brush set (brass one → nozzle brush) | 26721 | 35 | 35 | |
 
@@ -112,8 +111,8 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 5 m | GT2 6 mm open belt, **rubber** (not PU/steel) | 3duino.com, 45/m | 225 |
 | 40 | M5 washer 5.4 × 10 × **0.9 mm** (idler shims) | Uge-One B4-8-M5 | ≈ 23 |
 | 4 | LM8LUU long linear bearing | Uge-One M11-2-LM8LUU-LONG | 400 |
-| 2 packs | M3×16 SHCS (18 needed: tension towers 2, brush holder 2, heatsink 2, Z brass nuts 8, lid corners 4) | Ampere / LampaTronics counter | — |
-| 6 | **M3×18 SHCS** (5015 ears 2, 4010 fan 4); not M3×16/M3×20, see BUILD_KIT step 6 | Ampere / LampaTronics counter | — |
+| 2 packs | M3×16 SHCS (22 needed: tension towers 2, brush holder 2, heatsink 2, 4010 fan 4, Z brass nuts 8, lid corners 4) | Ampere / LampaTronics counter | — |
+| 2 | **M3×18 SHCS** (5015 ears); not M3×16/M3×20, see BUILD_KIT step 6 | Ampere / LampaTronics counter | — |
 | 74 | M3×10 button head (enclosure, outside) | counter | — |
 | 3 | M3×50 SHCS (hinge pins) | counter | — |
 | 8 | M5 hex nut (Z arms) | counter / Flux | — |
@@ -147,17 +146,16 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 
 Not reused: the old belts (2× 1,778 mm is too short).
 
-## 5. Toolhead hardware (Rev 17)
+## 5. Toolhead hardware (Rev 18)
 
 | Joint | Hardware |
 |---|---|
 | Carriage block → MGN12H | 4× M3×8 |
-| Body → carriage block (clamps both belts) | 4× M4×12 through the body's channels into 4× M4 inserts in the carriage block |
+| Body → carriage block (clamps both belts) | 3× M4×12 from the front (through the 4010 bore, hotend out) into 3× M4 inserts in the carriage block |
 | Heatsink → body | 2× **M3×16** through the heatsink top block into 2× M3 inserts in the body's seat (X ±7) |
 | 5015 → body (from the intake side) | 2× **M3×18** into 2 inserts in the ear bosses |
 | M12 probe pinch | 1× M3×10 + 1 nut |
-| 4010 fan → fan shroud | 4× **M3×18** from the front + 4 captive nuts |
-| Fan shroud → body | 2× **M3×8** down through the top plate into 2× M3 inserts in the shroud's tabs |
+| 4010 fan → body | 4× **M3×16** from the front into 4× M3 inserts in the face plate |
 | Belts | 2 ends per side, cut flush at X ±10 (6 teeth engaged), ≈ 1.84 m per loop |
 
 ## 6. Fastener counts — gantry + toolhead
@@ -166,14 +164,14 @@ Z-axis and enclosure hardware is listed per part in [BUILD_KIT](BUILD_KIT.md) se
 
 | Screw | Used | Where |
 |---|---:|---|
-| M3×8 | 62 | Rails 44 (every hole), X-joint bottoms 8, cable arm 2, carriage block → carriage 4, fan shroud 2, brush base 2 |
+| M3×8 | 60 | Rails 44 (every hole), X-joint bottoms 8, cable arm 2, carriage block → carriage 4, brush base 2 |
 | M3×10 | 1 | Probe pinch |
 | M3×12 | 2 | Brush clamp |
-| M4×12 | 4 | Body → carriage block (into M4 inserts) |
-| M3×16 | 6 | Tension towers 2, brush holder 2, heatsink 2 |
-| M3×18 | 6 | 4010 fan → fan shroud 4, 5015 → body 2 |
+| M4×12 | 3 | Body → carriage block (into M4 inserts) |
+| M3×16 | 10 | Tension towers 2, brush holder 2, heatsink 2, 4010 fan 4 |
+| M3×18 | 2 | 5015 → body |
 | M3×20 | 6 | Stepper towers 6 |
 | M3×30 | 6 | X-joint tops |
 | M5×8 / ×10 / ×12 / ×20 / ×50 | 4 / 2 / 4 / 2 / 4 | Tension plates / Y bumpers / X-joints / tension towers / stepper towers |
 | M3 T-nut / M5 T-nut | 48 / 16 | |
-| M3 nut / M3 washer | 9 / 12 | Toolhead: fan shroud (4010) 4, probe pinch 1; brush 4 |
+| M3 nut / M3 washer | 5 / 12 | Toolhead: probe pinch 1; brush 4 |

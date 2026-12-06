@@ -1,4 +1,4 @@
-"""ZeroG Mercury One.1 + HyperCube 300 V2 (3x MGN12H) — parametric toolhead CAD (Rev 17.1: 3-part open toolhead).
+"""ZeroG Mercury One.1 + HyperCube 300 V2 (3x MGN12H) — parametric toolhead CAD (Rev 18: compact 2-part toolhead).
 
 Coordinate system (installed toolhead local frame, mm):
   X = 0    : nozzle & MGN12H carriage centerline (+X = right, -X = left)
@@ -13,12 +13,11 @@ Mercury One.1 belt datums (from ZeroG `mercury_235_assembly.step`):
   - Lower Belt A       : Z = [+2.0, +8.0]    (center Z_BELT_A = +5.000 mm)
   - Upper Belt B       : Z = [+12.0, +18.0]  (center Z_BELT_B = +15.000 mm)
 
-Rev 17.1 toolhead (3 printed parts, non-modular):
-  1. toolhead_carriage_block.stl — MGN12H saddle + sensorless X bumpers + belt-clamp leg (4x M4 inserts)
-  2. toolhead_body.stl           — toothed belt-clamp spine + top plate + heatsink seat + M12 probe ring (right)
-                                   + upright 5015 seat (left) + two-sided U duct round the nozzle
-  3. toolhead_fan_shroud.stl     — 4010 + funnel onto the heatsink; cheeks locate it on the fins, 2x M3x8
-                                   down through the top plate into its tab inserts (Rev 17.1: no cover)
+Rev 18 toolhead (2 printed parts):
+  1. toolhead_carriage_block.stl — MGN12H saddle + sensorless X bumpers + belt-clamp leg (3x M4 inserts)
+  2. toolhead_body.stl           — one piece: toothed belt-clamp spine + heatsink seat + 4010 face with its
+                                   funnel onto the fins + M12 probe ring (right) + upright 5015 seat (left)
+                                   + two-sided U duct round the nozzle. Hotend goes in from below.
 Also: y_homing_bumper_left/right.stl, idler_bushing_5to3_30mm_x8.stl (frame parts).
 
 Usage:
@@ -67,8 +66,8 @@ class ToolheadParams:
     SADDLE_Z1: float = 38.0       # 5.0 mm saddle thickness above MGN12H top (Z=33) -> M3x8 fits cleanly
     SADDLE_X: float = 23.0
     SADDLE_Y_BACK: float = 14.0
-    BUMPER_X_LEFT: float = -42.5  # Rev 17: 0.5 mm outboard of the top plate (X +-42.0)
-    BUMPER_X_RIGHT: float = 42.5
+    BUMPER_X_LEFT: float = -39.5  # Rev 18: 0.5 mm outboard of the 5015 screw heads (X -39.0)
+    BUMPER_X_RIGHT: float = 39.5
     BUMPER_Y0: float = -15.5      # Centered on the real XJoint_Top flat inboard wall (Y=[-16.33,+13.56])
     BUMPER_Y1: float = -7.0       # 1.0 mm clear in front of the MGN12 X-rail (Y=[-6.0, +6.0])
     BUMPER_Z0: float = 21.0       # 1.0 mm above the 2020 X-beam, hits XJoint_Top (Z<=26.85)
@@ -77,7 +76,7 @@ class ToolheadParams:
     LEG_Y_BACK_LOW: float = -11.0   # Leg below Z=20: 1.0 mm clear of the 2020 beam front (Y=-10)
     LEG_Y_BACK_HIGH: float = -14.5  # Leg Z=20..33: 1.0 mm clear of the MGN12H front (Y=-13.5)
     LEG_Z_BOT: float = -8.5
-    M4_SCREWS: tuple = ((0.0, 5.0), (0.0, 15.0), (-15.0, -2.5), (15.0, -2.5))  # (X, Z); |X|<10 = no belt
+    M4_SCREWS: tuple = ((0.0, 5.0), (-5.0, -3.0), (5.0, -3.0))  # (X, Z); |X|<10 = no belt; heads pass the 4010 hole
     M4_CLEAR_D: float = 4.40
     M4_HEAD_D: float = 7.40        # M4 SHCS head 7.0
     M4_INSERT_D: float = 5.60      # Hole for 6.0 OD knurled insert
@@ -86,9 +85,9 @@ class ToolheadParams:
     LIP_X: float = 8.0             # body top lip hooks over the carriage block (carries weight, locates in X)
     LIP_Y_BACK: float = -16.5
     LIP_Z0: float = 35.0
-    LEG_POCKET_X: tuple = (4.5, 19.5)  # back-side lightening pockets in the leg (between inserts)
-    LEG_POCKET_Z: tuple = (2.5, 17.0)
-    LEG_FRONT_WALL: float = 3.5
+    LEG_POCKET_X: tuple = (9.5, 19.5)  # back-side lightening pockets in the leg (outboard of the inserts)
+    LEG_POCKET_Z: tuple = (-5.5, 30.0)
+    LEG_FRONT_WALL: float = 2.5
     TIE_SLOT_X: tuple = (11.0, 19.0)   # harness zip-tie slots in the saddle top (X), tunnel between
     TIE_Y: tuple = (-18.9, -15.9)
     TIE_TUNNEL_Z: tuple = (33.5, 35.5)
@@ -107,33 +106,27 @@ class ToolheadParams:
     HS_INSERT_DEPTH: float = 4.60
     COUPLER_CLEAR_D: float = 14.0 # Bowden push-fit coupler clearance above the heatsink / PTFE hole in the top plate
     HOTEND_VOLCANO_DROP: float = 8.5
-    H_X: float = 12.0             # heatsink seat X -12 .. H_X_RIGHT, Y -33 .. -26.6, Z 0 .. top
+    H_X: float = 20.5             # heatsink seat X -20.5 .. H_X_RIGHT, Y -33 .. -26.6, Z SEAT_Z0 .. SEAT_Z1
     H_X_RIGHT: float = 21.0
+    SEAT_Z0: float = -8.5
+    SEAT_Z1: float = 38.0          # seat top = 45 deg ramp from the spine top (prints upside down without support)
 
-    # --- body top plate (Rev 17.1: open toolhead, no cover) ---
-    TOP_Z0: float = 35.6          # top plate Z 35.6 .. 38.0 (flush with the saddle top)
-    SHELL_X: float = 42.0         # top plate outer half-width
-    TOP_Y_FRONT: float = -67.5    # top plate front face (1 mm ahead of the 4010)
-    SHELL_R: float = 5.0          # top plate front corner radius
-
-    # --- 4010 heatsink fan on the fan shroud (funnel onto the CR-10 fins) ---
-    FAN4010_Y_FRONT: float = -56.5  # fan rear face: fan Y -66.5 .. -56.5, funnel faceplate Y -56.5 .. -53.5
+    # --- 4010 heatsink fan on the body's front face (integral funnel onto the CR-10 fins) ---
+    FAN4010_Y_FRONT: float = -56.5  # fan rear face: fan Y -66.5 .. -56.5, face plate Y -56.5 .. -53.5
     FAN4010_THICK: float = 3.0
     FAN4010_Z_CTR: float = 9.5      # fan Z -10.5 .. 29.5 (above the 5015's lower ear boss)
     FAN4010_HOLE_DXY: float = 32.0
-    SHROUD_CHEEK_Y1: float = -34.0  # funnel cheeks hug the heatsink to Y -34
-    SHROUD_TAB_X: float = 7.5       # 2 top tabs (X +-7.5) under the top plate, M3 insert in each
-    SHROUD_TAB_Y: tuple = (-56.5, -49.0)
-    SHROUD_TAB_Z0: float = 26.5
-    SHROUD_SCREW_L: float = 8.0     # 2x M3x8 down through the top plate into the tab inserts
+    FAN_SCREW_L: float = 16.0       # 4x M3x16 through the fan into inserts in the face plate
+    CHEEK_Y1: float = -36.0         # funnel cheeks hug the heatsink to Y -36 (3 mm side exhaust slots behind)
+    ROOF_Z: tuple = (10.4, 12.0)    # roof over the heatsink (coupler through a 14 mm hole), ties cheeks to the seat
 
     # --- 5015 part-cooling blower: upright on the left, intake facing -X ---
     #     Blower frame (flat model rotated: flat X -> +Y, flat Y -> +Z, flat Z -> +X): scroll R25 about
     #     (Y, Z) = (BLOWER_YC, BLOWER_ZC), X = BLOWER_X0 .. BLOWER_X0 + 15, outlet facing -Z at
-    #     Y = YC+5 .. YC+25 (rear-bottom). Rear edge Y -22.5 (0.9 mm in front of the belts at Z 2..18).
+    #     Y = YC+5 .. YC+25 (rear-bottom). Rear edge Y -23.5 (beside the spine's left end, 0.3 mm clear).
     BLOWER_T: float = 15.0
-    BLOWER_X0: float = -37.2      # intake face; ear screw heads reach X -40.2
-    BLOWER_YC: float = -47.5
+    BLOWER_X0: float = -36.0      # intake face; ear screw heads reach X -39.0
+    BLOWER_YC: float = -48.5
     BLOWER_ZC: float = 3.5        # outlet face Z -21.5; lower ear (Z -15) stays above the frame top
 
     # --- Two-sided U duct (in the body): outlet -> down -> left jet; and round the front -> right jet ---
@@ -151,7 +144,7 @@ class ToolheadParams:
     PROBE_X: float = 30.0         # x_offset +30.0, y_offset 0.0 (right duct plenum runs inboard of it)
     PROBE_Y: float = -39.0
     PROBE_BORE_D: float = 12.3
-    PROBE_OUTER_D: float = 19.0
+    PROBE_OUTER_D: float = 18.0
     PROBE_Z0: float = -6.0
     PROBE_Z1: float = 6.0
     PROBE_PINCH_Y: float = -51.0  # front pinch ears Y -54.5 .. -47.0; M3x10 along X, head outboard
@@ -329,8 +322,11 @@ def build_carriage_block(P: ToolheadParams):
     ])
     leg_high = box(-P.SPINE_X, P.SPINE_X, ym - 0.01, P.LEG_Y_BACK_HIGH, 19.99, P.CARRIAGE_Z1 + 0.01)
     z_br = 20.5
-    brace_L = box(P.BUMPER_X_LEFT + 1.5, -P.SPINE_X + 0.01, ym - 0.01, P.BUMPER_Y0 + 0.01, z_br, P.SADDLE_Z1)
-    brace_R = box(P.SPINE_X - 0.01, P.BUMPER_X_RIGHT - 1.5, ym - 0.01, P.BUMPER_Y0 + 0.01, z_br, P.SADDLE_Z1)
+    # tapered braces (bumper arm -> leg): full depth at the saddle, 45 deg down to the leg
+    xo = abs(P.BUMPER_X_LEFT) - 1.5
+    brace_L = prism_y(ym - 0.01, P.BUMPER_Y0 + 0.01, [(-P.SPINE_X + 0.01, z_br), (-P.SPINE_X + 0.01, P.SADDLE_Z1),
+                                                     (-xo, P.SADDLE_Z1), (-xo, P.CARRIAGE_Z1)])
+    brace_R = brace_L.mirror([1, 0, 0])
     blk = union([saddle, bumper_L_arm, bumper_L_pad, bumper_R_arm, bumper_R_pad,
                  leg_low, leg_step, leg_high, brace_L, brace_R])
 
@@ -344,6 +340,15 @@ def build_carriage_block(P: ToolheadParams):
     for sgn in (-1, 1):
         xa, xb = sorted([sgn * P.LEG_POCKET_X[0], sgn * P.LEG_POCKET_X[1]])
         cuts.append(box(xa, xb, ym + P.LEG_FRONT_WALL, P.LEG_Y_BACK_LOW + 1.0, P.LEG_POCKET_Z[0], P.LEG_POCKET_Z[1]))
+    # bumper pads hollowed from below (2 mm walls; the strike face is the outer X face)
+    for sgn in (-1, 1):
+        xa, xb = sorted([sgn * (abs(P.BUMPER_X_LEFT) - 2.0), sgn * 26.3])
+        cuts.append(box(xa, xb, P.BUMPER_Y0 + 2.0, P.BUMPER_Y1 - 2.0, P.BUMPER_Z0 - 1.0, P.CARRIAGE_Z1 - 2.0))
+    # saddle underside pockets inside the MGN12H screw pattern (open at the print top, saddle top stays 2.5 mm)
+    cuts += [box(-6.5, 6.5, -6.5, 6.5, P.CARRIAGE_Z1 - 1.0, P.CARRIAGE_Z1 + 2.5),
+             box(-17.5, -13.5, -6.5, 6.5, P.CARRIAGE_Z1 - 1.0, P.CARRIAGE_Z1 + 2.5),
+             box(13.5, 17.5, -6.5, 6.5, P.CARRIAGE_Z1 - 1.0, P.CARRIAGE_Z1 + 2.5)]
+    cuts.append(box(-3.5, 3.5, ym + P.LEG_FRONT_WALL, P.LEG_Y_BACK_LOW + 1.0, 10.5, P.LEG_POCKET_Z[1]))
     cuts.append(box(-P.LIP_X - 0.2, P.LIP_X + 0.2, ym - 1.0, P.LIP_Y_BACK + 0.2, P.LIP_Z0 - 0.2, P.SADDLE_Z1 + 1.0))
     # harness tie-down on the saddle (zip tie down one slot, through the tunnel, up the other)
     for tx in P.TIE_SLOT_X:
@@ -436,12 +441,25 @@ def duct_support_blocker(P: ToolheadParams, grow: float = 0.5):
 
 
 # --------------------------------------------------------------------------- 2. body
-def build_body(P: ToolheadParams):
-    """One-piece toolhead body. Prints upside down (top plate on the bed).
+def _funnel_inner(P: ToolheadParams):
+    """Air path of the 4010 funnel: the fan's Ø37 bore at the face, tapering onto the heatsink fins (mouth X +-10.5,
+    Z -14.5 .. 10.2), with a flat floor (a bridge when printed upside down)."""
+    yfp, hs_front = P.FAN4010_Y_FRONT, P.NOZZLE_Y - P.HS_D / 2.0
+    yb_fp, y_out = yfp + P.FAN4010_THICK, hs_front - 0.3
+    hw_in, z_in0, z_in1 = P.HS_W / 2.0 + 0.5, -14.5, P.HS_Z1 + 0.2
+    return union([m3.Manifold.batch_hull([ycyl(0.0, P.FAN4010_Z_CTR, yfp - 1.0, yb_fp, 37.0),
+                                          box(-hw_in, hw_in, y_out - 0.01, y_out + 0.5, z_in0, z_in1)]),
+                  box(-hw_in, hw_in, yb_fp, y_out + 0.5, z_in0, 0.0)])
 
-    - Toothed spine clamps both belts against the carriage block (4x M4x12 into its inserts); top lip hooks over it.
-    - Top plate (Z 35.6..38) over the hotend; the fan shroud's tabs bolt up under it (2x M3x8 from the top).
-    - Heatsink seat: 2x M3x16 through the heatsink top block into 2 inserts (Y -33 face).
+
+def build_body(P: ToolheadParams):
+    """One-piece toolhead body. Prints upside down (spine top on the bed).
+
+    - Toothed spine clamps both belts against the carriage block (3x M4x12 into its inserts); top lip hooks over it.
+    - Heatsink seat (Y -33 face): 2x M3x16 through the heatsink top block into 2 inserts. The hotend goes in from
+      below; its screws (and the M4s) are driven through the 4010's bore with the fan off.
+    - 4010 face plate with the funnel onto the fins: cheeks to Y -36 and a roof over the heatsink tie it to the seat.
+      Fan held by 4x M3x16 into inserts in the face plate.
     - M12 probe ring on the right (x_offset +30), pinch bolt along X from the right.
     - 5015 seat on the left: 2 ear bosses (inserts), screws from the intake side.
     - Two-sided U duct round the nozzle, hung from the spine (left) and the probe arm (right).
@@ -449,31 +467,64 @@ def build_body(P: ToolheadParams):
     yf, ym, ybf, ny = P.SPINE_Y_FRONT, P.clamp_y_mate, P.belt_y_front, P.NOZZLE_Y
     z_top = P.CARRIAGE_Z1
     hs_y_back = ny + P.HS_D / 2.0                 # -33.0
-    x_bl = P.blower_x1                            # -22.2, blower's inner face (ear bosses start here)
+    hs_front = ny - P.HS_D / 2.0                  # -45.0
+    x_bl = P.blower_x1                            # -21.0, blower's inner face (ear bosses start here)
+    yfp = P.FAN4010_Y_FRONT
+    yb_fp = yfp + P.FAN4010_THICK
+    zc = P.FAN4010_Z_CTR
+    y_out = hs_front - 0.3
+    hw_in, fw = P.HS_W / 2.0 + 0.5, 1.7
+    z_in0, z_in1 = -14.5, P.HS_Z1 + 0.2
+    c = 3.0                                       # 45 deg chamfer on the visible edges
 
     solids = []
-    # spine + lip + top plate
+    # spine + lip (spine top chamfered at the front)
     solids += [box(-P.SPINE_X, P.SPINE_X, yf, ym, P.LEG_Z_BOT, z_top + 0.01),
-               box(-21.0, 21.0, yf, ym, z_top, P.SADDLE_Z1),
-               box(-P.LIP_X, P.LIP_X, ym - 0.01, P.LIP_Y_BACK, P.LIP_Z0, P.SADDLE_Z1),
-               rrect_z(-P.SHELL_X, P.SHELL_X, P.TOP_Y_FRONT, ym, P.TOP_Z0, P.SADDLE_Z1, P.SHELL_R, chamfer=False)]
-    # heatsink seat + exhaust baffle
-    solids += [box(-P.H_X, P.H_X_RIGHT, hs_y_back, yf, 0.0, P.TOP_Z0 + 0.01),
-               box(-P.H_X, P.H_X, yf - 2.0, yf, -14.0, 0.01),
-               prism_x(-P.H_X, P.H_X, [(hs_y_back + 0.3, -14.0), (yf - 1.99, -14.0),
-                                       (yf - 1.99, -14.0 + (yf - 1.99 - (hs_y_back + 0.3)) + 2.0), (hs_y_back + 0.3, -12.0)])]
+               prism_x(-P.SPINE_X, P.SPINE_X, [(yf, z_top), (ym, z_top), (ym, P.SADDLE_Z1), (yf + 1.5, P.SADDLE_Z1), (yf, P.SADDLE_Z1 - 1.5)]),
+               box(-P.LIP_X, P.LIP_X, ym - 0.01, P.LIP_Y_BACK, P.LIP_Z0, P.SADDLE_Z1)]
+    # heatsink seat, top front edge chamfered
+    solids += [prism_x(-P.H_X, P.H_X_RIGHT, [(hs_y_back, P.SEAT_Z0), (yf + 0.01, P.SEAT_Z0), (yf + 0.01, P.SEAT_Z1),
+                                            (hs_y_back, P.SEAT_Z1 - (yf - hs_y_back))])]
+    # 4010 face plate + funnel (chamfered corners) + cheeks + roof
+    # face plate: fan square below, rising with 45 deg shoulders to the spine-top plane (Z 38) above the fan
+    zt = P.SADDLE_Z1
+    face = m3.Manifold.batch_hull([box(-20.0 + c, 20.0 - c, yfp, yb_fp, zc - 20.0, zc + 20.0),
+                                   box(-20.0, 20.0, yfp, yb_fp, zc - 20.0 + c, zc + 20.0),
+                                   box(-20.0 + (zt - zc - 20.0), 20.0 - (zt - zc - 20.0), yfp, yb_fp, zc, zt)])
+    pad_y1 = yfp + P.M3_INSERT_DEPTH + 2.0       # insert + M3x16 tip clearance, nothing more
+    funnel = m3.Manifold.batch_hull([box(-20.0, 20.0, yb_fp - 0.02, yb_fp, zc - 20.0 + c, zc + 20.0),
+                                     box(-hw_in - fw, hw_in + fw, y_out - 0.01, y_out, z_in0 - fw, P.ROOF_Z[1])])
+    cheeks = union([box(hw_in if sx > 0 else -hw_in - fw, hw_in + fw if sx > 0 else -hw_in,
+                        y_out - 0.01, P.CHEEK_Y1, z_in0, P.ROOF_Z[1]) for sx in (-1, 1)])
+    roof = box(-hw_in - fw, hw_in + fw, y_out - 0.01, hs_y_back + 0.01, P.ROOF_Z[0], P.ROOF_Z[1])
+    pads = []
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            fz = zc + sz * P.FAN4010_HOLE_DXY / 2.0
+            xa, xb = sorted([sx * 12.3, sx * 20.0])
+            pads.append(prism_x(xa, xb, [(yb_fp - 0.01, fz - 3.9), (pad_y1, fz - 3.9),           # top-back edge at 45 deg
+                                         (pad_y1, fz + 3.9 - (pad_y1 - yb_fp)), (yb_fp - 0.01, fz + 3.9)]))
+    solids += [face, funnel, cheeks, roof] + pads
     # M12 probe (right): ring, arm into the seat/spine, gusset, front pinch ears
     px, py = P.PROBE_X, P.PROBE_Y
-    solids += [zcyl(px, py, P.PROBE_Z0, P.PROBE_Z1, P.PROBE_OUTER_D),
+    rr = (P.PROBE_OUTER_D - P.PROBE_BORE_D) / 2.0
+    solids += [zcyl(px, py, P.PROBE_Z0, P.PROBE_Z1 - rr, P.PROBE_OUTER_D),
+               m3.Manifold.cylinder(rr + 0.01, P.PROBE_OUTER_D / 2.0, P.PROBE_BORE_D / 2.0, SEG).translate([px, py, P.PROBE_Z1 - rr - 0.01]),
                box(13.0, 25.5, P.PROBE_ARM_Y0, yf, P.PROBE_Z0, P.PROBE_Z1),
+               prism_x(13.0, P.H_X_RIGHT, [(P.PROBE_ARM_Y0, P.PROBE_Z1 - 0.01), (hs_y_back + 0.01, P.PROBE_Z1 - 0.01),
+                                           (hs_y_back + 0.01, P.PROBE_Z1 + hs_y_back - P.PROBE_ARM_Y0)]),
                prism_y(P.PROBE_ARM_Y0, yf, [(25.5, P.PROBE_Z1 - 0.01), (P.H_X_RIGHT - 0.01, P.PROBE_Z1 - 0.01),
                                             (P.H_X_RIGHT - 0.01, P.PROBE_Z1 + (25.5 - P.H_X_RIGHT))]),
-               box(px + 1.1, px + 4.3, -54.5, py - 7.5, P.PROBE_Z0, P.PROBE_Z1),
-               box(px - 5.7, px - 1.1, -54.5, py - 7.5, P.PROBE_Z0, P.PROBE_Z1)]
-    # 5015 ear bosses (left) + links
+               box(px + 1.1, px + 4.3, -54.5, py - 7.0, P.PROBE_Z0, P.PROBE_Z1),
+               box(px - 5.7, px - 1.1, -54.5, py - 7.0, P.PROBE_Z0, P.PROBE_Z1),
+               # 45 deg roof over the pinch ears (their top would otherwise print as a ceiling)
+               prism_x(px - 5.7, px + 4.3, [(-54.5, P.PROBE_Z1 - 0.01), (py - 7.0, P.PROBE_Z1 - 0.01),
+                                            (py - 7.0, P.PROBE_Z1 + (py - 7.0 + 54.5))])]
+    # 5015 ear bosses (left): upper into the seat, lower tied to the face plate (under the fan) and the duct
     (e1y, e1z), (e2y, e2z) = P.blower_ears
-    solids += [xcyl(e1y, e1z, x_bl, x_bl + 5.6, 8.0), box(x_bl, -15.0, e1y - 4.0, yf + 0.01, e1z - 4.5, e1z + 4.5),
-               xcyl(e2y, e2z, x_bl, x_bl + 5.6, 8.0), box(x_bl, x_bl + 5.0, -69.0, -61.0, -36.0, e2z)]
+    solids += [xcyl(e1y, e1z, x_bl, x_bl + 5.6, 8.0), box(x_bl, x_bl + 5.6, e1y - 4.0, yf + 0.01, e1z - 4.5, e1z + 4.0),
+               xcyl(e2y, e2z, x_bl, x_bl + 5.6, 8.0), box(x_bl, x_bl + 5.0, -69.0, -61.0, -36.0, e2z),
+               box(x_bl, -15.0, e2y, yb_fp, e2z - 4.0, zc - 20.0 - 0.5)]
     # duct + struts (left: spine bottom -> duct drop tube; right: probe arm -> right arm)
     solids += [duct_outer(P),
                box(-22.0, -17.5, -26.0, -22.5, -25.0, P.LEG_Z_BOT + 0.1),
@@ -481,12 +532,16 @@ def build_body(P: ToolheadParams):
                box(14.5, 20.5, -34.5, -30.0, -33.0, P.PROBE_Z0 + 0.1)]
     body = union(solids)
 
-    cuts = [duct_inner(P)]
+    cuts = [duct_inner(P), _funnel_inner(P),
+            # heatsink bay, open below so the hotend goes in from underneath
+            box(-hw_in, hw_in, y_out - 0.5, hs_y_back, -60.0, P.ROOF_Z[0]),
+            # side exhaust slots between the cheeks and the seat
+            box(-hw_in - fw - 1.0, hw_in + fw + 1.0, P.CHEEK_Y1, hs_y_back, z_in0, P.ROOF_Z[0])]
     # belt channels (teeth added back after the cuts)
     belt_teeth = []
     ch_d = ym - ybf
-    for zc in (P.Z_BELT_A, P.Z_BELT_B):
-        z0, z1 = zc - 3.15, zc + 3.15
+    for zb in (P.Z_BELT_A, P.Z_BELT_B):
+        z0, z1 = zb - 3.15, zb + 3.15
         for sgn in (-1, 1):
             xa, xb = sorted([sgn * 10.0, sgn * (P.SPINE_X + 1.0)])
             cuts.append(box(xa, xb, ybf, ym + 0.5, z0, z1))
@@ -494,21 +549,29 @@ def build_body(P: ToolheadParams):
             for k in range(6):
                 xt = sgn * (11.0 + 2.0 * k)
                 belt_teeth.append(box(xt - 0.48, xt + 0.48, ybf - 0.15, ybf + 0.65, z0 + 0.05, z1 - 0.05))
-    # M4 clearance + head channels (driven from the front with the fan shroud and hotend off)
+    # M4 clearance + head counterbores in the seat (driven from the front through the 4010 bore, hotend out)
     for (sx, sz) in P.M4_SCREWS:
         cuts.append(teardrop_y(sx, sz, yf - 0.5, ym + 0.5, P.M4_CLEAR_D, up_z=-1.0))
-        cuts.append(teardrop_y(sx, sz, -62.0, yf + 0.01, P.M4_HEAD_D, up_z=-1.0))
-    # coupler / PTFE + wiring slot through the top plate
-    cuts.append(zcyl(P.NOZZLE_X, ny, P.HS_Z1 + 0.05, P.SADDLE_Z1 + 1.0, P.COUPLER_CLEAR_D))
-    cuts.append(box(9.0, 19.0, -46.0, -37.0, P.TOP_Z0 - 1.0, P.SADDLE_Z1 + 1.0))
+        cuts.append(teardrop_y(sx, sz, hs_y_back - 1.0, yf + 0.01, P.M4_HEAD_D, up_z=-1.0))
+    # coupler / PTFE through the roof
+    cuts.append(zcyl(P.NOZZLE_X, ny, P.ROOF_Z[0] - 1.0, P.ROOF_Z[1] + 1.0, P.COUPLER_CLEAR_D))
     # heatsink inserts + M3x16 tip clearance
     for sgn in (-1, 1):
         vx = sgn * P.HS_BOLT_X
         cuts.append(teardrop_y(vx, P.HS_BOLT_Z, hs_y_back - 1.0, hs_y_back + P.HS_INSERT_DEPTH, P.HS_INSERT_D, up_z=-1.0))
         cuts.append(teardrop_y(vx, P.HS_BOLT_Z, hs_y_back - 1.0, hs_y_back + P.HS_INSERT_DEPTH + 1.2, P.M3_TIP_D, up_z=-1.0))
-    # probe bore, nut-clearance above the ring, pinch slit, pinch bolt + nut (inboard)
+    # 4010 inserts (pressed in from the front) + M3x16 tip clearance
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            fx, fz = sx * P.FAN4010_HOLE_DXY / 2.0, zc + sz * P.FAN4010_HOLE_DXY / 2.0
+            cuts.append(ycyl(fx, fz, yfp - 1.0, yfp + P.M3_INSERT_DEPTH, P.M3_INSERT_D))
+            cuts.append(ycyl(fx, fz, yfp - 1.0, yfp + P.M3_INSERT_DEPTH + 2.0, P.M3_TIP_D))
+    # probe bore, locknut clearance above the ring, pinch slit, pinch bolt + nut (inboard)
     cuts += [zcyl(px, py, P.PROBE_Z0 - 1.0, P.PROBE_Z1 + 1.0, P.PROBE_BORE_D),
-             zcyl(px, py, P.PROBE_Z1 + 0.01, P.TOP_Z0 - 0.6, 19.6),
+             zcyl(px, py, P.PROBE_Z1 + 0.01, P.SADDLE_Z1 + 1.0, P.PROBE_OUTER_D),
+             # the ears follow the ring's 45 deg cone top inside its footprint (no flat ceiling when printed)
+             zcyl(px, py, P.PROBE_Z1 - rr, P.PROBE_Z1 + 0.02, P.PROBE_OUTER_D + 0.02)
+             - m3.Manifold.cylinder(rr + 0.02, P.PROBE_OUTER_D / 2.0 + 0.01, P.PROBE_BORE_D / 2.0 - 0.01, SEG).translate([px, py, P.PROBE_Z1 - rr]),
              box(px - 1.1, px + 1.1, -56.0, py, P.PROBE_Z0 - 1.0, P.PROBE_Z1 + 1.0),
              teardrop_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z, px - 7.0, px + 6.0, P.M3_CLEAR_D, up_z=-1.0),
              hex_prism_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z, px - 6.5, px - 5.7 + P.M3_NUT_H, P.M3_NUT_PRESS_AF, flat_top=True)]
@@ -516,67 +579,13 @@ def build_body(P: ToolheadParams):
     for (ey, ez) in P.blower_ears:
         cuts.append(teardrop_x(ey, ez, x_bl - 0.1, x_bl + P.M3_INSERT_DEPTH, P.M3_INSERT_D, up_z=-1.0))
         cuts.append(teardrop_x(ey, ez, x_bl - 0.1, x_bl + 5.6 - 0.8, P.M3_TIP_D, up_z=-1.0))
-    # fan-shroud screws: 2x M3 clearance through the top plate
-    for sx in (-1, 1):
-        cuts.append(zcyl(sx * P.SHROUD_TAB_X, sum(P.SHROUD_TAB_Y) / 2.0, P.TOP_Z0 - 1.0, P.SADDLE_Z1 + 1.0, P.M3_CLEAR_D))
     body = (body - union(cuts)) + union(belt_teeth)
-    return max(body.decompose(), key=lambda m: m.volume())
-
-
-# --------------------------------------------------------------------------- 3. fan shroud
-def build_fan_shroud(P: ToolheadParams):
-    """4010 heatsink-fan shroud. Prints faceplate down.
-
-    - Funnel from the 4010 onto the CR-10 fins; its cheeks hug the heatsink (locate X/Z, slide on from the front).
-    - 4010 on the faceplate front: 4x M3x18 from the front into captive nuts behind the faceplate.
-    - 2 top tabs (X +-7.5) with M3 inserts: 2x M3x8 down through the body's top plate.
-    """
-    yfp = P.FAN4010_Y_FRONT                     # faceplate front = fan rear face (-56.5)
-    yb_fp = yfp + P.FAN4010_THICK
-    zc = P.FAN4010_Z_CTR
-    z_fp0, z_fp1 = zc - 20.0, zc + 20.0
-    hs_front = P.NOZZLE_Y - P.HS_D / 2.0        # -45.0
-    y_out = hs_front - 0.3
-    hw_in = P.HS_W / 2.0 + 0.5
-    z_in0, z_in1 = -14.5, P.HS_Z1 + 0.2
-    fw = 1.7
-    y_nut0, y_nut1 = yb_fp + 1.0, yb_fp + 3.6   # captive nuts behind the faceplate
-    faceplate = box(-21.6, 21.6, yfp, yb_fp, z_fp0, z_fp1)
-    outer = m3.Manifold.batch_hull([box(-20.0, 20.0, yb_fp - 0.02, yb_fp, z_fp0 + 4.5, z_fp1),   # bottom corners
-                                    box(-12.2, 12.2, yb_fp - 0.02, yb_fp, z_fp0, z_fp1),          # trimmed: they
-                                                                   # would sweep the 5015's lower ear boss on slide-on
-                                    box(-hw_in - fw, hw_in + fw, y_out - 0.01, y_out, z_in0 - fw, z_in1 + fw)])
-    inner = m3.Manifold.batch_hull([ycyl(0.0, zc, yfp - 1.0, yb_fp, 37.0),
-                                    box(-hw_in, hw_in, y_out - 0.01, y_out + 0.5, z_in0, z_in1)])
-    cheeks = union([box(hw_in if sx > 0 else -hw_in - fw, hw_in + fw if sx > 0 else -hw_in,
-                        y_out - 0.01, P.SHROUD_CHEEK_Y1, z_in0, P.HS_Z1) for sx in (-1, 1)])
-    pads = []
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            fz = zc + sz * P.FAN4010_HOLE_DXY / 2.0
-            xa, xb = sorted([sx * 12.3, sx * 20.0])
-            pads.append(box(xa, xb, yb_fp - 0.01, y_nut1 + 1.0, fz - 3.9, fz + 3.9))
-    ty0, ty1 = P.SHROUD_TAB_Y
-    tabs = union([box(sx * P.SHROUD_TAB_X - 4.0, sx * P.SHROUD_TAB_X + 4.0, ty0, ty1, P.SHROUD_TAB_Z0, P.TOP_Z0 - 0.1)
-                  for sx in (-1, 1)])
-    shroud = union([union([faceplate, outer, tabs] + pads) - inner, cheeks])
-
-    cuts = []
-    # fan screws + captive nuts (side entry)
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            fx, fz = sx * P.FAN4010_HOLE_DXY / 2.0, zc + sz * P.FAN4010_HOLE_DXY / 2.0
-            cuts.append(ycyl(fx, fz, yfp - 1.0, y_nut1 + 1.5, P.M3_CLEAR_D))
-            cuts.append(hex_prism_y(fx, fz, y_nut0, y_nut1, P.M3_NUT_AF, flat_top=True))
-            xa, xb = sorted([fx, sx * 21.0])
-            cuts.append(box(xa, xb, y_nut0, y_nut1, fz - P.M3_NUT_AF / 2.0, fz + P.M3_NUT_AF / 2.0))
-    # tab inserts (pressed from the top) + M3x8 tip clearance
-    tyc = (ty0 + ty1) / 2.0
-    for sx in (-1, 1):
-        tx = sx * P.SHROUD_TAB_X
-        cuts.append(zcyl(tx, tyc, P.TOP_Z0 - 0.1 - P.M3_INSERT_DEPTH, P.TOP_Z0 + 1.0, P.M3_INSERT_D))
-        cuts.append(zcyl(tx, tyc, P.TOP_Z0 - 0.1 - P.M3_INSERT_DEPTH - 1.6, P.TOP_Z0 + 1.0, P.M3_TIP_D))
-    return shroud - union(cuts)
+    # 0.3 mm clear of the 5015's rear corner (it sits beside the left end of the spine)
+    body = body - box(-60.0, x_bl + 0.3, P.BLOWER_YC - 27.0, P.BLOWER_YC + 25.3, P.blower_z0 + 0.01, P.BLOWER_ZC + 25.3)
+    pieces = sorted(body.decompose(), key=lambda m: -m.volume())
+    if len(pieces) > 1 and pieces[1].volume() > 1.0:
+        raise RuntimeError(f"body splits into {len(pieces)} pieces: {[round(p.volume(), 1) for p in pieces]}")
+    return pieces[0]
 
 
 # --------------------------------------------------------------------------- Rear Y Sensorless Homing Stops (Rev 3)
@@ -637,7 +646,8 @@ def build_idler_bushing(height=30.0, od=4.95, id_=3.25):
 RETIRED = ("p1b_front_body", "p3_uniflow_5015_hollow_duct", "p4_rear_blower_bracket", "rb_right_brace_module",
            "w_connector_plate", "p1a_carriage_block", "p1b_core", "h_hotend_module", "pr_m12_probe_module",
            "p2_cr10_4010_shroud", "p3_dual_jet_duct", "p4_blower_shelf", "top_mount_carriage_block", "top_mount_core",
-           "heatsink_mount", "probe_mount", "heatsink_fan_mount", "part_cooling_duct", "blower_mount", "toolhead_cover")
+           "heatsink_mount", "probe_mount", "heatsink_fan_mount", "part_cooling_duct", "blower_mount", "toolhead_cover",
+           "toolhead_fan_shroud")
 
 
 def build_all(out_dir=None, P=None):
@@ -649,7 +659,6 @@ def build_all(out_dir=None, P=None):
     installed = {
         "toolhead_carriage_block": build_carriage_block(P),
         "toolhead_body": build_body(P),
-        "toolhead_fan_shroud": build_fan_shroud(P),
         "y_homing_bumper_left": build_y_homing_bumper(P, "left"),
         "y_homing_bumper_right": build_y_homing_bumper(P, "right"),
         "idler_bushing_5to3_30mm_x8": build_idler_bushing(height=30.0),
@@ -657,7 +666,6 @@ def build_all(out_dir=None, P=None):
     rot = {
         "toolhead_carriage_block": [180, 0, 0],       # saddle top on the bed
         "toolhead_body": [180, 0, 0],                 # top plate on the bed
-        "toolhead_fan_shroud": [90, 0, 0],            # faceplate on the bed
         "y_homing_bumper_left": [0, 90, 0],
         "y_homing_bumper_right": [0, -90, 0],
         "idler_bushing_5to3_30mm_x8": [0, 0, 0],

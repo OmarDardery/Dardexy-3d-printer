@@ -1,5 +1,5 @@
-"""Product-style renders of the Rev 17.1 toolhead, taken from the three.js viewer (real z-buffer and creased normals)
-with Playwright: front, rear, exploded, underside. Writes docs/img/toolhead_rev17_render.png.
+"""Product-style renders of the Rev 18 toolhead, taken from the three.js viewer (real z-buffer and creased normals)
+with Playwright: front, rear, exploded, underside. Writes docs/img/toolhead_rev18_render.png.
 
 Needs Node + Playwright/Chromium. Build the viewer first: (cd viewer && npm run build)."""
 import os, subprocess, tempfile
@@ -10,9 +10,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VIEWS = [("iso", "Front: 4010 on its shroud, 5015 on the left, probe on the right"),
+VIEWS = [("iso", "Front: 4010 on the body's face, 5015 on the left, probe on the right"),
          ("rear", "Rear: carriage block and belt clamp (probe on the toolhead's right)"),
-         ("exploded", "Exploded: block, body with U duct, 5015, fan shroud"),
+         ("exploded", "Exploded: block, body, 4010, 5015; hotend drops out below"),
          ("under", "Underside: two jets round the Volcano nozzle")]
 
 
@@ -36,8 +36,8 @@ with tempfile.TemporaryDirectory() as tmp:
 fig, axs = plt.subplots(2, 2, figsize=(14, 11), facecolor="white")
 for ax, im, (_, title) in zip(axs.flat, shots, VIEWS):
     ax.imshow(im); ax.set_title(title, fontsize=12, fontweight="bold"); ax.axis("off")
-fig.suptitle("Toolhead Rev 17.1: carriage block (purple) + one-piece body with U duct (blue) + 4010 fan shroud (teal)",
+fig.suptitle("Toolhead Rev 18: carriage block (purple) + one-piece body with 4010 funnel and U duct (blue)",
              fontsize=13, fontweight="bold")
 fig.tight_layout()
-out = os.path.join(ROOT, "docs", "img", "toolhead_rev17_render.png")
+out = os.path.join(ROOT, "docs", "img", "toolhead_rev18_render.png")
 fig.savefig(out, dpi=110, facecolor="white"); print(out)

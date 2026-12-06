@@ -1,5 +1,5 @@
 {
-  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame \u2014 toolhead Rev 17.1: carriage block + one-piece body (belt clamp, heatsink seat, M12 probe ring, upright 5015 seat, two-sided U duct) + 4010 fan shroud (no cover)",
+  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame \u2014 toolhead Rev 18: carriage block + one-piece body (belt clamp, heatsink seat, 4010 face with integral funnel, M12 probe ring, upright 5015 seat, two-sided U duct)",
   "step_verification": {
     "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
     "Y_BELT_mm": -20.89,
@@ -8,23 +8,24 @@
     "belt_teeth_face": "-Y (front)"
   },
   "toolhead_check": {
-    "pairs_checked": 299,
+    "pairs_checked": 230,
     "collisions_count": 0,
     "collisions": [],
     "clearances": {
       "leg_to_2020_beam_mm": 1.0,
       "leg_to_mgn12h_carriage_mm": 1.0,
       "m4_thread_engagement_mm": 5.75,
-      "belt_A_to_m4_hardware_min_gap_mm": 1.72,
-      "belt_B_to_m4_hardware_min_gap_mm": 8.21,
+      "belt_A_to_m4_hardware_min_gap_mm": 5.07,
+      "belt_B_to_m4_hardware_min_gap_mm": 10.27,
       "duct_to_heater_block_min_gap_mm": 2.75,
       "duct_lowest_point_above_nozzle_tip_mm": 1.85,
       "duct_to_m12_probe_min_gap_mm": 0.65,
-      "shroud_to_hotend_min_gap_mm": 0.3,
-      "shroud_to_blower_min_gap_mm": 0.6,
-      "shroud_to_m12_probe_min_gap_mm": 5.58,
+      "funnel_to_hotend_min_gap_mm": 0.4,
+      "body_to_blower_min_gap_mm": 0.0,
+      "body_to_m12_probe_min_gap_mm": 0.15,
+      "fan_4010_to_blower_min_gap_mm": 1.0,
       "blower_bottom_above_nozzle_tip_mm": 22.5,
-      "toolhead_front_Y_mm": -72.5,
+      "toolhead_front_Y_mm": -73.5,
       "x_bumper_left_margin_mm": 0.5,
       "x_bumper_right_margin_mm": 0.5,
       "gt2_teeth_bite_belt_A_mm3": 41.18,
@@ -33,29 +34,30 @@
     }
   },
   "fastener_access_audit": {
-    "fasteners_checked": 19,
+    "fasteners_checked": 16,
     "blocked_count": 0,
     "blocked": []
   },
   "fastener_insertion_and_seating": {
     "sweeps": {
-      "4010_nuts_slide_in_L": 0.0,
-      "4010_nuts_slide_in_R": 0.0,
-      "shroud_inserts_press_in": 0.0,
       "heatsink_inserts_press_in": 0.0,
       "blower_ear_inserts_press_in": 0.0,
+      "4010_inserts_press_in": 0.0,
+      "pinch_nut_push_in": 0.0,
+      "pinch_nut_drop_in": 0.0,
+      "hotend_up_from_below": 0.0,
       "heatsink_m3x16_drive_in": 0.0,
       "blower_m3x18_drive_in": 0.0,
       "pinch_m3x10_drive_in": 0.0,
-      "4010_m3x18_drive_in": 0.0,
-      "shroud_slide_on_from_front": 0.0,
-      "shroud_m3x8_drive_in": 0.0
+      "4010_offer_up_from_front": 0.0,
+      "4010_m3x16_drive_in": 0.0,
+      "m4x12_drive_in_through_fan_bore": 0.0
     },
     "issues": [],
     "insertion_ok": true
   },
   "screw_length_audit": {
-    "screws_checked": 19,
+    "screws_checked": 16,
     "failures": [],
     "screws": [
       {
@@ -89,57 +91,39 @@
         "ok": true
       },
       {
-        "screw": "Body_M4x12_(+0,+15.0)",
+        "screw": "Body_M4x12_(-5,-3.0)",
         "shank_clash_mm3": 0.0,
         "engagement_mm": 5.75,
         "ok": true
       },
       {
-        "screw": "Body_M4x12_(-15,-2.5)",
+        "screw": "Body_M4x12_(+5,-3.0)",
         "shank_clash_mm3": 0.0,
         "engagement_mm": 5.75,
         "ok": true
       },
       {
-        "screw": "Body_M4x12_(+15,-2.5)",
+        "screw": "Fan4010_M3x16_(-1,-1)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 5.75,
+        "engagement_mm": 4.0,
         "ok": true
       },
       {
-        "screw": "Fan4010_M3x18_(-1,-1)",
+        "screw": "Fan4010_M3x16_(-1,+1)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 2.4,
+        "engagement_mm": 4.0,
         "ok": true
       },
       {
-        "screw": "Fan4010_M3x18_(-1,+1)",
+        "screw": "Fan4010_M3x16_(+1,-1)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 2.4,
+        "engagement_mm": 4.0,
         "ok": true
       },
       {
-        "screw": "Fan4010_M3x18_(+1,-1)",
+        "screw": "Fan4010_M3x16_(+1,+1)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 2.4,
-        "ok": true
-      },
-      {
-        "screw": "Fan4010_M3x18_(+1,+1)",
-        "shank_clash_mm3": 0.0,
-        "engagement_mm": 2.4,
-        "ok": true
-      },
-      {
-        "screw": "Shroud_M3x8_(-1)",
-        "shank_clash_mm3": 0.0,
-        "engagement_mm": 4.6,
-        "ok": true
-      },
-      {
-        "screw": "Shroud_M3x8_(+1)",
-        "shank_clash_mm3": 0.0,
-        "engagement_mm": 4.6,
+        "engagement_mm": 4.0,
         "ok": true
       },
       {
@@ -178,23 +162,23 @@
   "duct_airtightness": {
     "sealed_voids_in_body": 1,
     "duct_cavity_found": true,
-    "duct_cavity_vol_cm3": 8.371,
+    "duct_cavity_vol_cm3": 8.255,
     "duct_cavity_bounds": [
       [
-        -35.45,
+        -34.25,
         -63.5,
         -40.4
       ],
       [
         21.6,
-        -24.25,
+        -25.25,
         -21.55
       ]
     ],
     "duct_cavity_sealed_ok": true,
-    "wall_thickness_samples": 10320,
+    "wall_thickness_samples": 10326,
     "wall_min_mm": 1.553,
-    "wall_p05_mm": 1.622,
+    "wall_p05_mm": 1.62,
     "wall_median_mm": 1.74,
     "wall_thickness_ok": true,
     "path_sections_checked": 58,
@@ -268,12 +252,12 @@
       "xjoint_hits_first_ok": true
     },
     "x_minus_contact": {
-      "bumper_first_contact_X_mm": -163.25,
+      "bumper_first_contact_X_mm": -166.25,
       "rest_of_toolhead_contact_in_sweep": null,
       "bumper_hits_first_ok": true
     },
     "x_plus_contact": {
-      "bumper_first_contact_X_mm": 163.25,
+      "bumper_first_contact_X_mm": 166.25,
       "rest_of_toolhead_contact_in_sweep": null,
       "bumper_hits_first_ok": true
     },
@@ -296,8 +280,8 @@
       194.5
     ],
     "x_range_mm": [
-      -162.0,
-      162.0
+      -165.0,
+      165.0
     ],
     "y_beam_range_mm": [
       -128.75,
@@ -307,7 +291,7 @@
       -167.75,
       134.35
     ],
-    "x_travel_mm": 324.0,
+    "x_travel_mm": 330.0,
     "rear_toolhead_to_stepper_body_gap_at_corners": {
       "right_mm": 5.0,
       "left_mm": 5.0
@@ -324,16 +308,16 @@
     ],
     "bed_and_probe_reach": {
       "nozzle_reach_X_mm": [
-        -162.0,
-        162.0
+        -165.0,
+        165.0
       ],
       "nozzle_reach_Y_mm": [
         -167.75,
         134.35
       ],
       "probe_reach_X_mm": [
-        -132.0,
-        192.0
+        -135.0,
+        195.0
       ],
       "probe_reach_Y_mm": [
         -167.75,
@@ -350,7 +334,7 @@
         ],
         "nozzle_rear_shortfall_mm": 15.65,
         "usable_nozzle_Y_mm": 284.35,
-        "probe_left_shortfall_mm": 18.0,
+        "probe_left_shortfall_mm": 15.0,
         "probe_right_shortfall_mm": 0.0
       },
       "optimal_front_shifted_300x300_bed": {
@@ -366,7 +350,7 @@
         "y_margin_spare_mm": 2.1,
         "nozzle_coverage_pct": 100.0,
         "probe_mesh_X_mm": [
-          -132.0,
+          -135.0,
           150.0
         ],
         "probe_mesh_Y_mm": [
@@ -428,8 +412,8 @@
     "belt_A_length_mm": 1828.59,
     "belt_B_length_mm": 1828.59,
     "belt_length_variation_mm": {
-      "belt_A": 0.00313,
-      "belt_B": 0.00313
+      "belt_A": 0.00329,
+      "belt_B": 0.00329
     },
     "belt_3d_clearance_vs_real_mounts": {
       "poses_tested": 5,
@@ -437,7 +421,7 @@
       "collisions": [],
       "belt_3d_clear_ok": true
     },
-    "max_clamp_entry_angle_deg": 0.553,
+    "max_clamp_entry_angle_deg": 0.609,
     "corexy_kinematics_per_10mm": {
       "belt_A_left_motor": {
         "dL_dX": 10.0,
@@ -452,61 +436,61 @@
     "poses_with_collisions": 0,
     "poses": [
       {
-        "X": -162.0,
+        "X": -165.0,
         "Y_beam": -128.75,
         "nozzle_Y": -167.75,
         "collisions": []
       },
       {
-        "X": -162.0,
+        "X": -165.0,
         "Y_beam": -53.22,
         "nozzle_Y": -92.22,
         "collisions": []
       },
       {
-        "X": -162.0,
+        "X": -165.0,
         "Y_beam": 22.3,
         "nozzle_Y": -16.7,
         "collisions": []
       },
       {
-        "X": -162.0,
+        "X": -165.0,
         "Y_beam": 97.83,
         "nozzle_Y": 58.83,
         "collisions": []
       },
       {
-        "X": -162.0,
+        "X": -165.0,
         "Y_beam": 173.35,
         "nozzle_Y": 134.35,
         "collisions": []
       },
       {
-        "X": -81.0,
+        "X": -82.5,
         "Y_beam": -128.75,
         "nozzle_Y": -167.75,
         "collisions": []
       },
       {
-        "X": -81.0,
+        "X": -82.5,
         "Y_beam": -53.22,
         "nozzle_Y": -92.22,
         "collisions": []
       },
       {
-        "X": -81.0,
+        "X": -82.5,
         "Y_beam": 22.3,
         "nozzle_Y": -16.7,
         "collisions": []
       },
       {
-        "X": -81.0,
+        "X": -82.5,
         "Y_beam": 97.83,
         "nozzle_Y": 58.83,
         "collisions": []
       },
       {
-        "X": -81.0,
+        "X": -82.5,
         "Y_beam": 173.35,
         "nozzle_Y": 134.35,
         "collisions": []
@@ -542,61 +526,61 @@
         "collisions": []
       },
       {
-        "X": 81.0,
+        "X": 82.5,
         "Y_beam": -128.75,
         "nozzle_Y": -167.75,
         "collisions": []
       },
       {
-        "X": 81.0,
+        "X": 82.5,
         "Y_beam": -53.22,
         "nozzle_Y": -92.22,
         "collisions": []
       },
       {
-        "X": 81.0,
+        "X": 82.5,
         "Y_beam": 22.3,
         "nozzle_Y": -16.7,
         "collisions": []
       },
       {
-        "X": 81.0,
+        "X": 82.5,
         "Y_beam": 97.83,
         "nozzle_Y": 58.83,
         "collisions": []
       },
       {
-        "X": 81.0,
+        "X": 82.5,
         "Y_beam": 173.35,
         "nozzle_Y": 134.35,
         "collisions": []
       },
       {
-        "X": 162.0,
+        "X": 165.0,
         "Y_beam": -128.75,
         "nozzle_Y": -167.75,
         "collisions": []
       },
       {
-        "X": 162.0,
+        "X": 165.0,
         "Y_beam": -53.22,
         "nozzle_Y": -92.22,
         "collisions": []
       },
       {
-        "X": 162.0,
+        "X": 165.0,
         "Y_beam": 22.3,
         "nozzle_Y": -16.7,
         "collisions": []
       },
       {
-        "X": 162.0,
+        "X": 165.0,
         "Y_beam": 97.83,
         "nozzle_Y": 58.83,
         "collisions": []
       },
       {
-        "X": 162.0,
+        "X": 165.0,
         "Y_beam": 173.35,
         "nozzle_Y": 134.35,
         "collisions": []

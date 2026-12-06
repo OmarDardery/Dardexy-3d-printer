@@ -24,8 +24,8 @@
     "SADDLE_Z1": 38.0,
     "SADDLE_X": 23.0,
     "SADDLE_Y_BACK": 14.0,
-    "BUMPER_X_LEFT": -42.5,
-    "BUMPER_X_RIGHT": 42.5,
+    "BUMPER_X_LEFT": -39.5,
+    "BUMPER_X_RIGHT": 39.5,
     "BUMPER_Y0": -15.5,
     "BUMPER_Y1": -7.0,
     "BUMPER_Z0": 21.0,
@@ -40,16 +40,12 @@
         5.0
       ],
       [
-        0.0,
-        15.0
+        -5.0,
+        -3.0
       ],
       [
-        -15.0,
-        -2.5
-      ],
-      [
-        15.0,
-        -2.5
+        5.0,
+        -3.0
       ]
     ],
     "M4_CLEAR_D": 4.4,
@@ -61,14 +57,14 @@
     "LIP_Y_BACK": -16.5,
     "LIP_Z0": 35.0,
     "LEG_POCKET_X": [
-      4.5,
+      9.5,
       19.5
     ],
     "LEG_POCKET_Z": [
-      2.5,
-      17.0
+      -5.5,
+      30.0
     ],
-    "LEG_FRONT_WALL": 3.5,
+    "LEG_FRONT_WALL": 2.5,
     "TIE_SLOT_X": [
       11.0,
       19.0
@@ -94,27 +90,23 @@
     "HS_INSERT_DEPTH": 4.6,
     "COUPLER_CLEAR_D": 14.0,
     "HOTEND_VOLCANO_DROP": 8.5,
-    "H_X": 12.0,
+    "H_X": 20.5,
     "H_X_RIGHT": 21.0,
-    "TOP_Z0": 35.6,
-    "SHELL_X": 42.0,
-    "TOP_Y_FRONT": -67.5,
-    "SHELL_R": 5.0,
+    "SEAT_Z0": -8.5,
+    "SEAT_Z1": 38.0,
     "FAN4010_Y_FRONT": -56.5,
     "FAN4010_THICK": 3.0,
     "FAN4010_Z_CTR": 9.5,
     "FAN4010_HOLE_DXY": 32.0,
-    "SHROUD_CHEEK_Y1": -34.0,
-    "SHROUD_TAB_X": 7.5,
-    "SHROUD_TAB_Y": [
-      -56.5,
-      -49.0
+    "FAN_SCREW_L": 16.0,
+    "CHEEK_Y1": -36.0,
+    "ROOF_Z": [
+      10.4,
+      12.0
     ],
-    "SHROUD_TAB_Z0": 26.5,
-    "SHROUD_SCREW_L": 8.0,
     "BLOWER_T": 15.0,
-    "BLOWER_X0": -37.2,
-    "BLOWER_YC": -47.5,
+    "BLOWER_X0": -36.0,
+    "BLOWER_YC": -48.5,
     "BLOWER_ZC": 3.5,
     "DUCT_WALL": 1.6,
     "DUCT_INLET_W": 16.5,
@@ -128,7 +120,7 @@
     "PROBE_X": 30.0,
     "PROBE_Y": -39.0,
     "PROBE_BORE_D": 12.3,
-    "PROBE_OUTER_D": 19.0,
+    "PROBE_OUTER_D": 18.0,
     "PROBE_Z0": -6.0,
     "PROBE_Z1": 6.0,
     "PROBE_PINCH_Y": -51.0,
@@ -142,63 +134,43 @@
   },
   "parts": {
     "toolhead_carriage_block": {
-      "volume_cm3": 27.71,
+      "volume_cm3": 21.52,
       "watertight": true,
       "genus": 5,
       "bounds_installed_min": [
-        -42.5,
+        -39.5,
         -20.35,
         -8.5
       ],
       "bounds_installed_max": [
-        42.5,
+        39.5,
         14.0,
         38.0
       ],
       "extents_print": [
-        85.0,
+        79.0,
         34.35,
         46.5
       ]
     },
     "toolhead_body": {
-      "volume_cm3": 40.17,
+      "volume_cm3": 39.27,
       "watertight": true,
-      "genus": 13,
+      "genus": 16,
       "bounds_installed_min": [
-        -42.0,
-        -71.5,
+        -36.0,
+        -72.5,
         -42.15
       ],
       "bounds_installed_max": [
-        42.0,
+        39.0,
         -16.5,
         38.0
       ],
       "extents_print": [
-        84.0,
-        55.0,
+        75.0,
+        56.0,
         80.15
-      ]
-    },
-    "toolhead_fan_shroud": {
-      "volume_cm3": 5.46,
-      "watertight": true,
-      "genus": 12,
-      "bounds_installed_min": [
-        -21.6,
-        -56.5,
-        -16.2
-      ],
-      "bounds_installed_max": [
-        21.6,
-        -34.0,
-        35.5
-      ],
-      "extents_print": [
-        43.2,
-        51.7,
-        22.5
       ]
     },
     "y_homing_bumper_left": {

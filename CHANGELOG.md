@@ -2,6 +2,17 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 18 — compact 2-part toolhead (redrawn from scratch)
+- **2 printed parts:** carriage block + one-piece body. The fan shroud and the 84 mm top plate are gone; the 4010 bolts to a **face plate on the body** (4× M3×16 into inserts) whose funnel feeds the fins. Cheeks to Y −36 (3 mm side exhaust slots) and a roof over the heatsink tie the funnel to the seat.
+- **Hotend goes in from below** through the open heatsink bay (coupler through a Ø14 roof hole). Its 2× M3×16 and the belt-clamp M4s are driven through the 4010 bore with the fan off.
+- **Belt clamp: 3× M4×12** at (0, +5) and (±5, −3), so every head passes the 4010 bore (was 4, two of them at X ±15). Carriage-block leg pockets moved outboard of the inserts.
+- **Width 84 → 78 mm** (over the 5015 screw heads): 5015 1.2 mm inboard (X −36..−21) and 1 mm forward (YC −48.5), spine trimmed 0.3 mm clear of it; probe ring Ø19 → Ø18 with a 45° cone top (the pinch holds the probe). Bumpers ±42.5 → ±39.5, so **X travel ±162 → ±165** (stops ±166.25). Klipper `position_min/endstop` −16.25, `position_max` 315, `mesh_min` 15, 10; brush strip bed X −15..−1 (`brush_x` −8).
+- **Printing:** every top face is on the spine-top plane or a 45° slope (seat ramp, face plate up to Z 38 with 45° shoulders, chamfered insert pads, roofed pinch ears), so the body needs only ≈ 68 mm² of support from the bed (the duct's front-left corner and small spots) plus tree supports on the model; still 0 support inside the duct. Plate 5: 2 parts, 3h 35m, 69 g (was 3h 53m, 82 g).
+- **Lighter:** carriage block 27.7 → 21.5 cm³ (tapered bumper braces, hollow bumper pads, saddle underside pockets, thinner leg front wall), body + shroud 45.7 → 39.2 cm³. **Mass 202.5 → 189.8 g.** CoM (1.3, −29.4, 8.3) → (1.35, −29.4, 6.65): 1.7 mm lower; the ≤ 25 mm forward target was not met, because the nozzle stays at Y −39.
+- **Stiffness** (body sections vs Rev 16 / Rev 17.1, nose-down): Y −24 1.41× / 0.86×, Y −28 0.95× / 0.74×, Y −31 1.77× / 0.78×. The heatsink seat ramp replaces the top plate.
+- **Hardware:** −2× M3×8, −4× M3×18, −4 M3 nuts, −1 M4 insert, −1× M4×12; +4× M3×16, +2 M3 inserts (8 in the toolhead). 16 toolhead screws.
+- **Sim:** ALL CLEAR. 0/230 collisions, 0/16 blocked fasteners, 16/16 screw lengths, all sweeps clear (new: hotend up from below, 4010 offer-up and M3×16, M4s through the fan bore, pinch nut drop-in), sealed duct (8.26 cm³), 0/25 gantry poses.
+
 ## Rev 17.1 — no cover
 - **Front cover removed.** The 4010 now sits on a small **fan shroud** (the cover's funnel, faceplate and captive-nut pads, 5.5 cm³ instead of 22.2). Its cheeks locate it on the heatsink; 2 top tabs with M3 inserts take 2× M3×8 down through the top plate. The 4010 screws (4× M3×18) are reachable from the front at any time.
 - **Body:** magnet bosses removed, 2 clearance holes added in the top plate, and the top plate's front edge trimmed from Y −74.6 to −67.5 (1 mm ahead of the 4010). 42.9 → 40.2 cm³. The 5015's lower ear boss now needs 4 mm² of tree support from the bed.
