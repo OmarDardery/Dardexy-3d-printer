@@ -4,184 +4,256 @@
     "CARRIAGE_Y": 27.0,
     "CARRIAGE_Z0": 23.0,
     "CARRIAGE_Z1": 33.0,
-    "CARRIAGE_HOLE_DX": 20.0,
-    "CARRIAGE_HOLE_DY": 20.0,
     "Y_BELT": -20.89,
     "BELT_T": 1.38,
     "BELT_W": 6.0,
     "Z_BELT_A": 5.0,
     "Z_BELT_B": 15.0,
-    "BELT_SQUEEZE": 0.15,
-    "M3_CLEAR_D": 3.3,
+    "M3_CLEAR_D": 3.4,
+    "M3_SHCS_HEAD_D": 5.5,
     "M3_SHCS_HEAD_H": 3.0,
     "M3_NUT_PRESS_AF": 5.55,
     "M3_NUT_H": 2.6,
-    "M3_INSERT_D": 4.0,
+    "M3_INSERT_D": 4.7,
     "M3_INSERT_DEPTH": 4.6,
-    "M3_TIP_D": 3.2,
-    "SADDLE_Z1": 38.0,
-    "SADDLE_X": 23.0,
-    "SADDLE_Y_BACK": 14.0,
-    "BUMPER_X_LEFT": -39.5,
-    "BUMPER_X_RIGHT": 39.5,
-    "BUMPER_Y0": -15.5,
-    "BUMPER_Y1": -7.0,
-    "BUMPER_Z0": 21.0,
-    "SPINE_Y_FRONT": -26.6,
-    "SPINE_X": 22.0,
-    "LEG_Y_BACK_LOW": -11.0,
-    "LEG_Y_BACK_HIGH": -14.5,
-    "LEG_Z_BOT": -8.5,
-    "M4_SCREWS": [
+    "FRONT_Y0": -48.15,
+    "BAY_Z1": 37.6,
+    "DECK_Z": 43.0,
+    "DECK_HOLES": [
       [
-        0.0,
-        5.0
+        -14.0,
+        -43.65
       ],
       [
-        -5.0,
-        -3.0
+        14.0,
+        -43.65
       ],
       [
-        5.0,
-        -3.0
+        -10.0,
+        -25.65
+      ],
+      [
+        10.0,
+        -25.65
       ]
     ],
-    "M4_CLEAR_D": 4.4,
-    "M4_HEAD_D": 7.4,
-    "M4_INSERT_D": 5.6,
-    "M4_INSERT_DEPTH": 8.6,
-    "M4_SCREW_L": 12.0,
-    "LIP_X": 8.0,
-    "LIP_Y_BACK": -16.5,
-    "LIP_Z0": 35.0,
-    "LEG_POCKET_X": [
-      9.5,
-      19.5
+    "SIDE_HOLE_Y": -40.15,
+    "SIDE_HOLE_Z": [
+      13.4,
+      21.4
     ],
-    "LEG_POCKET_Z": [
-      -5.5,
-      30.0
+    "ABL_HOLE_Y": -32.49,
+    "ABL_HOLE_Z": [
+      -5.0,
+      15.0
     ],
-    "LEG_FRONT_WALL": 2.5,
-    "TIE_SLOT_X": [
-      11.0,
-      19.0
-    ],
-    "TIE_Y": [
-      -18.9,
-      -15.9
-    ],
-    "TIE_TUNNEL_Z": [
-      33.5,
-      35.5
+    "FRONT_LEFT_X": -22.0,
+    "GRABBER_X": 25.0,
+    "BAY_Y1": -21.3,
+    "FRONT_WALL_HOLES": [
+      [
+        -40.15,
+        5.4,
+        [
+          -1,
+          1
+        ]
+      ],
+      [
+        -40.15,
+        13.4,
+        [
+          -1,
+          1
+        ]
+      ],
+      [
+        -40.15,
+        21.4,
+        [
+          -1,
+          1
+        ]
+      ],
+      [
+        -32.49,
+        -5.0,
+        [
+          -1
+        ]
+      ],
+      [
+        -32.49,
+        15.0,
+        [
+          -1
+        ]
+      ],
+      [
+        -24.92,
+        -1.65,
+        [
+          -1,
+          1
+        ]
+      ],
+      [
+        -24.92,
+        21.55,
+        [
+          -1,
+          1
+        ]
+      ],
+      [
+        -25.6,
+        4.95,
+        [
+          -1,
+          1
+        ]
+      ],
+      [
+        -25.6,
+        14.95,
+        [
+          -1,
+          1
+        ]
+      ],
+      [
+        -20.25,
+        4.95,
+        [
+          -1,
+          1
+        ]
+      ],
+      [
+        -20.25,
+        14.95,
+        [
+          -1,
+          1
+        ]
+      ]
     ],
     "NOZZLE_X": 0.0,
-    "NOZZLE_Y": -39.0,
+    "NOZZLE_Y": -34.64,
+    "NOZZLE_TIP_Z": -32.0,
     "HS_W": 20.0,
     "HS_D": 12.0,
-    "HS_Z0": -17.0,
-    "HS_Z1": 10.0,
+    "HS_H": 27.0,
     "HS_BOLT_X": 7.0,
-    "HS_BOLT_Z": 6.0,
     "HS_SCREW_L": 16.0,
-    "HS_INSERT_D": 3.8,
-    "HS_INSERT_DEPTH": 4.6,
-    "COUPLER_CLEAR_D": 14.0,
-    "HOTEND_VOLCANO_DROP": 8.5,
-    "H_X": 20.5,
-    "H_X_RIGHT": 21.0,
-    "SEAT_Z0": -8.5,
-    "SEAT_Z1": 38.0,
-    "FAN4010_Y_FRONT": -56.5,
-    "FAN4010_THICK": 3.0,
-    "FAN4010_Z_CTR": 9.5,
-    "FAN4010_HOLE_DXY": 32.0,
-    "FAN_SCREW_L": 16.0,
-    "CHEEK_Y1": -36.0,
-    "EXHAUST_Z": [
-      -13.0,
-      2.0
-    ],
-    "ROOF_Z": [
-      10.4,
-      12.0
-    ],
-    "BLOWER_T": 15.0,
-    "BLOWER_X0": -36.0,
-    "BLOWER_YC": -48.5,
-    "BLOWER_ZC": 3.5,
-    "DUCT_WALL": 1.6,
-    "DUCT_INLET_W": 16.5,
-    "DUCT_INLET_L": 11.5,
-    "DUCT_OUT_D": 16.2,
-    "DUCT_OUT_PITCH_DEG": 25.0,
-    "DUCT_AIM_Z": -46.6,
-    "DUCT_OUT_H": 3.0,
-    "DUCT_OUT_W_R": 14.0,
-    "DUCT_OUT_W_L": 12.0,
-    "PROBE_X": 30.0,
-    "PROBE_Y": -39.0,
+    "MOUNT_Z0": -2.7,
+    "FAN_Z_CTR": 17.0,
+    "FAN_HOLE_DXY": 32.0,
+    "FAN_SCREW_L": 14.0,
+    "PROBE_X": -35.0,
+    "PROBE_Y": -49.5,
+    "PROBE_TIP_ABOVE_NOZZLE": 2.0,
     "PROBE_BORE_D": 12.3,
-    "PROBE_OUTER_D": 18.0,
-    "PROBE_Z0": -6.0,
-    "PROBE_Z1": 6.0,
-    "PROBE_PINCH_Y": -51.0,
-    "PROBE_PINCH_Z": 0.0,
-    "PROBE_ARM_Y0": -34.5,
-    "Y_BUMPER_STRIKE_Y": 187.85,
+    "PROBE_OUTER_D": 19.0,
+    "PROBE_RING_Z": [
+      -9.0,
+      3.0
+    ],
+    "PROBE_BODY_L": 72.0,
+    "PLATE_T": 4.0,
+    "PLATE_Y1": -28.9,
+    "PLATE_Y0": -36.9,
+    "CAP_T": 4.0,
+    "CAP_BOSS_D": 16.0,
+    "CAP_BOSS_H": 9.0,
+    "COUPLER_TAP_D": 8.6,
+    "PTFE_D": 4.3,
+    "X_STOP_NOZZLE_X": 166.25,
+    "X_STOP_Y": [
+      -16.0,
+      -10.0
+    ],
+    "X_STOP_BUMPER_Z": [
+      34.0,
+      42.5
+    ],
+    "X_STOP_X1": 202.0,
+    "Y_RAIL_Y0": -160.0,
+    "Y_RAIL_Y1": 190.0,
+    "Y_BUMPER_STRIKE_Y": 175.35,
     "Y_BUMPER_REAR_Y": 195.0,
     "Y_BUMPER_X_INB0": 14.5,
     "Y_BUMPER_X_INB1": 23.0,
     "Y_BUMPER_PAD_Z1": 26.5
   },
   "parts": {
-    "toolhead_carriage_block": {
-      "volume_cm3": 21.52,
+    "toolhead_hotend_mount": {
+      "volume_cm3": 20.04,
+      "watertight": true,
+      "genus": 4,
+      "bounds_installed_min": [
+        -21.9,
+        -48.15,
+        -2.7
+      ],
+      "bounds_installed_max": [
+        21.9,
+        -21.3,
+        37.6
+      ],
+      "extents_print": [
+        43.8,
+        26.85,
+        40.3
+      ]
+    },
+    "toolhead_probe_mount": {
+      "volume_cm3": 4.09,
+      "watertight": true,
+      "genus": 4,
+      "bounds_installed_min": [
+        -44.5,
+        -65.5,
+        -9.0
+      ],
+      "bounds_installed_max": [
+        -22.05,
+        -28.9,
+        19.5
+      ],
+      "extents_print": [
+        22.45,
+        36.6,
+        28.5
+      ]
+    },
+    "toolhead_bowden_cap": {
+      "volume_cm3": 4.77,
       "watertight": true,
       "genus": 5,
       "bounds_installed_min": [
-        -39.5,
-        -20.35,
-        -8.5
+        -18.0,
+        -47.65,
+        43.0
       ],
       "bounds_installed_max": [
-        39.5,
-        14.0,
-        38.0
+        18.0,
+        -21.65,
+        56.0
       ],
       "extents_print": [
-        79.0,
-        34.35,
-        46.5
-      ]
-    },
-    "toolhead_body": {
-      "volume_cm3": 39.34,
-      "watertight": true,
-      "genus": 19,
-      "bounds_installed_min": [
-        -36.0,
-        -72.5,
-        -42.15
-      ],
-      "bounds_installed_max": [
-        39.0,
-        -16.5,
-        38.0
-      ],
-      "extents_print": [
-        75.0,
-        56.0,
-        80.15
+        36.0,
+        26.0,
+        13.0
       ]
     },
     "y_homing_bumper_left": {
-      "volume_cm3": 3.67,
+      "volume_cm3": 9.17,
       "watertight": true,
       "genus": 1,
       "bounds_installed_min": [
         10.0,
-        187.85,
+        175.35,
         -16.0
       ],
       "bounds_installed_max": [
@@ -191,17 +263,17 @@
       ],
       "extents_print": [
         42.5,
-        12.0,
+        24.5,
         13.0
       ]
     },
     "y_homing_bumper_right": {
-      "volume_cm3": 3.67,
+      "volume_cm3": 9.17,
       "watertight": true,
       "genus": 1,
       "bounds_installed_min": [
         -23.0,
-        187.85,
+        175.35,
         -16.0
       ],
       "bounds_installed_max": [
@@ -211,8 +283,48 @@
       ],
       "extents_print": [
         42.5,
-        12.0,
+        24.5,
         13.0
+      ]
+    },
+    "x_stop_block_left": {
+      "volume_cm3": 2.8,
+      "watertight": true,
+      "genus": 1,
+      "bounds_installed_min": [
+        -202.0,
+        -16.0,
+        0.0
+      ],
+      "bounds_installed_max": [
+        -188.25,
+        -8.5,
+        42.5
+      ],
+      "extents_print": [
+        13.75,
+        42.5,
+        7.5
+      ]
+    },
+    "x_stop_block_right": {
+      "volume_cm3": 2.8,
+      "watertight": true,
+      "genus": 1,
+      "bounds_installed_min": [
+        188.25,
+        -16.0,
+        0.0
+      ],
+      "bounds_installed_max": [
+        202.0,
+        -8.5,
+        42.5
+      ],
+      "extents_print": [
+        13.75,
+        42.5,
+        7.5
       ]
     },
     "idler_bushing_5to3_30mm_x8": {
@@ -234,6 +346,26 @@
         4.95,
         30.0
       ]
+    },
+    "e34m1_front": {
+      "volume_cm3": 20.29,
+      "source": "E34M1 (CC BY-NC-SA 4.0)"
+    },
+    "e34m1_belt_grabbers": {
+      "volume_cm3": 1.19,
+      "source": "E34M1 (CC BY-NC-SA 4.0)"
+    },
+    "e34m1_top": {
+      "volume_cm3": 12.59,
+      "source": "E34M1 (CC BY-NC-SA 4.0)"
+    },
+    "e34m1_rear_inlet": {
+      "volume_cm3": 9.98,
+      "source": "E34M1 (CC BY-NC-SA 4.0)"
+    },
+    "e34m1_dual_horns": {
+      "volume_cm3": 13.84,
+      "source": "E34M1 (CC BY-NC-SA 4.0)"
     }
   }
 }

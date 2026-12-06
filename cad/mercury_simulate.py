@@ -1,23 +1,20 @@
-"""ZeroG Mercury One.1 + HyperCube 300 V2: full toolhead + gantry verification (toolhead Rev 18).
+"""ZeroG Mercury One.1 + HyperCube 300 V2: full toolhead + gantry verification (toolhead Rev 19: E34M1).
 
-Checks, on the exported STLs and the real stock ZeroG STLs in `stl/zerog_m1_1/`:
-  1. Toolhead interference matrix: the 2 printed parts, hotend, fans, probe, carriage, beam, belts and every
-     screw, nut and insert (pairs listed in sim/report.json), plus key clearances.
-  2. Hex-key access corridor for every toolhead fastener, in the assembly state it is driven in.
-  3. Swept assembly moves: insert press-in, hotend up from below, 4010 offer-up, screw drive-in.
+Toolhead = E34M1 (EVA 3 for Mercury One.1, Jonathan Harper, CC BY-NC-SA 4.0) Front, Top, Rear Inlet, Dual
+Horns, belt grabbers (stl/toolhead/e34m1/installed/) + this repo's CR-10 hotend mount, M12 probe mount and
+Bowden cap. Checks, on the exported STLs and the real stock ZeroG STLs in `stl/zerog_m1_1/`:
+  1. Toolhead interference matrix (own parts, E34M1 parts, hotend, fans, probe, carriage, beam, belts, every
+     screw, nut and insert) plus key clearances (nozzle below the horns, heater block vs horns, probe height).
+  2. Hex-key access corridor for every own-part fastener.
+  3. Swept assembly moves: inserts, mount slide-in, hotend and probe up from below, screw drive-in.
   4. Screw lengths: shank vs printed parts and thread engagement.
-  5. Two-sided U duct in the body: plugged-cavity airtightness, wall thickness, leak sections, ray-measured jet aim.
-  6. Sensorless contact order (-X, +X, +Y) against the real X-joints and Y bumpers.
-  7. 25-pose CoreXY gantry sweep, 3D belts vs the real mounts, belt-length constancy, bed and probe reach.
+  5. Sensorless contact order (-X, +X, +Y) against the real X-joints and Y bumpers.
+  6. 25-pose CoreXY gantry sweep, 3D belts vs the real mounts, belt-length constancy, bed and probe reach.
+  7. Toolhead mass and centre of mass.
   Ends with "ALL CLEAR: True" when every check passes.
 
-Outputs:
-  - sim/report.json
-  - docs/img/mercury_toolhead_views.png
-  - docs/img/mercury_belt_clamp_section.png
-  - docs/img/mercury_print_orientations.png
-  - docs/img/mercury_gantry_overview.png
-  - docs/img/mercury_verification.png
+Outputs: sim/report.json, docs/img/mercury_{toolhead_views,toolhead_sections,print_orientations,
+gantry_overview,verification}.png
 
 Usage:
   python3 cad/mercury_simulate.py
@@ -36,7 +33,7 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 sys.path.insert(0, os.path.dirname(__file__))
 from mercury_toolhead import (
-    ToolheadParams, box, zcyl, ycyl, xcyl, hex_prism_y, hex_prism_x, union, to_trimesh, build_all
+    ToolheadParams, E34M1_PARTS, box, zcyl, ycyl, xcyl, hex_prism_x, union, to_trimesh, build_all
 )
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -190,180 +187,177 @@ def build_belt_solid(segs, arcs, z_center, width=6.0, thick=1.38):
     return union(pieces)
 
 
-# --------------------------------------------------------------------------- hardware + installed fasteners
 def build_toolhead_hardware(P: ToolheadParams):
-    """Rev 18 hardware model (installed toolhead frame). Screws are modelled head + Ø3.0 shank; nuts and
-    inserts are hollow so a seated screw does not clash with its own nut / insert."""
-    ny = P.NOZZLE_Y
+    """Rev 19 hardware model (installed toolhead frame). Screws are head + Ø3.0 shank; nuts and inserts are
+    hollow so a seated screw does not clash with its own nut / insert."""
+    nx, ny, tip = P.NOZZLE_X, P.NOZZLE_Y, P.NOZZLE_TIP_Z
+    hf, hb = P.hs_y
+    hd_d, hd_h = P.M3_SHCS_HEAD_D, P.M3_SHCS_HEAD_H
     beam = box(-60.0, 60.0, -10.0, 10.0, 0.0, 20.0)
     x_rail = box(-60.0, 60.0, -6.0, 6.0, 20.0, 28.0)
     x_carriage = box(-P.CARRIAGE_X / 2.0, P.CARRIAGE_X / 2.0, -P.CARRIAGE_Y / 2.0, P.CARRIAGE_Y / 2.0,
                      P.CARRIAGE_Z0, P.CARRIAGE_Z1)
     yb0, yb1 = P.Y_BELT - P.BELT_T / 2.0, P.Y_BELT + P.BELT_T / 2.0
+
     def _belt(zc, xin):
         return union([box(-65.0, -xin, yb0, yb1, zc - 3.0, zc + 3.0), box(xin, 65.0, yb0, yb1, zc - 3.0, zc + 3.0)])
-    belt_A_free, belt_B_free = _belt(P.Z_BELT_A, P.SPINE_X + 0.1), _belt(P.Z_BELT_B, P.SPINE_X + 0.1)
-    belt_A_full, belt_B_full = _belt(P.Z_BELT_A, 11.0), _belt(P.Z_BELT_B, 11.0)
+    belt_A_free, belt_B_free = _belt(P.Z_BELT_A, P.GRABBER_X + 0.1), _belt(P.Z_BELT_B, P.GRABBER_X + 0.1)
 
-    # CR-10 heatsink (fins solid) + heatbreak + Volcano block + nozzle + coupler/PTFE
-    hs_front, hs_back = ny - P.HS_D / 2.0, ny + P.HS_D / 2.0
-    heatsink = box(-P.HS_W / 2.0, P.HS_W / 2.0, hs_front, hs_back, P.HS_Z0, P.HS_Z1)
-    heatsink = heatsink - union([ycyl(sx * P.HS_BOLT_X, P.HS_BOLT_Z, ny - 10.0, ny + 10.0, 3.2) for sx in (-1, 1)])
-    heatbreak = zcyl(0.0, ny, -19.0, P.HS_Z0, 3.0)
-    heater_block = box(-11.5, 11.5, ny - 8.0, ny + 8.0, -30.5 - P.HOTEND_VOLCANO_DROP, -19.0)
-    nozzle = m3.Manifold.cylinder(5.0, 0.6, 3.5, 48).translate([0.0, ny, -35.5 - P.HOTEND_VOLCANO_DROP])
-    coupler = union([zcyl(0.0, ny, P.HS_Z1, P.HS_Z1 + 12.0, 12.7, 6), zcyl(0.0, ny, P.HS_Z1 + 12.0, 45.0, 4.0)])
-    hotend = union([heatsink, heatbreak, heater_block, nozzle, coupler])
+    # CR-10 heatsink (fins solid) + heatbreak + Volcano block + nozzle + coupler + PTFE
+    heatsink = box(nx - P.HS_W / 2.0, nx + P.HS_W / 2.0, hf, hb, P.hs_z0, P.hs_z1)
+    heatsink = heatsink - union([ycyl(nx + sx * P.HS_BOLT_X, P.hs_bolt_z, hf - 1.0, hb + 1.0, 3.2) for sx in (-1, 1)])
+    heatbreak = zcyl(nx, ny, tip + 25.0, P.hs_z0, 3.0)
+    heater_block = box(nx - 11.5, nx + 11.5, ny - 8.0, ny + 8.0, tip + 5.0, tip + 25.0)
+    nozzle = m3.Manifold.cylinder(5.0, 0.6, 3.5, 48).translate([nx, ny, tip])
+    coupler = zcyl(nx, ny, P.hs_z1, P.hs_z1 + 12.0, 12.7, 6)
+    ptfe = zcyl(nx, ny, P.hs_z1 + 12.0, P.DECK_Z + P.CAP_T + P.CAP_BOSS_H + 25.0, 4.0)
+    hotend = union([heatsink, heatbreak, heater_block, nozzle, coupler, ptfe])
+    ztop = P.DECK_Z + P.CAP_T + P.CAP_BOSS_H     # PC4-M10: 7 mm thread cut into the Ø8.6 tap, hex on the boss
+    cap_coupler = union([zcyl(nx, ny, ztop - 7.0, ztop, P.COUPLER_TAP_D), zcyl(nx, ny, ztop, ztop + 6.0, 12.7, 6)]) \
+        - zcyl(nx, ny, P.DECK_Z, 99.0, 4.1)
 
-    # 4010 on the body's face plate (fan Y fy0..fy1), 4 through holes
-    fy0, fy1 = P.FAN4010_Y_FRONT - 10.0, P.FAN4010_Y_FRONT
-    zc, hh = P.FAN4010_Z_CTR, P.FAN4010_HOLE_DXY / 2.0
-    fan_xz = [(sx * hh, zc + sz * hh) for sx in (-1, 1) for sz in (-1, 1)]
-    fan_4010 = box(-20.0, 20.0, fy0, fy1, zc - 20.0, zc + 20.0) - union([ycyl(x, z, fy0 - 1.0, fy1 + 1.0, 3.4) for x, z in fan_xz])
+    # 4010 on the mount face, 4 through holes
+    fy0, fy1 = P.FRONT_Y0 - 10.0, P.FRONT_Y0
+    fan_4010 = box(nx - 20.0, nx + 20.0, fy0, fy1, P.FAN_Z_CTR - 20.0, P.FAN_Z_CTR + 20.0) - \
+        union([ycyl(x, z, fy0 - 1.0, fy1 + 1.0, 3.4) for x, z in P.fan_holes])
+    blower = from_trimesh(trimesh.load(os.path.join(ROOT, "stl", "toolhead", "e34m1", "installed", "ref_5015_blower.stl")))
+    m12_probe = zcyl(P.PROBE_X, P.PROBE_Y, P.probe_tip_z, P.probe_tip_z + P.PROBE_BODY_L, 12.0)
 
-    # 5015 upright on the left, intake face X0 (-X), outlet facing -Z at the rear-bottom
-    X0, X1 = P.BLOWER_X0, P.blower_x1
-    _, _, oy0, oy1, oz = P.blower_outlet
-    ears = P.blower_ears
-    blower = union([xcyl(P.BLOWER_YC, P.BLOWER_ZC, X0, X1, 50.0), box(X0, X1, oy0, oy1, oz, P.BLOWER_ZC)]
-                   + [xcyl(ey, ez, X0, X1, 8.0) for ey, ez in ears])
-    blower = blower - union([xcyl(ey, ez, X0 - 1.0, X1 + 1.0, 3.4) for ey, ez in ears])
+    # --- screws (heads, full = head + shank) ---
+    def sx_screw(y, z, x_head_face, sgn, L):        # along X; sgn = direction of the shank (+1 = +X)
+        h = xcyl(y, z, *sorted([x_head_face, x_head_face - sgn * hd_h]), hd_d)
+        return h, union([h, xcyl(y, z, *sorted([x_head_face, x_head_face + sgn * L]), 3.0)])
 
-    # M12 probe (body + upper locknut stack)
-    m12_body = zcyl(P.PROBE_X, P.PROBE_Y, -33.5 - P.HOTEND_VOLCANO_DROP, 38.0 - P.HOTEND_VOLCANO_DROP, 12.0)
-    m12_locknut = zcyl(P.PROBE_X, P.PROBE_Y, 6.5, 38.0 - P.HOTEND_VOLCANO_DROP, 17.0)
-    m12_probe = union([m12_body, m12_locknut])
+    def sy_screw(x, z, y_head_face, L):              # along +Y
+        h = ycyl(x, z, y_head_face - hd_h, y_head_face, hd_d)
+        return h, union([h, ycyl(x, z, y_head_face, y_head_face + L, 3.0)])
 
-    hd_d, hd_h, nut_af, nut_t = 5.5, P.M3_SHCS_HEAD_H, 5.5, 2.4
-    px, py_, pz = P.PROBE_X, P.PROBE_PINCH_Y, P.PROBE_PINCH_Z
-    # screws: (heads, full = heads + shanks)
-    h_5015 = union([xcyl(ey, ez, X0 - hd_h, X0, hd_d) for ey, ez in ears])
-    s_5015 = union([h_5015] + [xcyl(ey, ez, X0, X0 + 18.0, 3.0) for ey, ez in ears])
-    h_hs = union([ycyl(sx * P.HS_BOLT_X, P.HS_BOLT_Z, hs_front - hd_h, hs_front, hd_d) for sx in (-1, 1)])
-    s_hs = union([h_hs] + [ycyl(sx * P.HS_BOLT_X, P.HS_BOLT_Z, hs_front, hs_front + P.HS_SCREW_L, 3.0) for sx in (-1, 1)])
-    h_4010 = union([ycyl(x, z, fy0 - hd_h, fy0, hd_d) for x, z in fan_xz])
-    s_4010 = union([h_4010] + [ycyl(x, z, fy0, fy0 + P.FAN_SCREW_L, 3.0) for x, z in fan_xz])
-    h_pin = xcyl(py_, pz, px + 4.3, px + 4.3 + hd_h, hd_d)
-    s_pin = union([h_pin, xcyl(py_, pz, px - 5.7, px + 4.3, 3.0)])
-    h_mgn = union([zcyl(sx * 10.0, sy * 10.0, P.SADDLE_Z1, P.SADDLE_Z1 + hd_h, hd_d) for sx in (-1, 1) for sy in (-1, 1)])
-    s_m4 = union([union([ycyl(sx, sz, P.SPINE_Y_FRONT - 4.0, P.SPINE_Y_FRONT, 7.0),
-                         ycyl(sx, sz, P.SPINE_Y_FRONT, P.SPINE_Y_FRONT + P.M4_SCREW_L, 4.0)]) for (sx, sz) in P.M4_SCREWS])
-    # nuts / inserts
-    ins_4010 = union([ycyl(x, z, fy1 + 0.05, fy1 + 4.0, P.M3_INSERT_D) - ycyl(x, z, fy1 - 1.0, fy1 + 5.0, 3.05) for x, z in fan_xz])
-    xn1 = px - 5.7 + P.M3_NUT_H - 0.05                               # nut bears on the pocket floor (+X)
-    nut_pin = hex_prism_x(py_, pz, xn1 - nut_t, xn1, nut_af, flat_top=True) - xcyl(py_, pz, xn1 - 3.4, xn1 + 1, 3.05)
-    ins_hs = union([ycyl(sx * P.HS_BOLT_X, P.HS_BOLT_Z, hs_back + 0.05, hs_back + 4.0, P.HS_INSERT_D)
-                    - ycyl(sx * P.HS_BOLT_X, P.HS_BOLT_Z, hs_back - 1.0, hs_back + 5.0, 3.05) for sx in (-1, 1)])
-    xb = P.blower_x1
-    ins_5015 = union([xcyl(ey, ez, xb + 0.05, xb + 4.0, P.M3_INSERT_D) - xcyl(ey, ez, xb - 1.0, xb + 5.0, 3.05) for ey, ez in ears])
-    ins_m4 = union([ycyl(sx, sz, P.clamp_y_mate + 0.3, P.clamp_y_mate + 8.3, P.M4_INSERT_D)
-                    - ycyl(sx, sz, P.clamp_y_mate, P.clamp_y_mate + 9.0, 4.0) for (sx, sz) in P.M4_SCREWS])
+    def sz_screw(x, y, z_head_face, L):              # down (-Z)
+        h = zcyl(x, y, z_head_face, z_head_face + hd_h, hd_d)
+        return h, union([h, zcyl(x, y, z_head_face - L, z_head_face, 3.0)])
+
+    side = [sx_screw(P.SIDE_HOLE_Y, z, sx * 22.05, -sx, 6.05) for sx in (-1, 1) for z in P.SIDE_HOLE_Z]
+    fan = [sy_screw(x, z, fy0, P.FAN_SCREW_L) for x, z in P.fan_holes]
+    hs = [sy_screw(nx + sx * P.HS_BOLT_X, P.hs_bolt_z, hf, P.HS_SCREW_L) for sx in (-1, 1)]
+    xo = P.FRONT_LEFT_X - 0.05 - P.PLATE_T
+    abl = [sx_screw(P.ABL_HOLE_Y, z, xo, +1, 8.0) for z in P.ABL_HOLE_Z]
+    px, py = P.PROBE_X, P.PROBE_Y
+    ears_y0 = py - P.PROBE_OUTER_D / 2.0 - 6.5
+    sy_p, sz_p = ears_y0 + 3.2, sum(P.PROBE_RING_Z) / 2.0
+    pinch = sx_screw(sy_p, sz_p, px - 6.0, +1, 12.0)
+    cap = [sz_screw(x, y, P.DECK_Z + P.CAP_T, 8.0) for x, y in P.DECK_HOLES]
+    nut_pinch = hex_prism_x(sy_p, sz_p, px + 6.0 - P.M3_NUT_H, px + 6.0 - 0.2, 5.5) - xcyl(sy_p, sz_p, px, px + 8.0, 3.05)
+
+    def ins(cyl_outer, cyl_bore):
+        return cyl_outer - cyl_bore
+    di = P.M3_INSERT_D   # a seated insert fills its melted-in hole
+    ins_fan = union([ins(ycyl(x, z, fy1 + 0.05, fy1 + 4.0, di), ycyl(x, z, fy1 - 1, fy1 + 5, 3.05)) for x, z in P.fan_holes])
+    ins_hs = union([ins(ycyl(nx + sx * P.HS_BOLT_X, P.hs_bolt_z, hb + 0.05, hb + 4.0, di),
+                        ycyl(nx + sx * P.HS_BOLT_X, P.hs_bolt_z, hb - 1, hb + 5, 3.05)) for sx in (-1, 1)])
+    ins_side = union([ins(xcyl(P.SIDE_HOLE_Y, z, *sorted([sx * 19.6, sx * 15.65]), di),
+                          xcyl(P.SIDE_HOLE_Y, z, *sorted([sx * 23.0, sx * 14.0]), 3.05)) for sx in (-1, 1) for z in P.SIDE_HOLE_Z])
+    heads = union([h for h, _ in side + fan + hs + abl + cap] + [pinch[0]])
     return {
         "2020_X_beam": beam, "MGN12_X_rail": x_rail, "MGN12H_carriage": x_carriage,
-        "Belt_A_free": belt_A_free, "Belt_B_free": belt_B_free, "Belt_A_full": belt_A_full, "Belt_B_full": belt_B_full,
-        "Hotend": hotend, "Heater_block": heater_block, "Heatsink": heatsink,
+        "Belt_A_free": belt_A_free, "Belt_B_free": belt_B_free,
+        "Hotend": hotend, "Heater_block": heater_block, "Heatsink": heatsink, "Nozzle": nozzle,
+        "PC4_M10_cap_coupler": cap_coupler,
         "Fan_4010": fan_4010, "Blower_5015": blower, "M12_probe": m12_probe,
-        "SHCS_5015": s_5015, "SHCS_HS": s_hs, "SHCS_4010": s_4010, "SHCS_pinch": s_pin, "SHCS_MGN12": h_mgn,
-        "SHCS_M4": s_m4,
-        "SHCS_heads": union([h_5015, h_hs, h_4010, h_pin, h_mgn]),
-        "Nut_pinch": nut_pin,
-        "Inserts_M3_HS": ins_hs, "Inserts_M3_5015": ins_5015, "Inserts_M4": ins_m4, "Inserts_M3_4010": ins_4010,
+        "SHCS_side_M3x6": union([f for _, f in side]), "SHCS_fan_M3x14": union([f for _, f in fan]),
+        "SHCS_heatsink_M3x16": union([f for _, f in hs]), "SHCS_ABL_M3x8": union([f for _, f in abl]),
+        "SHCS_pinch_M3x12": pinch[1], "SHCS_cap_M3x8": union([f for _, f in cap]),
+        "SHCS_heads": heads, "Nut_pinch": nut_pinch,
+        "Inserts_fan": ins_fan, "Inserts_heatsink": ins_hs, "Inserts_side": ins_side,
     }
 
 
-def _min_gap(a, b, n=30000):
-    """Closest distance from surface samples of b to the surface of a (both Manifolds)."""
-    ta, tb = to_trimesh(a), to_trimesh(b)
-    return float(trimesh.proximity.closest_point(ta, tb.sample(n))[1].min())
+def _min_gap(a, b, search=20.0):
+    """Exact minimum distance between two Manifolds (capped at `search`; 0 if they touch or overlap)."""
+    return float(a.min_gap(b, search))
+
+
+OWN = ("toolhead_hotend_mount", "toolhead_probe_mount", "toolhead_bowden_cap")
 
 
 def check_toolhead_collisions(P, parts, hw):
-    items = {"Carriage_block": parts["toolhead_carriage_block"], "Body": parts["toolhead_body"]}
-    for k in ("2020_X_beam", "MGN12_X_rail", "MGN12H_carriage", "Belt_A_free", "Belt_B_free", "Hotend", "Fan_4010",
-              "Blower_5015", "M12_probe", "SHCS_5015", "SHCS_HS", "SHCS_4010", "SHCS_pinch", "SHCS_MGN12", "SHCS_M4",
-              "Nut_pinch", "Inserts_M3_HS", "Inserts_M3_5015", "Inserts_M4", "Inserts_M3_4010"):
+    """Every pair among the E34M1 parts, the 3 own parts and the hardware. E34M1-to-E34M1 contacts and the
+    5015 in its Rear Inlet are E34M1's own design (listed, not counted)."""
+    items = {k: parts[k] for k in E34M1_PARTS + OWN}
+    for k in ("2020_X_beam", "MGN12_X_rail", "MGN12H_carriage", "Belt_A_free", "Belt_B_free", "Hotend", "PC4_M10_cap_coupler",
+              "Fan_4010", "Blower_5015", "M12_probe", "SHCS_side_M3x6", "SHCS_fan_M3x14", "SHCS_heatsink_M3x16",
+              "SHCS_ABL_M3x8", "SHCS_pinch_M3x12", "SHCS_cap_M3x8", "Nut_pinch", "Inserts_fan", "Inserts_heatsink",
+              "Inserts_side"):
         items[k] = hw[k]
-    ignore_pairs = {frozenset(["MGN12_X_rail", "MGN12H_carriage"])}
+    vendor = set(E34M1_PARTS) | {"Blower_5015", "MGN12H_carriage", "MGN12_X_rail"}
     names = list(items)
-    collisions, pairs_checked = [], 0
+    collisions, vendor_contacts, pairs_checked = [], [], 0
     for i in range(len(names)):
         for j in range(i + 1, len(names)):
             a, b = names[i], names[j]
-            if frozenset([a, b]) in ignore_pairs:
-                continue
             pairs_checked += 1
             vol = float((items[a] ^ items[b]).volume())
             tol = 0.05 if any(s in a + b for s in ("Nut", "SHCS_", "Insert")) else CONTACT_TOL
             if vol > tol:
-                collisions.append({"a": a, "b": b, "overlap_mm3": round(vol, 3)})
+                rec = {"a": a, "b": b, "overlap_mm3": round(vol, 3)}
+                (vendor_contacts if (a in vendor and b in vendor) else collisions).append(rec)
 
-    body = parts["toolhead_body"]
-    funnel = body ^ box(-30.0, 30.0, -60.0, P.NOZZLE_Y + P.HS_D / 2.0 - 0.5, -16.0, 40.0) ^ box(-12.3, 12.3, -60.0, 0.0, -16.0, 40.0)
-    z_tip = -35.5 - P.HOTEND_VOLCANO_DROP
-    lower_body = body ^ box(-60.0, 60.0, -90.0, 0.0, -80.0, -19.5)          # the U duct + its struts
-    t_body = to_trimesh(body)
-    rest = union([body, hw["Blower_5015"], hw["M12_probe"], hw["Fan_4010"], hw["Hotend"], hw["SHCS_heads"]])
-    rb = to_trimesh(rest).bounds
-    m4_hw = hw["SHCS_M4"] + hw["Inserts_M4"]
-    belt_m4 = {bn: (round(_min_gap(m4_hw, hw[bn], 20000), 2) if float((hw[bn] ^ m4_hw).volume()) == 0.0 else -1.0)
-               for bn in ("Belt_A_full", "Belt_B_full")}
+    mount, horns = parts["toolhead_hotend_mount"], parts["e34m1_dual_horns"]
+    t_horns = to_trimesh(horns)
+    tip = P.NOZZLE_TIP_Z
+    probe_tip = P.probe_tip_z
     clearances = {
-        "leg_to_2020_beam_mm": round(-10.0 - P.LEG_Y_BACK_LOW, 2),
-        "leg_to_mgn12h_carriage_mm": round(-13.5 - P.LEG_Y_BACK_HIGH, 2),
-        "m4_thread_engagement_mm": round(P.SPINE_Y_FRONT + P.M4_SCREW_L - P.clamp_y_mate, 2),
-        "belt_A_to_m4_hardware_min_gap_mm": belt_m4["Belt_A_full"],
-        "belt_B_to_m4_hardware_min_gap_mm": belt_m4["Belt_B_full"],
-        "duct_to_heater_block_min_gap_mm": round(_min_gap(hw["Heater_block"], lower_body), 2),
-        "duct_lowest_point_above_nozzle_tip_mm": round(float(t_body.bounds[0][2]) - z_tip, 2),
-        "duct_to_m12_probe_min_gap_mm": round(_min_gap(hw["M12_probe"], lower_body), 2),
-        "funnel_to_hotend_min_gap_mm": round(_min_gap(hw["Hotend"], funnel), 2),
-        "body_to_blower_min_gap_mm": round(_min_gap(hw["Blower_5015"], body), 2),
-        "body_to_m12_probe_min_gap_mm": round(_min_gap(hw["M12_probe"], body), 2),
-        "fan_4010_to_blower_min_gap_mm": round(_min_gap(hw["Blower_5015"], hw["Fan_4010"]), 2),
-        "blower_bottom_above_nozzle_tip_mm": round(P.blower_z0 - z_tip, 2),
-        "toolhead_front_Y_mm": round(float(rb[0][1]), 2),
-        "x_bumper_left_margin_mm": round(float(rb[0][0]) - P.BUMPER_X_LEFT, 2),
-        "x_bumper_right_margin_mm": round(P.BUMPER_X_RIGHT - float(rb[1][0]), 2),
-        "gt2_teeth_bite_belt_A_mm3": round(float((body ^ hw["Belt_A_full"]).volume()), 2),
-        "gt2_teeth_bite_belt_B_mm3": round(float((body ^ hw["Belt_B_full"]).volume()), 2),
+        "nozzle_tip_below_dual_horns_mm": round(float(t_horns.bounds[0][2]) - tip, 2),
+        "heater_block_to_dual_horns_min_gap_mm": round(_min_gap(horns, hw["Heater_block"]), 2),
+        "heatsink_to_dual_horns_min_gap_mm": round(_min_gap(horns, hw["Heatsink"]), 2),
+        "hotend_mount_to_dual_horns_min_gap_mm": round(_min_gap(horns, mount), 2),
+        "hotend_mount_to_front_min_gap_mm": round(_min_gap(parts["e34m1_front"], mount), 2),
+        "heatsink_to_mount_min_gap_mm": round(_min_gap(mount, hw["Heatsink"]), 2),
+        "probe_tip_above_nozzle_mm": round(probe_tip - tip, 2),
+        "probe_to_dual_horns_min_gap_mm": round(_min_gap(horns, hw["M12_probe"]), 2),
+        "probe_to_4010_min_gap_mm": round(_min_gap(hw["Fan_4010"], hw["M12_probe"]), 2),
+        "probe_mount_to_dual_horns_min_gap_mm": round(_min_gap(horns, parts["toolhead_probe_mount"]), 2),
+        "probe_offset_xy_mm": [round(P.PROBE_X - P.NOZZLE_X, 2), round(P.PROBE_Y - P.NOZZLE_Y, 2)],
     }
-    ok = (clearances["duct_to_heater_block_min_gap_mm"] >= 2.3 and clearances["duct_lowest_point_above_nozzle_tip_mm"] >= 1.8
-          and min(clearances["x_bumper_left_margin_mm"], clearances["x_bumper_right_margin_mm"]) >= 0.3
-          and clearances["funnel_to_hotend_min_gap_mm"] >= 0.25    # funnel lip / cheeks / roof 0.3-0.5 mm off the fins
-          and clearances["fan_4010_to_blower_min_gap_mm"] >= 0.5
-          and min(belt_m4.values()) >= 0.5
-          and min(clearances["gt2_teeth_bite_belt_A_mm3"], clearances["gt2_teeth_bite_belt_B_mm3"]) > 1.0)
+    ok = (clearances["nozzle_tip_below_dual_horns_mm"] >= 0.5
+          and clearances["heater_block_to_dual_horns_min_gap_mm"] >= 1.5
+          and clearances["heatsink_to_dual_horns_min_gap_mm"] >= 1.0
+          and clearances["hotend_mount_to_dual_horns_min_gap_mm"] >= 0.2
+          and clearances["hotend_mount_to_front_min_gap_mm"] >= 0.15
+          and clearances["heatsink_to_mount_min_gap_mm"] >= 0.2
+          and 1.0 <= clearances["probe_tip_above_nozzle_mm"] <= 3.0
+          and clearances["probe_to_dual_horns_min_gap_mm"] >= 0.8
+          and clearances["probe_to_4010_min_gap_mm"] >= 1.0
+          and clearances["probe_mount_to_dual_horns_min_gap_mm"] >= 0.8)
     clearances["clearances_ok"] = bool(ok)
-    return pairs_checked, collisions, clearances
+    return pairs_checked, collisions, vendor_contacts, clearances
 
 
 def check_fastener_access(P, parts, hw):
-    """Ø5.8 hex-key corridor for every toolhead fastener, in the assembly state it is driven in."""
-    blk, body = parts["toolhead_carriage_block"], parts["toolhead_body"]
+    """Ø5.8 hex-key corridor for every fastener of the own parts, in the assembly state it is driven in."""
     d_tool, hd_h = 5.8, P.M3_SHCS_HEAD_H
-    fitted = union([blk, body, hw["Blower_5015"], hw["M12_probe"], hw["SHCS_5015"], hw["SHCS_pinch"]])
-    fan_off = union([fitted, hw["Hotend"], hw["SHCS_HS"]])
-    everything = union([fan_off, hw["Fan_4010"], hw["SHCS_4010"], hw["Inserts_M3_4010"]])
-    hs_front = P.NOZZLE_Y - P.HS_D / 2.0
-    fy0 = P.FAN4010_Y_FRONT - 10.0
-    hh = P.FAN4010_HOLE_DXY / 2.0
+    nx = P.NOZZLE_X
+    hf, _ = P.hs_y
+    e34 = union([parts[k] for k in E34M1_PARTS] + [hw["Blower_5015"], hw["MGN12H_carriage"]])
+    fan_off = union([e34, parts["toolhead_hotend_mount"], parts["toolhead_probe_mount"], parts["toolhead_bowden_cap"],
+                     hw["Hotend"], hw["M12_probe"], hw["SHCS_pinch_M3x12"], hw["SHCS_ABL_M3x8"], hw["SHCS_side_M3x6"]])
+    everything = union([fan_off, hw["Fan_4010"], hw["SHCS_fan_M3x14"], hw["SHCS_heatsink_M3x16"], hw["SHCS_cap_M3x8"]])
+    xo = P.FRONT_LEFT_X - 0.05 - P.PLATE_T
+    px, py = P.PROBE_X, P.PROBE_Y
+    sy_p, sz_p = py - P.PROBE_OUTER_D / 2.0 - 6.5 + 3.2, sum(P.PROBE_RING_Z) / 2.0
     checks = []
     for sx in (-1, 1):
-        for sy in (-1, 1):
-            checks.append((f"MGN12H_({sx:+d},{sy:+d})", zcyl(sx * 10.0, sy * 10.0, P.SADDLE_Z1 + hd_h + 0.2, 95.0, d_tool), everything))
-    # belt service: fan + hotend off, M4s driven from the front through the 4010 bore and the heatsink bay
-    for (sx, sz) in P.M4_SCREWS:
-        checks.append((f"M4_body_({sx:+.0f},{sz:+.1f})", ycyl(sx, sz, -100.0, P.SPINE_Y_FRONT - 4.1, d_tool), fitted))
-    # heatsink M3x16: fan off, through the 4010 bore and the funnel
-    for sx in (-1, 1):
-        checks.append((f"Heatsink_M3x16_({sx:+d})", ycyl(sx * P.HS_BOLT_X, P.HS_BOLT_Z, -100.0, hs_front - hd_h - 0.2, d_tool), fan_off))
-    for i, (ey, ez) in enumerate(P.blower_ears):
-        checks.append((f"Blower_ear{i + 1}_M3x18", xcyl(ey, ez, -120.0, P.BLOWER_X0 - hd_h - 0.2, d_tool), fan_off))
-    checks.append(("M12_pinch_M3x10", xcyl(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z, P.PROBE_X + 4.3 + hd_h + 0.2, 120.0, d_tool), fan_off))
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            x, z = sx * hh, P.FAN4010_Z_CTR + sz * hh
-            checks.append((f"Fan4010_M3x16_({sx:+d},{sz:+d})", ycyl(x, z, -100.0, fy0 - hd_h - 0.2, d_tool), everything))
+        for z in P.SIDE_HOLE_Z:
+            a, b = sorted([sx * (22.0 + hd_h + 0.2), sx * 140.0])
+            checks.append((f"Mount_side_M3x6_({sx:+d},Z{z})", xcyl(P.SIDE_HOLE_Y, z, a, b, d_tool), everything))
+    for z in P.ABL_HOLE_Z:
+        checks.append((f"Probe_plate_M3x8_(Z{z})", xcyl(P.ABL_HOLE_Y, z, -140.0, xo - hd_h - 0.2, d_tool), everything))
+    checks.append(("Probe_pinch_M3x12", xcyl(sy_p, sz_p, -140.0, px - 6.0 - hd_h - 0.2, d_tool), everything))
+    for sx in (-1, 1):                       # fan off, through the 4010 bore, the funnel and the access holes
+        checks.append((f"Heatsink_M3x16_({sx:+d})", ycyl(nx + sx * P.HS_BOLT_X, P.hs_bolt_z, -140.0, hf - hd_h - 0.2, d_tool), fan_off))
+    for x, z in P.fan_holes:
+        checks.append((f"Fan4010_M3x14_({x:+.0f},{z:+.0f})", ycyl(x, z, -140.0, P.FRONT_Y0 - 10.0 - hd_h - 0.2, d_tool), everything))
+    for x, y in P.DECK_HOLES:
+        checks.append((f"Cap_M3x8_({x:+.0f},{y:+.1f})", zcyl(x, y, P.DECK_Z + P.CAP_T + hd_h + 0.2, 140.0, d_tool), everything))
     blocked = []
     for name, cyl, obs in checks:
         vol = float((cyl ^ obs).volume())
@@ -373,14 +367,15 @@ def check_fastener_access(P, parts, hw):
 
 
 def check_fastener_insertion_and_seating(P, parts, hw):
-    """Swept assembly moves on the exported STLs (max overlap along each path must stay <= 0.01 mm^3):
-      1. Heatsink, 5015-ear and 4010 inserts pressed straight into the body; pinch nut pushed into its pocket.
-      2. Hotend (heatsink first) pushed straight up into the bay from below, past the duct.
-      3. Heatsink M3x16 driven through the 4010 bore (fan off); 5015 M3x18 and probe pinch screw driven home.
-      4. 4010 offered up from the front, then 4x M3x16 driven into the face-plate inserts.
-      5. Belt service: M4 heads pass through the 4010 bore and the empty heatsink bay to the spine.
+    """Swept assembly moves (max overlap along each path must stay <= 0.01 mm^3):
+      1. Inserts pressed into the hotend mount (face, behind the heatsink, sides); pinch nut pushed into its pocket.
+      2. Hotend mount pushed up into the Front's bay from below (before the Dual Horns go on).
+      3. Hotend (heatsink first) pushed up into the mount from below, past the Dual Horns.
+      4. M12 probe pushed up through the ring from below.
+      5. Screws driven home; 4010 offered up from the front.
     """
-    blk, body = parts["toolhead_carriage_block"], parts["toolhead_body"]
+    mount, pm, cap = parts["toolhead_hotend_mount"], parts["toolhead_probe_mount"], parts["toolhead_bowden_cap"]
+    e34 = union([parts[k] for k in E34M1_PARTS])
     issues, sweeps = [], {}
 
     def sweep(name, moving, obstacle, vec, ts):
@@ -391,66 +386,74 @@ def check_fastener_insertion_and_seating(P, parts, hw):
         if mx > 0.01:
             issues.append(f"{name}: {mx:.3f} mm3")
 
-    sweep("heatsink_inserts_press_in", hw["Inserts_M3_HS"], body, (0, -1, 0), np.linspace(0.0, 10.0, 21))
-    sweep("blower_ear_inserts_press_in", hw["Inserts_M3_5015"], body, (-1, 0, 0), np.linspace(0.0, 10.0, 21))
-    sweep("4010_inserts_press_in", hw["Inserts_M3_4010"], body, (0, -1, 0), np.linspace(0.0, 10.0, 21))
-    sweep("pinch_nut_push_in", hw["Nut_pinch"], body, (-1, 0, 0), np.linspace(0.0, 4.0, 9))       # along +X into its pocket
-    sweep("pinch_nut_drop_in", hw["Nut_pinch"].translate([-4.0, 0.0, 0.0]), body, (0, 0, 1), np.linspace(0.0, 40.0, 81))  # from above
-    static = union([blk, body, hw["Blower_5015"], hw["M12_probe"], hw["SHCS_5015"], hw["SHCS_pinch"],
-                    hw["Inserts_M3_HS"], hw["Belt_A_free"], hw["Belt_B_free"], hw["MGN12H_carriage"]])
-    sweep("hotend_up_from_below", hw["Hotend"], static, (0, 0, -1), np.linspace(0.0, 70.0, 141))
-    hs_obs = union([blk, body, hw["Hotend"], hw["Blower_5015"], hw["M12_probe"], hw["Inserts_M3_HS"]])
-    sweep("heatsink_m3x16_drive_in", hw["SHCS_HS"], hs_obs, (0, -1, 0), np.linspace(0.0, 40.0, 81))
-    ear_obs = union([blk, body, hw["Hotend"], hw["Blower_5015"], hw["M12_probe"], hw["Inserts_M3_5015"]])
-    sweep("blower_m3x18_drive_in", hw["SHCS_5015"], ear_obs, (-1, 0, 0), np.linspace(0.0, 20.0, 41))
-    pin_obs = union([body, hw["M12_probe"], hw["Nut_pinch"]])
-    sweep("pinch_m3x10_drive_in", hw["SHCS_pinch"], pin_obs, (1, 0, 0), np.linspace(0.0, 12.0, 25))
-    fan_static = union([blk, body, hw["Hotend"], hw["SHCS_HS"], hw["Blower_5015"], hw["SHCS_5015"], hw["M12_probe"],
-                        hw["SHCS_pinch"], hw["Inserts_M3_4010"]])
+    sweep("fan_inserts_press_in", hw["Inserts_fan"], mount, (0, -1, 0), np.linspace(0.0, 10.0, 21))
+    sweep("heatsink_inserts_press_in_from_pocket", hw["Inserts_heatsink"], mount, (0, -1, 0), np.linspace(0.0, 6.0, 13))
+    left = hw["Inserts_side"] ^ box(-50, 0, -100, 0, -50, 50)
+    right = hw["Inserts_side"] ^ box(0, 50, -100, 0, -50, 50)
+    sweep("side_inserts_press_in_L", left, mount, (-1, 0, 0), np.linspace(0.0, 10.0, 21))
+    sweep("side_inserts_press_in_R", right, mount, (1, 0, 0), np.linspace(0.0, 10.0, 21))
+    sweep("pinch_nut_push_in", hw["Nut_pinch"], pm, (1, 0, 0), np.linspace(0.0, 6.0, 13))
+    e34_no_horns = union([parts[k] for k in E34M1_PARTS if k != "e34m1_dual_horns"])
+    sweep("hotend_mount_up_into_front_from_below", union([mount, hw["Inserts_side"], hw["Inserts_fan"], hw["Inserts_heatsink"]]),
+          union([e34_no_horns, hw["SHCS_ABL_M3x8"], pm]), (0, 0, -1), np.linspace(0.0, 60.0, 241))
+    static = union([e34, mount, pm, hw["Inserts_heatsink"], hw["SHCS_side_M3x6"]])
+    sweep("hotend_up_from_below", hw["Hotend"] - zcyl(P.NOZZLE_X, P.NOZZLE_Y, P.hs_z1 + 12.0, 999.0, 99.0), static,
+          (0, 0, -1), np.linspace(0.0, 70.0, 141))
+    sweep("m12_probe_up_through_ring", hw["M12_probe"], union([e34, mount, pm, hw["Fan_4010"]]), (0, 0, -1), np.linspace(0.0, 80.0, 161))
+    sweep("heatsink_m3x16_drive_in", hw["SHCS_heatsink_M3x16"], union([mount, hw["Hotend"], hw["Inserts_heatsink"]]),
+          (0, -1, 0), np.linspace(0.0, 40.0, 81))
+    sweep("side_m3x6_drive_in_L", hw["SHCS_side_M3x6"] ^ box(-60, 0, -100, 0, -50, 50), union([e34, mount, hw["Inserts_side"], pm]),
+          (-1, 0, 0), np.linspace(0.0, 20.0, 41))
+    sweep("side_m3x6_drive_in_R", hw["SHCS_side_M3x6"] ^ box(0, 60, -100, 0, -50, 50), union([e34, mount, hw["Inserts_side"]]),
+          (1, 0, 0), np.linspace(0.0, 20.0, 41))
+    sweep("probe_plate_m3x8_drive_in", hw["SHCS_ABL_M3x8"], union([e34, pm]), (-1, 0, 0), np.linspace(0.0, 20.0, 41))
+    sweep("pinch_m3x12_drive_in", hw["SHCS_pinch_M3x12"], union([pm, hw["Nut_pinch"], hw["M12_probe"]]), (-1, 0, 0),
+          np.linspace(0.0, 20.0, 41))
+    fan_static = union([e34, mount, pm, hw["Hotend"], hw["SHCS_heatsink_M3x16"], hw["M12_probe"], hw["Inserts_fan"],
+                        hw["SHCS_pinch_M3x12"]])
     sweep("4010_offer_up_from_front", hw["Fan_4010"], fan_static, (0, -1, 0), np.linspace(0.0, 40.0, 81))
-    fan_obs = union([body, hw["Fan_4010"], hw["Inserts_M3_4010"]])
-    sweep("4010_m3x16_drive_in", hw["SHCS_4010"], fan_obs, (0, -1, 0), np.linspace(0.0, 20.0, 41))
-    m4_obs = union([blk, body, hw["Blower_5015"], hw["M12_probe"], hw["Inserts_M4"], hw["Belt_A_full"], hw["Belt_B_full"]])
-    sweep("m4x12_drive_in_through_fan_bore", hw["SHCS_M4"], m4_obs, (0, -1, 0), np.linspace(0.0, 45.0, 91))
+    sweep("4010_m3x14_drive_in", hw["SHCS_fan_M3x14"], union([mount, hw["Fan_4010"], hw["Inserts_fan"]]), (0, -1, 0),
+          np.linspace(0.0, 20.0, 41))
+    sweep("cap_lower_onto_deck", cap, union([e34, hw["Hotend"]]), (0, 0, 1), np.linspace(0.0, 30.0, 61))
+    sweep("cap_m3x8_drive_in", hw["SHCS_cap_M3x8"], union([e34, cap]), (0, 0, 1), np.linspace(0.0, 20.0, 41))
     return {"sweeps": sweeps, "issues": issues, "insertion_ok": len(issues) == 0}
 
 
 def check_screw_lengths(P, parts):
-    """Full-length screw audit: shank (minor Ø, 0.3 mm under the head to the tip) vs every printed part as installed
-    (> 0.05 mm^3 = bottoms out / clips a wall), and thread engagement along the axis (>= 3.0 mm in M3 inserts,
-    a full nut for nuts, >= 5.0 mm in the M4 inserts)."""
-    solid = union([parts["toolhead_carriage_block"], parts["toolhead_body"]])
-    yf, ym = P.SPINE_Y_FRONT, P.clamp_y_mate
-    hs_front, hs_back = P.NOZZLE_Y - P.HS_D / 2.0, P.NOZZLE_Y + P.HS_D / 2.0
-    xb, X0, px = P.blower_x1, P.BLOWER_X0, P.PROBE_X
-    fy0 = P.FAN4010_Y_FRONT - 10.0
-    xn1 = px - 5.7 + P.M3_NUT_H - 0.05
-    hh = P.FAN4010_HOLE_DXY / 2.0
+    """Shank (Ø2.4 minor, 0.3 mm under the head to the tip) vs every printed part as installed (> 0.05 mm^3 =
+    bottoms out / clips a wall) and thread engagement along the axis (>= 3.0 mm in inserts, full nut)."""
+    solid = union([parts[k] for k in E34M1_PARTS + OWN])
+    nx = P.NOZZLE_X
+    hf, hb = P.hs_y
+    fy0 = P.FRONT_Y0 - 10.0
+    xo = P.FRONT_LEFT_X - 0.05 - P.PLATE_T
+    px, py = P.PROBE_X, P.PROBE_Y
+    sy_p, sz_p = py - P.PROBE_OUTER_D / 2.0 - 6.5 + 3.2, sum(P.PROBE_RING_Z) / 2.0
     S = []
-    for i, (ey, ez) in enumerate(P.blower_ears):
-        S.append((f"Blower_ear{i + 1}_M3x18", "x", (ey, ez), X0, +1, 18.0, 2.4, (xb, xb + P.M3_INSERT_DEPTH), 3.0))
     for sx in (-1, 1):
-        S.append((f"Heatsink_M3x16_({sx:+d})", "y", (sx * P.HS_BOLT_X, P.HS_BOLT_Z), hs_front, +1, P.HS_SCREW_L, 2.4,
-                  (hs_back, hs_back + P.HS_INSERT_DEPTH), 3.0))
-    for (sx, sz) in P.M4_SCREWS:
-        S.append((f"Body_M4x12_({sx:+.0f},{sz:+.1f})", "y", (sx, sz), yf, +1, P.M4_SCREW_L, 3.2, (ym, ym + 8.0), 5.0))
+        for z in P.SIDE_HOLE_Z:     # insert in the mount: |X| 19.6 .. 15.0
+            S.append((f"Mount_side_M3x6_({sx:+d},Z{z})", "x", (P.SIDE_HOLE_Y, z), sx * 22.0, -sx, 6.0,
+                      (sx * 19.6, sx * (19.6 - P.M3_INSERT_DEPTH)), 3.0))
+    for x, z in P.fan_holes:
+        S.append((f"Fan4010_M3x14_({x:+.0f},{z:+.0f})", "y", (x, z), fy0, +1, P.FAN_SCREW_L,
+                  (P.FRONT_Y0, P.FRONT_Y0 + P.M3_INSERT_DEPTH), 3.0))
     for sx in (-1, 1):
-        for sz in (-1, 1):
-            S.append((f"Fan4010_M3x16_({sx:+d},{sz:+d})", "y", (sx * hh, P.FAN4010_Z_CTR + sz * hh), fy0, +1, P.FAN_SCREW_L,
-                      2.4, (P.FAN4010_Y_FRONT, P.FAN4010_Y_FRONT + 4.0), 3.0))
-    S.append(("Probe_pinch_M3x10", "x", (P.PROBE_PINCH_Y, P.PROBE_PINCH_Z), px + 4.3, -1, 10.0, 2.4, (xn1, xn1 - 2.4), 2.4))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            S.append((f"Carriage_M3x8_({sx:+d},{sy:+d})", "z", (sx * P.CARRIAGE_HOLE_DX / 2.0, sy * P.CARRIAGE_HOLE_DY / 2.0),
-                      P.SADDLE_Z1, -1, 8.0, 2.4, (P.CARRIAGE_Z1, P.CARRIAGE_Z1 - 3.0), 3.0))
+        S.append((f"Heatsink_M3x16_({sx:+d})", "y", (nx + sx * P.HS_BOLT_X, P.hs_bolt_z), hf, +1, P.HS_SCREW_L,
+                  (hb, hb + P.M3_INSERT_DEPTH), 3.0))
+    for z in P.ABL_HOLE_Z:          # E34M1 Front insert: X -22.0 .. -18.0
+        S.append((f"Probe_plate_M3x8_(Z{z})", "x", (P.ABL_HOLE_Y, z), xo, +1, 8.0, (-22.0, -18.0), 3.0))
+    S.append(("Probe_pinch_M3x12", "x", (sy_p, sz_p), px - 6.0, +1, 12.0, (px + 6.0 - P.M3_NUT_H, px + 6.0 - 0.2), 2.4))
+    for x, y in P.DECK_HOLES:       # E34M1 deck insert: Z 43.0 .. 38.9
+        S.append((f"Cap_M3x8_({x:+.0f},{y:+.1f})", "z", (x, y), P.DECK_Z + P.CAP_T, -1, 8.0, (P.DECK_Z, 38.9), 3.0))
     mk = {"x": lambda uv, a, b, d: xcyl(uv[0], uv[1], a, b, d), "y": lambda uv, a, b, d: ycyl(uv[0], uv[1], a, b, d),
           "z": lambda uv, a, b, d: zcyl(uv[0], uv[1], a, b, d)}
     rows, bad = [], []
-    for (name, ax, uv, seat, dr, L, d, (e0, e1), need) in S:
+    for (name, ax, uv, seat, dr, L, (e0, e1), need) in S:
         a, b = sorted([seat + dr * 0.3, seat + dr * L])
-        clash = float((mk[ax](uv, a, b, d) ^ solid).volume())
+        clash = float((mk[ax](uv, a, b, 2.4) ^ solid).volume())
         tip = seat + dr * L
-        engage = max(0.0, (min(tip * dr, max(e0 * dr, e1 * dr)) - min(e0 * dr, e1 * dr)))
+        lo, hi = sorted([e0 * dr, e1 * dr])
+        engage = max(0.0, min(tip * dr, hi) - lo)
         ok = clash <= 0.05 and engage >= need - 1e-6
         rows.append({"screw": name, "shank_clash_mm3": round(clash, 3), "engagement_mm": round(engage, 2), "ok": ok})
         if not ok:
@@ -458,220 +461,109 @@ def check_screw_lengths(P, parts):
     return {"screws_checked": len(rows), "failures": bad, "screws": rows, "lengths_ok": len(bad) == 0}
 
 
-def _enclosed_in_section(tm, c, n):
-    """True if point c (in air) lies in a closed hole of the mesh section through c with normal n. Built from the raw
-    plane/triangle segments with shapely.polygonize (robust where trimesh's path stitching drops a loop)."""
-    from shapely.geometry import LineString, Point
-    from shapely.ops import polygonize, unary_union
-    segs = trimesh.intersections.mesh_plane(tm, n, c)
-    if len(segs) == 0 or bool(tm.contains([c])[0]):
-        return False
-    u = _unit3(np.cross(n, [0.0, 0.0, 1.0]) if abs(n[2]) < 0.9 else np.cross(n, [1.0, 0.0, 0.0]))
-    v = np.cross(n, u)
-    seg2 = np.round(np.stack([(segs - c) @ u, (segs - c) @ v], axis=-1), 5)
-    near = np.abs(seg2).max(axis=(1, 2)) < 40.0
-    lines = unary_union([LineString(sg) for sg in seg2[near] if np.linalg.norm(sg[1] - sg[0]) > 1e-9])
-    return any(poly.contains(Point(0.0, 0.0)) for poly in polygonize(lines))
-
-
-def check_duct_airtightness(P, parts):
-    """U duct inside the body (exported installed STL):
-      1. Plugged-cavity test: cap the inlet (5015 outlet plane, Z = blower_z0) and both jet exits; exactly one sealed
-         air volume must remain, reaching the inlet and both exits.
-      2. Wall thickness sampled over the cavity (away from the caps): min >= 1.0, median >= 1.5 mm.
-      3. Leak sections along both branches: each plane must enclose the path centre in exactly one hole.
-      4. Aim per jet: vertical rays on the nozzle line inside each chute -> pitch, Z at the heater block face, Z at the nozzle.
-    """
-    from mercury_toolhead import duct_sections
-
-    t_b = trimesh.load(os.path.join(ROOT, "stl", "toolhead", "toolhead_body_installed.stl"))
-    t_b.merge_vertices()
-    b_m = from_trimesh(t_b)
-    drop = P.HOTEND_VOLCANO_DROP
-    z_block_bot, z_nozzle_tip = -30.5 - drop, -35.5 - drop
-    secs_d, f_d = duct_sections(P)
-    keys = list(secs_d)
-    x0, x1, y0, y1, zf = P.blower_outlet
-
-    plugs = [box(x0 - 1.5, x1 + 1.5, y0 - 1.5, y1 + 1.5, zf - 0.05, zf + 3.0)]
-    W = {k: _unit3(secs_d[k][-1][1]) for k in keys}
-    for k in keys:
-        c_out, f, vf = np.asarray(secs_d[k][-1][0]), f_d[k], np.asarray(secs_d[k][-1][2])
-        plugs.append(m3.Manifold.hull_points([(c_out + a * W[k] + b * vf + t * f).tolist()
-                                              for a in (-11.0, 11.0) for b in (-5.5, 5.5) for t in (-0.15, 2.0)]))
-    plugged = union([b_m] + plugs)
-    env = (-80.0, 80.0, -110.0, 30.0, -80.0, 70.0)
-    shells = to_trimesh(box(*env) - plugged).split(only_watertight=False)
-    inner = [s for s in shells if s.volume > 1.0 and all(s.bounds[0][i] > env[2 * i] + 1 and s.bounds[1][i] < env[2 * i + 1] - 1
-                                                         for i in range(3))]
-    ext = [s for s in shells if s.volume < -1.0]
-    cav = None
-    for s in inner:                                          # the duct cavity = the void touching the inlet plane
-        if abs(s.bounds[1][2] - zf) < 0.5 and s.bounds[0][2] < -30.0:
-            cav = s
-    cavity_ok, vol, cb = False, 0.0, None
-    wmin = wp05 = wmed = 0.0
-    nsamp = 0
-    if cav is not None and cav.is_watertight and len(ext) == 1:
-        vol = round(float(cav.volume / 1000.0), 3)
-        cb = [[round(float(v), 2) for v in cav.bounds[0]], [round(float(v), 2) for v in cav.bounds[1]]]
-        def _reaches(k):
-            rel = cav.vertices - np.asarray(secs_d[k][-1][0])
-            vk = np.asarray(secs_d[k][-1][2])
-            return bool(np.any((np.abs(rel @ f_d[k]) < 0.5) & (np.abs(rel @ W[k]) < 9.0) & (np.abs(rel @ vk) < 6.0)))
-        cavity_ok = all(_reaches(k) for k in keys) and vol > 2.0
-        e = ext[0].copy(); e.invert()
-        np.random.seed(42)
-        pts, _ = trimesh.sample.sample_surface(cav, 12000)
-        mask = pts[:, 2] < zf - 0.7
-        for k in keys:
-            rel = pts - np.asarray(secs_d[k][-1][0])
-            vfk = np.asarray(secs_d[k][-1][2])
-            mask &= ~((np.abs(rel @ W[k]) < 14.0) & (np.abs(rel @ vfk) < 7.0) & ((rel @ f_d[k]) > -0.8))
-        pw = pts[mask]
-        _, dists, _ = trimesh.proximity.closest_point(e, pw)
-        nsamp = int(len(pw))
-        wmin, wp05, wmed = (round(float(v), 3) for v in (np.min(dists), np.percentile(dists, 5), np.median(dists)))
-    wall_ok = wmin >= 1.0 and wmed >= 1.5
-
-    t_plug = to_trimesh(plugged)
-    leaks, checked = [], 0
-    for k in keys:
-        secs = secs_d[k]
-        for i in range(len(secs) - 1):
-            ca, ua, va = (np.asarray(v, float) for v in secs[i][:3])
-            cb_, ub, vb = (np.asarray(v, float) for v in secs[i + 1][:3])
-            na, nb = _unit3(np.cross(ua, va)), _unit3(np.cross(ub, vb))
-            if na @ (cb_ - ca) < 0: na = -na
-            if nb @ (cb_ - ca) < 0: nb = -nb
-            # off the ring planes (coplanar hull faces); on sharp turns (> 45 deg) only the middle of the segment
-            ts = (0.1, 0.25, 0.5, 0.75, 0.9) if abs(float(na @ nb)) > 0.7 else (0.25, 0.5, 0.75)
-            for t in ts:
-                if (i == 0) or (i == len(secs) - 2 and t > 0.8):
-                    continue
-                c = (1 - t) * ca + t * cb_
-                n = _unit3((1 - t) * na + t * nb)
-                checked += 1
-                # a real hole shows on neighbouring planes too; a single-plane miss is a coplanar-facet artefact
-                if sum(_enclosed_in_section(t_plug, c + d * n, n) for d in (-0.07, 0.0, 0.07)) < 2:
-                    leaks.append({"branch": k, "seg": i, "t": t, "centre": [round(float(v), 2) for v in c]})
-
-    aim = {}
-    ds = [17.0, 17.3, 17.6, 17.9]
-    tan_p = math.tan(math.radians(P.DUCT_OUT_PITCH_DEG))
-    for k in keys:
-        side = 1.0 if k == "right" else -1.0
-        zm, hgt = [], []
-        for d in ds:
-            hits, _, _ = t_b.ray.intersects_location([[side * d, P.NOZZLE_Y, 10.0]], [[0.0, 0.0, -1.0]])
-            zz = sorted(float(h[2]) for h in hits)
-            zd = P.DUCT_AIM_Z + d * tan_p
-            gaps = [(zz[i], zz[i + 1]) for i in range(len(zz) - 1) if zz[i] < zd < zz[i + 1]]
-            lo, hi = gaps[0] if gaps else (zd, zd)
-            zm.append((lo + hi) / 2.0); hgt.append(hi - lo)
-        slope, icpt = (float(v) for v in np.polyfit(ds, zm, 1))
-        pitch = round(math.degrees(math.atan(slope)), 2)
-        z_blk, z_noz = round(icpt + slope * 11.5, 2), round(icpt, 2)
-        ok = pitch >= 20.0 and z_blk <= z_block_bot - 0.5 and (z_nozzle_tip - 3.0) <= z_noz <= (z_nozzle_tip - 0.5) and min(hgt) > 2.0
-        aim[k] = {"sample_abs_X_mm": ds, "channel_mid_Z_mm": [round(v, 2) for v in zm],
-                  "channel_height_vertical_mm": [round(v, 2) for v in hgt], "measured_exit_pitch_deg": pitch,
-                  "projected_Z_at_heater_block_face_mm": z_blk, "clearance_below_heater_block_mm": round(z_block_bot - z_blk, 2),
-                  "projected_Z_at_nozzle_mm": z_noz, "distance_below_nozzle_tip_mm": round(z_nozzle_tip - z_noz, 2), "aim_ok": ok}
-    aim_ok = all(v["aim_ok"] for v in aim.values())
-    return {
-        "sealed_voids_in_body": len(inner), "duct_cavity_found": cav is not None, "duct_cavity_vol_cm3": vol,
-        "duct_cavity_bounds": cb, "duct_cavity_sealed_ok": cavity_ok, "wall_thickness_samples": nsamp,
-        "wall_min_mm": wmin, "wall_p05_mm": wp05, "wall_median_mm": wmed, "wall_thickness_ok": wall_ok,
-        "path_sections_checked": checked, "path_leaks": leaks, "jet_aim": aim,
-        "heater_block_bottom_Z_mm": z_block_bot, "nozzle_tip_Z_mm": z_nozzle_tip,
-        "airtight_ok": cavity_ok and wall_ok and aim_ok and len(leaks) == 0 and len(inner) == 1,
-    }
-
-
-def _unit3(v):
-    v = np.asarray(v, float)
-    return v / np.linalg.norm(v)
-
-
-def check_sensorless_contact_order(P, parts, hw, xjoints, X_YRAIL=230.0, Z_FRAME_TOP=-19.85, DY_BEAM_FROM_YCAR=4.050):
-    """Real-STL contact-order verification across the final 3 mm of travel on +Y, -X, and +X!"""
-    # --- 1. +Y Contact Order: Real XJoint_L_Bottom + MGN12H Y-carriage vs y_homing_bumper_left ---
-    # Place y_homing_bumper_left & right in world coords (shift X by +-X_YRAIL, Z by Z_FRAME_TOP)
+def check_sensorless_contact_order(P, parts, hw, xjoints, toolhead_solid, X_YRAIL=230.0, Z_FRAME_TOP=-19.85,
+                                   DY_BEAM_FROM_YCAR=4.050):
+    """+Y: the real XJoint_Bottom must reach the Y bumper before the Y carriage does.
+    -X / +X: see below (X stop blocks)."""
     yb_L_w = parts["y_homing_bumper_left"].translate([-X_YRAIL, 0.0, Z_FRAME_TOP])
     yb_R_w = parts["y_homing_bumper_right"].translate([+X_YRAIL, 0.0, Z_FRAME_TOP])
-    y_rail_end = 194.5
-
-    # Y MGN12H carriage at Y_beam = 0: X_rel = [-13.5, +13.5], Y_ycar_c = -4.05 -> Y = [-26.75, +18.65],
-    # Z_above_2020 = [+3.0, +13.0] -> Z_world = [-16.85, -6.85]
+    y_rail_end = P.Y_RAIL_Y1
     ycar_L_0 = box(-X_YRAIL - 13.5, -X_YRAIL + 13.5, -DY_BEAM_FROM_YCAR - 22.7, -DY_BEAM_FROM_YCAR + 22.7,
                    Z_FRAME_TOP + 3.0, Z_FRAME_TOP + 13.0)
     ycar_R_0 = box(+X_YRAIL - 13.5, +X_YRAIL + 13.5, -DY_BEAM_FROM_YCAR - 22.7, -DY_BEAM_FROM_YCAR + 22.7,
                    Z_FRAME_TOP + 3.0, Z_FRAME_TOP + 13.0)
-
-    # Sweep Y_beam from +170.85 to +174.85 (final 3 mm up to +173.85 stop, plus +1.0 mm overtravel check!)
-    y_steps = []
     first_xjoint_y, first_car_y = None, None
-    for yb in np.arange(170.85, 174.90, 0.25):
-        xjL = xjoints["XJoint_L_Bottom"].translate([0.0, float(yb), 0.0])
-        xjR = xjoints["XJoint_R_Bottom"].translate([0.0, float(yb), 0.0])
-        ycL = ycar_L_0.translate([0.0, float(yb), 0.0])
-        ycR = ycar_R_0.translate([0.0, float(yb), 0.0])
-        v_xj = float((xjL ^ yb_L_w).volume()) + float((xjR ^ yb_R_w).volume())
-        v_car = float((ycL ^ yb_L_w).volume()) + float((ycR ^ yb_R_w).volume())
+    for yb in np.arange(P.Y_BUMPER_STRIKE_Y - 17.0, P.Y_BUMPER_STRIKE_Y - 12.95, 0.25):
+        v_xj = float((xjoints["XJoint_L_Bottom"].translate([0.0, float(yb), 0.0]) ^ yb_L_w).volume()) + \
+            float((xjoints["XJoint_R_Bottom"].translate([0.0, float(yb), 0.0]) ^ yb_R_w).volume())
+        v_car = float((ycar_L_0.translate([0.0, float(yb), 0.0]) ^ yb_L_w).volume()) + \
+            float((ycar_R_0.translate([0.0, float(yb), 0.0]) ^ yb_R_w).volume())
         if v_xj > 0.05 and first_xjoint_y is None:
             first_xjoint_y = round(float(yb), 2)
         if v_car > 0.05 and first_car_y is None:
             first_car_y = round(float(yb), 2)
-        y_steps.append({"Y_beam": round(float(yb), 2), "xjoint_hit_mm3": round(v_xj, 2), "carriage_hit_mm3": round(v_car, 2)})
+    y_stop = P.Y_BUMPER_STRIKE_Y - 14.00
+    y_rail_remaining = y_rail_end - (y_stop - DY_BEAM_FROM_YCAR + 22.7)
 
-    # Exact Y_beam where XJoint_Bottom rear (Y_beam + 14.00) meets bumper strike face (+187.85): +173.85 mm
-    y_stop = P.Y_BUMPER_STRIKE_Y - 14.00   # 173.85 mm
-    y_car_rear_at_stop = y_stop - DY_BEAM_FROM_YCAR + 22.7   # 192.50 mm
-    y_rail_remaining = y_rail_end - y_car_rear_at_stop       # +2.00 mm
-
-    # --- 2/3. -X / +X: the carriage block's bumpers must touch the real X-joints before anything else does ---
-    xj_L_full = union([xjoints["XJoint_L_Bottom"], xjoints["XJoint_L_Top"]])
-    xj_R_full = union([xjoints["XJoint_R_Bottom"], xjoints["XJoint_R_Top"]])
-    blk = parts["toolhead_carriage_block"]
-    rest = union([parts["toolhead_body"], hw["Blower_5015"], hw["SHCS_heads"],
-                  hw["M12_probe"], hw["Fan_4010"]])
-    x0 = 205.5 - P.BUMPER_X_RIGHT
-
-    def _first(obj, xj, xs):
-        for x in xs:
-            if float((obj.translate([float(x), 0.0, 0.0]) ^ xj).volume()) > 0.05:
-                return round(float(x), 2)
-        return None
-    xs_L = np.arange(-(x0 - 3.0), -(x0 + 1.1), -0.25)
-    xs_R = np.arange(x0 - 3.0, x0 + 1.1, 0.25)
-    first_xL_bumper, first_xL_m12 = _first(blk, xj_L_full, xs_L), _first(rest, xj_L_full, xs_L)
-    first_xR_bumper, first_xR_5015_shcs = _first(blk, xj_R_full, xs_R), _first(rest, xj_R_full, xs_R)
-
+    # -X / +X: the toolhead sweeps into the real X-joints + our X stop blocks. Pass: the first contact is the
+    # E34M1 Top on a stop block, nothing else touches within 1 mm of further travel, the MGN12H stays on its rail.
+    xj = {-1: union([xjoints["XJoint_L_Bottom"], xjoints["XJoint_L_Top"]]),
+          1: union([xjoints["XJoint_R_Bottom"], xjoints["XJoint_R_Top"]])}
+    stop = {-1: parts["x_stop_block_left"], 1: parts["x_stop_block_right"]}
+    named = {k: parts[k] for k in E34M1_PARTS + OWN}
+    for k in ("Hotend", "Fan_4010", "Blower_5015", "M12_probe", "SHCS_heads", "MGN12H_carriage"):
+        named[k] = hw[k]
+    beam_rail = union([box(-220.0, 220.0, -10.0, 10.0, 0.0, 20.0) - box(-221.0, 221.0, -10.1, -8.2, 6.9, 13.1),  # front slot
+                       box(-200.0, 200.0, -6.0, 6.0, 20.0, 28.0)])
+    res = {}
+    for sgn in (-1, 1):
+        obst = union([xj[sgn], stop[sgn]])
+        x_hit = None
+        for x in np.arange(140.0, 215.0, 0.25):
+            if float((toolhead_solid.translate([float(sgn * x), 0, 0]) ^ obst).volume()) > 0.01:
+                x_hit = float(x)
+                break
+        if x_hit is None:
+            res[sgn] = {"first_contact_X_mm": None, "first_parts": [], "ok": False}
+            continue
+        for x in np.arange(x_hit - 0.25, x_hit + 0.01, 0.02):
+            hit = [k for k, M in named.items() if float((M.translate([float(sgn * x), 0, 0]) ^ obst).volume()) > 0.001]
+            if hit:
+                break
+        on_stop = [k for k in hit if float((named[k].translate([float(sgn * x), 0, 0]) ^ stop[sgn]).volume()) > 0.001]
+        x1 = x + 1.0       # 1 mm of overtravel (stall detection, Top compliance)
+        others = []
+        for k, M in named.items():
+            if k == "e34m1_top":
+                continue
+            Mt = M.translate([float(sgn * x1), 0, 0])
+            if float((Mt ^ obst).volume()) > 0.001:
+                others.append(k)
+        car = hw["MGN12H_carriage"].translate([float(sgn * x), 0, 0]).bounding_box()
+        rail_left = round(200.0 - (car[3] if sgn > 0 else -car[0]), 2)
+        gaps = {"carriage_to_stop_block_mm": round(float(hw["MGN12H_carriage"].translate([float(sgn * x), 0, 0])
+                                                         .min_gap(stop[sgn], 10.0)), 2),
+                "stop_block_to_xjoint_mm": round(float(stop[sgn].min_gap(xj[sgn], 10.0)), 2),
+                "stop_block_into_beam_rail_mm3": round(float((stop[sgn] ^ beam_rail).volume()), 3),
+                "stop_block_to_belts_mm": round(float(stop[sgn].min_gap(
+                    box(-230.0, 230.0, P.Y_BELT - P.BELT_T / 2.0, P.Y_BELT + P.BELT_T / 2.0, 2.0, 18.0), 20.0)), 2)}
+        ok = (hit == ["e34m1_top"] and on_stop == ["e34m1_top"] and not others and rail_left >= 3.0
+              and gaps["carriage_to_stop_block_mm"] >= 1.0 and gaps["stop_block_to_xjoint_mm"] >= 1.0
+              and gaps["stop_block_into_beam_rail_mm3"] <= 0.01 and gaps["stop_block_to_belts_mm"] >= 2.0)
+        res[sgn] = {"first_contact_X_mm": round(float(sgn * x), 2), "first_parts": hit, "on_stop_block": on_stop,
+                    "touching_after_1mm_overtravel": others, "carriage_rail_remaining_mm": rail_left, **gaps,
+                    "ok": bool(ok)}
     ok_y = (first_xjoint_y is not None and first_car_y is None and y_rail_remaining >= 1.5)
-    ok_xL = (first_xL_bumper is not None and first_xL_m12 is None)
-    ok_xR = (first_xR_bumper is not None and first_xR_5015_shcs is None)
     return {
-        "y_plus_contact": {
-            "xjoint_first_contact_Y_beam_mm": first_xjoint_y,
-            "mgn12h_carriage_first_contact_Y_beam_mm": first_car_y,
-            "designed_stop_Y_beam_mm": round(y_stop, 2),
-            "carriage_rear_at_stop_mm": round(y_car_rear_at_stop, 2),
-            "y_rail_end_mm": y_rail_end,
-            "rail_remaining_mm": round(y_rail_remaining, 2),
-            "xjoint_hits_first_ok": ok_y,
-        },
-        "x_minus_contact": {
-            "bumper_first_contact_X_mm": first_xL_bumper,
-            "rest_of_toolhead_contact_in_sweep": first_xL_m12,
-            "bumper_hits_first_ok": ok_xL,
-        },
-        "x_plus_contact": {
-            "bumper_first_contact_X_mm": first_xR_bumper,
-            "rest_of_toolhead_contact_in_sweep": first_xR_5015_shcs,
-            "bumper_hits_first_ok": ok_xR,
-        },
-        "all_contact_orders_ok": (ok_y and ok_xL and ok_xR),
+        "y_plus_contact": {"xjoint_first_contact_Y_beam_mm": first_xjoint_y, "mgn12h_carriage_first_contact_Y_beam_mm": first_car_y,
+                           "designed_stop_Y_beam_mm": round(y_stop, 2), "rail_remaining_mm": round(y_rail_remaining, 2),
+                           "xjoint_hits_first_ok": ok_y},
+        "x_minus_contact": res[-1],
+        "x_plus_contact": res[1],
+        "all_contact_orders_ok": bool(ok_y and res[-1]["ok"] and res[1]["ok"]),
     }
+
+
+def toolhead_envelope(parts, hw):
+    return union([parts[k] for k in E34M1_PARTS + OWN] + [hw[k] for k in (
+        "Hotend", "PC4_M10_cap_coupler", "Fan_4010", "Blower_5015", "M12_probe", "MGN12H_carriage", "SHCS_heads")])
+
+
+def mass_and_com(parts, hw):
+    """PETG-HS 1.27 g/cm3 at the slicer's ~70 % effective fill, plus catalogue hardware masses."""
+    printed = {k: (parts[k], 1.27 * 0.70) for k in E34M1_PARTS + OWN}
+    hard = {"CR-10 hotend (Volcano)": (hw["Hotend"], None, 38.0), "4010 fan": (hw["Fan_4010"], None, 9.0),
+            "5015 blower": (hw["Blower_5015"], None, 18.0), "M12 probe": (hw["M12_probe"], None, 34.0)}
+    tot, mom = 0.0, np.zeros(3)
+    rows = {}
+    for k, (M, rho) in printed.items():
+        g = M.volume() / 1000.0 * rho
+        c = np.asarray(to_trimesh(M).center_mass)
+        rows[k] = round(g, 1); tot += g; mom += g * c
+    for k, (M, _, g) in hard.items():
+        c = np.asarray(to_trimesh(M).bounds.mean(0))
+        rows[k] = g; tot += g; mom += g * c
+    return {"total_g": round(tot, 1), "com_xyz_mm": [round(float(v), 2) for v in mom / tot], "parts_g": rows}
 
 
 # --------------------------------------------------------------------------- CoreXY tangent belt routing
@@ -723,7 +615,7 @@ def route_belt(nodes):
 
 
 # --------------------------------------------------------------------------- Full Gantry Simulation
-def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
+def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints, toolhead_solid, x_home):
     X_IN, Y_IN = 440.0, 400.0
     X_OUT, Y_OUT = 480.0, 440.0
     X_YRAIL = 230.0
@@ -732,10 +624,9 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
     X_BEAM_LEN = 440.0
     X_RAIL_LEN = 400.0
     Y_RAIL_LEN = 350.0
-    Y_RAIL_Y0, Y_RAIL_Y1 = -155.5, 194.5
+    Y_RAIL_Y0, Y_RAIL_Y1 = P.Y_RAIL_Y0, P.Y_RAIL_Y1
 
     DY_BEAM_FROM_YCAR = 4.050
-    XJOINT_INBOARD_X = X_YRAIL - 24.50   # 205.50 mm (measured on real stock STL!)
     R_TOOTHED = 6.366
     R_F695_EFF = 7.190
 
@@ -764,29 +655,21 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
         "Stepper_body_R": box(189.0, 231.0, 207.0, 249.0, 25.65, 73.65),
     }
 
-    toolhead_solid = union([
-        toolhead_parts["toolhead_carriage_block"],
-        toolhead_parts["toolhead_body"],
-        hw["Hotend"],
-        hw["Fan_4010"],
-        hw["Blower_5015"],
-        hw["M12_probe"],
-        hw["MGN12H_carriage"],
-        hw["SHCS_heads"],
-    ])
     th_below_frame = toolhead_solid ^ box(-100, 100, -100, 100, -100, Z_FRAME_TOP + 0.5)
     th_below_bounds = to_trimesh(th_below_frame).bounds
 
-    # Soft travel limits (1.0 mm inside sensorless X stops, 0.5 mm inside sensorless +Y stop)
-    x_home_min = -XJOINT_INBOARD_X - P.BUMPER_X_LEFT     # -166.00 mm
-    x_home_max = XJOINT_INBOARD_X - P.BUMPER_X_RIGHT     # +166.00 mm (Rev 10 symmetric)
+    # Soft travel limits (1.0 mm inside the sensorless X stops found by the contact sweep, 0.5 mm inside +Y)
+    x_home_min, x_home_max = x_home
     x_min = max(-X_RAIL_LEN / 2.0 + P.CARRIAGE_X / 2.0, x_home_min + 1.0)    # -165.00 mm
     x_max = min(X_RAIL_LEN / 2.0 - P.CARRIAGE_X / 2.0, x_home_max - 1.0)     # +165.00 mm
 
-    y_beam_home_max = P.Y_BUMPER_STRIKE_Y - 14.00        # +173.85 mm (real XJoint_Bottom rear contact!)
-    y_beam_max = y_beam_home_max - 0.5                   # +173.35 mm soft limit
+    y_beam_home_max = P.Y_BUMPER_STRIKE_Y - 14.00        # real XJoint_Bottom rear contact on the Y bumpers
+    y_beam_max = y_beam_home_max - 0.5                   # soft limit
     y_beam_min = max(Y_RAIL_Y0 + P.CARRIAGE_X / 2.0 + DY_BEAM_FROM_YCAR,
                      -Y_IN / 2.0 - th_below_bounds[0][1] + 1.5)
+    # front: the real X-joints vs the real front towers at the -Y limit (Y carriages at the rail's front end)
+    xjoint_front_gap = round(min(float(xjoints[k].translate([0.0, float(y_beam_min), 0.0]).min_gap(real_fronts[f], 10.0))
+                                 for k in xjoints for f in ("FrontTower_L", "FrontTower_R")), 2)
 
     x_travel = x_max - x_min
 
@@ -812,6 +695,8 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
     # Bed & M12 Probe Reach Analysis (frame-centered vs optimal front-shifted bed!)
     probe_x_min, probe_x_max = x_min + P.PROBE_X, x_max + P.PROBE_X
     probe_y_min, probe_y_max = nozzle_y_min + (P.PROBE_Y - P.NOZZLE_Y), nozzle_y_max + (P.PROBE_Y - P.NOZZLE_Y)
+    bed_y0 = (float(nozzle_y_min) + float(nozzle_y_max)) / 2.0 - 150.0 if y_travel >= 300.0 \
+        else math.ceil(float(nozzle_y_min) * 10.0) / 10.0
     bed_analysis = {
         "nozzle_reach_X_mm": [round(float(x_min), 2), round(float(x_max), 2)],
         "nozzle_reach_Y_mm": [round(float(nozzle_y_min), 2), round(float(nozzle_y_max), 2)],
@@ -826,22 +711,23 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
             "probe_right_shortfall_mm": round(max(0.0, 150.0 - float(probe_x_max)), 2),
         },
         "optimal_front_shifted_300x300_bed": {
-            "recommended_bed_center_Y_mm": round((float(nozzle_y_min) + float(nozzle_y_max)) / 2.0, 2),
+            # Y travel >= 300: bed centred on the nozzle's Y reach; shorter: bed front edge on the nozzle's front
+            # reach, so the unreachable strip is at the rear
+            "recommended_bed_center_Y_mm": round(bed_y0 + 150.0, 2),
             "bed_X_mm": [-150.0, 150.0],
-            "bed_Y_mm": [round((float(nozzle_y_min) + float(nozzle_y_max)) / 2.0 - 150.0, 2),
-                         round((float(nozzle_y_min) + float(nozzle_y_max)) / 2.0 + 150.0, 2)],
+            "bed_Y_mm": [round(bed_y0, 2), round(bed_y0 + 300.0, 2)],
             "y_margin_spare_mm": round(float(y_travel) - 300.0, 2),
-            "nozzle_coverage_pct": 100.0 if (x_travel >= 300.0 and y_travel >= 300.0) else round(100.0 * min(1.0, y_travel / 300.0), 1),
+            "printable_Y_mm": round(min(300.0, float(nozzle_y_max) - bed_y0), 2),
+            "nozzle_coverage_pct": round(100.0 * min(1.0, x_travel / 300.0) * min(1.0, (float(nozzle_y_max) - bed_y0) / 300.0), 1),
             "probe_mesh_X_mm": [round(max(-150.0, float(probe_x_min)), 2), round(min(150.0, float(probe_x_max)), 2)],
-            "probe_mesh_Y_mm": [round((float(nozzle_y_min) + float(nozzle_y_max)) / 2.0 - 150.0, 2),
-                                round((float(nozzle_y_min) + float(nozzle_y_max)) / 2.0 + 150.0, 2)],
+            "probe_mesh_Y_mm": [round(max(bed_y0, float(probe_y_min)), 2), round(min(bed_y0 + 300.0, float(probe_y_max)), 2)],
         },
     }
 
     # Belt routing anchored directly to real STL motor-mount, front-tower & XJoint pulley axes!
     def route_both_belts(X, Yb):
         yc = Yb + P.Y_BELT
-        xL_clamp, xR_clamp = X - P.SPINE_X, X + P.SPINE_X
+        xL_clamp, xR_clamp = X - P.GRABBER_X, X + P.GRABBER_X
         c_L_tooth = (-X_YRAIL + 13.240, Yb - 26.940)
         c_L_f695  = (-X_YRAIL,          Yb - 13.700)
         c_R_tooth = (X_YRAIL - 13.240,  Yb - 26.940)
@@ -937,6 +823,7 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
         "x_rail_mgn12h_mm": X_RAIL_LEN,
         "y_rail_mgn12h_mm": Y_RAIL_LEN,
         "y_rail_placement_y_mm": [Y_RAIL_Y0, Y_RAIL_Y1],
+        "xjoint_to_front_tower_gap_at_y_min_mm": xjoint_front_gap,
         "x_range_mm": [round(float(x_min), 2), round(float(x_max), 2)],
         "y_beam_range_mm": [round(float(y_beam_min), 2), round(float(y_beam_max), 2)],
         "nozzle_y_range_mm": [round(float(nozzle_y_min), 2), round(float(nozzle_y_max), 2)],
@@ -944,7 +831,7 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints):
         "rear_toolhead_to_stepper_body_gap_at_corners": rear_motor_gap,
         "rear_corner_diagonal_margin_vs_real_frame_mm": rear_corner_margin,
         "y_travel_mm": round(float(y_travel), 2),
-        "nozzle_z_below_frame_top_mm": round(float(-35.5 - P.HOTEND_VOLCANO_DROP - Z_FRAME_TOP), 2),
+        "nozzle_z_below_frame_top_mm": round(float(Z_FRAME_TOP - P.NOZZLE_TIP_Z), 2),
         "probe_offset_from_nozzle_mm": [P.PROBE_X - P.NOZZLE_X, P.PROBE_Y - P.NOZZLE_Y],
         "bed_and_probe_reach": bed_analysis,
         "belt_pulley_axes_mm": {
@@ -1005,66 +892,75 @@ def _section_plot(ax, items, origin, normal, axes, ls="-", lw=1.8, label_suffix=
             first = False
 
 
-def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts, duct_res=None):
+C_E34 = "#94a3b8"
+COLORS = {"toolhead_hotend_mount": "#2563eb", "toolhead_probe_mount": "#dc2626", "toolhead_bowden_cap": "#16a34a",
+          "e34m1_front": C_E34, "e34m1_top": "#64748b", "e34m1_rear_inlet": "#a8a29e", "e34m1_dual_horns": "#cbd5e1",
+          "e34m1_belt_grabbers": "#475569"}
+
+
+def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts, contact):
     os.makedirs(IMG_DIR, exist_ok=True)
     X_YRAIL, Z_FRAME_TOP = 230.0, -19.85
-    C_BLK, C_BODY = "#dc2626", "#2563eb"
 
-    # 1. Toolhead views (assembled, 4010 hidden, exploded)
+    # 1. Toolhead views
     fig = plt.figure(figsize=(18, 12), facecolor="white")
-    views = [("Front-right", 22, -50, "on"), ("Front-left (5015 intake)", 22, -130, "on"),
-             ("Front-right (4010 off)", 22, -50, "off"), ("Right side (4010 off)", 0, 0, "off"),
-             ("Front (4010 off)", 0, -90, "off"), ("Exploded: carriage block / body / 4010 / hotend", 22, -50, "exploded")]
+    views = [("Front-left", 20, -125, "on"), ("Front-right", 20, -55, "on"), ("Rear-right (5015)", 20, 40, "on"),
+             ("Front (4010 off)", 0, -90, "off"), ("Left side (4010 off)", 0, 180, "off"),
+             ("Exploded: own parts (blue/red/green) out of the E34M1 parts (grey)", 20, -55, "exploded")]
     for idx, (title, elev, azim, mode) in enumerate(views, 1):
         ax = fig.add_subplot(2, 3, idx, projection="3d")
         ex = mode == "exploded"
-        _add_mesh(ax, installed["toolhead_carriage_block"].translate([0, 25.0 if ex else 0.0, 0]), C_BLK, 0.9)
-        _add_mesh(ax, installed["toolhead_body"], C_BODY, 0.85)
+        off = {"toolhead_hotend_mount": (0, -45, 0), "toolhead_probe_mount": (-30, -20, 0), "toolhead_bowden_cap": (0, 0, 35)}
+        for k in E34M1_PARTS + ("toolhead_hotend_mount", "toolhead_probe_mount", "toolhead_bowden_cap"):
+            M = installed[k].translate(list(off.get(k, (0, 0, 0)))) if ex else installed[k]
+            _add_mesh(ax, M, COLORS[k], 0.9 if k.startswith("toolhead") else 0.55, lw=0.05)
         if mode != "off":
-            _add_mesh(ax, hw["Fan_4010"].translate([0, -35.0 if ex else 0.0, 0]), "#1f2937", 0.35, lw=0.15)
+            _add_mesh(ax, hw["Fan_4010"].translate([0, -80.0 if ex else 0.0, 0]), "#1f2937", 0.35, lw=0.1)
+        _add_mesh(ax, hw["Hotend"].translate([0, -45.0, -45.0] if ex else [0, 0, 0]), "#d97706", 0.5, lw=0.05)
+        _add_mesh(ax, hw["M12_probe"].translate([-30, -20, -40] if ex else [0, 0, 0]), "#0891b2", 0.5, lw=0.05)
+        _add_mesh(ax, hw["Blower_5015"], "#6366f1", 0.35, lw=0.05)
         if not ex:
-            _add_mesh(ax, hw["2020_X_beam"], "#9ca3af", 0.25, lw=0.25)
-            _add_mesh(ax, hw["MGN12H_carriage"], "#4b5563", 0.35, lw=0.25)
-            _add_mesh(ax, hw["Belt_A_full"], "#111827", 0.75, lw=0.1)
-            _add_mesh(ax, hw["Belt_B_full"], "#374151", 0.75, lw=0.1)
-        _add_mesh(ax, hw["Hotend"].translate([0, 0, -30.0 if ex else 0.0]), "#d97706", 0.45, lw=0.1)
-        _add_mesh(ax, hw["Blower_5015"], "#6366f1", 0.35, lw=0.1)
-        _add_mesh(ax, hw["M12_probe"], "#0891b2", 0.45, lw=0.1)
-        ax.set_xlim(-55, 55); ax.set_ylim(-125 if ex else -85, 50 if ex else 25); ax.set_zlim(-78 if ex else -48, 45)
-        ax.set_box_aspect([110, 175 if ex else 110, 123 if ex else 93])
+            _add_mesh(ax, hw["2020_X_beam"], "#9ca3af", 0.2, lw=0.2)
+            _add_mesh(ax, hw["MGN12H_carriage"], "#4b5563", 0.35, lw=0.2)
+        ax.set_xlim(-70, 50); ax.set_ylim(-130 if ex else -75, 45); ax.set_zlim(-80 if ex else -40, 70)
+        ax.set_box_aspect([120, 175 if ex else 120, 150 if ex else 110])
         ax.view_init(elev=elev, azim=azim)
-        ax.set_title(title, fontsize=11, fontweight="bold")
+        ax.set_title(title, fontsize=10.5, fontweight="bold")
         ax.set_xlabel("X"); ax.set_ylabel("Y"); ax.set_zlabel("Z")
-    plt.suptitle("ZeroG Mercury One.1 Toolhead Rev 18 — 2 printed parts: carriage block (red), one-piece body (blue)",
+    plt.suptitle("Toolhead Rev 19 — E34M1 (grey) + own CR-10 hotend mount (blue), M12 probe mount (red), Bowden cap (green)",
                  fontsize=13, fontweight="bold")
     plt.tight_layout()
-    plt.savefig(os.path.join(IMG_DIR, "mercury_toolhead_views.png"), dpi=160)
+    plt.savefig(os.path.join(IMG_DIR, "mercury_toolhead_views.png"), dpi=150)
     plt.close(fig)
 
-    # 2. Belt clamp sections
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 7), facecolor="white")
-    items = [(to_trimesh(installed["toolhead_body"]), C_BODY, "Body"), (to_trimesh(installed["toolhead_carriage_block"]), C_BLK, "Carriage block"),
-             (to_trimesh(hw["SHCS_M4"]), "#111827", "M4x12 SHCS"), (to_trimesh(hw["Inserts_M4"]), "#ca8a04", "M4 inserts"),
-             (to_trimesh(hw["2020_X_beam"]), "#9ca3af", "2020 X-beam"), (to_trimesh(hw["MGN12_X_rail"]), "#6b7280", "MGN12 rail"),
-             (to_trimesh(hw["MGN12H_carriage"]), "#374151", "MGN12H"), (to_trimesh(hw["Belt_A_full"]), "#f97316", "Belt A (Z=+5)"),
-             (to_trimesh(hw["Belt_B_full"]), "#eab308", "Belt B (Z=+15)"), (to_trimesh(hw["Hotend"]), "#b45309", "CR-10 + Volcano"),
-             (to_trimesh(hw["Fan_4010"]), "#1f2937", "4010")]
-    for xcut, ax, title in [(15.0, ax1, "YZ section at X = +15 (belt channels and teeth)"),
-                            (0.0, ax2, "YZ section at X = 0 (top M4, lip, heatsink, 4010 funnel)")]:
-        _section_plot(ax, items, [xcut, 0, 0], [1, 0, 0], (1, 2))
-        ax.axvline(P.Y_BELT, color="#ef4444", ls="--", lw=1.0, alpha=0.6, label=f"Y_BELT={P.Y_BELT}")
-        ax.axhline(Z_FRAME_TOP, color="#64748b", ls="-.", lw=1.0, alpha=0.7, label="Frame top (Z=-19.85)")
-        ax.set_aspect("equal"); ax.set_xlim(-80, 20); ax.set_ylim(-50, 44); ax.grid(True, alpha=0.3)
-        ax.set_xlabel("Y (mm, -Y = front)"); ax.set_ylabel("Z (mm, 0 = beam bottom)")
-        ax.set_title(title, fontsize=10.5, fontweight="bold"); ax.legend(loc="lower left", fontsize=7.5, ncol=2)
+    # 2. Sections
+    fig, axs = plt.subplots(1, 3, figsize=(20, 7.5), facecolor="white")
+    items = [(to_trimesh(installed[k]), COLORS[k], k.replace("toolhead_", "").replace("e34m1_", "E34M1 "))
+             for k in E34M1_PARTS + ("toolhead_hotend_mount", "toolhead_probe_mount", "toolhead_bowden_cap")]
+    items += [(to_trimesh(hw["Hotend"]), "#b45309", "CR-10 + Volcano"), (to_trimesh(hw["Fan_4010"]), "#1f2937", "4010"),
+              (to_trimesh(hw["M12_probe"]), "#0891b2", "M12 probe"), (to_trimesh(hw["Blower_5015"]), "#6366f1", "5015"),
+              (to_trimesh(hw["2020_X_beam"]), "#9ca3af", "2020 X beam"), (to_trimesh(hw["MGN12H_carriage"]), "#374151", "MGN12H")]
+    _section_plot(axs[0], items, [P.NOZZLE_X, 0, 0], [1, 0, 0], (1, 2), lw=1.4)
+    axs[0].set_title("YZ at X = 0 (nozzle axis)"); axs[0].set_xlabel("Y (-Y = front)"); axs[0].set_ylabel("Z")
+    _section_plot(axs[1], items, [0, P.NOZZLE_Y, 0], [0, 1, 0], (0, 2), lw=1.4)
+    axs[1].set_title(f"XZ at Y = {P.NOZZLE_Y} (nozzle axis)"); axs[1].set_xlabel("X"); axs[1].set_ylabel("Z")
+    _section_plot(axs[2], items, [0, 0, P.hs_z0 + 8.0], [0, 0, 1], (0, 1), lw=1.4)
+    axs[2].set_title(f"XY at Z = {P.hs_z0 + 8.0:.1f} (fins, probe ring level shown dashed)")
+    _section_plot(axs[2], [(to_trimesh(installed["toolhead_probe_mount"]), COLORS["toolhead_probe_mount"], "probe ring")],
+                  [0, 0, -3.0], [0, 0, 1], (0, 1), ls="--", lw=1.2, label_suffix=" (Z=-3)")
+    axs[2].set_xlabel("X"); axs[2].set_ylabel("Y")
+    for ax in axs:
+        ax.set_aspect("equal"); ax.grid(True, alpha=0.3); ax.legend(fontsize=6.5, loc="lower left", ncol=2)
+    axs[0].axhline(Z_FRAME_TOP, color="#64748b", ls="-.", lw=1.0)
     plt.tight_layout()
-    plt.savefig(os.path.join(IMG_DIR, "mercury_belt_clamp_section.png"), dpi=160)
+    plt.savefig(os.path.join(IMG_DIR, "mercury_toolhead_sections.png"), dpi=150)
     plt.close(fig)
 
-    # 3. Print orientations
+    # 3. Print orientations (own parts + frame bumper)
     fig = plt.figure(figsize=(16, 5.2), facecolor="white")
-    plate_items = [("Carriage block\n(saddle top down)", printed["toolhead_carriage_block"], C_BLK),
-                   ("Body\n(spine top down)", printed["toolhead_body"], C_BODY),
+    plate_items = [("Hotend mount\n(upright, bottom down)", printed["toolhead_hotend_mount"], COLORS["toolhead_hotend_mount"]),
+                   ("M12 probe mount\n(as installed)", printed["toolhead_probe_mount"], COLORS["toolhead_probe_mount"]),
+                   ("Bowden cap\n(plate down)", printed["toolhead_bowden_cap"], COLORS["toolhead_bowden_cap"]),
                    ("Y bumper L/R\n(flat)", printed["y_homing_bumper_left"], "#ec4899")]
     for idx, (title, M, col) in enumerate(plate_items, 1):
         ax = fig.add_subplot(1, len(plate_items), idx, projection="3d")
@@ -1073,8 +969,9 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         span = max(b[3] - b[0], b[4] - b[1], b[5] - b[2], 20.0) * 0.65
         cx, cy = (b[0] + b[3]) / 2, (b[1] + b[4]) / 2
         ax.set_xlim(cx - span, cx + span); ax.set_ylim(cy - span, cy + span); ax.set_zlim(0, max(2 * span, b[5] + 2))
-        ax.set_box_aspect([1, 1, 1]); ax.view_init(elev=25, azim=-45); ax.set_title(title, fontsize=10, fontweight="bold")
-    plt.suptitle("Print orientations (Bambu Lab X1C, PETG-HS)", fontsize=13, fontweight="bold")
+        ax.set_box_aspect([1, 1, 1]); ax.view_init(elev=25, azim=-60); ax.set_title(title, fontsize=10, fontweight="bold")
+    plt.suptitle("Own parts: print orientations (Bambu Lab X1C, PETG-HS). E34M1 parts print as published.",
+                 fontsize=12, fontweight="bold")
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_print_orientations.png"), dpi=150)
     plt.close(fig)
@@ -1088,13 +985,15 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         _add_mesh(ax1, m, col, alp, lw=0.05 if ("Stepper" in k or "Front" in k) else 0.2)
     _add_mesh(ax1, box(-220, 220, -10, 10, 0, 20), "#64748b", 0.55)
     _add_mesh(ax1, box(-200, 200, -6, 6, 20, 28), "#334155", 0.80)
-    _add_mesh(ax1, box(-236, -224, -155.5, 194.5, -19.85, -11.85), "#334155", 0.80)
-    _add_mesh(ax1, box(224, 236, -155.5, 194.5, -19.85, -11.85), "#334155", 0.80)
-    _add_mesh(ax1, installed["toolhead_carriage_block"], C_BLK, 0.9)
-    _add_mesh(ax1, installed["toolhead_body"], C_BODY, 0.9)
+    _add_mesh(ax1, box(-236, -224, P.Y_RAIL_Y0, P.Y_RAIL_Y1, -19.85, -11.85), "#334155", 0.80)
+    _add_mesh(ax1, box(224, 236, P.Y_RAIL_Y0, P.Y_RAIL_Y1, -19.85, -11.85), "#334155", 0.80)
+    for k in ("x_stop_block_left", "x_stop_block_right"):
+        _add_mesh(ax1, installed[k], "#ec4899", 0.9, lw=0.05)
+    for k in E34M1_PARTS + ("toolhead_hotend_mount", "toolhead_probe_mount", "toolhead_bowden_cap"):
+        _add_mesh(ax1, installed[k], COLORS[k], 0.9, lw=0.02)
     ax1.set_xlim(-260, 260); ax1.set_ylim(-240, 270); ax1.set_zlim(-60, 100)
     ax1.set_box_aspect([520, 510, 160]); ax1.view_init(elev=28, azim=-50)
-    ax1.set_title("HyperCube 300 V2 + ZeroG Mercury One.1 (real mounts & belts)", fontsize=12, fontweight="bold")
+    ax1.set_title("HyperCube 300 V2 + ZeroG Mercury One.1 + E34M1 (real mounts & belts)", fontsize=12, fontweight="bold")
     ax2 = fig.add_subplot(1, 2, 2)
     ax2.plot([-240, 240, 240, -240, -240], [-220, -220, 220, 220, -220], "k-", lw=2, label="Outer frame (480x440)")
     ba = gantry_res["bed_and_probe_reach"]
@@ -1120,39 +1019,18 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     plt.savefig(os.path.join(IMG_DIR, "mercury_gantry_overview.png"), dpi=160)
     plt.close(fig)
 
-    # 5. Verification sheet: duct path (top view), jet aim, +Y stop, +X stop
-    fig, ((ax1, ax_aim), (ax2, ax3)) = plt.subplots(2, 2, figsize=(15, 11.5), facecolor="white")
-    drop = P.HOTEND_VOLCANO_DROP
-    z_block_bot, z_nozzle_tip = -30.5 - drop, -35.5 - drop
-    t_body = to_trimesh(installed["toolhead_body"])
-    top_items = [(to_trimesh(hw["Hotend"]), "#475569", "Volcano block"), (t_body, C_BODY, "Body / duct"),
-                 (to_trimesh(hw["M12_probe"]), "#0891b2", "M12 probe"), (to_trimesh(hw["Blower_5015"]), "#6366f1", "5015")]
-    _section_plot(ax1, top_items, [0, 0, -34.0], [0, 0, 1], (0, 1), label_suffix=" (Z=-34)")
-    _section_plot(ax1, [(t_body, "#93c5fd", "Body / duct")], [0, 0, -28.0], [0, 0, 1], (0, 1), ls="--", lw=1.2, label_suffix=" (Z=-28)")
-    ax1.set_aspect("equal"); ax1.set_xlim(-45, 45); ax1.set_ylim(-75, -15); ax1.grid(True, alpha=0.3)
-    ax1.set_xlabel("X (mm)"); ax1.set_ylabel("Y (mm, -Y = front)")
-    ax1.set_title("U duct round the heater block (XY sections)\nleft branch straight down, right branch round the front",
-                  fontsize=10.5, fontweight="bold")
-    ax1.legend(loc="upper left", fontsize=7)
-
-    aims = duct_res["jet_aim"] if duct_res else {}
-    _section_plot(ax_aim, [(to_trimesh(hw["Hotend"]), "#475569", f"Volcano (block bottom Z={z_block_bot:.1f}, tip Z={z_nozzle_tip:.1f})"),
-                           (t_body, C_BODY, "Duct chutes (Y=-39)")], [0, P.NOZZLE_Y, 0], [0, 1, 0], (0, 2), lw=2.0)
-    tan_p = math.tan(math.radians(P.DUCT_OUT_PITCH_DEG))
-    half_z = (P.DUCT_OUT_H / 2.0) / math.cos(math.radians(P.DUCT_OUT_PITCH_DEG))
-    for k, col, sgn in (("left", "#059669", -1.0), ("right", "#7c3aed", 1.0)):
-        xr_ = sgn * np.linspace(20.0, 0.0, 40)
-        zr = P.DUCT_AIM_Z + np.abs(xr_) * tan_p
-        ax_aim.fill_between(xr_, zr - half_z, zr + half_z, color=col, alpha=0.15)
-        a_ = aims.get(k)
-        lbl = (f"{k} jet {a_['measured_exit_pitch_deg']:.1f}° (Z={a_['projected_Z_at_heater_block_face_mm']:.1f} at block, "
-               f"{a_['projected_Z_at_nozzle_mm']:.1f} at nozzle)") if a_ else f"{k} jet"
-        ax_aim.plot(xr_, zr, color=col, lw=2.0, ls="--", label=lbl)
-    ax_aim.scatter([0.0], [z_nozzle_tip], c=["#dc2626"], s=55, zorder=6)
-    ax_aim.set_aspect("equal"); ax_aim.set_xlim(-30, 30); ax_aim.set_ylim(-52, -14); ax_aim.grid(True, alpha=0.3)
-    ax_aim.set_xlabel("X (mm)"); ax_aim.set_ylabel("Z (mm)")
-    ax_aim.set_title("Jet aim (XZ at Y=-39): two jets under the block to the tip", fontsize=10.5, fontweight="bold")
-    ax_aim.legend(loc="upper left", fontsize=7.5)
+    # 5. Verification: nozzle / horns / probe (XZ), +Y stop, -X and +X first contact
+    fig, ((ax0, ax1), (ax2, ax3)) = plt.subplots(2, 2, figsize=(15, 11.5), facecolor="white")
+    near = [(to_trimesh(installed["e34m1_dual_horns"]), COLORS["e34m1_dual_horns"], "Dual Horns"),
+            (to_trimesh(hw["Hotend"]), "#b45309", "CR-10 + Volcano"), (to_trimesh(installed["toolhead_hotend_mount"]), COLORS["toolhead_hotend_mount"], "Hotend mount"),
+            (to_trimesh(installed["e34m1_front"]), "#475569", "Front")]
+    _section_plot(ax0, near, [0, P.NOZZLE_Y, 0], [0, 1, 0], (0, 2), lw=1.8)
+    _section_plot(ax0, [(to_trimesh(hw["M12_probe"]), "#0891b2", "M12 probe"), (to_trimesh(installed["toolhead_probe_mount"]), COLORS["toolhead_probe_mount"], "Probe mount")],
+                  [0, P.PROBE_Y, 0], [0, 1, 0], (0, 2), ls="--", lw=1.5, label_suffix=f" (Y={P.PROBE_Y})")
+    ax0.axhline(P.NOZZLE_TIP_Z, color="#dc2626", lw=1.0, ls=":", label=f"nozzle tip Z={P.NOZZLE_TIP_Z}")
+    ax0.set_aspect("equal"); ax0.set_xlim(-55, 40); ax0.set_ylim(-40, 45); ax0.grid(True, alpha=0.3)
+    ax0.set_title("Nozzle below the Dual Horns, M12 probe 2 mm above the tip", fontsize=10.5, fontweight="bold")
+    ax0.legend(fontsize=7, loc="upper right")
 
     y_stop = P.Y_BUMPER_STRIKE_Y - 14.00
     t_xjL = to_trimesh(xjoints["XJoint_L_Bottom"].translate([0.0, y_stop, 0.0]))
@@ -1165,39 +1043,37 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
             first = True
             for ent in s_.entities:
                 pts = s_.vertices[ent.points]
-                ax2.plot(pts[:, 0] + X_YRAIL, pts[:, 1], color=col, lw=2.2, ls=ls, label=lbl if first else None)
+                ax1.plot(pts[:, 0] + X_YRAIL, pts[:, 1], color=col, lw=2.2, ls=ls, label=lbl if first else None)
                 first = False
     yc0, yc1 = y_stop - 4.05 - 22.7, y_stop - 4.05 + 22.7
-    ax2.fill([-13.5, 13.5, 13.5, -13.5], [yc0, yc0, yc1, yc1], color="#64748b", alpha=0.35, edgecolor="#334155", lw=2, label="MGN12H Y-carriage")
-    ax2.axhline(194.5, color="#dc2626", ls=":", lw=1.8, label="Y-rail end (+194.5)")
-    ax2.set_aspect("equal"); ax2.set_xlim(-16, 28); ax2.set_ylim(160, 203); ax2.grid(True, alpha=0.3)
-    ax2.set_xlabel("X inboard from left Y-2020 centre (mm)"); ax2.set_ylabel("World Y (mm)")
-    ax2.set_title(f"+Y stop (Y_beam=+{y_stop:.2f}): X-joint hits the pad, carriage clear", fontsize=10.5, fontweight="bold")
-    ax2.legend(loc="lower left", fontsize=7.5)
+    ax1.fill([-13.5, 13.5, 13.5, -13.5], [yc0, yc0, yc1, yc1], color="#64748b", alpha=0.35, edgecolor="#334155", lw=2, label="MGN12H Y-carriage")
+    ax1.axhline(P.Y_RAIL_Y1, color="#dc2626", ls=":", lw=1.8, label=f"Y-rail end (+{P.Y_RAIL_Y1})")
+    ax1.set_aspect("equal"); ax1.set_xlim(-16, 28); ax1.set_ylim(150, 203); ax1.grid(True, alpha=0.3)
+    ax1.set_xlabel("X inboard from left Y-2020 centre (mm)"); ax1.set_ylabel("World Y (mm)")
+    ax1.set_title(f"+Y stop (Y_beam=+{y_stop:.2f}): X-joint hits the pad, carriage clear", fontsize=10.5, fontweight="bold")
+    ax1.legend(loc="lower left", fontsize=7.5)
 
-    x_stop_R = 205.50 - P.BUMPER_X_RIGHT
-    for tm, z_sl, col, lbl in [
-        (to_trimesh(xjoints["XJoint_R_Top"]), 23.0, "#475569", "XJoint_R_Top (Z=+23)"),
-        (to_trimesh(xjoints["XJoint_R_Bottom"]), -5.0, "#94a3b8", "XJoint_R_Bottom (Z=-5)"),
-        (to_trimesh(installed["toolhead_carriage_block"].translate([x_stop_R, 0.0, 0.0])), 23.0, C_BLK, f"+X bumper (X=+{P.BUMPER_X_RIGHT:.1f}, hits first)"),
-        (to_trimesh(hw["Fan_4010"].translate([x_stop_R, 0.0, 0.0])), 10.0, "#6b7280", "4010 (Z=+10)"),
-        (to_trimesh(installed["toolhead_body"].translate([x_stop_R, 0.0, 0.0])), 0.0, C_BODY, "Body + probe ring (Z=0)"),
-    ]:
-        sct = tm.section(plane_origin=[0, 0, z_sl], plane_normal=[0, 0, 1])
-        if sct:
-            first = True
-            for ent in sct.entities:
-                pts = sct.vertices[ent.points]
-                ax3.plot(pts[:, 0], pts[:, 1], color=col, lw=2.0, label=lbl if first else None)
-                first = False
-    ax3.axvline(205.50, color="#111827", ls="--", lw=1.2, alpha=0.7, label="XJoint_R inboard plane (+205.50)")
-    ax3.set_aspect("equal"); ax3.set_xlim(110, 225); ax3.set_ylim(-85, 40); ax3.grid(True, alpha=0.3)
-    ax3.set_xlabel("World X (mm)"); ax3.set_ylabel("Y relative to X-beam (mm)")
-    ax3.set_title(f"+X stop (X=+{x_stop_R:.1f}, symmetric with -X): bumper hits first", fontsize=10.5, fontweight="bold")
-    ax3.legend(loc="lower left", fontsize=7)
-    plt.suptitle("Rev 18 verification — U duct, jet aim, real-STL contact order", fontsize=13.5, fontweight="bold")
+    for ax, sgn, key in ((ax2, -1, "x_minus_contact"), (ax3, 1, "x_plus_contact")):
+        c = contact[key]
+        xs = c["first_contact_X_mm"] or 0.0
+        side = "L" if sgn < 0 else "R"
+        its = [(to_trimesh(xjoints[f"XJoint_{side}_Top"]), "#475569", f"XJoint_{side}_Top"),
+               (to_trimesh(installed["x_stop_block_left" if sgn < 0 else "x_stop_block_right"]), "#ec4899", "X stop block"),
+               (to_trimesh(hw["MGN12H_carriage"].translate([xs, 0, 0])), "#374151", "MGN12H")]
+        its += [(to_trimesh(installed[k].translate([xs, 0, 0])), COLORS[k], k.replace("toolhead_", "").replace("e34m1_", "E34M1 "))
+                for k in ("e34m1_top", "e34m1_front", "e34m1_rear_inlet", "toolhead_hotend_mount", "toolhead_probe_mount")]
+        its += [(to_trimesh(hw["Blower_5015"].translate([xs, 0, 0])), "#6366f1", "5015")]
+        for zc, ls in ((38.0, "-"), (28.0, "--")):
+            _section_plot(ax, its, [0, 0, zc], [0, 0, 1], (0, 1), ls=ls, lw=1.6, label_suffix="" if ls == "-" else " (Z=28)")
+        ax.set_aspect("equal"); ax.grid(True, alpha=0.3)
+        ax.set_xlim(*sorted([sgn * 120.0, sgn * 245.0]))
+        ax.set_ylim(-75, 45)
+        ax.set_title(f"{'+' if sgn > 0 else '-'}X stop at X={xs}: {', '.join(c['first_parts'])} on the stop block "
+                     f"(Z=38 bumper solid, Z=28 carriage dashed)", fontsize=9.5, fontweight="bold")
+        ax.legend(fontsize=6.5, loc="lower left", ncol=2)
+    plt.suptitle("Rev 19 verification — hotend / horns / probe, real-STL contact order", fontsize=13.5, fontweight="bold")
     plt.tight_layout()
-    plt.savefig(os.path.join(IMG_DIR, "mercury_verification.png"), dpi=160)
+    plt.savefig(os.path.join(IMG_DIR, "mercury_verification.png"), dpi=150)
     plt.close(fig)
 
 
@@ -1206,62 +1082,67 @@ def main():
     P, installed, printed, build_info = build_all()
     hw = build_toolhead_hardware(P)
     xjoints = load_real_stock_xjoints()
+    envelope = toolhead_envelope(installed, hw)
 
-    pairs_checked, th_collisions, clearances = check_toolhead_collisions(P, installed, hw)
+    pairs_checked, th_collisions, vendor_contacts, clearances = check_toolhead_collisions(P, installed, hw)
     fasteners_checked, blocked_fasteners = check_fastener_access(P, installed, hw)
     fastener_insertion = check_fastener_insertion_and_seating(P, installed, hw)
     screw_lengths = check_screw_lengths(P, installed)
-    duct = check_duct_airtightness(P, installed)
-    contact_order = check_sensorless_contact_order(P, installed, hw, xjoints)
-    gantry_res, frame_parts, route_both_belts = simulate_gantry(P, installed, hw, xjoints)
+    contact_order = check_sensorless_contact_order(P, installed, hw, xjoints, envelope)
+    x_home = (contact_order["x_minus_contact"]["first_contact_X_mm"], contact_order["x_plus_contact"]["first_contact_X_mm"])
+    gantry_res, frame_parts, route_both_belts = simulate_gantry(P, installed, hw, xjoints, envelope, x_home)
+    mass = mass_and_com(installed, hw)
 
     report = {
-        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame — toolhead Rev 18: carriage block + one-piece body "
-                        "(belt clamp, heatsink seat, 4010 face with integral funnel, M12 probe ring, upright 5015 seat, two-sided U duct)",
+        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame — toolhead Rev 19: E34M1 (EVA 3 for "
+                        "Mercury One.1, CC BY-NC-SA 4.0) Front/Top/Rear Inlet/Dual Horns + own CR-10 hotend mount, "
+                        "M12 probe mount and Bowden cap",
         "step_verification": {"source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
                               "Y_BELT_mm": P.Y_BELT, "Z_BELT_A_mm": P.Z_BELT_A, "Z_BELT_B_mm": P.Z_BELT_B, "belt_teeth_face": "-Y (front)"},
         "toolhead_check": {"pairs_checked": pairs_checked, "collisions_count": len(th_collisions), "collisions": th_collisions,
-                           "clearances": clearances},
+                           "e34m1_internal_contacts": vendor_contacts, "clearances": clearances},
         "fastener_access_audit": {"fasteners_checked": fasteners_checked, "blocked_count": len(blocked_fasteners), "blocked": blocked_fasteners},
         "fastener_insertion_and_seating": fastener_insertion,
         "screw_length_audit": screw_lengths,
-        "duct_airtightness": duct,
         "sensorless_contact_order": contact_order,
+        "mass_and_com": mass,
         "gantry_simulation": gantry_res,
     }
     report["all_clear"] = bool(len(th_collisions) == 0 and clearances["clearances_ok"] and len(blocked_fasteners) == 0
-                               and fastener_insertion["insertion_ok"] and screw_lengths["lengths_ok"] and duct["airtight_ok"]
+                               and fastener_insertion["insertion_ok"] and screw_lengths["lengths_ok"]
                                and contact_order["all_contact_orders_ok"] and gantry_res["poses_with_collisions"] == 0
                                and min(gantry_res["rear_toolhead_to_stepper_body_gap_at_corners"].values()) >= 1.0
                                and min(gantry_res["rear_corner_diagonal_margin_vs_real_frame_mm"].values()) >= 1.0
-                               and gantry_res["belt_3d_clearance_vs_real_mounts"]["belt_3d_clear_ok"])
+                               and gantry_res["belt_3d_clearance_vs_real_mounts"]["belt_3d_clear_ok"]
+                               and gantry_res["xjoint_to_front_tower_gap_at_y_min_mm"] >= 1.0)
     with open(os.path.join(SIM_DIR, "report.json"), "w") as f:
         json.dump(report, f, indent=2)
 
-    render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts, duct)
+    render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts, contact_order)
 
-    print("\n=== REV 18 FULL VERIFICATION SUMMARY ===")
+    print("\n=== REV 19 FULL VERIFICATION SUMMARY ===")
     print(f"Toolhead collisions (screws, nuts, inserts): {len(th_collisions)} / {pairs_checked} pairs")
     for c in th_collisions: print("  COLLISION:", c)
+    print(f"E34M1 internal contacts (not counted)    : {len(vendor_contacts)}")
+    for c in vendor_contacts: print("  E34M1:", c)
     print("Toolhead clearances                      :", json.dumps(clearances))
     print(f"Fastener access                          : {len(blocked_fasteners)} / {fasteners_checked} blocked")
     for b in blocked_fasteners: print("  BLOCKED:", b)
     print(f"Insertion / slide-on sweeps              : {fastener_insertion['insertion_ok']} {fastener_insertion['sweeps']}")
     for iss in fastener_insertion["issues"]: print("  ISSUE:", iss)
-    print(f"U duct plugged cavity + aim              : {duct['airtight_ok']} (voids={duct['sealed_voids_in_body']}, "
-          f"vol={duct['duct_cavity_vol_cm3']} cm3, wall min/med={duct['wall_min_mm']}/{duct['wall_median_mm']} mm, "
-          f"jets={json.dumps({k: [v['measured_exit_pitch_deg'], v['projected_Z_at_heater_block_face_mm'], v['projected_Z_at_nozzle_mm'], min(v['channel_height_vertical_mm'])] for k, v in duct['jet_aim'].items()})}, "
-          f"{duct['path_sections_checked']} sections, {len(duct['path_leaks'])} leaks)")
-    for lk in duct["path_leaks"]: print("  LEAK:", lk)
     sl = screw_lengths
     print(f"Screw lengths (shank + engagement)       : {sl['screws_checked'] - len(sl['failures'])} / {sl['screws_checked']} OK")
     for fl in sl["failures"]: print(f"  SCREW: {fl}")
     print("Sensorless contact order (real XJoints)  :", json.dumps(contact_order))
+    print("Mass / CoM                               :", json.dumps(mass))
     print("Rear toolhead vs stepper bodies          :", gantry_res["rear_toolhead_to_stepper_body_gap_at_corners"])
     print("Rear corner margin vs real frame STLs    :", gantry_res["rear_corner_diagonal_margin_vs_real_frame_mm"])
+    print("X-joints vs front towers at -Y limit     :", gantry_res["xjoint_to_front_tower_gap_at_y_min_mm"], "mm")
     print("Bed & M12 probe reach                    :", json.dumps(gantry_res["bed_and_probe_reach"]))
     print(f"Gantry X / Y travel                      : {gantry_res['x_travel_mm']} x {gantry_res['y_travel_mm']} mm")
     print(f"Gantry collisions (real mounts/XJoints)  : {gantry_res['poses_with_collisions']} / {gantry_res['poses_tested']} poses")
+    for p in gantry_res["poses"]:
+        if p["collisions"]: print("  POSE:", p)
     print(f"3D belts vs real mounts clearance        : {gantry_res['belt_3d_clearance_vs_real_mounts']}")
     print(f"Belt length variation                    : {gantry_res['belt_length_variation_mm']} mm")
     print(f"ALL CLEAR                                : {report['all_clear']}")

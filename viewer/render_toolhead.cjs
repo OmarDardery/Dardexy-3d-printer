@@ -33,7 +33,7 @@ server.listen(0, async () => {
   }
   await view('iso', {});
   await view('rear', { camera: 'reverse' });
-  await view('exploded', { explode: 100, zoom: 150 });
+  await view('exploded', { explode: 100, zoom: 105 });
   await view('under', { drag: [40, -150] });
   await browser.close(); server.close();
   if (errors.length) { console.error('page errors:', errors); process.exit(1); }

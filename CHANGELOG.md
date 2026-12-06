@@ -2,6 +2,17 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 19 — E34M1 toolhead + own mounts
+- **Toolhead is now [E34M1](https://github.com/jon-harper/E34M1)** (EVA 3 for Mercury One.1, © 2023 Jonathan Harper, CC BY-NC-SA 4.0), printed unchanged: Front (basic) + 2 belt grabbers, Top (sensorless, no endstop), Rear Inlet (single 5015), Dual Horns. `cad/e34m1_import.py` copies the print STLs and places them (ICP against E34M1's STEP assembly); licence in `stl/toolhead/e34m1/LICENSE`. The Rev 18 carriage block and body are retired (in git history).
+- **Own parts (CC BY-NC-SA 4.0):** CR-10 **hotend mount** (heatsink 2× M3×16, 4010 on its face 4× M3×14, 4 side inserts for the Front's M3×6 side screws; goes up into the Front from below before the horns), **M12 probe mount** on the Front's ABL holes (2× M3×8, pinch M3×12 + nut), **Bowden cap** (PC4-M10, 4× M3×8 into the deck inserts). Toolhead inserts are now Voron-style M3 × 5 OD × 4 (14 Front + 10 mount); no more M4s.
+- **Nozzle** (0, −34.64, −32) in the toolhead frame (was (0, −39, −44)): 12.15 mm below the frame top, 0.96 mm below the horns. **Probe offset** `x_offset: -35.0`, `y_offset: -14.86` (left-front; was +30, 0): the mesh now extrapolates the right ≈ 20 mm.
+- **X stops:** the E34M1 Top is narrower than the old bumpers, so the MGN12H would run off the rail first. New **X stop blocks** (batch 6) bolt to the X beam's front face (M5×8 button head + T-nut); the Top's flat side hits them at nozzle X ±166.25 with 1 mm to the carriage and 11 mm of rail left. Klipper X is unchanged (−16.25 .. 315).
+- **Y:** the Rear Inlet/5015 need more room at the rear: **Y rails moved 4.5 mm forward** (−160..+190) and the +Y stop moved to Y_beam 161.35 (1 mm off the rear stepper mounts). Nozzle Y reach −167.89..+126.21: **printable 300 × 294** (rear ≈ 6 mm strip of a 300 bed unreachable). Bed centred at Y −17.8; Klipper `position_endstop/max` 294.5, `position_min` 0, `mesh_max` 278, 276.
+- **Z axis:** bed arms 12 mm taller (`ARM_RISE`), so the bed stays in the same place relative to the holders with the higher nozzle; only `z_bed_arm.stl` changed.
+- **Mass 189.8 → 176.2 g**, CoM (−8.78, −24.37, 16.46).
+- **Printing:** plate 5 = 9 parts, 4h 52m, 88 g, no supports; plate 6 = Y bumpers + X stop blocks, 59m, 21 g. 14 plates, 104 parts, 1487 g, 63h 07m.
+- **Sim:** ALL CLEAR. 0/378 collision pairs, 0/17 blocked fasteners, 17/17 screw lengths, insertion sweeps clear (hotend mount up into the Front), X and Y stop contact order OK, 0/25 gantry poses, belt length variation 0.0039 mm. New checks: X stop-block contact order and clearances, X-joint to front tower gap at Y min (1.18 mm). The Manifold `min_gap` replaces trimesh closest-point queries.
+
 ## Rev 18 — compact 2-part toolhead (redrawn from scratch)
 - **2 printed parts:** carriage block + one-piece body. The fan shroud and the 84 mm top plate are gone; the 4010 bolts to a **face plate on the body** (4× M3×16 into inserts) whose funnel feeds the fins. Cheeks to Y −36 (3 mm side exhaust slots) and a roof over the heatsink tie the funnel to the seat.
 - **Hotend goes in from below** through the open heatsink bay (coupler through a Ø14 roof hole). Its 2× M3×16 and the belt-clamp M4s are driven through the 4010 bore with the fan off.

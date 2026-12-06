@@ -17,7 +17,7 @@ Printed parts (one side; x2 for both sides):
 Local coordinates per part: u = distance inward from the frame's inner face (X = 220 - u on the right),
 y along the frame side, z up. Top parts: z = 0 at the underside of the top 2020 (world Z = -39.85 in the
 gantry model). Everything that protrudes inward past u = 6 stays below z = -6.5 (world Z = -46.35): the
-toolhead never goes below Z = -44 and reaches u = 21 (left) / 36 (right) at its X limits.
+toolhead never goes below Z = -32 (Rev 19) and reaches u = 21 (left) / 36 (right) at its X limits.
 """
 import math
 import os
@@ -33,7 +33,10 @@ SEG = 72
 AXIS_U = 30.0          # rod / screw axis, inward from the frame's inner face
 ROD_DY = 120.0         # rod to screw (240 mm rod spacing = bed hole spacing)
 BED_HOLE = 240.0
-Y_BED_CENTER = -16.7   # Option B front-shifted bed centre (README)
+Y_BED_CENTER = -17.8   # bed Y -167.8 .. 132.2: front edge at the nozzle's front reach (README)
+NOZZLE_Z = -32.0       # nozzle tip, gantry frame (toolhead Rev 19: E34M1; Rev 18 was -44)
+ARM_RISE = 12.0        # bed-arm pad above the holder's z = 0 (Rev 19: the nozzle sits 12 mm higher, so the
+                       # holder keeps its Rev 18 travel and the arms lift the bed instead)
 X_INNER = 220.0
 Z_TOP_UNDERSIDE = -39.85
 CLEAR_Z = -6.5         # inward protrusions of top parts stay below this (local z)
@@ -128,7 +131,7 @@ ARM_BOLT_Z = (-56.0, -42.0)  # 2x M5x20 arm -> holder (stacked, nuts in side slo
 
 
 def bed_holder():
-    """z = 0 at the top of the bed arms' pads (the bed sits BED_ABOVE_ARM above it on springs).
+    """z = 0 is ARM_RISE under the top of the bed arms' pads (the bed sits BED_ABOVE_ARM above the pads on springs).
     Bed arms (bed_arm) bolt to the block beside each bearing."""
     zb, zh = -63.0, -63.0 + LM8LUU_L     # bottom, housing top (-18)
     yh = ROD_DY + LM8LUU_D / 2 + 4.0     # spine half-length (housing ends)
@@ -162,15 +165,16 @@ def bed_arm():
     """Carries one bed corner: bolts flat against the holder's block (u = 55), M4 bed screw at u = BED_HOLE_U.
     Profile in (u, z), 14 mm thick; the pad underside is open for the spring knob."""
     u_hole = X_INNER - BED_HOLE / 2                                       # 100
-    pts = [[ARM_BLOCK_U[1], -63.0], [70.0, -63.0], [u_hole - 12, -14.0], [u_hole + 12, -14.0],
-           [u_hole + 12, 0.0], [ARM_BLOCK_U[1], 0.0]]
+    r = ARM_RISE
+    pts = [[ARM_BLOCK_U[1], -63.0], [70.0, -63.0], [u_hole - 12, r - 14.0], [u_hole + 12, r - 14.0],
+           [u_hole + 12, r], [ARM_BLOCK_U[1], r]]
     m = m3.Manifold.extrude(m3.CrossSection([pts]), 2 * ARM_Y).rotate([90, 0, 0]).translate([0, ARM_Y, 0])
     m -= box(ARM_BLOCK_U[1] + 6, 72.0, -ARM_Y - 1, ARM_Y + 1, -50.0, -12.0)    # lighten (leaves 6 mm frame)
     m += tri_u(ARM_BLOCK_U[1] + 5.9, 72.0, -ARM_Y, ARM_Y, -12.0, -50.0)        # diagonal brace in the window
     for z in ARM_BOLT_Z:
         m -= ucyl(ARM_BLOCK_U[1] - 1, ARM_BLOCK_U[1] + 7, 0, z, M5)
         m -= ucyl(ARM_BLOCK_U[1] + 6, 72.0, 0, z, 9.0)                      # head / driver access
-    m -= zcyl(u_hole, 0, -15, 1, 4.5)                                       # M4 bed screw
+    m -= zcyl(u_hole, 0, r - 15, r + 1, 4.5)                                # M4 bed screw
     return m
 
 
@@ -210,7 +214,7 @@ def world_right(name, m):
     """Installed pose on the right side (X = 220 - u), print-Z for the bed at the nozzle (Z = 0 print height)."""
     mir = m.scale([-1, 1, 1]).translate([X_INNER, Y_BED_CENTER, 0])
     if name in ("z_bed_holder", "z_bed_arm"):
-        return mir.translate([0, 0, -44.0 - BED_ABOVE_ARM])
+        return mir.translate([0, 0, NOZZLE_Z - BED_ABOVE_ARM - ARM_RISE])
     return mir.translate([0, 0, Z_TOP_UNDERSIDE])
 
 

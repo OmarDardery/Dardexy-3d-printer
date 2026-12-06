@@ -1,6 +1,6 @@
 """Slice all HyperCube 300 V2 + ZeroG Mercury One.1 (Volcano) parts for Bambu Lab X1 Carbon.
 
-Produces 7 ready-to-print Bambu Studio `.gcode.3mf` plates (one per build stage, see PLATES) tuned for:
+Produces ready-to-print Bambu Studio `.gcode.3mf` plates (one per build stage, see PLATES) tuned for:
   - Printer   : Bambu Lab X1 Carbon (0.4 mm nozzle, 256 x 256 mm)
   - BuildPlate: Bambu Textured PEI Plate (70 C, official -0.04 mm Z-offset start G-code)
   - Filament  : PETG-HS (based on Bambu PETG HF @BBL X1C: 245 C nozzle / 235 C 1st layer / 70 C bed / 18 mm3/s)
@@ -20,7 +20,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
-import trimesh
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BAMBU_ROOT = "/tmp/bambu_cli/squashfs-root"
@@ -134,33 +133,8 @@ def write_x1c_profiles():
         "brim_object_gap": "0.15",
     })
 
-    # Tree Slim base settings (not used on its own; Variant D below builds on it)
-    p_tree = dict(base_proc)
-    p_tree.update({
-        "enable_support": "1",
-        "support_type": "tree(auto)",
-        "support_style": "tree_slim",
-        "support_on_build_plate_only": "1",
-        "support_threshold_angle": "30",
-        "support_top_z_distance": "0.2",
-        "support_bottom_z_distance": "0.2",
-        "support_interface_top_layers": "2",
-        "support_interface_spacing": "0.5",
-        "brim_type": "no_brim",
-    })
-
-    # Variant D: Tree Slim supports allowed on the model (Plate 5 — the toolhead body prints upside down: the outside
-    # of its duct, funnel and bosses overhang). A support-blocker part fills the duct's air path, so no support
-    # is generated inside the sealed duct (its inner roofs print as short bridges / overhangs) — see _input_3mf.
-    p_tree_model = dict(p_tree)
-    p_tree_model.update({
-        "support_on_build_plate_only": "0",
-        "bridge_no_support": "1",
-    })
-
     paths = {"machine": mach_path, "filament": fila_path}
-    for tag, d in [("nosup_nobrim", p_nosup_nobrim), ("nosup_brim", p_nosup_brim),
-                   ("tree_model", p_tree_model)]:
+    for tag, d in [("nosup_nobrim", p_nosup_nobrim), ("nosup_brim", p_nosup_brim)]:
         p = os.path.join(CFG_DIR, f"process_{tag}.json")
         with open(p, "w", encoding="utf-8") as f:
             json.dump(d, f, indent=2)
@@ -168,51 +142,12 @@ def write_x1c_profiles():
     return paths
 
 
-def _plate(i, slug, title, process, stls, blockers=None):
+def _plate(i, slug, title, process, stls):
     return {"id": i, "name": f"batch{i}_{slug}_petg_hs.gcode.3mf", "title": f"Batch {i}: {title}",
-            "process": process, "stls": stls, "blockers": blockers or {}}
+            "process": process, "stls": stls}
 
 
-def _add_support_blockers(path, blockers):
-    """Add each blocker STL (same print frame as its part's STL) as a support_blocker part of that object, in a project
-    3MF that Bambu Studio exported from the plate's STLs. The CLI has no option for this, so it is injected here."""
-    with zipfile.ZipFile(path) as z:
-        data = {n: z.read(n) for n in z.namelist()}
-    top = data["3D/3dmodel.model"].decode()
-    cfg = data["Metadata/model_settings.config"].decode()
-    for k, (stl, blk) in enumerate(blockers.items()):
-        name = os.path.basename(stl)
-        oid = re.search(r'<object id="(\d+)">\s*<metadata key="name" value="%s"/>' % re.escape(name), cfg).group(1)
-        comp = re.search(r'<object id="%s"[^>]*>\s*<components>\s*(<component p:path="([^"]+)" objectid="(\d+)"[^>]*'
-                         r'transform="([^"]+)"/>)' % oid, top)
-        sub_path, sub_id, tf = comp.group(2).lstrip("/"), comp.group(3), comp.group(4)
-        sub = data[sub_path].decode()
-        ms = re.search(r'<object id="%s".*?</object>' % sub_id, sub, re.S).group(0)
-        stored = np.array(re.findall(r'<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"', ms), float)
-        part = trimesh.load(os.path.join(ROOT, stl))
-        off = part.bounds[0] - stored.min(0)
-        assert np.allclose(off, part.bounds[1] - stored.max(0), atol=1e-3), "blocker frame mismatch"
-        b = trimesh.load(os.path.join(ROOT, blk))
-        nid = str(900 + k)
-        v = "".join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{zz:.5f}"/>' for x, y, zz in b.vertices - off)
-        t = "".join(f'<triangle v1="{a}" v2="{c}" v3="{d}"/>' for a, c, d in b.faces)
-        sub = sub.replace("</resources>", f'<object id="{nid}" p:UUID="0009{k:04d}-81cb-4c03-9d28-80fed5dfa1dc" type="model">'
-                          f'<mesh><vertices>{v}</vertices><triangles>{t}</triangles></mesh></object>\n </resources>')
-        data[sub_path] = sub.encode()
-        top = top.replace(comp.group(1), comp.group(1) + f'<component p:path="/{sub_path}" objectid="{nid}" '
-                          f'p:UUID="0009{k:04d}-b206-40ff-9872-83e8017abed1" transform="{tf}"/>')
-        mat = re.search(r'<object id="%s">.*?<metadata key="matrix" value="([^"]+)"/>' % oid, cfg, re.S).group(1)
-        pe = re.search(r'(<object id="%s">.*?</part>)' % oid, cfg, re.S)
-        cfg = cfg.replace(pe.group(1), pe.group(1) + f'\n    <part id="{nid}" subtype="support_blocker">'
-                          f'<metadata key="name" value="{os.path.basename(blk)}"/><metadata key="matrix" value="{mat}"/></part>')
-    data["3D/3dmodel.model"], data["Metadata/model_settings.config"] = top.encode(), cfg.encode()
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        for n, d in data.items():
-            z.writestr(n, d)
-    return path
-
-
-Z, T = "stl/zerog_m1_1/", "stl/toolhead/"
+Z, T, E = "stl/zerog_m1_1/", "stl/toolhead/", "stl/toolhead/e34m1/print/"
 # Build-stage batches, in assembly order. Each plate holds one stage's parts, one process per plate.
 PLATES = [
     _plate(1, "tools", "Rail & Pulley Alignment Tools (0 Sup, 0 Brim)", "nosup_nobrim",
@@ -230,11 +165,15 @@ PLATES = [
             Z + "XJoint_left_top.stl", Z + "XJoint_right_top.stl",
             Z + "a_Xjoint_8mm_Idler_Spacers.stl", Z + "a_Xjoint_9mm_Idler_Spacers.stl",
             Z + "a_Xjoint_10mm_Idler_Spacers.stl", Z + "a_FlangeSpacer_pair.stl"]),
-    _plate(5, "toolhead_body", "Toolhead: Carriage Block, Body (with duct and 4010 funnel) (Tree Slim Supports)", "tree_model",
-           [T + "toolhead_carriage_block.stl", T + "toolhead_body.stl"],
-           blockers={T + "toolhead_body.stl": T + "slicer/toolhead_body_duct_support_blocker.stl"}),
-    _plate(6, "toolhead_small", "Y Homing Bumpers (0 Sup, 4mm Brim)", "nosup_brim",
-           [T + "y_homing_bumper_left.stl", T + "y_homing_bumper_right.stl"]),
+    # Toolhead Rev 19: E34M1 parts (Jonathan Harper, CC BY-NC-SA 4.0) as published + own CR-10 / M12 / Bowden parts
+    _plate(5, "toolhead", "Toolhead: E34M1 Front, Top, Rear Inlet, Dual Horns, 2 Belt Grabbers + CR-10 Hotend Mount, "
+           "M12 Probe Mount, Bowden Cap (0 Sup, 0 Brim)", "nosup_nobrim",
+           [E + "e34m1_front_basic.stl", E + "e34m1_top_no_endstop.stl", E + "e34m1_rear_inlet_single_5015.stl",
+            E + "e34m1_stock_bottom.stl", E + "e34m1_belt_grabber.stl", E + "e34m1_belt_grabber.stl",
+            T + "toolhead_hotend_mount.stl", T + "toolhead_probe_mount.stl", T + "toolhead_bowden_cap.stl"]),
+    _plate(6, "stops", "Y Homing Bumpers + X Stop Blocks (0 Sup, 4mm Brim)", "nosup_brim",
+           [T + "y_homing_bumper_left.stl", T + "y_homing_bumper_right.stl",
+            T + "x_stop_block_left.stl", T + "x_stop_block_right.stl"]),
     _plate(7, "extras", "Rear Split-Loom Arm + Nozzle Brush Base & Holder (0 Sup, 0 Brim)", "nosup_nobrim",
            [Z + "RearSplitloomArm_V1-1-0.stl", T + "nozzle_brush_base.stl", T + "nozzle_brush_holder.stl"]),
     # Z axis (cad/z_axis.py): both sides
@@ -277,17 +216,6 @@ def slice_plate(plate, cfg_paths):
 
     env = os.environ.copy()
     env["XDG_RUNTIME_DIR"] = "/tmp"
-    if plate["blockers"]:          # pass 1: export the project 3MF, add the blocker parts; pass 2 slices that project
-        pre = os.path.join(CFG_DIR, f"input_batch{plate['id']}.3mf")
-        if os.path.exists(pre):
-            os.remove(pre)
-        c1 = [a for a in cmd if a not in ("--slice", "0", "--avoid-extrusion-cali-region")]
-        c1[c1.index("--export-3mf") + 1], c1[c1.index("--outputdir") + 1] = os.path.basename(pre), CFG_DIR
-        r1 = subprocess.run(c1, env=env, capture_output=True, text=True)
-        if r1.returncode != 0 or not os.path.exists(pre):
-            raise RuntimeError(f"Project export failed for {plate['name']} (rc={r1.returncode}):\n{r1.stdout[-1200:]}")
-        _add_support_blockers(pre, plate["blockers"])
-        cmd = cmd[:cmd.index("--outputdir") + 2] + [pre]
     res = subprocess.run(cmd, env=env, capture_output=True, text=True)
     out_3mf = os.path.join(OUT_DIR, plate["name"])
     if res.returncode != 0 or not os.path.exists(out_3mf):

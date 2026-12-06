@@ -2,61 +2,61 @@
 
 What to print and buy (sliced plates, priced shopping list, fastener counts): [PARTS_LIST.md](PARTS_LIST.md).
 
-Toolhead: this repo's own toolhead (Rev 18: carriage block + one-piece body with the 4010 funnel and the U duct), built around your existing hotend: **CR-10 heatsink + bimetal heatbreak + Volcano block**, 50 W / 24 V heater, metal-cased NTC 100K thermistor, 0.4 Volcano CHT nozzle. Also reused: M12 probe, 4010 fan and 5015 blower. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired).
+Toolhead (Rev 19): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC BY-NC-SA 4.0), printed unchanged: Front (basic) + 2 belt grabbers, Top (sensorless, no endstop), Rear Inlet (single 5015) and Dual Horns. This repo adds 3 parts: a **hotend mount** for your existing **CR-10 heatsink + bimetal heatbreak + Volcano block** (50 W / 24 V heater, metal-cased NTC 100K, 0.4 Volcano CHT nozzle) with the 4010 on its face, an **M12 probe mount** on the Front's ABL side holes, and a **Bowden cap** (PC4-M10). Bowden extruder. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired) onto printed stops.
 
 ---
 
 ## 1. Before you start
 - Print the batches in order ([PARTS_LIST §1](PARTS_LIST.md#1-print-bambu-x1c-petg-hs-textured-pei)); each holds the parts for the next stage.
-- **Material:** everything prints in **PETG-HS**. The body's duct is 2.75 mm from the heater block, near PETG's ≈ 80 °C softening point, so the **silicone sock is mandatory**. Run the sag check in 7a; if the duct softens, reprint the body in ASA.
+- **Material:** everything prints in **PETG-HS**. The Dual Horns sit 4.2 mm from the heater block, near PETG's ≈ 80 °C softening point, so **fit the silicone sock**. If the horns' outlets droop after the 7a heat check, reprint the Dual Horns in ASA.
 
 ---
 
 ## 2. Gantry and toolhead
 1. **Cutting rails:** cut 500 → 400 mm (1×) and 500 → 350 mm (2×) with a cut-off disc, keeping the carriage off the rail. Deburr, then clean with IPA. The hole pitch is 25 mm, so cutting at 400 / 350 leaves 12.5 mm end distances.
 2. **Loading carriages:** slide each MGN12H block straight from its plastic dummy rail onto the steel rail, end to end. Never let the block come off a rail without one inside it, or the balls fall out. Grease after loading.
-3. **Inserts:** 8 M3 inserts go in the sleeved X-joint bottoms (3 each) and front towers (1 each); the bore check is [`docs/img/flux425_bores_and_shims_proof.png`](docs/img/flux425_bores_and_shims_proof.png). 3 M4 inserts go in the toolhead's carriage block (front face, horizontal holes Ø5.6 × 8.6): press them in with the iron until flush with the face, never proud, or the belts won't clamp evenly. The toolhead's M3 inserts are listed in step 6; only the probe pinch uses a captive M3 nut.
+3. **Inserts:** 8 M3 inserts go in the sleeved X-joint bottoms (3 each) and front towers (1 each); the bore check is [`docs/img/flux425_bores_and_shims_proof.png`](docs/img/flux425_bores_and_shims_proof.png). The toolhead uses **Voron-style M3 × 5 OD × 4 mm** inserts (as E34M1): 14 in the E34M1 Front plus 10 in the hotend mount (step 6). Press each in with the iron until flush, never proud.
 4. **Shims:** each single idler stack is 3 washers + 2 bearings (10.7 mm in an 11.2 mm pocket); each double stack is 5 washers + 4 bearings (20.5 mm in 21.2 mm). Use the Uge-One **0.9 mm** M5 washers.
    - That leaves 0.5-0.7 mm of float, which is normal; tighten the pin so the stack can't rattle, and check that both bearings still spin freely.
    - The washers' 10 mm OD covers part of the bearing shields. If a bearing drags, swap that washer for a printed one: `stl/toolhead/m5_idler_shims_x32.stl` (1.0 mm, 8 mm OD) is still in the repo.
    - **Don't use 1.25 mm washers** (Flux 25384): 3 of them + 2 bearings is 11.75 mm, which won't fit the 11.2 mm pocket.
-5. **M12 probe:** it sits in the body's ring on the right of the hotend; check it has enough thread to reach 1.5-2.0 mm above the nozzle tip. Klipper offset: `x_offset: 30.0`, `y_offset: 0.0`.
-6. **Toolhead (Rev 18: 2 parts):**
-   - **Screw lengths matter.** Every blind hole has a tip-clearance bore past its insert, and the sim checks every toolhead screw's full length. Don't substitute: heatsink and 4010 **M3×16**, 5015 ears **M3×18**, probe pinch M3×10, belt clamp **M4×12**, carriage M3×8.
-   - **Carriage block:** saddle on the MGN12H, with the X bumpers and the belt-clamp leg.
-   - **Body:** toothed spine (clamps both belts against the block's leg), heatsink seat, the 4010's face plate with its funnel onto the fins, probe ring (right), 5015 seat (left) and the sealed U duct, all in one print. The duct has no service joints and no screws.
-   - **Inserts and nuts first:**
-     - Carriage block: 3× M4 in the front face (flush, never proud).
-     - Body: 2× M3 in the heatsink seat (Y −33 face, X ±7), 2× M3 in the 5015 ear bosses, 4× M3 in the 4010 face plate (pressed in from the front). 1× M3 nut into the probe pinch: drop it into the gap between the funnel and the ring, then push it outboard into its pocket.
+5. **M12 probe:** it sits in its own mount on the Front's left (ABL) side, 35 mm left of and 14.86 mm in front of the nozzle; check it has enough thread to reach 1.5-2.0 mm above the nozzle tip. Klipper offset: `x_offset: -35.0`, `y_offset: -14.86`.
+6. **Toolhead (Rev 19: E34M1 + 3 own parts):** follow E34M1's own assembly guide for its parts; the order below fits our mounts in.
+   - **Screw lengths matter.** The sim checks every screw's full length (17/17). Ours: hotend-mount side **M3×6** ×4, heatsink **M3×16** ×2, 4010 **M3×14** ×4, probe plate **M3×8** ×2, probe pinch **M3×12** + nut, Bowden cap **M3×8** ×4. E34M1's: Top to carriage M3×8 ×4, core M3×45 ×4, horns to Rear Inlet M3×6 ×1, belt grabbers M3×6 ×4, 5015 M3×20 + washer.
+   - **Inserts first:**
+     - E34M1 Front: 14 (per E34M1).
+     - Hotend mount: 2 behind the heatsink seat (Y faces, X ±7), 4 in the side walls (2 per side, horizontal), 4 in the 4010 face.
+     - Probe mount: 1× M3 nut into the pinch pocket.
    - **Order:**
-     1. Carriage block onto the carriage: 4× M3×8.
-     2. Belts into the body's toothed channels (teeth into teeth). **Cut each end at the channel's inner wall (6 teeth engaged).** Body against the block's leg; 3× **M4×12** from the front, through the 4010 bore and the empty heatsink bay, into the block. Tighten evenly (0.15 mm belt squeeze).
-     3. Hotend **up from below** into the heatsink bay (coupler through the roof hole, set screw facing front). 2× **M3×16** through the 4010 bore and the heatsink top block into the seat inserts.
-     4. 5015 into its seat on the left, outlet down into the duct's inlet: 2× **M3×18** from the intake side into the ear inserts. Foam tape round the outlet/inlet joint.
-     5. Probe into the ring; set its height, then tighten the pinch (M3×10 + nut). The ring has a 45° top, so the pinch alone holds the probe; run its upper nut up out of the way.
-     6. Wiring (see step 7), then the 4010 onto the face plate: 4× **M3×16** from the front into the inserts.
-   - X travel is symmetric (±165 mm). The toolhead clears the rear stepper bodies by 5.0 mm.
-   - **Belt service:** 4010 off (4× M3×16), heatsink's 2× M3×16 out, and lower the hotend out of the bay on its wires. The 3 M4s are then reachable through the 4010 bore. The probe stays in the body, so the nozzle-to-probe offset only changes if the heatsink doesn't seat the same way: re-home and check the Z offset with a first layer.
+     1. Top onto the carriage (4× M3×8). Belts into the belt grabbers, grabbers into the Front (per E34M1).
+     2. Hotend into the mount from below (coupler up through the mount's roof, set screw facing front): 2× **M3×16** through the heatsink's top block into the seat inserts.
+     3. **Mount up into the Front from below, before the Dual Horns go on** (the sim checks this path: 0 mm clash over 60 mm). 4× **M3×6** through the Front's side walls into the mount's side inserts.
+     4. Rear Inlet with the 5015 (M3×20 + washer), then the Front onto the Top/Rear Inlet with the 4× M3×45 core screws (per E34M1).
+     5. Dual Horns on (M3×6 into the Rear Inlet, per E34M1). Check A on [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png): nozzle tip **0.96 mm** below the horns (≥ 0.5; if less, the heatsink isn't fully up in its seat).
+     6. Probe mount onto the Front's left face: 2× **M3×8** into the ABL inserts (the hex key goes through the bores in the arm). Probe into the ring, set B (tip 1.5-2.0 mm above the nozzle, feeler gauge), tighten the pinch (M3×12 + nut).
+     7. Wiring (step 7), then the 4010 onto the mount face: 4× **M3×14** into the inserts.
+     8. Bowden cap onto the Front's deck: 4× **M3×8** into the drive-mount inserts; screw a PC4-M10 coupler into its boss.
+   - X travel is symmetric (±165.25 mm). The toolhead clears the rear stepper bodies by 5.0 mm.
+   - **Hotend service:** 4010 off (4× M3×14), Dual Horns off, 4 side M3×6 out, and the mount with the hotend drops out below. The probe stays put; re-check the Z offset after refitting.
 7. **Hotend:**
-   - **Heatsink screws:** 2× M3×16 through the heatsink's top-block holes into the 2 M3 inserts in the body's seat.
-   - Turn the heatsink so its **set screw faces the front**; with the 4010 off you can reach it through the bore.
-   - The design assumes the usual 2 mm gap between heatsink and heater block (nozzle tip 54 mm below the heatsink top). If yours differs, check the duct aim (it should point just below the nozzle tip).
-   - Wiring: bundle the heater, thermistor, fan and probe wires with small zip ties, run them up past the heatsink and over the carriage block, then back along the umbilical to the rear split-loom arm. **Strain relief:** a ≤ 2.5 mm zip tie goes down one slot in the carriage block's top (X 11), through the tunnel and up the other (X 19), around the bundle. Leave a service loop between it and the hotend so no wire pulls on the heater or thermistor.
+   - Turn the heatsink so its **set screw faces the front**.
+   - The design assumes the usual 2 mm gap between heatsink and heater block (nozzle tip 54 mm below the heatsink top). If yours differs, check A (step 6.5).
+   - Wiring: bundle the heater, thermistor, fan and probe wires, run them up the Front and along the Top to the umbilical, then back to the rear split-loom arm. Leave a service loop so no wire pulls on the heater or thermistor.
    - Klipper: `sensor_type: Generic 3950` for the NTC 100K cartridge; run `PID_CALIBRATE HEATER=extruder TARGET=250`. Start PETG-HS at about 18-20 mm³/s max volumetric speed and raise it after a flow test.
 7a. **Prototype & acceptance tests (before relying on the toolhead):**
-   1. **First prototype:** print the carriage block and body; fit the real 5015, hotend, probe, inserts and screws. Check every screw joint clamps tight (no bottoming), the blower outlet seals onto the duct inlet with foam, and the toolhead clears the beam along the full X travel. Check the hotend slides up into the bay freely and the funnel lip, cheeks and roof clear the fins (design 0.3-0.5 mm).
-   2. **Cooling:** print a small overhang/bridge coupon at 4 rotations (0/90/180/270°) at a fixed fan speed. Revise the outlet only if one direction is repeatably worse.
+   1. **First prototype:** print plate 5; fit the real hotend, 4010, 5015, probe, inserts and screws. Check every screw clamps tight (no bottoming), the mount slides up into the Front freely, and the toolhead clears the beam along the full X travel.
+   2. **Cooling:** print a small overhang/bridge coupon at 4 rotations (0/90/180/270°) at a fixed fan speed.
    3. **Stiffness:** with a dial gauge on the nozzle tip, push sideways (X and Y) with a fixed load, cold, hot (250 °C, 10 min), and after removing/refitting the hotend. Readings should repeat within ±0.02 mm.
-   4. **Hotend stack:** measure A (nozzle tip → duct lip, design 1.85 mm, ≥ 1.5) and B (sock → duct wall, design ≈ 1.25 mm with a 1.5 mm sock, ≥ 0.8) per [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png). Measure cold and again after **1 h at 250 °C with the part-cooling fan off**. This is the sag check: B must stay ≥ 0.8 mm and the duct lip must not droop. If B shrinks, the PETG duct is softening: check the sock, or reprint the body in ASA/ABS. If A < 1.5 the heatbreak/nozzle stack is longer than assumed: shim or re-seat before printing.
-8. **Homing:** the Y bumpers in Batch 6 are the sensorless hard stops. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
+   4. **Heat check:** measure A and B cold and again after **1 h at 250 °C with the part-cooling fan off**. A must stay ≥ 0.5 mm and the horns' outlets must not droop; if they do, reprint the Dual Horns in ASA.
+8. **Homing and stops:** the Y bumpers (Batch 6) are the sensorless Y hard stops; the **X stop blocks** (Batch 6, left and right) are the X hard stops. Bolt each X stop block to the **front face of the X beam** with 1× **M5×8** button head + drop-in T-nut (M5×10 would bottom in the slot: the head sits 4 mm deep in its counterbore), outer end 3.5 mm in from the X-joint (block end at frame X ±202); the E34M1 Top's flat side hits its bumper at nozzle X ±166.25, with 1 mm to spare to the carriage. **Y rails:** mount them at frame **Y −160..+190** (4.5 mm further forward than Rev 18) so the Rear Inlet clears the rear stepper mounts. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
 9. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.
 10. **Nozzle brush (Batch 7):** the only free strip the nozzle can reach is **bed X -15 to -1** (left of the bed), so the brush goes there and wipes along Y.
    - Cut the brass brush's head off its handle (keep about 35-40 mm). Clamp it in the holder channel (fits heads up to 12 mm wide) with 2× M3×12 into the drop-in nuts.
    - Bolt the base's plate to the **outside face of a bed-frame 2020** (2x M3x8 + T-nuts, slots give 23 mm of height adjustment). The gusset goes on the side away from the extrusion.
    - Fix the holder to the shelf with 2x M3x16 + washer + nut. The cross-shaped foot lets the channel run along Y whether the extrusion runs along Y (side rail) or along X (front rail).
    - The plate must not sit over the bed: this needs the bed plate's left edge at bed X >= -1 (a 300 mm plate). A 310 mm plate leaves no room on the left.
-   - **Height:** the shelf sits 8-31 mm above the top of the extrusion, and the bristle tips about 20 mm above the shelf. Set the **bristle tips flush with the bed surface** (straightedge across). The probe is 30 mm to the right of the nozzle, so it passes over the bed, not the brush, while wiping.
-   - **Klipper:** add [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg), set `[stepper_z] position_min: -1.0`, and enter your measured `brush_x`, `brush_y0` and `brush_y1`. Start with `wipe_z: -0.5` (nozzle 0.5 mm into the bristles; the duct lip stays about 1.35 mm above them). Call `CLEAN_NOZZLE` in `PRINT_START` after heating, before the purge line.
+   - **Height:** the shelf sits 8-31 mm above the top of the extrusion, and the bristle tips about 20 mm above the shelf. Set the **bristle tips flush with the bed surface** (straightedge across). While wiping, the probe (35 mm left of the nozzle, tip 1.5 mm above the bristles) passes outside the brush; the Z bed holders below it sit about 43 mm under the bed surface.
+   - **Klipper:** add [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg), set `[stepper_z] position_min: -1.0`, and enter your measured `brush_x`, `brush_y0` and `brush_y1`. Start with `wipe_z: -0.5` (nozzle 0.5 mm into the bristles; the Dual Horns stay about 0.46 mm above them). Call `CLEAN_NOZZLE` in `PRINT_START` after heating, before the purge line.
 
 ---
 
@@ -75,7 +75,7 @@ Per side, in one line along Y on the inner face of the left/right 2020s: **8 mm 
 
 Prints: batches 8–11 in [PARTS_LIST](PARTS_LIST.md) (print batch 8 twice).
 
-**Checked:** no part needs supports. With the bed at its highest point (nozzle on the bed), the bed holder and arms clear the top holders by 3.2 mm. Everything at the top that sticks inward past the 2020 stays below Z −46.35; the toolhead never goes lower than −44.
+**Checked:** no part needs supports. With the bed at its highest point (nozzle on the bed), the bed holder and arms clear the top holders by 3.2 mm. Everything at the top that sticks inward past the 2020 stays below Z −46.35; the toolhead never goes lower than −32 (Rev 19: the nozzle sits 12 mm higher, so the bed arms rise 12 mm more to keep the bed in the same place relative to the holders).
 
 Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-store). Reused: your 2 Z NEMA17s (anything up to 48 mm long fits above the 12 mm feet) and your bed's 4× M4 screws, springs and knobs (no bed frame needed).
 

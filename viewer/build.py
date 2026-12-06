@@ -16,13 +16,16 @@ REPO = VIEWER.parent
 sys.path.insert(0, str(REPO / "cad"))
 
 from mercury_simulate import build_toolhead_hardware, load_real_stock_xjoints
-from mercury_toolhead import ToolheadParams, box, to_trimesh, union, xcyl, ycyl, zcyl
+from mercury_toolhead import E34M1_DIR, E34M1_PARTS, ToolheadParams, box, to_trimesh, union, ycyl, zcyl
 
 CUSTOM = {
-    "Block": "toolhead_carriage_block",
-    "Body": "toolhead_body",
+    "HotendMount": "toolhead_hotend_mount",
+    "ProbeMount": "toolhead_probe_mount",
+    "BowdenCap": "toolhead_bowden_cap",
     "StopL": "y_homing_bumper_left",
     "StopR": "y_homing_bumper_right",
+    "XStopL": "x_stop_block_left",      # installed in gantry coordinates already
+    "XStopR": "x_stop_block_right",
 }
 
 
@@ -269,19 +272,20 @@ def build(destination):
             mesh.apply_translation([-230 if name == "StopL" else 230, 0, -19.85])
         meshes[name] = pack(mesh)
 
-    fan_y = params.FAN4010_Y_FRONT
-    fan_z = params.FAN4010_Z_CTR
-    fan_bore = ycyl(0, fan_z, fan_y - 11, fan_y + 1, 36, 64)
-    hardware["Fan_4010"] -= fan_bore
+    for name in E34M1_PARTS:   # E34M1 (Jonathan Harper, CC BY-NC-SA 4.0), placed
+        meshes[name] = pack(trimesh.load_mesh(Path(E34M1_DIR) / "installed" / f"{name}.stl"))
+
+    fan_y, fan_z = params.FRONT_Y0, params.FAN_Z_CTR
+    hardware["Fan_4010"] -= ycyl(0, fan_z, fan_y - 11, fan_y + 1, 36, 64)
     hardware["FanRotor"] = ycyl(0, fan_z, fan_y - 9, fan_y - 1, 14, 48) + box(
         -19, 19, fan_y - 2, fan_y - 1, fan_z - 1.3, fan_z + 1.3
     )
-    hardware["Blower_5015"] -= xcyl(params.BLOWER_YC, params.BLOWER_ZC, params.BLOWER_X0 - 1,
-                                    params.BLOWER_X0 + 2, 28, 64)      # 5015 intake faces -X
+    hardware["Inserts"] = union([hardware[k] for k in ("Inserts_fan", "Inserts_heatsink", "Inserts_side")])
+    hardware["Screws"] = union([hardware[k] for k in ("SHCS_side_M3x6", "SHCS_fan_M3x14", "SHCS_heatsink_M3x16",
+                                                      "SHCS_ABL_M3x8", "SHCS_pinch_M3x12", "SHCS_cap_M3x8")])
     for name in (
         "Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe", "MGN12H_carriage",
-        "SHCS_heads", "SHCS_M4", "Nut_pinch", "Inserts_M4", "Inserts_M3_HS", "Inserts_M3_5015",
-        "Inserts_M3_4010",
+        "PC4_M10_cap_coupler", "Screws", "Nut_pinch", "Inserts",
     ):
         meshes[name] = pack(to_trimesh(hardware[name]))
     for name, solid in load_real_stock_xjoints(bottom_suffix="_flux425").items():
@@ -299,7 +303,7 @@ def build(destination):
         "z_belt_B": params.Z_BELT_B,
         "belt_width": params.BELT_W,
         "belt_thick": params.BELT_T,
-        "clamp_half_x": params.SPINE_X,
+        "clamp_half_x": params.GRABBER_X,
         "r_toothed": 6.366,
         "r_f695": 7.190,
         "axes": report["belt_pulley_axes_mm"],

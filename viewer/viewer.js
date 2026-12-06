@@ -75,22 +75,26 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
       if (group === head) tracked.push({mesh, select, spread:vec(...spread)});
       return mesh;
     }
-    attach('Block','clamp',head,'Block',[0,25,0]);
-    attach('Body','main',head,'Body');
-    attach('Hotend','metal',head,'hotend',[0,0,-45]);
-    attach('M12_probe','probe',head,'probe',[30,0,-4]);
-    attach('Fan_4010','plastic',head,'fan',[0,-35,0]);
-    attach('FanRotor','metal',head,'fan',[0,-35,0]);
-    attach('Blower_5015','plastic',head,'blower',[-35,0,0]);
+    attach('e34m1_front','clamp',head,'e34m1');
+    attach('e34m1_top','clamp',head,'e34m1',[0,0,20]);
+    attach('e34m1_rear_inlet','clamp',head,'e34m1',[0,30,0]);
+    attach('e34m1_dual_horns','shroud',head,'e34m1',[0,0,-30]);
+    attach('e34m1_belt_grabbers','plastic',head,'e34m1',[0,10,0]);
+    attach('HotendMount','main',head,'HotendMount',[0,-45,0]);
+    attach('ProbeMount','duct',head,'ProbeMount',[-30,0,0]);
+    attach('BowdenCap','main',head,'BowdenCap',[0,0,35]);
+    attach('Hotend','metal',head,'hotend',[0,-45,-45]);
+    attach('PC4_M10_cap_coupler','metal',head,'BowdenCap',[0,0,35]);
+    attach('M12_probe','probe',head,'probe',[-30,0,-40]);
+    attach('Fan_4010','plastic',head,'fan',[0,-80,0]);
+    attach('FanRotor','metal',head,'fan',[0,-80,0]);
+    attach('Blower_5015','plastic',head,'blower',[0,30,0]);
     attach('MGN12H_carriage','metal',head,'rail',[0,16,-18]);
-    attach('SHCS_heads','bright',head,'fasteners');
-    attach('SHCS_M4','metal',head,'fasteners',[0,-40,0]);
+    attach('Screws','bright',head,'fasteners');
     attach('Nut_pinch','metal',head,'fasteners');
-    attach('Inserts_M4','probe',head,'fasteners',[0,25,0]);
-    attach('Inserts_M3_HS','probe',head,'fasteners');
-    attach('Inserts_M3_5015','probe',head,'fasteners');
-    attach('Inserts_M3_4010','probe',head,'fasteners');
+    attach('Inserts','probe',head,'fasteners');
     attach('StopL','duct',shop); attach('StopR','duct',shop);
+    attach('XStopL','duct',beam); attach('XStopR','duct',beam);   // X stop blocks ride on the X beam
 
     const detailParts = [];
     for (const [side, layout] of Object.entries(tensioners)) {
@@ -281,7 +285,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     const bedCenter = travel.bed_and_probe_reach.optimal_front_shifted_300x300_bed.recommended_bed_center_Y_mm;
     const bed = new T.Group();
     shop.add(bed);
-    bed.position.set(0,bedCenter,-38.5);
+    bed.position.set(0,bedCenter,-32.0);   // bed top at the nozzle tip (Rev 19: Z -32)
     const bedMaterial = new T.MeshBasicMaterial({transparent:true,opacity:.12,side:T.DoubleSide,depthWrite:false});
     const bedFace = new T.Mesh(new T.PlaneGeometry(300,300),bedMaterial);
     bed.add(bedFace);

@@ -1,44 +1,43 @@
-"""Builder's check drawing (Rev 18): front view (XZ section at the nozzle line, Y = -39) of the hotend and
-duct, with the 2 dimensions to measure on the assembled toolhead. Writes docs/img/toolhead_check_dims.png."""
-import os, json, trimesh, numpy as np, matplotlib
+"""Builder's check drawing (Rev 19): front view (XZ section at the nozzle line) of the hotend, the E34M1 Dual
+Horns and the M12 probe, with the 2 dimensions to measure on the assembled toolhead.
+Writes docs/img/toolhead_check_dims.png."""
+import os, sys, json, trimesh, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-rep = json.load(open(os.path.join(ROOT, "sim", "report.json")))
-c = rep["toolhead_check"]["clearances"]
-lip, gap_block = c["duct_lowest_point_above_nozzle_tip_mm"], c["duct_to_heater_block_min_gap_mm"]
-SOCK = 1.5                                         # typical Volcano silicone sock wall
-duct = trimesh.load(os.path.join(ROOT, "stl", "toolhead", "toolhead_body_installed.stl"))   # the U duct is in the body
-Y0, Z_TIP, Z_BB, X_B = -39.0, -44.0, -39.0, 11.5   # nozzle line, Volcano tip, block bottom, block half-width
+sys.path.insert(0, os.path.join(ROOT, "cad"))
+from mercury_toolhead import ToolheadParams
 
-fig, ax = plt.subplots(figsize=(8.5, 6.2), facecolor="white")
-sec = duct.section(plane_origin=[0, Y0, 0], plane_normal=[0, 1, 0])
-for e in sec.entities:
-    p = sec.vertices[e.points]
-    if p[:, 2].max() < -20.0:
-        ax.plot(p[:, 0], p[:, 2], color="#d97706", lw=2.2)
-ax.add_patch(plt.Rectangle((-X_B, Z_BB), 2 * X_B, 20, fc="#94a3b8", ec="#334155", lw=1.5))
-ax.add_patch(plt.Rectangle((-X_B - SOCK, Z_BB - SOCK), 2 * (X_B + SOCK), 20 + SOCK, fc="none", ec="#dc2626", ls="--", lw=1.3))
-ax.plot([-2.5, 2.5, 0, -2.5], [Z_BB, Z_BB, Z_TIP, Z_BB], color="#334155", lw=1.5)
-ax.axhline(Z_TIP, color="#64748b", ls=":", lw=1)
-pts = np.vstack([sec.vertices[e.points] for e in sec.entities])[:, [0, 2]]          # (X, Z)
-pts = pts[pts[:, 1] < -25.0]                                   # duct only (body above is not drawn in this view)
-lowp = pts[np.argmin(pts[:, 1])]                               # duct lip (lowest point)
-blk_pt = np.c_[np.sign(pts[:, 0]) * np.minimum(np.abs(pts[:, 0]), X_B), np.clip(pts[:, 1], Z_BB, Z_BB + 20)]
-d_blk = np.linalg.norm(pts - blk_pt, axis=1)                   # duct point -> nearest point of the block
-near, bx = pts[np.argmin(d_blk)], blk_pt[np.argmin(d_blk)]     # duct point nearest the block
-ax.annotate("", xy=(lowp[0], Z_TIP), xytext=(lowp[0], lowp[1]), arrowprops=dict(arrowstyle="<->", color="#1d4ed8", lw=1.6))
-ax.text(lowp[0] + 1.5, Z_TIP - 3.2, f"A  nozzle tip → duct lip: {lip:.2f} mm (≥ 1.5 OK)", color="#1d4ed8", fontsize=9.5)
-v = near - bx; v = v / np.linalg.norm(v); sock_pt = bx + SOCK * v
-ax.annotate("", xy=tuple(sock_pt), xytext=(near[0], near[1]), arrowprops=dict(arrowstyle="<->", color="#047857", lw=1.6))
-ax.text(-29.0, -14.6, f"B  fitted sock → duct wall ≈ {gap_block - SOCK:.1f} mm\n    with a {SOCK} mm sock (block → duct {gap_block:.2f} mm)\n    ≥ 0.8 mm OK",
-        color="#047857", fontsize=9.5, va="top", bbox=dict(fc="white", ec="none", alpha=0.85))
-ax.set_aspect("equal"); ax.set_xlim(-30, 30); ax.set_ylim(-50, -14); ax.grid(True, alpha=0.25)
-ax.set_xlabel("X (mm)"); ax.set_ylabel("Z (mm)")
-ax.set_title("Toolhead check: front view at the nozzle line (Y = −39)\nMeasure A and B cold and again after a 15 min hot soak",
+P = ToolheadParams()
+c = json.load(open(os.path.join(ROOT, "sim", "report.json")))["toolhead_check"]["clearances"]
+horns = trimesh.load(os.path.join(ROOT, "stl", "toolhead", "e34m1", "installed", "e34m1_dual_horns.stl"))
+tip, ny = P.NOZZLE_TIP_Z, P.NOZZLE_Y
+z_bb, x_b = tip + 5.0, 11.5                                   # Volcano block bottom, half-width
+p_tip = P.probe_tip_z
+
+fig, ax = plt.subplots(figsize=(9, 6.4), facecolor="white")
+for y, col, lab in ((ny, "#64748b", f"Dual Horns (section Y = {ny})"),):
+    sec = horns.section(plane_origin=[0, y, 0], plane_normal=[0, 1, 0])
+    for k, e in enumerate(sec.entities):
+        p = sec.vertices[e.points]
+        ax.plot(p[:, 0], p[:, 2], color=col, lw=2.0, label=lab if k == 0 else None)
+ax.add_patch(plt.Rectangle((-x_b, z_bb), 2 * x_b, 20, fc="#94a3b8", ec="#334155", lw=1.5, label="Volcano block"))
+ax.plot([-2.5, 2.5, 0, -2.5], [z_bb, z_bb, tip, z_bb], color="#334155", lw=1.5)
+ax.add_patch(plt.Rectangle((P.PROBE_X - 6, p_tip), 12, 30, fc="#cffafe", ec="#0891b2", lw=1.5,
+                           label=f"M12 probe (behind, Y = {P.PROBE_Y})"))
+ax.axhline(tip, color="#dc2626", ls=":", lw=1)
+hz = tip + c["nozzle_tip_below_dual_horns_mm"]
+ax.annotate("", xy=(14, tip), xytext=(14, hz), arrowprops=dict(arrowstyle="<->", color="#1d4ed8", lw=1.6))
+ax.text(15.5, tip - 3.5, f"A  nozzle tip below the horns: {c['nozzle_tip_below_dual_horns_mm']:.2f} mm\n"
+        "    (≥ 0.5; if less, the heatsink is not fully up in its pocket)", color="#1d4ed8", fontsize=9)
+ax.annotate("", xy=(P.PROBE_X + 8, tip), xytext=(P.PROBE_X + 8, p_tip), arrowprops=dict(arrowstyle="<->", color="#047857", lw=1.6))
+ax.text(P.PROBE_X - 12, tip - 6.5, f"B  probe tip above the nozzle tip: {c['probe_tip_above_nozzle_mm']:.1f} mm\n"
+        "    (set 1.5-2.0 with a feeler gauge, then tighten the pinch screw)", color="#047857", fontsize=9)
+ax.set_aspect("equal"); ax.set_xlim(-50, 45); ax.set_ylim(-42, 2); ax.grid(True, alpha=0.25)
+ax.set_xlabel("X (mm)"); ax.set_ylabel("Z (mm, toolhead frame)")
+ax.set_title("Toolhead check (Rev 19): front view at the nozzle line\nMeasure A and B on the assembled toolhead, cold",
              fontsize=11, fontweight="bold")
-ax.text(-29, -49, "grey: Volcano block · red dashed: silicone sock · orange: duct section · dotted: nozzle tip",
-        fontsize=8, color="#475569")
+ax.legend(loc="upper left", fontsize=8)
 out = os.path.join(ROOT, "docs", "img", "toolhead_check_dims.png")
 fig.savefig(out, dpi=140, bbox_inches="tight"); print(out)
