@@ -134,7 +134,7 @@ def write_x1c_profiles():
         "brim_object_gap": "0.15",
     })
 
-    # Variant C: Tree Slim build-plate-only supports (Plate 3 — P1 M12 probe ring & P2 shroud)
+    # Tree Slim base settings (not used on its own; Variant D below builds on it)
     p_tree = dict(base_proc)
     p_tree.update({
         "enable_support": "1",
@@ -150,7 +150,7 @@ def write_x1c_profiles():
     })
 
     # Variant D: Tree Slim supports allowed on the model (Plate 5 — the toolhead body prints upside down: the outside
-    # of its duct and bosses hang over the top plate). A support-blocker part fills the duct's air path, so no support
+    # of its duct, funnel and bosses overhang). A support-blocker part fills the duct's air path, so no support
     # is generated inside the sealed duct (its inner roofs print as short bridges / overhangs) — see _input_3mf.
     p_tree_model = dict(p_tree)
     p_tree_model.update({
@@ -159,7 +159,7 @@ def write_x1c_profiles():
     })
 
     paths = {"machine": mach_path, "filament": fila_path}
-    for tag, d in [("nosup_nobrim", p_nosup_nobrim), ("nosup_brim", p_nosup_brim), ("tree", p_tree),
+    for tag, d in [("nosup_nobrim", p_nosup_nobrim), ("nosup_brim", p_nosup_brim),
                    ("tree_model", p_tree_model)]:
         p = os.path.join(CFG_DIR, f"process_{tag}.json")
         with open(p, "w", encoding="utf-8") as f:

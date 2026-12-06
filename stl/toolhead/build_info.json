@@ -13,9 +13,7 @@
     "Z_BELT_B": 15.0,
     "BELT_SQUEEZE": 0.15,
     "M3_CLEAR_D": 3.3,
-    "M3_HEAD_D": 6.1,
     "M3_SHCS_HEAD_H": 3.0,
-    "M3_NUT_AF": 5.65,
     "M3_NUT_PRESS_AF": 5.55,
     "M3_NUT_H": 2.6,
     "M3_INSERT_D": 4.0,
@@ -100,6 +98,10 @@
     "FAN4010_HOLE_DXY": 32.0,
     "FAN_SCREW_L": 16.0,
     "CHEEK_Y1": -36.0,
+    "EXHAUST_Z": [
+      -13.0,
+      2.0
+    ],
     "ROOF_Z": [
       10.4,
       12.0
@@ -154,9 +156,9 @@
       ]
     },
     "toolhead_body": {
-      "volume_cm3": 39.27,
+      "volume_cm3": 39.34,
       "watertight": true,
-      "genus": 16,
+      "genus": 19,
       "bounds_installed_min": [
         -36.0,
         -72.5,

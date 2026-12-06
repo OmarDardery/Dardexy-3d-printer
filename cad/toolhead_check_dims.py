@@ -1,4 +1,4 @@
-"""Builder's check drawing (Rev 17): front view (XZ section at the nozzle line, Y = -39) of the hotend and
+"""Builder's check drawing (Rev 18): front view (XZ section at the nozzle line, Y = -39) of the hotend and
 duct, with the 2 dimensions to measure on the assembled toolhead. Writes docs/img/toolhead_check_dims.png."""
 import os, json, trimesh, numpy as np, matplotlib
 matplotlib.use("Agg")
