@@ -1,5 +1,5 @@
 {
-  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame \u2014 toolhead Rev 17: carriage block + one-piece body (belt clamp, heatsink seat, M12 probe ring, upright 5015 seat, two-sided U duct) + magnetic front cover with the 4010",
+  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame \u2014 toolhead Rev 17.1: carriage block + one-piece body (belt clamp, heatsink seat, M12 probe ring, upright 5015 seat, two-sided U duct) + 4010 fan shroud (no cover)",
   "step_verification": {
     "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
     "Y_BELT_mm": -20.89,
@@ -15,17 +15,16 @@
       "leg_to_2020_beam_mm": 1.0,
       "leg_to_mgn12h_carriage_mm": 1.0,
       "m4_thread_engagement_mm": 5.75,
-      "belt_A_to_m4_hardware_min_gap_mm": 1.71,
-      "belt_B_to_m4_hardware_min_gap_mm": 8.2,
+      "belt_A_to_m4_hardware_min_gap_mm": 1.72,
+      "belt_B_to_m4_hardware_min_gap_mm": 8.21,
       "duct_to_heater_block_min_gap_mm": 2.75,
       "duct_lowest_point_above_nozzle_tip_mm": 1.85,
       "duct_to_m12_probe_min_gap_mm": 0.65,
-      "cover_to_hotend_min_gap_mm": 0.3,
-      "cover_to_blower_min_gap_mm": 0.5,
-      "cover_to_m12_probe_min_gap_mm": 1.9,
-      "cover_rear_to_belt_front_mm": 1.42,
+      "shroud_to_hotend_min_gap_mm": 0.3,
+      "shroud_to_blower_min_gap_mm": 0.6,
+      "shroud_to_m12_probe_min_gap_mm": 5.58,
       "blower_bottom_above_nozzle_tip_mm": 22.5,
-      "toolhead_front_Y_mm": -74.6,
+      "toolhead_front_Y_mm": -72.5,
       "x_bumper_left_margin_mm": 0.5,
       "x_bumper_right_margin_mm": 0.5,
       "gt2_teeth_bite_belt_A_mm3": 41.18,
@@ -34,7 +33,7 @@
     }
   },
   "fastener_access_audit": {
-    "fasteners_checked": 17,
+    "fasteners_checked": 19,
     "blocked_count": 0,
     "blocked": []
   },
@@ -42,19 +41,21 @@
     "sweeps": {
       "4010_nuts_slide_in_L": 0.0,
       "4010_nuts_slide_in_R": 0.0,
+      "shroud_inserts_press_in": 0.0,
       "heatsink_inserts_press_in": 0.0,
       "blower_ear_inserts_press_in": 0.0,
       "heatsink_m3x16_drive_in": 0.0,
       "blower_m3x18_drive_in": 0.0,
       "pinch_m3x10_drive_in": 0.0,
       "4010_m3x18_drive_in": 0.0,
-      "cover_slide_on_from_front": 0.0
+      "shroud_slide_on_from_front": 0.0,
+      "shroud_m3x8_drive_in": 0.0
     },
     "issues": [],
     "insertion_ok": true
   },
   "screw_length_audit": {
-    "screws_checked": 17,
+    "screws_checked": 19,
     "failures": [],
     "screws": [
       {
@@ -130,6 +131,18 @@
         "ok": true
       },
       {
+        "screw": "Shroud_M3x8_(-1)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.6,
+        "ok": true
+      },
+      {
+        "screw": "Shroud_M3x8_(+1)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.6,
+        "ok": true
+      },
+      {
         "screw": "Probe_pinch_M3x10",
         "shank_clash_mm3": 0.0,
         "engagement_mm": 2.4,
@@ -179,9 +192,9 @@
       ]
     ],
     "duct_cavity_sealed_ok": true,
-    "wall_thickness_samples": 10348,
+    "wall_thickness_samples": 10320,
     "wall_min_mm": 1.553,
-    "wall_p05_mm": 1.621,
+    "wall_p05_mm": 1.622,
     "wall_median_mm": 1.74,
     "wall_thickness_ok": true,
     "path_sections_checked": 58,

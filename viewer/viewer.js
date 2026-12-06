@@ -77,7 +77,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     }
     attach('Block','clamp',head,'Block',[0,25,0]);
     attach('Body','main',head,'Body');
-    attach('Cover','shroud',head,'Cover',[0,-60,0]);
+    attach('Shroud','shroud',head,'Shroud',[0,-60,0]);
     attach('Hotend','metal',head,'hotend',[0,0,-37]);
     attach('M12_probe','probe',head,'probe',[30,0,-4]);
     attach('Fan_4010','plastic',head,'fan',[0,-60,0]);
@@ -91,8 +91,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     attach('Inserts_M4','probe',head,'fasteners',[0,25,0]);
     attach('Inserts_M3_HS','probe',head,'fasteners');
     attach('Inserts_M3_5015','probe',head,'fasteners');
-    attach('Magnets_body','metal',head,'fasteners');
-    attach('Magnets_cover','metal',head,'fasteners',[0,-60,0]);
+    attach('Inserts_M3_shroud','probe',head,'fasteners',[0,-60,0]);
     attach('StopL','duct',shop); attach('StopR','duct',shop);
 
     const detailParts = [];

@@ -4,8 +4,8 @@
   "filament": "PETG-HS (245 C / 235 C 1st layer, 18 mm3/s max volumetric flow)",
   "process": "0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40% Gyroid infill, 0.15 mm elephant-foot comp",
   "total_parts": 96,
-  "total_filament_g": 1481.8,
-  "total_time_str": "62h 14m",
+  "total_filament_g": 1457.8,
+  "total_time_str": "61h 16m",
   "plates": [
     {
       "plate_id": 1,
@@ -119,18 +119,18 @@
     {
       "plate_id": 5,
       "file": "batch5_toolhead_body_petg_hs.gcode.3mf",
-      "title": "Batch 5: Toolhead: Carriage Block, Body (with duct), Front Cover (Tree Slim Supports)",
+      "title": "Batch 5: Toolhead: Carriage Block, Body (with duct), 4010 Fan Shroud (Tree Slim Supports)",
       "parts_count": 3,
       "parts": [
         "toolhead_body.stl",
-        "toolhead_cover.stl",
-        "toolhead_carriage_block.stl"
+        "toolhead_carriage_block.stl",
+        "toolhead_fan_shroud.stl"
       ],
-      "layers": 775,
-      "estimated_time": "4h 50m 53s",
-      "prediction_sec": 17453,
-      "filament_g": 105.56,
-      "filament_m": 34.29,
+      "layers": 705,
+      "estimated_time": "3h 52m 39s",
+      "prediction_sec": 13959,
+      "filament_g": 81.63,
+      "filament_m": 26.51,
       "support_used": true,
       "outside_bed": false,
       "printer_model_id": "BL-P001",

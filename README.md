@@ -3,7 +3,7 @@
 Converts a **HyperCube 300 V2** (440 × 400 mm internal / 480 × 440 mm outer 2020 frame) from rods to a **ZeroG Mercury One.1 CoreXY** gantry:
 - 3× MGN12H rails and the stock ZeroG printed towers and X-joints.
 - Sensorless X/Y homing with auto-squaring hard stops.
-- A 3-part enclosed toolhead for the existing **CR-10 heatsink + bimetal + Volcano** hotend, with a 4010, a 5015 and an M12 probe.
+- A 3-part open toolhead for the existing **CR-10 heatsink + bimetal + Volcano** hotend, with a 4010, a 5015 and an M12 probe.
 - A new two-sided Z axis and an acrylic enclosure.
 
 | Doc | Use it for |
@@ -18,22 +18,22 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 
-## Toolhead (Rev 17)
+## Toolhead (Rev 17.1)
 
 ![toolhead renders](docs/img/toolhead_rev17_render.png)
 
-Three printed parts. The hotend, fans, probe and duct sit inside one rounded shell, with no visible brackets:
+Three printed parts. There is no cover: the hotend, 5015 and probe are open, and the 4010 sits on a small shroud:
 
 | Part | Role |
 |---|---|
 | **Carriage block** | Saddle on the X MGN12H (4× M3×8), sensorless X bumpers, and the belt-clamp leg with 4× M4 inserts |
 | **Body** | One piece: a toothed belt-clamp spine (4× M4×12 into the block), the top plate, the heatsink seat (2× M3×16), the M12 probe ring on the right (X +30), the upright 5015 seat on the left, and a sealed **two-sided U duct** round the nozzle |
-| **Front cover** | R5 rounded front shell carrying the 4010 and its funnel onto the heatsink, with intake grilles for both fans. It slides on from the front, is located by the funnel cheeks and the top plate, and is held by **2 magnet pairs** (no screws) |
+| **Fan shroud** | Carries the 4010 (4× M3×18 + captive nuts) and its funnel onto the heatsink fins. It slides on from the front; its cheeks locate it on the heatsink, and 2× M3×8 go down through the top plate into inserts in its tabs |
 
 Check dimensions for assembly: [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png).
 
 - **Duct:** the 5015 blows down into the U, which splits round the hotend into a left jet (12 × 3 mm) and a right jet (14 × 3 mm). The jets fire at 25.7° / 24.4° and aim 2.6 / 2.0 mm below the tip. The lowest point is 1.85 mm above the tip; the duct is 2.75 mm from the heater block, with walls ≥ 1.55 mm.
-- **Mass and balance:** moving mass is about 222 g (Rev 16: 202 g). CoM is (1.4, −32.3, 8.7) mm from the X-rail, about 10 mm further forward than Rev 16; that is the price of the enclosed shell.
+- **Mass and balance:** moving mass is about 202.5 g (Rev 17 with the cover: 222 g). CoM is (1.3, −29.4, 8.3) mm from the X-rail.
 - **Volcano only:** the duct is sized for the Volcano's 44 mm tip depth.
 - **Material:** everything prints in **PETG-HS**. The duct is 2.75 mm from the heater block, near PETG's ≈ 80 °C softening point, so the **silicone sock is mandatory**. Run the sag check in BUILD_KIT 7a. If the duct softens, reprint the body in ASA.
 - **Printing the body:** it prints upside down with Tree Slim supports on the outside. The slicer gets a support-blocker volume inside the duct (`stl/toolhead/slicer/`), so no support is trapped in the sealed air path.
@@ -52,7 +52,7 @@ Frame coordinates: (0, 0) is the centre of the 440 × 400 mm internal frame, and
 | M12 probe offset | `x_offset: 30.0`, `y_offset: 0.0` | Probe reach X −132..+192 |
 | Part cooling | Two-sided U duct, jets at 25.7° (left) / 24.4° (right), aimed 2.6 / 2.0 mm below the tip | Lowest point 1.85 mm above the tip, 2.75 mm from the block |
 | Belt length change across the workspace | ±0.0031 mm | 25 poses |
-| Sim audits | **0 / 299** collision pairs · **0 / 17** blocked fasteners · **17 / 17** screw lengths · insertion sweeps clear (incl. cover slide-on) · sealed duct · stop contact order OK · **0 / 25** gantry poses | [`sim/report.json`](sim/report.json) |
+| Sim audits | **0 / 299** collision pairs · **0 / 19** blocked fasteners · **19 / 19** screw lengths · insertion sweeps clear (incl. fan-shroud slide-on) · sealed duct · stop contact order OK · **0 / 25** gantry poses | [`sim/report.json`](sim/report.json) |
 
 ### Bed placement (300 × 300 bed)
 

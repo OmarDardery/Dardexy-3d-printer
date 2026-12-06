@@ -230,8 +230,8 @@ PLATES = [
             Z + "XJoint_left_top.stl", Z + "XJoint_right_top.stl",
             Z + "a_Xjoint_8mm_Idler_Spacers.stl", Z + "a_Xjoint_9mm_Idler_Spacers.stl",
             Z + "a_Xjoint_10mm_Idler_Spacers.stl", Z + "a_FlangeSpacer_pair.stl"]),
-    _plate(5, "toolhead_body", "Toolhead: Carriage Block, Body (with duct), Front Cover (Tree Slim Supports)", "tree_model",
-           [T + "toolhead_carriage_block.stl", T + "toolhead_body.stl", T + "toolhead_cover.stl"],
+    _plate(5, "toolhead_body", "Toolhead: Carriage Block, Body (with duct), 4010 Fan Shroud (Tree Slim Supports)", "tree_model",
+           [T + "toolhead_carriage_block.stl", T + "toolhead_body.stl", T + "toolhead_fan_shroud.stl"],
            blockers={T + "toolhead_body.stl": T + "slicer/toolhead_body_duct_support_blocker.stl"}),
     _plate(6, "toolhead_small", "Y Homing Bumpers (0 Sup, 4mm Brim)", "nosup_brim",
            [T + "y_homing_bumper_left.stl", T + "y_homing_bumper_right.stl"]),
@@ -425,7 +425,7 @@ def render_preview(summaries):
             col = palette[idx % len(palette)]
             w, h = pl["x1"] - pl["x0"], pl["y1"] - pl["y0"]
             ax.add_patch(Rectangle((pl["x0"], pl["y0"]), w, h, fc=col, ec="#0f172a", lw=1.2, alpha=0.35))
-            short = pl["name"].replace(".stl", "").replace("a_stepper_mount_", "stp_").replace("a_front_tower_", "ft_").replace("front_tension_plate_", "ftp_").replace("y_homing_bumper_", "yb_").replace("toolhead_carriage_block", "Carriage Block").replace("toolhead_body", "Body").replace("toolhead_cover", "Cover").replace("m5_idler_shims_x32", "32x M5 Shims").replace("_flux425", " [F425]")
+            short = pl["name"].replace(".stl", "").replace("a_stepper_mount_", "stp_").replace("a_front_tower_", "ft_").replace("front_tension_plate_", "ftp_").replace("y_homing_bumper_", "yb_").replace("toolhead_carriage_block", "Carriage Block").replace("toolhead_body", "Body").replace("toolhead_fan_shroud", "Fan Shroud").replace("m5_idler_shims_x32", "32x M5 Shims").replace("_flux425", " [F425]")
             ax.text(pl["x0"] + w / 2, pl["y0"] + h / 2, short, ha="center", va="center", fontsize=6.5, fontweight="bold", color="#0f172a")
         ax.grid(True, alpha=0.25)
         ax.set_xlabel("X (mm)"); ax.set_ylabel("Y (mm)")

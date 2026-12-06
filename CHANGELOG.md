@@ -2,6 +2,16 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 17.1 — no cover
+- **Front cover removed.** The 4010 now sits on a small **fan shroud** (the cover's funnel, faceplate and captive-nut pads, 5.5 cm³ instead of 22.2). Its cheeks locate it on the heatsink; 2 top tabs with M3 inserts take 2× M3×8 down through the top plate. The 4010 screws (4× M3×18) are reachable from the front at any time.
+- **Body:** magnet bosses removed, 2 clearance holes added in the top plate, and the top plate's front edge trimmed from Y −74.6 to −67.5 (1 mm ahead of the 4010). 42.9 → 40.2 cm³. The 5015's lower ear boss now needs 4 mm² of tree support from the bed.
+- **Hardware:** −4 magnets; +2× M3×8, +2 M3 inserts. 19 toolhead screws.
+- **Belt service:** 2× M3×8 out from the top, slide the fan shroud forward, then the heatsink's 2× M3×16 and the 4 M4s as before.
+- **Mass 222.3 → 202.5 g**, CoM (1.4, −32.3, 8.7) → (1.3, −29.4, 8.3). The hotend, 5015 intake and probe are now exposed.
+- **Plate 5:** 3h 53m, 82 g (was 4h 51m, 106 g); still 0 support inside the duct.
+- **Sim:** ALL CLEAR. 0/299 collisions, 0/19 blocked fasteners, 19/19 screw lengths, all sweeps clear (including the shroud slide-on and its M3×8).
+- X travel, probe offset, the duct and the Klipper settings are unchanged.
+
 ## Rev 17 — sleek 3-part enclosed toolhead
 - **3 printed parts instead of 6, no longer modular:** carriage block, one-piece **body** (toothed belt-clamp spine, top plate, heatsink seat, M12 probe ring, 5015 seat, U duct) and a **front cover**. Our own geometry, styled after enclosed production toolheads: an R5 rounded front shell with no visible brackets or screw heads on the sides. MODULES.md is gone.
 - **Cover:** carries the 4010 and its funnel onto the heatsink, with intake grilles for the 4010 (front) and the 5015 (left). It slides on from the front, is located by the funnel cheeks and the top plate, and is held by 2 magnet pairs (4× 6×3 mm). The R5 edges are chamfered to 45° at the front face, so it prints face down.
