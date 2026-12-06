@@ -17,7 +17,7 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | 2 | Stepper mount bottom L/R + top L/R (4) | none | 3h 58m | 83 g |
 | 3 | Front tower L/R, Flux-insert version (2), front tension plate (2) | none, brim | 2h 06m | 50 g |
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
-| 5 | Toolhead: **top mount** (carriage block + core), **heatsink mount**, **heatsink fan mount**, **probe mount**, **blower mount**, **part-cooling duct** (1 each) | tree (build plate only) | 3h 33m | 75 g |
+| 5 | Toolhead: **top mount** (carriage block + core), **heatsink mount**, **heatsink fan mount**, **probe mount**, **blower mount**, **part-cooling duct** (1 each) | tree (build plate only) | 3h 34m | 75 g |
 | 6 | Y homing bumper L/R (2) | none, brim | 31m | 8 g |
 | 7 | Rear split-loom arm (1), nozzle brush base (1) + holder (1) | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |
@@ -97,7 +97,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 11 packs | M5×10 SHCS | 24482 | 12 | 132 | Y bumpers, Z holders, enclosure |
 | 1 pack | M5×8 SHCS | 24164 | 12 | 12 | tension plates |
 | 7 packs | M3×8 SHCS | 25340 | 12 | 84 | rails, X-joints, carriage |
-| 1 pack | M3×10 SHCS (price ≈, check stock) | — | 12 | 12 | toolhead: blower mount, heatsink/probe mount → spine, duct, probe pinch |
+| 1 pack | M3×10 SHCS (price ≈, check stock) | — | 12 | 12 | toolhead: blower mount, heatsink mount → spine, probe mount → heatsink mount, duct, probe pinch |
 | 3 packs | M3×12 SHCS | 25683 | 12 | 36 | brush, Z motors, enclosure handles |
 | 1 pack | **M4×12 SHCS** (hex socket head) | — | 12 | 12 | core → carriage block |
 | 4 packs | M3×20 SHCS | 25151 | 14 | 56 | stepper towers, Z pinch/bearing |
@@ -151,7 +151,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 
 Not reused: the old belts (2× 1,778 mm is too short).
 
-## 5. Toolhead hardware (Rev 15.1)
+## 5. Toolhead hardware (Rev 16)
 
 | Joint | Hardware |
 |---|---|
@@ -159,7 +159,7 @@ Not reused: the old belts (2× 1,778 mm is too short).
 | Blower mount → carriage-block leg | 2× M3×10 up into 2 inserts in the carriage block |
 | Core → carriage block (clamps both belts) | 4× M4×12 into 4× M4 inserts in the carriage block |
 | Heatsink mount → core | 4× M3×10 into spine inserts at (X ±7, Z 26 / 34) |
-| Probe mount → core | 2× M3×10 into spine inserts at (X −16, Z 25 / 34), heads counterbored |
+| Probe mount → heatsink mount | 2× M3×10 into inserts in the heatsink mount's left tab at (X −16, Z 25 / 34) |
 | Heatsink + fan mount → heatsink mount | 2× M3×25 into 2× M3 inserts in the heatsink mount |
 | 4010 fan → fan mount | 4× **M3×18** + 4 nuts (nut fully engaged) |
 | 5015 → blower mount (from below) | 2× **M3×18** into 2 inserts (M3×20 bottoms out) |
@@ -174,7 +174,7 @@ Z-axis and enclosure hardware is listed per part in [BUILD_KIT](BUILD_KIT.md) se
 | Screw | Used | Where |
 |---|---:|---|
 | M3×8 | 60 | Rails 44 (every hole), X-joint bottoms 8, cable arm 2, carriage block → carriage 4, brush base 2 |
-| M3×10 | 11 | Blower mount → carriage block 2, heatsink mount → spine 4, probe mount → spine 2, duct bosses 2, probe pinch 1 |
+| M3×10 | 11 | Blower mount → carriage block 2, heatsink mount → spine 4, probe mount → heatsink mount 2, duct bosses 2, probe pinch 1 |
 | M3×12 | 2 | Brush clamp |
 | M4×12 | 4 | Core → carriage block (into M4 inserts) |
 | M3×16 | 4 | Tension towers 2, brush holder 2 |

@@ -244,9 +244,9 @@ def build_toolhead_hardware(P: ToolheadParams):
     shcs_5015 = union([zcyl(e1x, e1y, bz0 - hd_h, bz0, hd_d), zcyl(e2x, e2y, bz0 - hd_h, bz0, hd_d)])
     shcs_p3 = union([zcyl(x, y, P.LEG_Z_BOT, P.LEG_Z_BOT + hd_h, hd_d) for (x, y) in P.DUCT_ARM_SCREWS])
     # Rev 15 module screws: all horizontal, heads on the module fronts
-    y_pr_seat = P.SLOT_Y0 + P.SLOT_CBORE          # probe-mount spine-screw heads counterbored 2 mm
+    y_pr_seat = P.SLOT_Y0                         # Rev 16: probe-mount screw heads on the post front
     shcs_mod = union([ycyl(x, z, P.NOZZLE_Y + P.HS_D / 2.0 - hd_h, P.NOZZLE_Y + P.HS_D / 2.0, hd_d) for (x, z) in P.H_SPINE_SCREWS]
-                     + [ycyl(-P.SLOT_SPINE_X, z, y_pr_seat - hd_h, y_pr_seat, hd_d) for z in P.SLOT_SPINE_ZS])
+                     + [ycyl(_x, z, y_pr_seat - hd_h, y_pr_seat, hd_d) for (_x, z) in P.PR_H_SCREWS])
     shcs_shelf = union([zcyl(x, y, P.BLOWER_Z1, P.BLOWER_Z1 + hd_h, hd_d) for (x, y) in P.SHELF_SCREWS])
     shcs_m12 = xcyl(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z,
                     P.PROBE_X - 4.3 - hd_h, P.PROBE_X - 4.3, hd_d)
@@ -434,9 +434,11 @@ def check_fastener_access(P, parts, hw):
         for sy in (-1, 1):
             checks.append((f"MGN12H_({sx:+d},{sy:+d})", zcyl(sx * 10.0, sy * 10.0, P.SADDLE_Z1 + 0.2, 85.0, d_tool),
                            union([p1, p2, p3, p4, hw["Hotend"], hw["Fan_4010"], hw["Blower_5015"], hw["M12_probe"]])))
-    # P1b core -> P1a M4 screws: driven before the modules go on
+    # P1b core -> P1a M4 screws (Rev 16 belt service): only the front unit (heatsink mount + hotend + fan mount
+    # + 4010 + probe mount + probe, 4x M3x10) is off; carriage block, core, blower mount, duct and 5015 stay on
+    belt_service = union([core_only, p3, hw["Blower_5015"]])
     for (sx, sz) in P.M4_SCREWS:
-        checks.append((f"M4_core_({sx:+.0f},{sz:+.1f})", ycyl(sx, sz, -85.0, P.SPINE_Y_FRONT - 4.1, d_tool), core_only))
+        checks.append((f"M4_core_({sx:+.0f},{sz:+.1f})", ycyl(sx, sz, -85.0, P.SPINE_Y_FRONT - 4.1, d_tool), belt_service))
     for sx in (-1, 1):
         checks.append((f"HeatsinkScrew_({sx:+d})", ycyl(sx * P.HS_BOLT_X, P.HS_BOLT_Z, -85.0, -51.5, d_tool), step_hs))
     for sx in (-1, 1):
@@ -446,8 +448,8 @@ def check_fastener_access(P, parts, hw):
     hs_y_back = P.NOZZLE_Y + P.HS_D / 2.0
     for (x, z) in P.H_SPINE_SCREWS:
         checks.append((f"H_spine_({x:+.0f},{z:+.0f})", ycyl(x, z, -95.0, hs_y_back - 3.2, d_tool), all_parts))
-    for z in P.SLOT_SPINE_ZS:
-        checks.append((f"PR_spine_(Z{z:+.0f})", ycyl(-P.SLOT_SPINE_X, z, -95.0, P.SLOT_Y0 + P.SLOT_CBORE - 3.2, d_tool), all_parts))
+    for (x, z) in P.PR_H_SCREWS:
+        checks.append((f"PR_to_H_(Z{z:+.0f})", ycyl(x, z, -95.0, P.SLOT_Y0 - 3.2, d_tool), all_parts))
     # blower ears & shelf screws: driven from below with the duct off
     e1, e2 = P.blower_ears
     checks.append(("Blower5015_ear1", zcyl(e1[0], e1[1], -120.0, bz0 - 3.2, d_tool), all_parts))
@@ -531,7 +533,7 @@ def check_fastener_insertion_and_seating(P, hw):
     for dy in np.linspace(-16.0, 0.0, 17):
         v = float((shcs_4010_full.translate([0.0, float(dy), 0.0]) ^ obs_4010_ins).volume())
         max_4010_ins = max(max_4010_ins, v)
-    sweeps["fan4010_m3x16_insertion_max_mm3"] = round(max_4010_ins, 4)
+    sweeps["fan4010_m3x18_insertion_max_mm3"] = round(max_4010_ins, 4)
     if max_4010_ins > 0.01:
         issues.append(f"4010 M3x18 insertion clash: {max_4010_ins:.3f} mm3")
 
@@ -564,8 +566,8 @@ def check_screw_lengths(P, parts):
         S.append((f"Blower_ear{i + 1}_M3x18", "z", (x, y), bz0, +1, 18.0, 2.4, (P.BLOWER_Z1, P.BLOWER_Z1 + 4.0), 3.0))
     for (x, z) in P.H_SPINE_SCREWS:
         S.append((f"Heatsink_mount_M3x10_({x:+.0f},{z:.0f})", "y", (x, z), hs_back, +1, 10.0, 2.4, (yf, yf + 4.0), 3.0))
-    for z in P.SLOT_SPINE_ZS:
-        S.append((f"Probe_mount_M3x10_(Z{z:.0f})", "y", (-P.SLOT_SPINE_X, z), P.SLOT_Y0 + P.SLOT_CBORE, +1, 10.0, 2.4, (yf, yf + 4.0), 3.0))
+    for (x, z) in P.PR_H_SCREWS:
+        S.append((f"Probe_mount_M3x10_(Z{z:.0f})", "y", (x, z), P.SLOT_Y0, +1, 10.0, 2.4, (P.H_TAB_Y0, yf), 3.0))
     for sx in (-1, 1):
         S.append((f"Heatsink_M3x25_({sx:+d})", "y", (sx * P.HS_BOLT_X, P.HS_BOLT_Z), -51.4, +1, 25.0, 2.4, (hs_back, hs_back + 4.0), 3.0))
     for (sx, sz) in P.M4_SCREWS:
@@ -1466,7 +1468,7 @@ def main():
     gantry_res, frame_parts, route_both_belts = simulate_gantry(P, installed, hw, xjoints)
 
     report = {
-        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 15.1 — flat spine + 5 bolt-on parts, flat 5015 on a shelf, one-way right-side duct; real motor/idler mounts & full 3D belt sim)",
+        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 16 — flat spine + 5 bolt-on parts, probe on the heatsink mount, flat 5015 on a shelf, one-way right-side duct; real motor/idler mounts & full 3D belt sim)",
         "step_verification": {
             "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
             "Y_BELT_mm": P.Y_BELT, "Z_BELT_A_mm": P.Z_BELT_A, "Z_BELT_B_mm": P.Z_BELT_B,

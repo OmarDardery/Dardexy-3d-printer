@@ -2,6 +2,14 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 16 — belt service without stripping the toolhead
+- The **probe mount bolts to the heatsink mount** (2× M3×10 into a new left tab, X −21..−12, Y −31.2..−26.6, Z 6..38), not the spine. The probe post is in front of the tab.
+- **Belt service:** undo the heatsink mount's 4× M3×10 → hotend, fan mount, 4010, probe mount and probe come off as one unit on their wires → all 4 M4 clear (sim: `M4_core_*` checked with the carriage block, core, blower mount, duct and 5015 still on). Was: 3 modules apart + `PROBE_CALIBRATE`.
+- The probe stays registered to the nozzle, so no probe recalibration after belt work.
+- Spine inserts 6 → 4 (the 2 moved into the heatsink mount; total unchanged). Heatsink mount 8.0 → 9.2 cm³, probe mount 4.8 → 3.8 cm³.
+- Full M4 access with every module fitted was studied: below Z ≈ 20 the hotend, 4010 and fan mount block every line from the front, and above Z 20 the leg is only 5.85 mm deep (MGN12H behind), too thin for M4 inserts. A wedge clamp would avoid that but is unproven in PETG; not done.
+- Mass 202.4 g, CoM (−1.4, −22.3, 4.2). **Sim:** ALL CLEAR. 0/250 collisions, 0/27 blocked fasteners, 27/27 screw lengths, 0/25 gantry poses.
+
 ## Rev 15.1 — print-ready fixes
 - **Screw tips:** 3 joints bottomed out. The shelf M3×10 (into the carriage-block leg) and the duct M3×10 (into the blower-mount arm) now have Ø3.2 tip-clearance bores past the inserts. The 5015 ear screws are M3×18 (M3×20 bottomed); the 4010 screws are M3×18 (M3×16 engaged only 2 mm of the nut).
 - **Sim:** new full-length screw audit (shank vs every printed part + thread engagement ≥ 3 mm insert / 5 mm M4 / full nut), 27/27 OK. Rev 15 failed 4 of them.
@@ -9,7 +17,6 @@ Current state: [README](README.md). Verification numbers for the current revisio
 - **All PETG-HS:** the whole build, including the fan mount, duct and blower mount, is PETG-HS on one plate 5. The trade-off near the heater block is covered by the mandatory silicone sock, a 1 h / 250 °C sag check (BUILD_KIT 7a) and a spare duct.
 - **Check drawing** [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png) and **acceptance tests** (BUILD_KIT 7a): prototype fit, cooling coupon, tip deflection, hotend stack.
 - Hardware: M3×18 ×6 new; M3×20 8 → 6; M3×16 8 → 4.
-- **Next revision priority:** reach the 4 M4 belt-clamp screws without removing the heatsink/probe modules.
 
 ## Rev 15 — no top plate
 - The core's **top plate, right brace, key tab, windows and zip-tie slots are gone**. The core is a flat toothed spine: 18.2 → 11.8 cm³, prints on its front face, 10 mm tall, no supports.

@@ -178,9 +178,11 @@ class ToolheadParams:
     H_SPINE_SCREWS: tuple = ((-7.0, 26.0), (7.0, 26.0), (-7.0, 34.0), (7.0, 34.0))   # (X, Z) 4x M3x10 through H into the spine
     SLOT_X: tuple = (13.0, 21.0)    # side slot posts X +-13..21, Y -34.5 .. -26.6
     SLOT_Y0: float = -34.5
-    SLOT_SPINE_X: float = 16.0      # probe mount: 2x M3x10 into the spine at X -16, heads counterbored
-    SLOT_CBORE: float = 2.0         # left-module spine-screw head counterbore depth (M3x10 -> 4.1 mm engagement)
-    SLOT_SPINE_ZS: tuple = (25.0, 34.0)
+    # Rev 16: the probe mount bolts to the heatsink mount (not the spine), so hotend + fans + probe come off
+    # as one unit (4x M3x10) for belt service and the probe stays registered to the nozzle.
+    H_TAB_Y0: float = -31.2         # heatsink-mount left tab X -21..-12, Y -31.2 .. -26.6 (4.6 = insert depth), Z 6..38
+    PR_H_SCREWS: tuple = ((-16.0, 25.0), (-16.0, 34.0))   # (X, Z) 2x M3x10 through the probe post into tab inserts
+    SPINE_TIP_HOLE: float = 3.0     # spine clearance for the probe-screw tips (Y yf .. yf+3)
 
     # --- M12 Inductive Probe Split Clamp (left side of P1, front-facing pinch ears!) ---
     PROBE_X: float = -28.0        # Probe offset from nozzle: X = -28.0, Y = 0.0
@@ -373,7 +375,9 @@ def build_p1(P: ToolheadParams):
 
     core_cuts = list(belt_cuts) + m4_core
     # module inserts in the spine front (horizontal M3)
-    spine_ins = list(P.H_SPINE_SCREWS) + [(-P.SLOT_SPINE_X, z) for z in P.SLOT_SPINE_ZS]
+    spine_ins = list(P.H_SPINE_SCREWS)
+    for (x, z) in P.PR_H_SCREWS:      # Rev 16: probe-screw tips pass into the spine
+        core_cuts.append(teardrop_y(x, z, yf - 1.0, yf + P.SPINE_TIP_HOLE, P.M3_TIP_D, up_z=-1.0))
     for (x, z) in spine_ins:
         core_cuts.append(teardrop_y(x, z, yf - 1.0, yf + P.MOD_INSERT_DEPTH, P.MOD_INSERT_D, up_z=-1.0))
     # heatsink M3x25 tips pass into the spine (clearance)
@@ -389,8 +393,12 @@ def build_p1(P: ToolheadParams):
         (hs_y_back + 0.3, -14.0), (yf - 1.99, -14.0),
         (yf - 1.99, -14.0 + (yf - 1.99 - (hs_y_back + 0.3)) + 2.0), (hs_y_back + 0.3, -12.0),
     ])
-    H = union([h_post, exh_wall, exh_floor])
+    sx0, sx1 = P.SLOT_X
+    h_tab = box(-sx1, -P.H_X + 0.01, P.H_TAB_Y0, yf, P.PROBE_Z1, P.SADDLE_Z1)    # Rev 16: probe mount bolts here
+    H = union([h_post, exh_wall, exh_floor, h_tab])
     h_cuts = list(m4_mod)
+    for (x, z) in P.PR_H_SCREWS:
+        h_cuts.append(teardrop_y(x, z, P.H_TAB_Y0 - 1.0, yf + 1.0, P.MOD_INSERT_D, up_z=-1.0))
     h_cuts.append(zcyl(P.NOZZLE_X, ny, P.HS_Z1 + 0.05, P.SADDLE_Z1 + 1.0, P.COUPLER_CLEAR_D))
     for sgn in (-1, 1):
         vx = sgn * P.HS_BOLT_X
@@ -402,11 +410,10 @@ def build_p1(P: ToolheadParams):
     H = H - union(h_cuts)
 
     # ---------------- PR: M12 probe module (left slot) ----------------
-    sx0, sx1 = P.SLOT_X
-    pr_post = box(-sx1, -sx0, P.SLOT_Y0, yf, P.PROBE_Z1 - 0.01, P.SADDLE_Z1)
+    pr_post = box(-sx1, -sx0, P.SLOT_Y0, P.H_TAB_Y0, P.PROBE_Z1 - 0.01, P.SADDLE_Z1)   # Rev 16: in front of H's tab
     m12_ring = zcyl(P.PROBE_X, P.PROBE_Y, P.PROBE_Z0, P.PROBE_Z1, P.PROBE_OUTER_D)
     m12_arm = box(-25.5, -sx0, P.SLOT_Y0, yf, P.PROBE_Z0, P.PROBE_Z1)
-    m12_gusset = prism_y(P.SLOT_Y0, yf, [(-25.5, P.PROBE_Z1 - 0.01), (-sx1 + 0.01, P.PROBE_Z1 - 0.01),
+    m12_gusset = prism_y(P.SLOT_Y0, P.H_TAB_Y0, [(-25.5, P.PROBE_Z1 - 0.01), (-sx1 + 0.01, P.PROBE_Z1 - 0.01),
                                          (-sx1 + 0.01, P.PROBE_Z1 + (25.5 - sx1))])
     m12_ear_L = box(P.PROBE_X - 4.3, P.PROBE_X - 1.1, -54.5, P.PROBE_Y - 7.5, P.PROBE_Z0, P.PROBE_Z1)
     m12_ear_R = box(P.PROBE_X + 1.1, P.PROBE_X + 5.7, -54.5, P.PROBE_Y - 7.5, P.PROBE_Z0, P.PROBE_Z1)
@@ -418,9 +425,8 @@ def build_p1(P: ToolheadParams):
     pr_cuts.append(teardrop_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z, P.PROBE_X - 6.0, P.PROBE_X + 7.0, P.M3_CLEAR_D, up_z=1.0))
     pr_cuts.append(hex_prism_x(P.PROBE_PINCH_Y, P.PROBE_PINCH_Z,
                                P.PROBE_X + 5.7 - P.M3_NUT_H, P.PROBE_X + 6.5, P.M3_NUT_PRESS_AF, flat_top=True))
-    for z in P.SLOT_SPINE_ZS:
-        pr_cuts.append(teardrop_y(-P.SLOT_SPINE_X, z, P.SLOT_Y0 - 1.0, yf + 1.0, P.M3_CLEAR_D, up_z=1.0))
-        pr_cuts.append(ycyl(-P.SLOT_SPINE_X, z, P.SLOT_Y0 - 1.0, P.SLOT_Y0 + P.SLOT_CBORE, P.M3_HEAD_D))
+    for (x, z) in P.PR_H_SCREWS:
+        pr_cuts.append(teardrop_y(x, z, P.SLOT_Y0 - 1.0, P.H_TAB_Y0 + 1.0, P.M3_CLEAR_D, up_z=1.0))
     PR = PR - union(pr_cuts)
     PR = max(PR.decompose(), key=lambda m: m.volume())                                  # drop cut slivers
 

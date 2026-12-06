@@ -1,5 +1,5 @@
 {
-  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 15.1 \u2014 flat spine + 5 bolt-on parts, flat 5015 on a shelf, one-way right-side duct; real motor/idler mounts & full 3D belt sim)",
+  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 Frame (Toolhead Rev 16 \u2014 flat spine + 5 bolt-on parts, probe on the heatsink mount, flat 5015 on a shelf, one-way right-side duct; real motor/idler mounts & full 3D belt sim)",
   "step_verification": {
     "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
     "Y_BELT_mm": -20.89,
@@ -27,7 +27,7 @@
       "p2_hs_head_to_4010_nut_y_gap_mm": 0.9,
       "p3_lowest_point_above_nozzle_tip_mm": 1.82,
       "p3_to_heater_block_min_gap_mm": 3.12,
-      "p3_to_m12_probe_min_gap_mm": 36.67,
+      "p3_to_m12_probe_min_gap_mm": 36.69,
       "x_bumper_left_margin_over_m12_ring_mm": 2.0,
       "x_bumpers_symmetric": true,
       "x_bumper_right_margin_over_rest_of_toolhead_mm": 2.5,
@@ -46,7 +46,7 @@
       "p2_4010_nuts_slide_in_max_mm3": 0.0,
       "p1b_hs_inserts_press_in_max_mm3": 0.0,
       "hs_m3x25_insertion_with_4010_nuts_seated_max_mm3": 0.0,
-      "fan4010_m3x16_insertion_max_mm3": 0.0
+      "fan4010_m3x18_insertion_max_mm3": 0.0
     },
     "issues": [],
     "insertion_ok": true
@@ -118,13 +118,13 @@
       {
         "screw": "Probe_mount_M3x10_(Z25)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 4.0,
+        "engagement_mm": 4.6,
         "ok": true
       },
       {
         "screw": "Probe_mount_M3x10_(Z34)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 4.0,
+        "engagement_mm": 4.6,
         "ok": true
       },
       {

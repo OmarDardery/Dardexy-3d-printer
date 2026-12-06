@@ -11,7 +11,7 @@ Converts a **HyperCube 300 V2** (440 × 400 mm internal / 480 × 440 mm outer 20
 | [PARTS_LIST.md](PARTS_LIST.md) | Everything to print (14 sliced X1C plates, part orientations and supports) and to buy (priced Cairo list) |
 | [BUILD_KIT.md](BUILD_KIT.md) | Assembly: gantry, toolhead, Z axis, enclosure |
 | [MODULES.md](MODULES.md) | Toolhead interface spec: making your own hotend or probe module |
-| [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 15.1) |
+| [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 16) |
 
 **[Interactive CAD viewer](https://omardardery.github.io/hypercube-reimagined/)** · [Exploded motor mounts](https://omardardery.github.io/hypercube-reimagined/#motors) · [Exploded front tensioners](https://omardardery.github.io/hypercube-reimagined/#tensioners)
 
@@ -19,7 +19,7 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 
-## Toolhead (Rev 15.1)
+## Toolhead (Rev 16)
 
 ![toolhead views](docs/img/mercury_toolhead_views.png)
 
@@ -30,7 +30,7 @@ Six modular parts; everything mounts to the top mount:
 | **Top mount** | Carriage block (on the X MGN12H) + toothed core, a 2-piece clamp on both belts with 4× M4×12 into heat-set inserts. The core is a flat toothed spine that the other parts bolt to |
 | **Heatsink mount** | Holds the CR-10 heatsink; a flat plate with 4× M3 into the spine |
 | **Heatsink fan mount** | 4010 shroud, held by the 2 heatsink screws |
-| **Probe mount** | M12 probe at X −28 |
+| **Probe mount** | M12 probe at X −28; bolts to the heatsink mount, so hotend + fans + probe come off as one unit (4 screws) for belt service |
 | **Blower mount** | Flat shelf bolted under the carriage-block leg; carries the 5015 flat, intake down, under the beam (bottom 15.5 mm above the nozzle tip) |
 | **Part-cooling duct** | One-way, from the right: forward, down, then left into one 18 × 3 mm jet at 26.2°, aimed 2.95 mm below the tip |
 

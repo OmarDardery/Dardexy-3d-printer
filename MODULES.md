@@ -1,4 +1,4 @@
-# Toolhead Modules — Interface Spec (Rev 15.1)
+# Toolhead Modules — Interface Spec (Rev 16)
 
 **Screw rule (Rev 15.1):** every blind M3 hole gets a Ø3.2 tip-clearance bore beyond its insert; a module's screw must leave ≥ 3 mm thread engagement and must not bottom. `mercury_simulate.py` checks every toolhead screw's full length (`screw_length_audit`).
 
@@ -9,7 +9,7 @@ The toolhead has 6 modular parts. Everything mounts to the **top mount**.
 | **Top mount** (2-piece belt clamp: carriage block + core) | `top_mount_carriage_block`, `top_mount_core` | MGN12H |
 | **Heatsink mount** | `heatsink_mount` | Core: centre slot |
 | **Heatsink fan mount** (4010) | `heatsink_fan_mount` | The 2 heatsink screws |
-| **Probe mount** (M12) | `probe_mount` | Core: left slot |
+| **Probe mount** (M12) | `probe_mount` | Heatsink mount: left tab |
 | **Blower mount** (5015) | `blower_mount` | Carriage-block leg |
 | **Part-cooling duct** | `part_cooling_duct` | Blower mount |
 
@@ -36,12 +36,12 @@ Local toolhead frame, mm:
 | Slot | Envelope (X / Y / Z) | Fixing (into spine inserts) | Default module |
 |---|---|---|---|
 | **Centre + right (heatsink mount)** | X −12..21 / Y −33..−26.6 / Z 0..38 | 4× M3×10 at (X ±7, Z 26 / 34) | `heatsink_mount` |
-| **Left (probe)** | X −21..−13 / Y −34.5..−26.6 / Z ≤ 38 | 2× M3×10 at (X −16, Z 25 / 34), heads counterbored 2 mm | `probe_mount` |
+| **Left (probe)** | X −21..−13 / Y −34.5..−31.2 / Z 6..38 (in front of the heatsink mount's tab); below Z 6 down to the spine | 2× M3×10 at (X −16, Z 25 / 34) into inserts in the **heatsink mount's tab** (X −21..−12, Y −31.2..−26.6); tips pass into Ø3.2 holes in the spine | `probe_mount` |
 
 Rules:
-- The **spine inserts belong to the core**; the module carries clearance holes.
+- The **spine inserts belong to the core**; the module carries clearance holes. Exception (Rev 16): the probe mount's inserts are in the heatsink mount, so heatsink mount + hotend + fan mount + probe mount come off as one unit (4 screws) for belt service and the probe stays registered to the nozzle.
 - The module bears flat on the spine front. Keep the heatsink mount wide (to X 21): without the old top plate it carries the sideways stiffness (1.33× Rev 10; 0.73× if only X ±12).
-- Keep out of the heatsink-mount spine screw heads (X ±7, Z 26/34, Ø5.5 forward of Y −33) and the 4 M4 heads (X 0 Z 5/15, X ±15 Z −2.5); these are driven before the modules go on.
+- Keep out of the heatsink-mount spine screw heads (X ±7, Z 26/34, Ø5.5 forward of Y −33) and the 4 M4 heads (X 0 Z 5/15, X ±15 Z −2.5); these are driven before the modules go on, and reached with only the front unit off (`M4_core_*` access check).
 - Forward of the envelope (Y < −34.5), a module may grow as far as it needs, as long as it stays clear of:
   - The duct: X 14.5..37 on the right of the block, Y −49.8..−24.6, Z −42.2..−13.5.
   - The 4010/fan mount: Y −64.5..−51.
