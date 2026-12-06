@@ -298,6 +298,8 @@ def build(destination):
 
     report = json.loads((REPO / "sim" / "report.json").read_text())["gantry_simulation"]
     travel = {key: report[key] for key in ("x_range_mm", "bed_and_probe_reach")}
+    travel["nozzle_y"] = params.NOZZLE_Y          # nozzle Y relative to the X beam centre
+    travel["nozzle_z"] = params.NOZZLE_TIP_Z      # bed top sits at the nozzle tip
     belt_routing = {
         "y_belt": params.Y_BELT,
         "z_belt_A": params.Z_BELT_A,

@@ -284,7 +284,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     const bedCenter = travel.bed_and_probe_reach.optimal_front_shifted_300x300_bed.recommended_bed_center_Y_mm;
     const bed = new T.Group();
     shop.add(bed);
-    bed.position.set(0,bedCenter,-30.5);   // bed top at the nozzle tip (Rev 19.1: Z -30.5)
+    bed.position.set(0,bedCenter,travel.nozzle_z);   // bed top at the nozzle tip
     const bedMaterial = new T.MeshBasicMaterial({transparent:true,opacity:.12,side:T.DoubleSide,depthWrite:false});
     const bedFace = new T.Mesh(new T.PlaneGeometry(300,300),bedMaterial);
     bed.add(bedFace);
@@ -302,7 +302,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     ui.x.min = travel.x_range_mm[0]; ui.x.max = travel.x_range_mm[1];
     ui.y.min = travel.bed_and_probe_reach.nozzle_reach_Y_mm[0];
     ui.y.max = travel.bed_and_probe_reach.nozzle_reach_Y_mm[1];
-    ui.x.value = 0; ui.y.value = -39;
+    ui.x.value = 0; ui.y.value = travel.nozzle_y;
     let mode = 'gantry', azimuth = .57, elevation = .49, zoom = 1;
     let playing = false, playFrame = 0, playPhase = 0, lastTick = 0;
     const explosion = {tool: 0, tensioners: 67, motors: 55};
@@ -356,7 +356,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
         : motorView ? 'Rear ' + ui.side.value.toLowerCase() + (ui.motorPart.value ? ' · ' + motorNames[ui.motorPart.value] : ' · Stepper & idler mount')
         : ui.part.value ? ui.part.selectedOptions[0].textContent : 'Toolhead';
       const x = Number(ui.x.value), y = Number(ui.y.value);
-      const yb = y + 39;
+      const yb = y - travel.nozzle_y;   // X beam centre for this nozzle Y
       beam.position.y = yb;
       head.position.set(gantry ? x : 0, gantry ? yb : 0, 0);
       if (gantry) {
