@@ -422,7 +422,7 @@ def build_y_homing_bumper(P: ToolheadParams, side: str = "left"):
 # --------------------------------------------------------------------------- X sensorless stop blocks
 def build_x_stop_block(P: ToolheadParams, side: str = "right"):
     """Sensorless X stop (installed in world X, gantry frame: beam Y -10..10, Z 0..20). Bolts to the X beam's
-    front face (M5x8 button head (head 4 mm deep in its counterbore, 6 mm into the slot) + drop-in T-nut, 6 mm key in the slot). Its bumper (Z 34..42.5) meets the
+    front face (M5x8 button head (seat 3 mm deep in its counterbore, 5 mm into the slot) + drop-in T-nut, 6 mm key in the slot). Its bumper (Z 34..42.5) meets the
     E34M1 Top's flat side when the nozzle is at X +-X_STOP_NOZZLE_X; below Z 34 it stays 1.5 mm outboard of
     the MGN12H, which would otherwise run off the rail (rail end X +-200) before anything touched the X-joints.
     Prints on its outer face (no overhangs)."""

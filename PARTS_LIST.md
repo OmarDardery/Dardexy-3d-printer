@@ -111,12 +111,13 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 40 | M5 washer 5.4 × 10 × **0.9 mm** (idler shims) | Uge-One B4-8-M5 | ≈ 23 |
 | 4 | LM8LUU long linear bearing | Uge-One M11-2-LM8LUU-LONG | 400 |
 | 2 packs | M3×16 SHCS (18 needed: tension towers 2, brush holder 2, heatsink 2, Z brass nuts 8, lid corners 4) | Ampere / LampaTronics counter | — |
-| 30 | **Voron-style M3 heat-set insert, 5 OD × 4 mm** (E34M1 Front 14, hotend mount 10, spare 6); not Flux's 4.25 OD | 3D-printing shop / online | — |
-| 9 | M3×6 SHCS (hotend-mount sides 4, belt grabbers 4, horns 1) | counter | — |
-| 4 | **M3×14 SHCS** (4010 fan) | counter | — |
-| 4 | M3×45 SHCS (E34M1 core) | counter | — |
-| 2 | **M5×8 button head** (X stop blocks; M5×10 bottoms in the slot) | counter | — |
-| 1 | PC4-M10 push-fit coupler (Bowden cap) | counter | — |
+| 30 | **Voron-style M3 heat-set insert, 5 OD × 4 mm** (E34M1 Front 14, hotend mount 10, spare 6). Flux's 25583 (4.25 OD) is too small for the 4.7 mm holes. Not stocked at Flux, Makers or Lampatronics (Dec 2026); Amazon.eg 40-pc pack B09GL68ST1 was unavailable. Order ruthex / CNC Kitchen M3x5x4 (100 pcs) from AliExpress | online | — |
+| 9 | M3×6 SHCS (hotend-mount sides 4, belt grabbers 4, horns 1). Not at Flux. Uge-One lists M3×6 304 button head (fine here) | Uge-One / counter | — |
+| 4 | **M3×14** (4010 fan). No SHCS at Flux; Flux's M3×14 Phillips pan head (pack of 10) works | Flux / counter | — |
+| 4 | **M3×45 SHCS** (E34M1 core). Not at Flux (max M3×40, too short) | counter | — |
+| 2 | **M5×8 button head** (X stop blocks). Not at Flux; fallback: Flux M5×8 SHCS 24164 (already bought for the tension plates), 2 mm proud, 2.2 mm to the belts | counter | — |
+| 1 | PC4-M10 (PC4-01) push-fit coupler (Bowden cap). Not at Flux (only collets/clips); Makers Electronics PC4-01 ≈ 15 EGP, Amazon.eg BIQU 10-pack B01IB81IHG; or reuse a spare from the old extruder | Makers / Amazon.eg | ≈ 15 |
+| ≈ 15 | *M3 lock washers* (optional, E34M1 guide) | counter | — |
 | 74 | M3×10 button head (enclosure, outside) | counter | — |
 | 3 | M3×50 SHCS (hinge pins) | counter | — |
 | 8 | M5 hex nut (Z arms) | counter / Flux | — |
