@@ -1,7 +1,7 @@
 """Bed-mounted nozzle brush for the HyperCube 300 V2 + Mercury One.1 (left of the bed, wipes along Y).
 
-Why the left side: nozzle X reach is bed X -16 .. +315 and Y has only 2.1 mm spare, so the only
-free strip is bed X -15 .. -1. The brush sits there; Klipper's CLEAN_NOZZLE scrubs along Y.
+Why the left side: nozzle X reach is bed X -12 .. +312 and Y has only 2.1 mm spare, so the only
+free strip is bed X -12 .. -1. The brush sits there; Klipper's CLEAN_NOZZLE scrubs along Y.
 
 Two parts, 3-axis adjustable:
   nozzle_brush_base   : 4 mm plate bolted to the outer face of a bed-frame 2020 (2x M3x8 + T-nut,

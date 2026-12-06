@@ -2,6 +2,20 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 17 — sleek 3-part enclosed toolhead
+- **3 printed parts instead of 6, no longer modular:** carriage block, one-piece **body** (toothed belt-clamp spine, top plate, heatsink seat, M12 probe ring, 5015 seat, U duct) and a **front cover**. Our own geometry, styled after enclosed production toolheads: an R5 rounded front shell with no visible brackets or screw heads on the sides. MODULES.md is gone.
+- **Cover:** carries the 4010 and its funnel onto the heatsink, with intake grilles for the 4010 (front) and the 5015 (left). It slides on from the front, is located by the funnel cheeks and the top plate, and is held by 2 magnet pairs (4× 6×3 mm). The R5 edges are chamfered to 45° at the front face, so it prints face down.
+- **5015 upright inside the cover** (left, intake facing −X), blowing down into a **two-sided U duct** in the body. The left jet is 12 × 3 mm and the right 14 × 3 mm, both 16.2 mm from the nozzle. They fire at 25.7° / 24.4° and aim 2.6 / 2.0 mm below the tip. Lowest point 1.85 mm above the tip (Rev 16: 1.82); 2.75 mm from the heater block (3.12). The duct is sealed (8.37 cm³ cavity, walls ≥ 1.55 mm, 0 leaks in 58 sections).
+- **Probe moved to the right:** X +30 (`x_offset: 30.0`), clamped in a ring in the body. Probe reach is now X −132..+192, so `bed_mesh` extrapolates the left 18 mm instead of the right 17.5 mm. The probe no longer passes over the nozzle brush.
+- **X travel ±165 → ±162** (wider shell; stops at ±163.25). Klipper `position_min/endstop` −13.25 and `position_max` 312; the brush strip is now bed X −12..−1 (`brush_x` −6.5).
+- **Hardware:** heatsink 2× M3×16 into 2 body inserts (was 2× M3×25 through the fan mount); 4010 4× M3×18 + nuts in the cover; 5015 2× M3×18. Gone: 11× M3×10 (1 left, probe pinch), 2× M3×25, 10 M3 inserts (14 → 4). New: 4× 6×3 mm magnets. 17 toolhead screws (was 27).
+- **Belt service:** cover off (magnets), hotend off (2× M3×16), then the 4 M4s are reachable through the body's channels.
+- **Stiffness** (spine sections, Rev 17 vs Rev 16): Y −28: nose-down 1.29×, sideways 1.26×; Y −31: 2.28× / 1.38×; heatsink seat (Y −33.5): 7.5× / 21×, because the seat is now part of the body instead of a bolted plate.
+- **Mass 222.3 g** (+20 g), CoM (1.4, −32.3, 8.7): about 10 mm further forward and 4.5 mm higher. That's the cost of the shell; the CoM is now on the nozzle's X line (was −1.4).
+- **Printing:** plate 5 = 3 parts, 4h 51m, 106 g (was 3h 34m, 75 g). The body prints upside down with Tree Slim supports on the model. The slicer adds a **support blocker inside the duct** (`stl/toolhead/slicer/`; the G-code audit found 0 support moves in the cavity, versus thousands without it). `cad/slice_extras_x1c.py` can now re-slice single plates and rebuild the summary/zip (`0` = summary only).
+- **Viewer:** creased normals (flat faces shade flat). The toolhead renders now come from the viewer (`cad/render_toolhead.py`, Playwright).
+- **Sim:** ALL CLEAR. 0/299 collisions, 0/17 blocked fasteners, 17/17 screw lengths, all insertion sweeps (including cover slide-on) clear, 0/25 gantry poses. New checks: cover-to-hotend/blower/probe gaps, the U duct's sections, and the probe reach on both sides of the bed.
+
 ## Rev 16 — belt service without stripping the toolhead
 - The **probe mount bolts to the heatsink mount** (2× M3×10 into a new left tab, X −21..−12, Y −31.2..−26.6, Z 6..38), not the spine. The probe post is in front of the tab.
 - **Belt service:** undo the heatsink mount's 4× M3×10 → hotend, fan mount, 4010, probe mount and probe come off as one unit on their wires → all 4 M4 clear (sim: `M4_core_*` checked with the carriage block, core, blower mount, duct and 5015 still on). Was: 3 modules apart + `PROBE_CALIBRATE`.
@@ -83,7 +97,7 @@ Current state: [README](README.md). Verification numbers for the current revisio
 - **Sim:** ALL CLEAR. 0/273 collisions, 0/28 blocked fasteners, 0/25 gantry poses.
 
 ## Rev 11 — modular toolhead, low flat blower, dual-jet duct
-- P1b split into a **core** (spine, belt teeth, top plate) and bolt-on modules: H (hotend), PR (M12 probe) and RB (right brace). See [MODULES.md](MODULES.md).
+- P1b split into a **core** (spine, belt teeth, top plate) and bolt-on modules: H (hotend), PR (M12 probe) and RB (right brace). (The interface spec, MODULES.md, was removed in Rev 17.)
 - The 5015 lies flat, intake down, on **P4 (blower shelf)** under the beam at Z −28.5..−13.5. Its bottom is 15.5 mm above the nozzle tip. Rear edge at Y 25.4, 5.0 mm clear of both stepper bodies.
 - **P3 dual-jet:** front and rear jets at 26.2°, aimed 2.95 mm below the Volcano tip. Sealed, 6.8 cm³ air path, wall ≥ 1.04 mm. Lowest point 1.82 mm above the tip; 3.08 mm from the block.
 - **W connector plate** on P4's rear cap, with a NEMA17 31 mm pattern.

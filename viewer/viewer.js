@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 (async () => {
   const root = document.getElementById('cad-viewer');
@@ -61,21 +62,10 @@ import * as T from 'three';
       const geom = new T.BufferGeometry();
       geom.setAttribute('position',new T.BufferAttribute(positions,3));
       geom.setIndex(new T.BufferAttribute(new Uint16Array(packed,4+n*6),1));
-      // Preserve sharp CAD faces while avoiding flat shading across smooth cylinders.
-      const indexed = geom.toNonIndexed();
-      geom.computeVertexNormals();
-      const smooth = geom.getAttribute('normal');
-      const flatNormals = new T.Vector3(), averaged = new T.Vector3();
-      const triangles = geom.index.array;
-      indexed.computeVertexNormals();
-      const result = indexed.getAttribute('normal');
-      for (let i=0; i<triangles.length; i++) {
-        flatNormals.fromBufferAttribute(result,i);
-        averaged.fromBufferAttribute(smooth,triangles[i]);
-        if (flatNormals.dot(averaged) > .946) result.setXYZ(i,averaged.x,averaged.y,averaged.z);
-      }
+      // Creased normals: smooth across curved faces (< 20 deg between facets), sharp at CAD edges, flat on flat faces.
+      const creased = toCreasedNormals(geom, 20 * Math.PI / 180);
       geom.dispose();
-      return indexed;
+      return creased;
     }
     const meshes = Object.fromEntries(await Promise.all(Object.entries(payload).map(async ([name,data]) => [name,await readMesh(data)])));
     const tracked = [];
@@ -85,25 +75,24 @@ import * as T from 'three';
       if (group === head) tracked.push({mesh, select, spread:vec(...spread)});
       return mesh;
     }
-    attach('P1','main',head,'P1');
-    attach('P1b','clamp',head,'P1b',[0,-22,0]);
-    attach('H','main',head,'H',[0,-34,0]);
-    attach('PR','probe',head,'PR',[-30,-30,0]);
-    attach('P2','shroud',head,'P2',[0,-52,0]);
-    attach('P3','duct',head,'P3',[0,-10,-40]);
-    attach('P4','clamp',head,'P4',[0,30,-10]);
+    attach('Block','clamp',head,'Block',[0,25,0]);
+    attach('Body','main',head,'Body');
+    attach('Cover','shroud',head,'Cover',[0,-60,0]);
     attach('Hotend','metal',head,'hotend',[0,0,-37]);
-    attach('M12_probe','probe',head,'probe',[-31,0,-4]);
-    attach('Fan_4010','plastic',head,'fan',[0,-67,0]);
-    attach('FanRotor','metal',head,'fan',[0,-67,0]);
-    attach('Blower_5015','plastic',head,'blower',[0,30,-25]);
+    attach('M12_probe','probe',head,'probe',[30,0,-4]);
+    attach('Fan_4010','plastic',head,'fan',[0,-60,0]);
+    attach('FanRotor','metal',head,'fan',[0,-60,0]);
+    attach('Blower_5015','plastic',head,'blower',[-35,0,0]);
     attach('MGN12H_carriage','metal',head,'rail',[0,16,-18]);
-    attach('SHCS_all_external','bright',head,'fasteners');
-    attach('SHCS_HS_recessed','metal',head,'fasteners',[0,-47,0]);
-    attach('Nuts_P2_4010','metal',head,'fasteners',[0,-37,0]);
-    attach('SHCS_M4_P1b','metal',head,'fasteners',[0,-40,0]);
-    attach('Inserts_M4_P1a','probe',head,'fasteners');
-    attach('Inserts_M3_P1b_HS','probe',head,'fasteners');
+    attach('SHCS_heads','bright',head,'fasteners');
+    attach('SHCS_M4','metal',head,'fasteners',[0,-40,0]);
+    attach('Nuts_4010','metal',head,'fasteners',[0,-60,0]);
+    attach('Nut_pinch','metal',head,'fasteners');
+    attach('Inserts_M4','probe',head,'fasteners',[0,25,0]);
+    attach('Inserts_M3_HS','probe',head,'fasteners');
+    attach('Inserts_M3_5015','probe',head,'fasteners');
+    attach('Magnets_body','metal',head,'fasteners');
+    attach('Magnets_cover','metal',head,'fasteners',[0,-60,0]);
     attach('StopL','duct',shop); attach('StopR','duct',shop);
 
     const detailParts = [];

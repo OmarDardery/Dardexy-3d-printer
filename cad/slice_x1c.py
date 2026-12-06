@@ -149,8 +149,18 @@ def write_x1c_profiles():
         "brim_type": "no_brim",
     })
 
+    # Variant D: Tree Slim supports allowed on the model (Plate 5 — the toolhead body prints upside down: the outside
+    # of its duct and bosses hang over the top plate). A support-blocker part fills the duct's air path, so no support
+    # is generated inside the sealed duct (its inner roofs print as short bridges / overhangs) — see _input_3mf.
+    p_tree_model = dict(p_tree)
+    p_tree_model.update({
+        "support_on_build_plate_only": "0",
+        "bridge_no_support": "1",
+    })
+
     paths = {"machine": mach_path, "filament": fila_path}
-    for tag, d in [("nosup_nobrim", p_nosup_nobrim), ("nosup_brim", p_nosup_brim), ("tree", p_tree)]:
+    for tag, d in [("nosup_nobrim", p_nosup_nobrim), ("nosup_brim", p_nosup_brim), ("tree", p_tree),
+                   ("tree_model", p_tree_model)]:
         p = os.path.join(CFG_DIR, f"process_{tag}.json")
         with open(p, "w", encoding="utf-8") as f:
             json.dump(d, f, indent=2)
@@ -158,9 +168,48 @@ def write_x1c_profiles():
     return paths
 
 
-def _plate(i, slug, title, process, stls):
+def _plate(i, slug, title, process, stls, blockers=None):
     return {"id": i, "name": f"batch{i}_{slug}_petg_hs.gcode.3mf", "title": f"Batch {i}: {title}",
-            "process": process, "stls": stls}
+            "process": process, "stls": stls, "blockers": blockers or {}}
+
+
+def _add_support_blockers(path, blockers):
+    """Add each blocker STL (same print frame as its part's STL) as a support_blocker part of that object, in a project
+    3MF that Bambu Studio exported from the plate's STLs. The CLI has no option for this, so it is injected here."""
+    with zipfile.ZipFile(path) as z:
+        data = {n: z.read(n) for n in z.namelist()}
+    top = data["3D/3dmodel.model"].decode()
+    cfg = data["Metadata/model_settings.config"].decode()
+    for k, (stl, blk) in enumerate(blockers.items()):
+        name = os.path.basename(stl)
+        oid = re.search(r'<object id="(\d+)">\s*<metadata key="name" value="%s"/>' % re.escape(name), cfg).group(1)
+        comp = re.search(r'<object id="%s"[^>]*>\s*<components>\s*(<component p:path="([^"]+)" objectid="(\d+)"[^>]*'
+                         r'transform="([^"]+)"/>)' % oid, top)
+        sub_path, sub_id, tf = comp.group(2).lstrip("/"), comp.group(3), comp.group(4)
+        sub = data[sub_path].decode()
+        ms = re.search(r'<object id="%s".*?</object>' % sub_id, sub, re.S).group(0)
+        stored = np.array(re.findall(r'<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"', ms), float)
+        part = trimesh.load(os.path.join(ROOT, stl))
+        off = part.bounds[0] - stored.min(0)
+        assert np.allclose(off, part.bounds[1] - stored.max(0), atol=1e-3), "blocker frame mismatch"
+        b = trimesh.load(os.path.join(ROOT, blk))
+        nid = str(900 + k)
+        v = "".join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{zz:.5f}"/>' for x, y, zz in b.vertices - off)
+        t = "".join(f'<triangle v1="{a}" v2="{c}" v3="{d}"/>' for a, c, d in b.faces)
+        sub = sub.replace("</resources>", f'<object id="{nid}" p:UUID="0009{k:04d}-81cb-4c03-9d28-80fed5dfa1dc" type="model">'
+                          f'<mesh><vertices>{v}</vertices><triangles>{t}</triangles></mesh></object>\n </resources>')
+        data[sub_path] = sub.encode()
+        top = top.replace(comp.group(1), comp.group(1) + f'<component p:path="/{sub_path}" objectid="{nid}" '
+                          f'p:UUID="0009{k:04d}-b206-40ff-9872-83e8017abed1" transform="{tf}"/>')
+        mat = re.search(r'<object id="%s">.*?<metadata key="matrix" value="([^"]+)"/>' % oid, cfg, re.S).group(1)
+        pe = re.search(r'(<object id="%s">.*?</part>)' % oid, cfg, re.S)
+        cfg = cfg.replace(pe.group(1), pe.group(1) + f'\n    <part id="{nid}" subtype="support_blocker">'
+                          f'<metadata key="name" value="{os.path.basename(blk)}"/><metadata key="matrix" value="{mat}"/></part>')
+    data["3D/3dmodel.model"], data["Metadata/model_settings.config"] = top.encode(), cfg.encode()
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for n, d in data.items():
+            z.writestr(n, d)
+    return path
 
 
 Z, T = "stl/zerog_m1_1/", "stl/toolhead/"
@@ -181,10 +230,9 @@ PLATES = [
             Z + "XJoint_left_top.stl", Z + "XJoint_right_top.stl",
             Z + "a_Xjoint_8mm_Idler_Spacers.stl", Z + "a_Xjoint_9mm_Idler_Spacers.stl",
             Z + "a_Xjoint_10mm_Idler_Spacers.stl", Z + "a_FlangeSpacer_pair.stl"]),
-    _plate(5, "toolhead_body", "Toolhead: Top Mount A+B, Heatsink, Fan, Probe, Blower Mounts + Duct (Tree Slim Supports)", "tree",
-           [T + "top_mount_carriage_block.stl", T + "top_mount_core.stl", T + "heatsink_mount.stl",
-            T + "probe_mount.stl", T + "heatsink_fan_mount.stl",
-            T + "part_cooling_duct.stl", T + "blower_mount.stl"]),
+    _plate(5, "toolhead_body", "Toolhead: Carriage Block, Body (with duct), Front Cover (Tree Slim Supports)", "tree_model",
+           [T + "toolhead_carriage_block.stl", T + "toolhead_body.stl", T + "toolhead_cover.stl"],
+           blockers={T + "toolhead_body.stl": T + "slicer/toolhead_body_duct_support_blocker.stl"}),
     _plate(6, "toolhead_small", "Y Homing Bumpers (0 Sup, 4mm Brim)", "nosup_brim",
            [T + "y_homing_bumper_left.stl", T + "y_homing_bumper_right.stl"]),
     _plate(7, "extras", "Rear Split-Loom Arm + Nozzle Brush Base & Holder (0 Sup, 0 Brim)", "nosup_nobrim",
@@ -229,6 +277,17 @@ def slice_plate(plate, cfg_paths):
 
     env = os.environ.copy()
     env["XDG_RUNTIME_DIR"] = "/tmp"
+    if plate["blockers"]:          # pass 1: export the project 3MF, add the blocker parts; pass 2 slices that project
+        pre = os.path.join(CFG_DIR, f"input_batch{plate['id']}.3mf")
+        if os.path.exists(pre):
+            os.remove(pre)
+        c1 = [a for a in cmd if a not in ("--slice", "0", "--avoid-extrusion-cali-region")]
+        c1[c1.index("--export-3mf") + 1], c1[c1.index("--outputdir") + 1] = os.path.basename(pre), CFG_DIR
+        r1 = subprocess.run(c1, env=env, capture_output=True, text=True)
+        if r1.returncode != 0 or not os.path.exists(pre):
+            raise RuntimeError(f"Project export failed for {plate['name']} (rc={r1.returncode}):\n{r1.stdout[-1200:]}")
+        _add_support_blockers(pre, plate["blockers"])
+        cmd = cmd[:cmd.index("--outputdir") + 2] + [pre]
     res = subprocess.run(cmd, env=env, capture_output=True, text=True)
     out_3mf = os.path.join(OUT_DIR, plate["name"])
     if res.returncode != 0 or not os.path.exists(out_3mf):
@@ -247,6 +306,14 @@ def slice_plate(plate, cfg_paths):
             for n in names:
                 zout.writestr(n, data[n])
 
+    return summarize_plate(plate)
+
+
+def summarize_plate(plate):
+    """Read a sliced plate's .gcode.3mf: slice info, G-code checks and part footprints."""
+    with zipfile.ZipFile(os.path.join(OUT_DIR, plate["name"])) as z:
+        data = {n: z.read(n) for n in z.namelist()}
+    slice_xml = data["Metadata/slice_info.config"].decode("utf-8")
     # Parse slice_info.config + verify G-code & bounds
     root_el = ET.fromstring(slice_xml)
     plate_el = root_el.find("plate")
@@ -300,7 +367,8 @@ def slice_plate(plate, cfg_paths):
             cpath = comp_el.attrib.get("{http://schemas.microsoft.com/3dmanufacturing/production/2015/06}path", "").lstrip("/")
             if cpath in data:
                 croot = ET.fromstring(data[cpath].decode("utf-8"))
-                for v in croot.findall(".//m:vertex", ns):
+                cobj = croot.find(".//m:object[@id='%s']" % comp_el.attrib["objectid"], ns)
+                for v in cobj.findall(".//m:vertex", ns):
                     pts.append([float(v.attrib["x"]), float(v.attrib["y"]), float(v.attrib["z"])])
         if pts:
             P_arr = np.asarray(pts)
@@ -357,11 +425,11 @@ def render_preview(summaries):
             col = palette[idx % len(palette)]
             w, h = pl["x1"] - pl["x0"], pl["y1"] - pl["y0"]
             ax.add_patch(Rectangle((pl["x0"], pl["y0"]), w, h, fc=col, ec="#0f172a", lw=1.2, alpha=0.35))
-            short = pl["name"].replace(".stl", "").replace("a_stepper_mount_", "stp_").replace("a_front_tower_", "ft_").replace("front_tension_plate_", "ftp_").replace("y_homing_bumper_", "yb_").replace("top_mount_carriage_block", "Top Mount A").replace("top_mount_core", "Top Mount B").replace("heatsink_fan_mount", "Fan Mount").replace("heatsink_mount", "Heatsink Mount").replace("probe_mount", "Probe Mount").replace("part_cooling_duct", "Duct").replace("blower_mount", "Blower Mount").replace("m5_idler_shims_x32", "32x M5 Shims").replace("_flux425", " [F425]")
+            short = pl["name"].replace(".stl", "").replace("a_stepper_mount_", "stp_").replace("a_front_tower_", "ft_").replace("front_tension_plate_", "ftp_").replace("y_homing_bumper_", "yb_").replace("toolhead_carriage_block", "Carriage Block").replace("toolhead_body", "Body").replace("toolhead_cover", "Cover").replace("m5_idler_shims_x32", "32x M5 Shims").replace("_flux425", " [F425]")
             ax.text(pl["x0"] + w / 2, pl["y0"] + h / 2, short, ha="center", va="center", fontsize=6.5, fontweight="bold", color="#0f172a")
         ax.grid(True, alpha=0.25)
         ax.set_xlabel("X (mm)"); ax.set_ylabel("Y (mm)")
-        sup_lbl = "Tree Slim (Bed Only)" if s["support_used"] else "No Supports"
+        sup_lbl = ("Tree Slim" if "tree" in s.get("process", "tree") else "Supports") if s["support_used"] else "No Supports"
         ax.set_title(f"{s['title']}\n{s['parts_count']} parts · {s['estimated_time']} · {s['filament_g']:.1f} g PETG-HS · {sup_lbl}", fontsize=8.4, fontweight="bold")
     fig.suptitle("Bambu Lab X1 Carbon — Build-Stage Batches (0.4 mm · Textured PEI · PETG-HS @ 245°C/70°C · 4 Walls · 40% Gyroid · Flux425)", fontsize=11.5, fontweight="bold")
     plt.tight_layout(rect=[0, 0, 1, 0.93])
@@ -371,18 +439,27 @@ def render_preview(summaries):
     return out_png
 
 
-def main():
+def main(ids=None):
+    """Slice every plate (ids None) or only the given plate ids; then rebuild the summary, preview and zip from all
+    the sliced .gcode.3mf files."""
     os.makedirs(OUT_DIR, exist_ok=True)
-    for old in os.listdir(OUT_DIR):
-        if old.endswith(".gcode.3mf"):
-            os.remove(os.path.join(OUT_DIR, old))
+    if not ids:
+        for old in os.listdir(OUT_DIR):
+            if old.endswith(".gcode.3mf"):
+                os.remove(os.path.join(OUT_DIR, old))
     cfg_paths = write_x1c_profiles()
     summaries = []
     for pl in PLATES:
+        if ids and pl["id"] not in ids:
+            summaries.append(summarize_plate(pl))
+            continue
         print(f"Slicing {pl['name']} ({len(pl['stls'])} parts)...")
         s = slice_plate(pl, cfg_paths)
         summaries.append(s)
         print(f"  OK: {s['parts_count']} parts | {s['layers']} layers | {s['estimated_time']} | {s['filament_g']:.1f} g | sup={s['support_used']} | checks={s['checks']}")
+    for pf in os.listdir(OUT_DIR):                   # sliced CLI leftovers
+        if pf.startswith("plate_") and ".gcode" in pf or pf == "result.json":
+            os.remove(os.path.join(OUT_DIR, pf))
 
     tot_g = round(sum(s["filament_g"] for s in summaries), 1)
     tot_sec = sum(s["prediction_sec"] for s in summaries)
@@ -424,7 +501,7 @@ def main():
     if os.path.isdir(ARTIFACT_DIR):
         shutil.copy2(DIST_ZIP, os.path.join(ARTIFACT_DIR, os.path.basename(DIST_ZIP)))
 
-    print(f"\n=== ALL {len(summaries)} X1C PLATES SLICED SUCCESSFULLY ===")
+    print(f"\n=== {len(summaries)} X1C PLATES OK ({'all re-sliced' if not ids else f're-sliced: {sorted(set(ids) - {0}) or None}'}) ===")
     print(f"Total: {report['total_parts']} parts | {tot_g} g PETG-HS | {report['total_time_str']}")
     print(f"Zip  : {DIST_ZIP} ({os.path.getsize(DIST_ZIP)/1e6:.2f} MB)")
 

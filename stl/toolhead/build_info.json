@@ -18,11 +18,14 @@
     "M3_NUT_AF": 5.65,
     "M3_NUT_PRESS_AF": 5.55,
     "M3_NUT_H": 2.6,
+    "M3_INSERT_D": 4.0,
+    "M3_INSERT_DEPTH": 4.6,
+    "M3_TIP_D": 3.2,
     "SADDLE_Z1": 38.0,
     "SADDLE_X": 23.0,
     "SADDLE_Y_BACK": 14.0,
-    "BUMPER_X_LEFT": -39.5,
-    "BUMPER_X_RIGHT": 39.5,
+    "BUMPER_X_LEFT": -42.5,
+    "BUMPER_X_RIGHT": 42.5,
     "BUMPER_Y0": -15.5,
     "BUMPER_Y1": -7.0,
     "BUMPER_Z0": 21.0,
@@ -66,62 +69,6 @@
       17.0
     ],
     "LEG_FRONT_WALL": 3.5,
-    "HS_INSERT_D": 3.8,
-    "HS_INSERT_DEPTH": 4.6,
-    "NOZZLE_X": 0.0,
-    "NOZZLE_Y": -39.0,
-    "HS_W": 20.0,
-    "HS_D": 12.0,
-    "HS_Z0": -17.0,
-    "HS_Z1": 10.0,
-    "HS_BOLT_X": 7.0,
-    "HS_BOLT_Z": 6.0,
-    "COUPLER_CLEAR_D": 14.0,
-    "FAN4010_Y_FRONT": -54.5,
-    "FAN4010_THICK": 3.0,
-    "FAN4010_Z_CTR": -3.0,
-    "FAN4010_HOLE_DXY": 32.0,
-    "SHROUD_CHEEK_Y1": -34.0,
-    "P4_SHELF_FLOOR": 0.0,
-    "SHELF_SCREWS": [
-      [
-        -7.0,
-        -15.5
-      ],
-      [
-        7.0,
-        -15.5
-      ]
-    ],
-    "BLOWER_T": 15.0,
-    "BLOWER_CX": 9.5,
-    "BLOWER_CY": 0.4,
-    "BLOWER_Z1": -13.5,
-    "DUCT_ARM_SCREWS": [
-      [
-        33.0,
-        -31.0
-      ],
-      [
-        33.0,
-        -41.0
-      ]
-    ],
-    "DUCT_BOSS_Z0": -26.0,
-    "HOTEND_VOLCANO_DROP": 8.5,
-    "DUCT_WALL": 1.6,
-    "DUCT_INLET_W": 16.5,
-    "DUCT_INLET_L": 11.5,
-    "DUCT_OUT_D": 16.0,
-    "DUCT_START_D": 19.0,
-    "DUCT_OUT_PITCH_DEG": 25.0,
-    "DUCT_AIM_Z": -46.7,
-    "DUCT_OUT_W": 18.0,
-    "DUCT_OUT_H": 3.0,
-    "MOD_INSERT_D": 4.0,
-    "MOD_INSERT_DEPTH": 4.6,
-    "M3_TIP_D": 3.2,
-    "SCREW_TIP_HOLE": 9.0,
     "TIE_SLOT_X": [
       11.0,
       19.0
@@ -134,44 +81,60 @@
       33.5,
       35.5
     ],
+    "NOZZLE_X": 0.0,
+    "NOZZLE_Y": -39.0,
+    "HS_W": 20.0,
+    "HS_D": 12.0,
+    "HS_Z0": -17.0,
+    "HS_Z1": 10.0,
+    "HS_BOLT_X": 7.0,
+    "HS_BOLT_Z": 6.0,
+    "HS_SCREW_L": 16.0,
+    "HS_INSERT_D": 3.8,
+    "HS_INSERT_DEPTH": 4.6,
+    "COUPLER_CLEAR_D": 14.0,
+    "HOTEND_VOLCANO_DROP": 8.5,
     "H_X": 12.0,
     "H_X_RIGHT": 21.0,
-    "H_SPINE_SCREWS": [
+    "TOP_Z0": 35.6,
+    "SHELL_X": 42.0,
+    "SHELL_Y_FRONT": -74.6,
+    "SHELL_Y_REAR": -23.0,
+    "SHELL_Z0": -19.0,
+    "SHELL_R": 5.0,
+    "COVER_WALL": 1.6,
+    "MAG_D": 6.2,
+    "MAG_DEPTH": 3.2,
+    "MAG_XZ": [
       [
-        -7.0,
-        26.0
+        -30.0,
+        30.0
       ],
       [
-        7.0,
-        26.0
-      ],
-      [
-        -7.0,
-        34.0
-      ],
-      [
-        7.0,
-        34.0
+        30.0,
+        30.0
       ]
     ],
-    "SLOT_X": [
-      13.0,
-      21.0
-    ],
-    "SLOT_Y0": -34.5,
-    "H_TAB_Y0": -31.2,
-    "PR_H_SCREWS": [
-      [
-        -16.0,
-        25.0
-      ],
-      [
-        -16.0,
-        34.0
-      ]
-    ],
-    "SPINE_TIP_HOLE": 3.0,
-    "PROBE_X": -28.0,
+    "MAG_BOSS_Y": -69.8,
+    "FAN4010_Y_FRONT": -56.5,
+    "FAN4010_THICK": 3.0,
+    "FAN4010_Z_CTR": 9.5,
+    "FAN4010_HOLE_DXY": 32.0,
+    "SHROUD_CHEEK_Y1": -34.0,
+    "BLOWER_T": 15.0,
+    "BLOWER_X0": -37.2,
+    "BLOWER_YC": -47.5,
+    "BLOWER_ZC": 3.5,
+    "DUCT_WALL": 1.6,
+    "DUCT_INLET_W": 16.5,
+    "DUCT_INLET_L": 11.5,
+    "DUCT_OUT_D": 16.2,
+    "DUCT_OUT_PITCH_DEG": 25.0,
+    "DUCT_AIM_Z": -46.6,
+    "DUCT_OUT_H": 3.0,
+    "DUCT_OUT_W_R": 14.0,
+    "DUCT_OUT_W_L": 12.0,
+    "PROBE_X": 30.0,
     "PROBE_Y": -39.0,
     "PROBE_BORE_D": 12.3,
     "PROBE_OUTER_D": 19.0,
@@ -179,6 +142,7 @@
     "PROBE_Z1": 6.0,
     "PROBE_PINCH_Y": -51.0,
     "PROBE_PINCH_Z": 0.0,
+    "PROBE_ARM_Y0": -34.5,
     "Y_BUMPER_STRIKE_Y": 187.85,
     "Y_BUMPER_REAR_Y": 195.0,
     "Y_BUMPER_X_INB0": 14.5,
@@ -186,144 +150,64 @@
     "Y_BUMPER_PAD_Z1": 26.5
   },
   "parts": {
-    "top_mount_carriage_block": {
-      "volume_cm3": 26.15,
+    "toolhead_carriage_block": {
+      "volume_cm3": 27.71,
       "watertight": true,
       "genus": 5,
       "bounds_installed_min": [
-        -39.5,
+        -42.5,
         -20.35,
         -8.5
       ],
       "bounds_installed_max": [
-        39.5,
+        42.5,
         14.0,
         38.0
       ],
       "extents_print": [
-        79.0,
+        85.0,
         34.35,
         46.5
       ]
     },
-    "top_mount_core": {
-      "volume_cm3": 11.85,
+    "toolhead_body": {
+      "volume_cm3": 42.87,
       "watertight": true,
-      "genus": 4,
+      "genus": 11,
       "bounds_installed_min": [
-        -22.0,
-        -26.6,
-        -8.5
+        -42.0,
+        -74.6,
+        -42.15
       ],
       "bounds_installed_max": [
-        22.0,
+        42.0,
         -16.5,
         38.0
       ],
       "extents_print": [
-        44.0,
-        46.5,
-        10.1
+        84.0,
+        58.1,
+        80.15
       ]
     },
-    "heatsink_mount": {
-      "volume_cm3": 9.19,
+    "toolhead_cover": {
+      "volume_cm3": 22.19,
       "watertight": true,
-      "genus": 10,
+      "genus": 30,
       "bounds_installed_min": [
-        -21.0,
-        -33.0,
-        -14.0
+        -42.0,
+        -74.6,
+        -19.0
       ],
       "bounds_installed_max": [
-        21.0,
-        -26.6,
-        38.0
-      ],
-      "extents_print": [
         42.0,
-        52.0,
-        6.4
-      ]
-    },
-    "probe_mount": {
-      "volume_cm3": 3.78,
-      "watertight": true,
-      "genus": 4,
-      "bounds_installed_min": [
-        -37.5,
-        -54.5,
-        -6.0
-      ],
-      "bounds_installed_max": [
-        -13.0,
-        -26.6,
-        38.0
+        -23.0,
+        35.6
       ],
       "extents_print": [
-        24.5,
-        27.9,
-        44.0
-      ]
-    },
-    "heatsink_fan_mount": {
-      "volume_cm3": 5.64,
-      "watertight": true,
-      "genus": 12,
-      "bounds_installed_min": [
-        -20.0,
-        -54.5,
-        -23.0
-      ],
-      "bounds_installed_max": [
-        20.0,
-        -34.0,
-        17.0
-      ],
-      "extents_print": [
-        40.0,
-        40.0,
-        20.5
-      ]
-    },
-    "part_cooling_duct": {
-      "volume_cm3": 3.6,
-      "watertight": true,
-      "genus": 0,
-      "bounds_installed_min": [
-        14.5,
-        -49.75,
-        -42.18
-      ],
-      "bounds_installed_max": [
-        37.0,
-        -24.6,
-        -13.5
-      ],
-      "extents_print": [
-        22.5,
-        25.15,
-        28.68
-      ]
-    },
-    "blower_mount": {
-      "volume_cm3": 13.03,
-      "watertight": true,
-      "genus": 10,
-      "bounds_installed_min": [
-        -15.5,
-        -46.0,
-        -13.5
-      ],
-      "bounds_installed_max": [
-        37.0,
-        25.4,
-        -0.5
-      ],
-      "extents_print": [
-        52.5,
-        71.4,
-        13.0
+        84.0,
+        54.6,
+        51.6
       ]
     },
     "y_homing_bumper_left": {

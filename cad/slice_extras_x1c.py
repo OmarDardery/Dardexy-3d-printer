@@ -3,7 +3,8 @@
 
 Usage:
   python3 cad/slice_extras_x1c.py          # slice all batches -> sliced/, summary, preview, dist zip
-  python3 cad/slice_extras_x1c.py 3 6      # re-slice only batches 3 and 6 (no summary/zip rebuild)
+  python3 cad/slice_extras_x1c.py 3 6      # re-slice only batches 3 and 6; summary/preview/zip rebuilt from all
+  python3 cad/slice_extras_x1c.py 0        # no slicing: rebuild summary/preview/zip (e.g. after doc edits)
 """
 import glob
 import os
@@ -23,11 +24,4 @@ os.chmod(WRAP, 0o755)
 S.BAMBU_RUN = WRAP
 
 if __name__ == "__main__":
-    ids = [int(a) for a in sys.argv[1:]]
-    if not ids:
-        S.main()
-    else:
-        cfg = S.write_x1c_profiles()
-        plates = {p["id"]: p for p in S.PLATES}
-        for i in ids:
-            print(S.slice_plate(plates[i], cfg))
+    S.main([int(a) for a in sys.argv[1:]] or None)

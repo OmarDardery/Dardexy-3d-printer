@@ -19,13 +19,9 @@ from mercury_simulate import build_toolhead_hardware, load_real_stock_xjoints
 from mercury_toolhead import ToolheadParams, box, to_trimesh, union, xcyl, ycyl, zcyl
 
 CUSTOM = {
-    "P1": "top_mount_carriage_block",
-    "P1b": "top_mount_core",
-    "H": "heatsink_mount",
-    "PR": "probe_mount",
-    "P2": "heatsink_fan_mount",
-    "P3": "part_cooling_duct",
-    "P4": "blower_mount",
+    "Block": "toolhead_carriage_block",
+    "Body": "toolhead_body",
+    "Cover": "toolhead_cover",
     "StopL": "y_homing_bumper_left",
     "StopR": "y_homing_bumper_right",
 }
@@ -281,12 +277,12 @@ def build(destination):
     hardware["FanRotor"] = ycyl(0, fan_z, fan_y - 9, fan_y - 1, 14, 48) + box(
         -19, 19, fan_y - 2, fan_y - 1, fan_z - 1.3, fan_z + 1.3
     )
-    bz0 = params.blower_z0                                  # 5015 intake faces down
-    hardware["Blower_5015"] -= zcyl(params.BLOWER_CX, params.BLOWER_CY, bz0 - 1, bz0 + 2, 28, 64)
+    hardware["Blower_5015"] -= xcyl(params.BLOWER_YC, params.BLOWER_ZC, params.BLOWER_X0 - 1,
+                                    params.BLOWER_X0 + 2, 28, 64)      # 5015 intake faces -X
     for name in (
-        "Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe",
-        "MGN12H_carriage", "SHCS_all_external", "SHCS_HS_recessed", "Nuts_P2_4010",
-        "SHCS_M4_P1b", "Inserts_M4_P1a", "Inserts_M3_P1b_HS",
+        "Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe", "MGN12H_carriage",
+        "SHCS_heads", "SHCS_M4", "Nuts_4010", "Nut_pinch", "Inserts_M4", "Inserts_M3_HS", "Inserts_M3_5015",
+        "Magnets_body", "Magnets_cover",
     ):
         meshes[name] = pack(to_trimesh(hardware[name]))
     for name, solid in load_real_stock_xjoints(bottom_suffix="_flux425").items():
