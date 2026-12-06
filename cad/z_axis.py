@@ -17,7 +17,7 @@ Printed parts (one side; x2 for both sides):
 Local coordinates per part: u = distance inward from the frame's inner face (X = 220 - u on the right),
 y along the frame side, z up. Top parts: z = 0 at the underside of the top 2020 (world Z = -39.85 in the
 gantry model). Everything that protrudes inward past u = 6 stays below z = -6.5 (world Z = -46.35): the
-toolhead never goes below Z = -32 (Rev 19) and reaches u = 21 (left) / 36 (right) at its X limits.
+toolhead never goes below Z = -30.5 (Rev 19.1) and reaches u = 21 (left) / 36 (right) at its X limits.
 """
 import math
 import os
@@ -34,8 +34,8 @@ AXIS_U = 30.0          # rod / screw axis, inward from the frame's inner face
 ROD_DY = 120.0         # rod to screw (240 mm rod spacing = bed hole spacing)
 BED_HOLE = 240.0
 Y_BED_CENTER = -17.8   # bed Y -167.8 .. 132.2: front edge at the nozzle's front reach (README)
-NOZZLE_Z = -32.0       # nozzle tip, gantry frame (toolhead Rev 19: E34M1; Rev 18 was -44)
-ARM_RISE = 12.0        # bed-arm pad above the holder's z = 0 (Rev 19: the nozzle sits 12 mm higher, so the
+NOZZLE_Z = -30.5       # nozzle tip, gantry frame (Rev 19.1: E34M1, horns placed by their screw holes; Rev 18 was -44)
+ARM_RISE = 10.5        # bed-arm pad above the holder's z = 0 (Rev 19.1: the nozzle sits 13.5 mm higher than Rev 18, so the
                        # holder keeps its Rev 18 travel and the arms lift the bed instead)
 X_INNER = 220.0
 Z_TOP_UNDERSIDE = -39.85

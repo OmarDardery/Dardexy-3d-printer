@@ -1,5 +1,5 @@
 {
- "_note": "4x4 transforms: E34M1 print STL (as published) -> installed toolhead frame of this repo (see cad/e34m1_import.py)",
+ "_note": "4x4 transforms: E34M1 print STL (as published) -> installed toolhead frame of this repo (see cad/e34m1_import.py) Dual Horns +1.50 mm Z vs Rev 19 (holes line up with the Front and Rear Inlet).",
  "belt_grabber_L": [
   [
    -0.00062,
@@ -147,7 +147,7 @@
    1e-05,
    1.0,
    0.00099,
-   7.01261
+   8.51261
   ],
   [
    0.0,

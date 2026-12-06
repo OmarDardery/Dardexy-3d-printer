@@ -2,7 +2,7 @@
 
 What to print and buy (sliced plates, priced shopping list, fastener counts): [PARTS_LIST.md](PARTS_LIST.md).
 
-Toolhead (Rev 19): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC BY-NC-SA 4.0), printed unchanged: Front (basic) + 2 belt grabbers, Top (sensorless, no endstop), Rear Inlet (single 5015) and Dual Horns. This repo adds 3 parts: a **hotend mount** for your existing **CR-10 heatsink + bimetal heatbreak + Volcano block** (50 W / 24 V heater, metal-cased NTC 100K, 0.4 Volcano CHT nozzle) with the 4010 on its face, an **M12 probe mount** on the Front's ABL side holes, and a **Bowden cap** (PC4-M10). Bowden extruder. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired) onto printed stops.
+Toolhead (Rev 19.1): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC BY-NC-SA 4.0): Front (basic) + 2 belt grabbers, Top (sensorless, no endstop), Rear Inlet (single 5015) and Dual Horns, **remixed for hardware sold in Egypt**: the Front's and Horns' insert holes are re-bored for Flux's M3 × 4.25 OD inserts, and every screw is a length Flux stocks. This repo adds 3 parts: a **hotend mount** for your existing **CR-10 heatsink + bimetal heatbreak + Volcano block** (50 W / 24 V heater, metal-cased NTC 100K, 0.4 Volcano CHT nozzle) with the 4010 on its face, an **M12 probe mount** on the Front's ABL side holes, and a **Bowden cap** that clamps the PTFE tube (no PC4 fitting). Bowden extruder. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired) onto printed stops.
 
 ---
 
@@ -15,29 +15,29 @@ Toolhead (Rev 19): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC BY-
 ## 2. Gantry and toolhead
 1. **Cutting rails:** cut 500 → 400 mm (1×) and 500 → 350 mm (2×) with a cut-off disc, keeping the carriage off the rail. Deburr, then clean with IPA. The hole pitch is 25 mm, so cutting at 400 / 350 leaves 12.5 mm end distances.
 2. **Loading carriages:** slide each MGN12H block straight from its plastic dummy rail onto the steel rail, end to end. Never let the block come off a rail without one inside it, or the balls fall out. Grease after loading.
-3. **Inserts:** 8 M3 inserts go in the sleeved X-joint bottoms (3 each) and front towers (1 each); the bore check is [`docs/img/flux425_bores_and_shims_proof.png`](docs/img/flux425_bores_and_shims_proof.png). The toolhead uses **Voron-style M3 × 5 OD × 4 mm** inserts (as E34M1): 14 in the E34M1 Front plus 10 in the hotend mount (step 6). Press each in with the iron until flush, never proud.
+3. **Inserts:** all inserts are Flux's **M3 × 4.25 OD × 4 mm** (SKU 25583). 8 go in the sleeved X-joint bottoms (3 each) and front towers (1 each); the bore check is [`docs/img/flux425_bores_and_shims_proof.png`](docs/img/flux425_bores_and_shims_proof.png). The toolhead takes 25: 14 in the remixed E34M1 Front, 1 in the Dual Horns, 10 in the hotend mount (step 6); its holes are Ø3.95. Press each in with the iron until flush, never proud. **Don't print the toolhead from the original E34M1 STLs:** their Ø4.7 holes are for 5 mm Voron inserts, which aren't sold locally.
 4. **Shims:** each single idler stack is 3 washers + 2 bearings (10.7 mm in an 11.2 mm pocket); each double stack is 5 washers + 4 bearings (20.5 mm in 21.2 mm). Use the Uge-One **0.9 mm** M5 washers.
    - That leaves 0.5-0.7 mm of float, which is normal; tighten the pin so the stack can't rattle, and check that both bearings still spin freely.
    - The washers' 10 mm OD covers part of the bearing shields. If a bearing drags, swap that washer for a printed one: `stl/toolhead/m5_idler_shims_x32.stl` (1.0 mm, 8 mm OD) is still in the repo.
    - **Don't use 1.25 mm washers** (Flux 25384): 3 of them + 2 bearings is 11.75 mm, which won't fit the 11.2 mm pocket.
 5. **M12 probe:** it sits in its own mount on the Front's left (ABL) side, 35 mm left of and 14.86 mm in front of the nozzle; check it has enough thread to reach 1.5-2.0 mm above the nozzle tip. Klipper offset: `x_offset: -35.0`, `y_offset: -14.86`.
 6. **Toolhead (Rev 19: E34M1 + 3 own parts):** follow E34M1's own assembly guide for its parts; the order below fits our mounts in.
-   - **Screw lengths matter.** The sim checks every screw's full length (17/17). Ours: hotend-mount side **M3×6** ×4, heatsink **M3×16** ×2, 4010 **M3×14** ×4, probe plate **M3×8** ×2, probe pinch **M3×12** + nut, Bowden cap **M3×8** ×4. E34M1's: Top to carriage M3×8 ×4, core M3×45 ×4, horns to Rear Inlet M3×6 ×1, belt grabbers M3×6 ×4, 5015 M3×20 + washer.
+   - **Screw lengths matter.** The sim checks every screw's full length and thread engagement (27/27), E34M1's joints included. Ours: hotend-mount side **M3×8** ×4, heatsink **M3×16** ×2, 4010 **M3×16** ×4, probe plate **M3×8** ×2, probe pinch **M3×12** + nut, Bowden cap **M3×8** ×4 + pinch **M3×12** + nut. E34M1's, with the lengths sold here: Top to carriage M3×8 ×4, core **M3×40** ×4 (E34M1: M3×45; 3.2 mm thread in the insert), horns to Rear Inlet **M3×8** ×1 and belt grabbers **M3×8** ×4 (E34M1: M3×6; the extra 2 mm goes into the existing clearance bores), 5015 M3×20 + washer. Skip E34M1's optional lock washers: they shorten the engagement.
    - **Inserts first:**
-     - E34M1 Front: 14 (per E34M1).
+     - E34M1 Front: 14 (E34M1's insert map); Dual Horns: 1 (rear tab, for the horns-to-Rear-Inlet screw).
      - Hotend mount: 2 behind the heatsink seat (Y faces, X ±7), 4 in the side walls (2 per side, horizontal), 4 in the 4010 face.
-     - Probe mount: 1× M3 nut into the pinch pocket.
+     - Probe mount and Bowden cap: 1× M3 nut each into the pinch pocket (pressed in from +X).
    - **Order:**
      1. Top onto the carriage (4× M3×8). Belts into the belt grabbers, grabbers into the Front (per E34M1).
      2. Hotend into the mount from below (coupler up through the mount's roof, set screw facing front): 2× **M3×16** through the heatsink's top block into the seat inserts.
-     3. **Mount up into the Front from below, before the Dual Horns go on** (the sim checks this path: 0 mm clash over 60 mm). 4× **M3×6** through the Front's side walls into the mount's side inserts.
-     4. Rear Inlet with the 5015 (M3×20 + washer), then the Front onto the Top/Rear Inlet with the 4× M3×45 core screws (per E34M1).
-     5. Dual Horns on (M3×6 into the Rear Inlet, per E34M1). Check A on [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png): nozzle tip **0.96 mm** below the horns (≥ 0.5; if less, the heatsink isn't fully up in its seat).
+     3. **Mount up into the Front from below, before the Dual Horns go on** (the sim checks this path: 0 mm clash over 60 mm). 4× **M3×8** through the Front's side walls into the mount's side inserts.
+     4. Rear Inlet with the 5015 (M3×20 + washer), then the Front onto the Top/Rear Inlet with the 4× **M3×40** core screws (per E34M1).
+     5. Dual Horns on (**M3×8** through the Rear Inlet into the horns' insert). Check A on [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png): nozzle tip **0.96 mm** below the horns (≥ 0.5; if less, the heatsink isn't fully up in its seat).
      6. Probe mount onto the Front's left face: 2× **M3×8** into the ABL inserts (the hex key goes through the bores in the arm). Probe into the ring, set B (tip 1.5-2.0 mm above the nozzle, feeler gauge), tighten the pinch (M3×12 + nut).
-     7. Wiring (step 7), then the 4010 onto the mount face: 4× **M3×14** into the inserts.
-     8. Bowden cap onto the Front's deck: 4× **M3×8** into the drive-mount inserts; screw a PC4-M10 coupler into its boss.
+     7. Wiring (step 7), then the 4010 onto the mount face: 4× **M3×16** into the inserts.
+     8. Bowden cap onto the Front's deck: 4× **M3×8** into the drive-mount inserts. Push the PTFE tube down through it into the heatsink coupler, then tighten the pinch (M3×12 + nut) until the tube can't be pulled out by hand.
    - X travel is symmetric (±165.25 mm). The toolhead clears the rear stepper bodies by 5.0 mm.
-   - **Hotend service:** 4010 off (4× M3×14), Dual Horns off, 4 side M3×6 out, and the mount with the hotend drops out below. The probe stays put; re-check the Z offset after refitting.
+   - **Hotend service:** pinch off the PTFE, 4010 off (4× M3×16), Dual Horns off, 4 side M3×8 out, and the mount with the hotend drops out below. The probe stays put; re-check the Z offset after refitting.
 7. **Hotend:**
    - Turn the heatsink so its **set screw faces the front**.
    - The design assumes the usual 2 mm gap between heatsink and heater block (nozzle tip 54 mm below the heatsink top). If yours differs, check A (step 6.5).
@@ -48,7 +48,7 @@ Toolhead (Rev 19): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC BY-
    2. **Cooling:** print a small overhang/bridge coupon at 4 rotations (0/90/180/270°) at a fixed fan speed.
    3. **Stiffness:** with a dial gauge on the nozzle tip, push sideways (X and Y) with a fixed load, cold, hot (250 °C, 10 min), and after removing/refitting the hotend. Readings should repeat within ±0.02 mm.
    4. **Heat check:** measure A and B cold and again after **1 h at 250 °C with the part-cooling fan off**. A must stay ≥ 0.5 mm and the horns' outlets must not droop; if they do, reprint the Dual Horns in ASA.
-8. **Homing and stops:** the Y bumpers (Batch 6) are the sensorless Y hard stops; the **X stop blocks** (Batch 6, left and right) are the X hard stops. Bolt each X stop block to the **front face of the X beam** with 1× **M5×8** button head + drop-in T-nut (the head seat is 3 mm deep, so a button head sits flush; M5×10 would run 7 mm into the slot and may bottom. A socket head M5×8 works too but stands 2 mm proud, 2.2 mm from the belts), outer end 3.5 mm in from the X-joint (block end at frame X ±202); the E34M1 Top's flat side hits its bumper at nozzle X ±166.25, with 1 mm to spare to the carriage. **Y rails:** mount them at frame **Y −160..+190** (4.5 mm further forward than Rev 18) so the Rear Inlet clears the rear stepper mounts. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
+8. **Homing and stops:** the Y bumpers (Batch 6) are the sensorless Y hard stops; the **X stop blocks** (Batch 6, left and right) are the X hard stops. Bolt each X stop block to the **front face of the X beam** with 1× **M5×8 SHCS** (Flux 24164) + drop-in T-nut. Its head stands 2 mm proud of the block, 2.2 mm from the belts (checked in the sim); don't use M5×10, which would run 7 mm into the slot and may bottom, outer end 3.5 mm in from the X-joint (block end at frame X ±202); the E34M1 Top's flat side hits its bumper at nozzle X ±166.25, with 1 mm to spare to the carriage. **Y rails:** mount them at frame **Y −160..+190** (4.5 mm further forward than Rev 18) so the Rear Inlet clears the rear stepper mounts. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
 9. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.
 10. **Nozzle brush (Batch 7):** the only free strip the nozzle can reach is **bed X -15 to -1** (left of the bed), so the brush goes there and wipes along Y.
    - Cut the brass brush's head off its handle (keep about 35-40 mm). Clamp it in the holder channel (fits heads up to 12 mm wide) with 2× M3×12 into the drop-in nuts.
@@ -75,7 +75,7 @@ Per side, in one line along Y on the inner face of the left/right 2020s: **8 mm 
 
 Prints: batches 8–11 in [PARTS_LIST](PARTS_LIST.md) (print batch 8 twice).
 
-**Checked:** no part needs supports. With the bed at its highest point (nozzle on the bed), the bed holder and arms clear the top holders by 3.2 mm. Everything at the top that sticks inward past the 2020 stays below Z −46.35; the toolhead never goes lower than −32 (Rev 19: the nozzle sits 12 mm higher, so the bed arms rise 12 mm more to keep the bed in the same place relative to the holders).
+**Checked:** no part needs supports. With the bed at its highest point (nozzle on the bed), the bed holder and arms clear the top holders by 3.2 mm. Everything at the top that sticks inward past the 2020 stays below Z −46.35; the toolhead never goes lower than −30.5 (Rev 19.1: the nozzle sits 13.5 mm higher than Rev 18, so the bed arms rise 10.5 mm to keep the bed in the same place relative to the holders).
 
 Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-store). Reused: your 2 Z NEMA17s (anything up to 48 mm long fits above the 12 mm feet) and your bed's 4× M4 screws, springs and knobs (no bed frame needed).
 

@@ -8,7 +8,7 @@
     "belt_teeth_face": "-Y (front)"
   },
   "toolhead_check": {
-    "pairs_checked": 378,
+    "pairs_checked": 406,
     "collisions_count": 0,
     "collisions": [],
     "e34m1_internal_contacts": [
@@ -20,7 +20,7 @@
       {
         "a": "e34m1_rear_inlet",
         "b": "e34m1_dual_horns",
-        "overlap_mm3": 4.971
+        "overlap_mm3": 7.178
       },
       {
         "a": "e34m1_rear_inlet",
@@ -43,7 +43,7 @@
       "probe_tip_above_nozzle_mm": 2.0,
       "probe_to_dual_horns_min_gap_mm": 6.87,
       "probe_to_4010_min_gap_mm": 9.0,
-      "probe_mount_to_dual_horns_min_gap_mm": 5.98,
+      "probe_mount_to_dual_horns_min_gap_mm": 4.66,
       "probe_offset_xy_mm": [
         -35.0,
         -14.86
@@ -52,7 +52,7 @@
     }
   },
   "fastener_access_audit": {
-    "fasteners_checked": 17,
+    "fasteners_checked": 18,
     "blocked_count": 0,
     "blocked": []
   },
@@ -67,68 +67,70 @@
       "hotend_up_from_below": 0.0,
       "m12_probe_up_through_ring": 0.0,
       "heatsink_m3x16_drive_in": 0.0,
-      "side_m3x6_drive_in_L": 0.0,
-      "side_m3x6_drive_in_R": 0.0,
+      "side_m3x8_drive_in_L": 0.0,
+      "side_m3x8_drive_in_R": 0.0,
       "probe_plate_m3x8_drive_in": 0.0,
       "pinch_m3x12_drive_in": 0.0,
       "4010_offer_up_from_front": 0.0,
-      "4010_m3x14_drive_in": 0.0,
+      "4010_m3x16_drive_in": 0.0,
       "cap_lower_onto_deck": 0.0,
-      "cap_m3x8_drive_in": 0.0
+      "cap_m3x8_drive_in": 0.0,
+      "cap_pinch_nut_push_in": 0.0,
+      "cap_pinch_m3x12_drive_in": 0.0
     },
     "issues": [],
     "insertion_ok": true
   },
   "screw_length_audit": {
-    "screws_checked": 17,
+    "screws_checked": 27,
     "failures": [],
     "screws": [
       {
-        "screw": "Mount_side_M3x6_(-1,Z13.4)",
+        "screw": "Mount_side_M3x8_(-1,Z13.4)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 3.6,
+        "engagement_mm": 4.6,
         "ok": true
       },
       {
-        "screw": "Mount_side_M3x6_(-1,Z21.4)",
+        "screw": "Mount_side_M3x8_(-1,Z21.4)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 3.6,
+        "engagement_mm": 4.6,
         "ok": true
       },
       {
-        "screw": "Mount_side_M3x6_(+1,Z13.4)",
+        "screw": "Mount_side_M3x8_(+1,Z13.4)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 3.6,
+        "engagement_mm": 4.6,
         "ok": true
       },
       {
-        "screw": "Mount_side_M3x6_(+1,Z21.4)",
+        "screw": "Mount_side_M3x8_(+1,Z21.4)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 3.6,
+        "engagement_mm": 4.6,
         "ok": true
       },
       {
-        "screw": "Fan4010_M3x14_(-16,+1)",
+        "screw": "Fan4010_M3x16_(-16,+2)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 4.0,
+        "engagement_mm": 4.6,
         "ok": true
       },
       {
-        "screw": "Fan4010_M3x14_(-16,+33)",
+        "screw": "Fan4010_M3x16_(-16,+34)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 4.0,
+        "engagement_mm": 4.6,
         "ok": true
       },
       {
-        "screw": "Fan4010_M3x14_(+16,+1)",
+        "screw": "Fan4010_M3x16_(+16,+2)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 4.0,
+        "engagement_mm": 4.6,
         "ok": true
       },
       {
-        "screw": "Fan4010_M3x14_(+16,+33)",
+        "screw": "Fan4010_M3x16_(+16,+34)",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 4.0,
+        "engagement_mm": 4.6,
         "ok": true
       },
       {
@@ -184,6 +186,66 @@
         "shank_clash_mm3": 0.0,
         "engagement_mm": 4.0,
         "ok": true
+      },
+      {
+        "screw": "Cap_pinch_M3x12",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 2.4,
+        "ok": true
+      },
+      {
+        "screw": "E34M1_belt_grabber_M3x8_(-1,Z-1.69)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "E34M1_belt_grabber_M3x8_(-1,Z21.51)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "E34M1_belt_grabber_M3x8_(+1,Z-1.69)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "E34M1_belt_grabber_M3x8_(+1,Z21.51)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "E34M1_horns_M3x8",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 4.0,
+        "ok": true
+      },
+      {
+        "screw": "E34M1_core_M3x40_(-18,Z-6.98)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.19,
+        "ok": true
+      },
+      {
+        "screw": "E34M1_core_M3x40_(-18,Z36.02)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.19,
+        "ok": true
+      },
+      {
+        "screw": "E34M1_core_M3x40_(+18,Z-6.98)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.19,
+        "ok": true
+      },
+      {
+        "screw": "E34M1_core_M3x40_(+18,Z36.02)",
+        "shank_clash_mm3": 0.0,
+        "engagement_mm": 3.19,
+        "ok": true
       }
     ],
     "lengths_ok": true
@@ -209,7 +271,7 @@
       "carriage_to_stop_block_mm": 1.0,
       "stop_block_to_xjoint_mm": 3.5,
       "stop_block_into_beam_rail_mm3": 0.0,
-      "stop_block_to_belts_mm": 4.2,
+      "stop_block_to_belts_mm": 2.2,
       "ok": true
     },
     "x_plus_contact": {
@@ -225,27 +287,27 @@
       "carriage_to_stop_block_mm": 1.0,
       "stop_block_to_xjoint_mm": 3.5,
       "stop_block_into_beam_rail_mm3": 0.0,
-      "stop_block_to_belts_mm": 4.2,
+      "stop_block_to_belts_mm": 2.2,
       "ok": true
     },
     "all_contact_orders_ok": true
   },
   "mass_and_com": {
-    "total_g": 176.2,
+    "total_g": 175.9,
     "com_xyz_mm": [
-      -8.78,
-      -24.37,
-      16.46
+      -8.8,
+      -24.32,
+      17.43
     ],
     "parts_g": {
-      "e34m1_front": 18.0,
+      "e34m1_front": 18.3,
       "e34m1_belt_grabbers": 1.1,
       "e34m1_top": 11.2,
       "e34m1_rear_inlet": 8.9,
       "e34m1_dual_horns": 12.3,
-      "toolhead_hotend_mount": 17.8,
+      "toolhead_hotend_mount": 16.9,
       "toolhead_probe_mount": 3.6,
-      "toolhead_bowden_cap": 4.2,
+      "toolhead_bowden_cap": 4.6,
       "CR-10 hotend (Volcano)": 38.0,
       "4010 fan": 9.0,
       "5015 blower": 18.0,
@@ -291,7 +353,7 @@
       "left_mm": 1.5
     },
     "y_travel_mm": 294.1,
-    "nozzle_z_below_frame_top_mm": 12.15,
+    "nozzle_z_below_frame_top_mm": 10.65,
     "probe_offset_from_nozzle_mm": [
       -35.0,
       -14.86

@@ -1,4 +1,4 @@
-"""Builder's check drawing (Rev 19): front view (XZ section at the nozzle line) of the hotend, the E34M1 Dual
+"""Builder's check drawing (Rev 19.1): front view (XZ section at the nozzle line) of the hotend, the E34M1 Dual
 Horns and the M12 probe, with the 2 dimensions to measure on the assembled toolhead.
 Writes docs/img/toolhead_check_dims.png."""
 import os, sys, json, trimesh, matplotlib
@@ -36,7 +36,7 @@ ax.text(P.PROBE_X - 12, tip - 6.5, f"B  probe tip above the nozzle tip: {c['prob
         "    (set 1.5-2.0 with a feeler gauge, then tighten the pinch screw)", color="#047857", fontsize=9)
 ax.set_aspect("equal"); ax.set_xlim(-50, 45); ax.set_ylim(-42, 2); ax.grid(True, alpha=0.25)
 ax.set_xlabel("X (mm)"); ax.set_ylabel("Z (mm, toolhead frame)")
-ax.set_title("Toolhead check (Rev 19): front view at the nozzle line\nMeasure A and B on the assembled toolhead, cold",
+ax.set_title("Toolhead check (Rev 19.1): front view at the nozzle line\nMeasure A and B on the assembled toolhead, cold",
              fontsize=11, fontweight="bold")
 ax.legend(loc="upper left", fontsize=8)
 out = os.path.join(ROOT, "docs", "img", "toolhead_check_dims.png")

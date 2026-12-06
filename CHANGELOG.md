@@ -2,6 +2,13 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 19.1 — remixed for hardware sold in Egypt
+- **Inserts:** the E34M1 Front's 14 and Dual Horns' 1 insert holes are re-bored from Ø4.7 (5 mm Voron inserts, not sold locally) to Ø3.95 for Flux's M3 × 4.25 OD × 4 (SKU 25583), in `cad/e34m1_import.py` (fill + re-bore, nothing else changed). Our hotend mount's 10 insert holes match. All 33 inserts in the build are now the one Flux part.
+- **Screws, all lengths Flux stocks:** E34M1's M3×6 (belt grabbers 4, horns 1) and our mount's side M3×6 become **M3×8**; the 4010's M3×14 become **M3×16**; E34M1's core M3×45 become **M3×40** (3.2 mm thread in the insert; the Rear Inlet's 2 mm flange has no room for a deeper head pocket). The X stops take an **M5×8 SHCS** (head 2 mm proud, 2.2 mm from the belts). The mount has 1.2 mm-walled tip bores past its side and fan inserts. The screw-length audit now also covers E34M1's own joints: 27/27.
+- **Bowden cap:** no PC4-M10 fitting. The boss (now 11 mm tall) is split and clamps the 4 mm PTFE tube with an M3×12 + nut; it sits 2 mm higher so the hex key clears the deck screw heads.
+- **Fix, Dual Horns placement:** they were 1.50 mm too low in Rev 19. Their 4 core-screw holes and their insert now line up with the Front and Rear Inlet. The hotend, 4010 and probe move up 1.5 mm with them (nozzle Z −32 → −30.5, still 0.96 mm below the horns), so the bed arms drop 1.5 mm (`ARM_RISE` 12 → 10.5). Klipper settings don't change.
+- **Sim:** ALL CLEAR. 0/406 collision pairs, 0/18 blocked fasteners, 27/27 screw lengths, 0/25 gantry poses. Mass 175.5 g. Plate 5: 4h 52m, 88 g; plate 11: 5h 25m, 134 g.
+
 ## Rev 19 — E34M1 toolhead + own mounts
 - **Toolhead is now [E34M1](https://github.com/jon-harper/E34M1)** (EVA 3 for Mercury One.1, © 2023 Jonathan Harper, CC BY-NC-SA 4.0), printed unchanged: Front (basic) + 2 belt grabbers, Top (sensorless, no endstop), Rear Inlet (single 5015), Dual Horns. `cad/e34m1_import.py` copies the print STLs and places them (ICP against E34M1's STEP assembly); licence in `stl/toolhead/e34m1/LICENSE`. The Rev 18 carriage block and body are retired (in git history).
 - **Own parts (CC BY-NC-SA 4.0):** CR-10 **hotend mount** (heatsink 2× M3×16, 4010 on its face 4× M3×14, 4 side inserts for the Front's M3×6 side screws; goes up into the Front from below before the horns), **M12 probe mount** on the Front's ABL holes (2× M3×8, pinch M3×12 + nut), **Bowden cap** (PC4-M10, 4× M3×8 into the deck inserts). Toolhead inserts are now Voron-style M3 × 5 OD × 4 (14 Front + 10 mount); no more M4s.

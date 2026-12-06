@@ -3,14 +3,14 @@
 Converts a **HyperCube 300 V2** (440 × 400 mm internal / 480 × 440 mm outer 2020 frame) from rods to a **ZeroG Mercury One.1 CoreXY** gantry:
 - 3× MGN12H rails and the stock ZeroG printed towers and X-joints.
 - Sensorless X/Y homing with auto-squaring hard stops.
-- The **E34M1** toolhead (EVA 3 for Mercury One.1) with this repo's own mounts for the existing **CR-10 heatsink + bimetal + Volcano** hotend (4010 on its face) and an M12 probe; single 5015, Bowden.
+- The **E34M1** toolhead (EVA 3 for Mercury One.1), remixed for hardware sold in Egypt, with this repo's own mounts for the existing **CR-10 heatsink + bimetal + Volcano** hotend (4010 on its face) and an M12 probe; single 5015, Bowden.
 - A new two-sided Z axis and an acrylic enclosure.
 
 | Doc | Use it for |
 |---|---|
 | [PARTS_LIST.md](PARTS_LIST.md) | Everything to print (14 sliced X1C plates, part orientations and supports) and to buy (priced Cairo list) |
 | [BUILD_KIT.md](BUILD_KIT.md) | Assembly: gantry, toolhead, Z axis, enclosure |
-| [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 19) |
+| [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 19.1) |
 
 **[Interactive CAD viewer](https://omardardery.github.io/hypercube-reimagined/)** · [Exploded motor mounts](https://omardardery.github.io/hypercube-reimagined/#motors) · [Exploded front tensioners](https://omardardery.github.io/hypercube-reimagined/#tensioners)
 
@@ -18,25 +18,25 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 
-## Toolhead (Rev 19)
+## Toolhead (Rev 19.1)
 
 ![toolhead renders](docs/img/toolhead_rev19_render.png)
 
-**[E34M1](https://github.com/jon-harper/E34M1)** by Jonathan Harper (CC BY-NC-SA 4.0), printed unchanged, plus 3 own parts (also CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)):
+**[E34M1](https://github.com/jon-harper/E34M1)** by Jonathan Harper (CC BY-NC-SA 4.0), remixed for hardware sold in Egypt: the Front's 14 and the Dual Horns' 1 insert holes are re-bored from Ø4.7 (5 mm Voron inserts) to Ø3.95 for Flux's M3 × 4.25 OD × 4 inserts, nothing else changed (`cad/e34m1_import.py`). Every screw is a length Flux stocks: E34M1's M3×6 become M3×8 and its M3×45 become M3×40 (3.2 mm thread engagement), all checked in the sim. Plus 3 own parts (also CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)):
 
 | Part | Source | Role |
 |---|---|---|
-| Front (basic) + 2 belt grabbers | E34M1 | Belt clamping, hotend bay, ABL side holes, deck inserts |
+| Front (basic) + 2 belt grabbers | E34M1, insert holes remixed | Belt clamping (4× M3×8), hotend bay, ABL side holes, deck inserts |
 | Top (sensorless, no endstop) | E34M1 | Saddle on the X MGN12H (4× M3×8); its flat sides hit the X stop blocks |
 | Rear Inlet (single 5015) | E34M1 | 5015 blower |
-| Dual Horns (stock bottom) | E34M1 | Part-cooling outlets |
-| **Hotend mount** | own | CR-10 heatsink seat (2× M3×16), 4010 on its face (4× M3×14), 4 side inserts for the Front's M3×6 side screws. Goes **up into the Front from below** before the horns |
+| Dual Horns (stock bottom) | E34M1, insert hole remixed | Part-cooling outlets; 1× M3×8 from the Rear Inlet |
+| **Hotend mount** | own | CR-10 heatsink seat (2× M3×16), 4010 on its face (4× M3×16), 4 side inserts for the Front's M3×8 side screws. Goes **up into the Front from below** before the horns |
 | **Probe mount** | own | M12 ring with pinch (M3×12 + nut) on the Front's ABL holes (2× M3×8); probe at X −35, Y −14.86 from the nozzle |
-| **Bowden cap** | own | PC4-M10 coupler on the Front's deck inserts (4× M3×8) |
+| **Bowden cap** | own | Split boss that clamps the PTFE tube (M3×12 + nut, no PC4 fitting) on the Front's deck inserts (4× M3×8) |
 
 Check dimensions for assembly: [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png) (A: nozzle 0.96 mm below the horns; B: probe 2.0 mm above the nozzle). Sections: [`docs/img/mercury_toolhead_sections.png`](docs/img/mercury_toolhead_sections.png).
 
-- **Mass and balance:** moving mass is about 176.2 g (Rev 18: 189.8 g). CoM is (−8.78, −24.37, 16.46) mm from the X-rail.
+- **Mass and balance:** moving mass is about 175.5 g (Rev 18: 189.8 g). CoM is (−8.81, −24.30, 17.14) mm from the X-rail.
 - **Clearances:** heater block to horns 4.23 mm, mount to Front 0.15 mm, probe to horns 6.87 mm.
 - **Material:** everything prints in **PETG-HS**; fit the silicone sock and do the heat check in BUILD_KIT 7a. If the horns droop, reprint them in ASA.
 - **Printing:** E34M1 parts in their published orientation; plate 5 needs no supports.
@@ -51,11 +51,11 @@ Frame coordinates: (0, 0) is the centre of the 440 × 400 mm internal frame, and
 | Rails | 1× 400 mm X, 2× 350 mm Y (MGN12H) | Y rails at Y **−160..+190** (Rev 19: 4.5 mm forward so the Rear Inlet clears the rear stepper mounts) |
 | Belt plane | Y −20.89, belt A at Z +5, belt B at Z +15 | GT2, 6 teeth per end clamped |
 | Nozzle reach | X −165.25..+165.27, Y −167.89..+126.21 (**330.5 × 294.1 mm**) | Hard stops at X ±166.25 (X stop blocks) and Y_nozzle +126.71 |
-| Nozzle datum (toolhead frame) | X 0, Y −34.64, Z −32 (Volcano tip) | 12.15 mm below the frame top |
+| Nozzle datum (toolhead frame) | X 0, Y −34.64, Z −30.5 (Volcano tip) | 10.65 mm below the frame top |
 | M12 probe offset | `x_offset: -35.0`, `y_offset: -14.86` | Probe reach X −200.25..+130.27, Y −182.75..+111.35 |
 | Part cooling | E34M1 Rear Inlet (single 5015) + Dual Horns | Nozzle tip 0.96 mm below the horns |
 | Belt length change across the workspace | ±0.0039 mm | 25 poses |
-| Sim audits | **0 / 378** collision pairs · **0 / 17** blocked fasteners · **17 / 17** screw lengths · insertion sweeps clear (incl. hotend mount up into the Front) · X/Y stop contact order OK · **0 / 25** gantry poses | [`sim/report.json`](sim/report.json) |
+| Sim audits | **0 / 406** collision pairs · **0 / 18** blocked fasteners · **27 / 27** screw lengths (E34M1's joints included) · insertion sweeps clear (incl. hotend mount up into the Front) · X/Y stop contact order OK · **0 / 25** gantry poses | [`sim/report.json`](sim/report.json) |
 
 ### Bed placement (300 × 300 bed)
 

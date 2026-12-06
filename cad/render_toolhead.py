@@ -1,4 +1,4 @@
-"""Product-style renders of the Rev 19 toolhead, taken from the three.js viewer (real z-buffer and creased normals)
+"""Product-style renders of the Rev 19.1 toolhead, taken from the three.js viewer (real z-buffer and creased normals)
 with Playwright: front, rear, exploded, underside. Writes docs/img/toolhead_rev19_render.png.
 
 Needs Node + Playwright/Chromium. Build the viewer first: (cd viewer && npm run build)."""
@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp:
 fig, axs = plt.subplots(2, 2, figsize=(14, 11), facecolor="white")
 for ax, im, (_, title) in zip(axs.flat, shots, VIEWS):
     ax.imshow(im); ax.set_title(title, fontsize=12, fontweight="bold"); ax.axis("off")
-fig.suptitle("Toolhead Rev 19: E34M1 (purple / green) + own CR-10 hotend mount and Bowden cap (blue), M12 mount (orange)",
+fig.suptitle("Toolhead Rev 19.1: E34M1, Egypt remix (purple / green) + own CR-10 hotend mount and Bowden cap (blue), M12 mount (orange)",
              fontsize=13, fontweight="bold")
 fig.tight_layout()
 out = os.path.join(ROOT, "docs", "img", "toolhead_rev19_render.png")

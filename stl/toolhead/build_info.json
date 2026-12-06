@@ -14,7 +14,8 @@
     "M3_SHCS_HEAD_H": 3.0,
     "M3_NUT_PRESS_AF": 5.55,
     "M3_NUT_H": 2.6,
-    "M3_INSERT_D": 4.7,
+    "M3_INSERT_D": 3.95,
+    "M3_TIP_D": 3.3,
     "M3_INSERT_DEPTH": 4.6,
     "FRONT_Y0": -48.15,
     "BAY_Z1": 37.6,
@@ -140,16 +141,17 @@
     ],
     "NOZZLE_X": 0.0,
     "NOZZLE_Y": -34.64,
-    "NOZZLE_TIP_Z": -32.0,
+    "NOZZLE_TIP_Z": -30.5,
     "HS_W": 20.0,
     "HS_D": 12.0,
     "HS_H": 27.0,
     "HS_BOLT_X": 7.0,
     "HS_SCREW_L": 16.0,
-    "MOUNT_Z0": -2.7,
-    "FAN_Z_CTR": 17.0,
+    "MOUNT_Z0": -1.2,
+    "SIDE_SCREW_L": 8.0,
+    "FAN_Z_CTR": 18.5,
     "FAN_HOLE_DXY": 32.0,
-    "FAN_SCREW_L": 14.0,
+    "FAN_SCREW_L": 16.0,
     "PROBE_X": -35.0,
     "PROBE_Y": -49.5,
     "PROBE_TIP_ABOVE_NOZZLE": 2.0,
@@ -165,9 +167,10 @@
     "PLATE_Y0": -36.9,
     "CAP_T": 4.0,
     "CAP_BOSS_D": 16.0,
-    "CAP_BOSS_H": 9.0,
-    "COUPLER_TAP_D": 8.6,
+    "CAP_BOSS_H": 11.0,
     "PTFE_D": 4.3,
+    "PTFE_CLAMP_D": 4.1,
+    "CAP_PINCH_DY": 5.0,
     "X_STOP_NOZZLE_X": 166.25,
     "X_STOP_Y": [
       -16.0,
@@ -188,13 +191,13 @@
   },
   "parts": {
     "toolhead_hotend_mount": {
-      "volume_cm3": 20.04,
+      "volume_cm3": 19.0,
       "watertight": true,
-      "genus": 4,
+      "genus": 3,
       "bounds_installed_min": [
         -21.9,
         -48.15,
-        -2.7
+        -1.2
       ],
       "bounds_installed_max": [
         21.9,
@@ -204,7 +207,7 @@
       "extents_print": [
         43.8,
         26.85,
-        40.3
+        38.8
       ]
     },
     "toolhead_probe_mount": {
@@ -228,9 +231,9 @@
       ]
     },
     "toolhead_bowden_cap": {
-      "volume_cm3": 4.77,
+      "volume_cm3": 5.18,
       "watertight": true,
-      "genus": 5,
+      "genus": 7,
       "bounds_installed_min": [
         -18.0,
         -47.65,
@@ -239,12 +242,12 @@
       "bounds_installed_max": [
         18.0,
         -21.65,
-        56.0
+        58.0
       ],
       "extents_print": [
         36.0,
         26.0,
-        13.0
+        15.0
       ]
     },
     "y_homing_bumper_left": {
@@ -348,7 +351,7 @@
       ]
     },
     "e34m1_front": {
-      "volume_cm3": 20.29,
+      "volume_cm3": 20.56,
       "source": "E34M1 (CC BY-NC-SA 4.0)"
     },
     "e34m1_belt_grabbers": {
@@ -364,8 +367,18 @@
       "source": "E34M1 (CC BY-NC-SA 4.0)"
     },
     "e34m1_dual_horns": {
-      "volume_cm3": 13.84,
+      "volume_cm3": 13.86,
       "source": "E34M1 (CC BY-NC-SA 4.0)"
     }
+  },
+  "tip_bore_wall_deficit_mm3": {
+    "side_-1_Z13.4": 0.0,
+    "side_-1_Z21.4": 0.0,
+    "side_+1_Z13.4": 0.0,
+    "side_+1_Z21.4": 0.0,
+    "fan_-16_+2": 0.0,
+    "fan_-16_+34": 0.0,
+    "fan_+16_+2": 0.0,
+    "fan_+16_+34": 0.0
   }
 }

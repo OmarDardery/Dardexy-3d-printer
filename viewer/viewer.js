@@ -84,14 +84,13 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     attach('ProbeMount','duct',head,'ProbeMount',[-30,0,0]);
     attach('BowdenCap','main',head,'BowdenCap',[0,0,35]);
     attach('Hotend','metal',head,'hotend',[0,-45,-45]);
-    attach('PC4_M10_cap_coupler','metal',head,'BowdenCap',[0,0,35]);
     attach('M12_probe','probe',head,'probe',[-30,0,-40]);
     attach('Fan_4010','plastic',head,'fan',[0,-80,0]);
     attach('FanRotor','metal',head,'fan',[0,-80,0]);
     attach('Blower_5015','plastic',head,'blower',[0,30,0]);
     attach('MGN12H_carriage','metal',head,'rail',[0,16,-18]);
     attach('Screws','bright',head,'fasteners');
-    attach('Nut_pinch','metal',head,'fasteners');
+    attach('Nuts','metal',head,'fasteners');
     attach('Inserts','probe',head,'fasteners');
     attach('StopL','duct',shop); attach('StopR','duct',shop);
     attach('XStopL','duct',beam); attach('XStopR','duct',beam);   // X stop blocks ride on the X beam
@@ -285,7 +284,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     const bedCenter = travel.bed_and_probe_reach.optimal_front_shifted_300x300_bed.recommended_bed_center_Y_mm;
     const bed = new T.Group();
     shop.add(bed);
-    bed.position.set(0,bedCenter,-32.0);   // bed top at the nozzle tip (Rev 19: Z -32)
+    bed.position.set(0,bedCenter,-30.5);   // bed top at the nozzle tip (Rev 19.1: Z -30.5)
     const bedMaterial = new T.MeshBasicMaterial({transparent:true,opacity:.12,side:T.DoubleSide,depthWrite:false});
     const bedFace = new T.Mesh(new T.PlaneGeometry(300,300),bedMaterial);
     bed.add(bedFace);

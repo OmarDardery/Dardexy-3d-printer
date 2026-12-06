@@ -281,11 +281,12 @@ def build(destination):
         -19, 19, fan_y - 2, fan_y - 1, fan_z - 1.3, fan_z + 1.3
     )
     hardware["Inserts"] = union([hardware[k] for k in ("Inserts_fan", "Inserts_heatsink", "Inserts_side")])
-    hardware["Screws"] = union([hardware[k] for k in ("SHCS_side_M3x6", "SHCS_fan_M3x14", "SHCS_heatsink_M3x16",
-                                                      "SHCS_ABL_M3x8", "SHCS_pinch_M3x12", "SHCS_cap_M3x8")])
+    hardware["Screws"] = union([hardware[k] for k in ("SHCS_side", "SHCS_fan", "SHCS_heatsink_M3x16", "SHCS_ABL_M3x8",
+                                                      "SHCS_pinch_M3x12", "SHCS_cap_M3x8", "SHCS_cap_pinch_M3x12")])
+    hardware["Nuts"] = union([hardware["Nut_pinch"], hardware["Nut_cap_pinch"]])
     for name in (
         "Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe", "MGN12H_carriage",
-        "PC4_M10_cap_coupler", "Screws", "Nut_pinch", "Inserts",
+        "Screws", "Nuts", "Inserts",
     ):
         meshes[name] = pack(to_trimesh(hardware[name]))
     for name, solid in load_real_stock_xjoints(bottom_suffix="_flux425").items():

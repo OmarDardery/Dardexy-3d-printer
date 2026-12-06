@@ -212,9 +212,6 @@ def build_toolhead_hardware(P: ToolheadParams):
     coupler = zcyl(nx, ny, P.hs_z1, P.hs_z1 + 12.0, 12.7, 6)
     ptfe = zcyl(nx, ny, P.hs_z1 + 12.0, P.DECK_Z + P.CAP_T + P.CAP_BOSS_H + 25.0, 4.0)
     hotend = union([heatsink, heatbreak, heater_block, nozzle, coupler, ptfe])
-    ztop = P.DECK_Z + P.CAP_T + P.CAP_BOSS_H     # PC4-M10: 7 mm thread cut into the Ø8.6 tap, hex on the boss
-    cap_coupler = union([zcyl(nx, ny, ztop - 7.0, ztop, P.COUPLER_TAP_D), zcyl(nx, ny, ztop, ztop + 6.0, 12.7, 6)]) \
-        - zcyl(nx, ny, P.DECK_Z, 99.0, 4.1)
 
     # 4010 on the mount face, 4 through holes
     fy0, fy1 = P.FRONT_Y0 - 10.0, P.FRONT_Y0
@@ -236,7 +233,7 @@ def build_toolhead_hardware(P: ToolheadParams):
         h = zcyl(x, y, z_head_face, z_head_face + hd_h, hd_d)
         return h, union([h, zcyl(x, y, z_head_face - L, z_head_face, 3.0)])
 
-    side = [sx_screw(P.SIDE_HOLE_Y, z, sx * 22.05, -sx, 6.05) for sx in (-1, 1) for z in P.SIDE_HOLE_Z]
+    side = [sx_screw(P.SIDE_HOLE_Y, z, sx * 22.05, -sx, P.SIDE_SCREW_L + 0.05) for sx in (-1, 1) for z in P.SIDE_HOLE_Z]
     fan = [sy_screw(x, z, fy0, P.FAN_SCREW_L) for x, z in P.fan_holes]
     hs = [sy_screw(nx + sx * P.HS_BOLT_X, P.hs_bolt_z, hf, P.HS_SCREW_L) for sx in (-1, 1)]
     xo = P.FRONT_LEFT_X - 0.05 - P.PLATE_T
@@ -246,6 +243,9 @@ def build_toolhead_hardware(P: ToolheadParams):
     sy_p, sz_p = ears_y0 + 3.2, sum(P.PROBE_RING_Z) / 2.0
     pinch = sx_screw(sy_p, sz_p, px - 6.0, +1, 12.0)
     cap = [sz_screw(x, y, P.DECK_Z + P.CAP_T, 8.0) for x, y in P.DECK_HOLES]
+    cy_p, cz_p = P.cap_pinch
+    cap_pinch = sx_screw(cy_p, cz_p, nx - 6.0, +1, 12.0)
+    nut_cap = hex_prism_x(cy_p, cz_p, nx + 6.0 - P.M3_NUT_H, nx + 6.0 - 0.2, 5.5) - xcyl(cy_p, cz_p, nx, nx + 8.0, 3.05)
     nut_pinch = hex_prism_x(sy_p, sz_p, px + 6.0 - P.M3_NUT_H, px + 6.0 - 0.2, 5.5) - xcyl(sy_p, sz_p, px, px + 8.0, 3.05)
 
     def ins(cyl_outer, cyl_bore):
@@ -256,16 +256,16 @@ def build_toolhead_hardware(P: ToolheadParams):
                         ycyl(nx + sx * P.HS_BOLT_X, P.hs_bolt_z, hb - 1, hb + 5, 3.05)) for sx in (-1, 1)])
     ins_side = union([ins(xcyl(P.SIDE_HOLE_Y, z, *sorted([sx * 19.6, sx * 15.65]), di),
                           xcyl(P.SIDE_HOLE_Y, z, *sorted([sx * 23.0, sx * 14.0]), 3.05)) for sx in (-1, 1) for z in P.SIDE_HOLE_Z])
-    heads = union([h for h, _ in side + fan + hs + abl + cap] + [pinch[0]])
+    heads = union([h for h, _ in side + fan + hs + abl + cap] + [pinch[0], cap_pinch[0]])
     return {
         "2020_X_beam": beam, "MGN12_X_rail": x_rail, "MGN12H_carriage": x_carriage,
         "Belt_A_free": belt_A_free, "Belt_B_free": belt_B_free,
         "Hotend": hotend, "Heater_block": heater_block, "Heatsink": heatsink, "Nozzle": nozzle,
-        "PC4_M10_cap_coupler": cap_coupler,
         "Fan_4010": fan_4010, "Blower_5015": blower, "M12_probe": m12_probe,
-        "SHCS_side_M3x6": union([f for _, f in side]), "SHCS_fan_M3x14": union([f for _, f in fan]),
+        "SHCS_side": union([f for _, f in side]), "SHCS_fan": union([f for _, f in fan]),
         "SHCS_heatsink_M3x16": union([f for _, f in hs]), "SHCS_ABL_M3x8": union([f for _, f in abl]),
         "SHCS_pinch_M3x12": pinch[1], "SHCS_cap_M3x8": union([f for _, f in cap]),
+        "SHCS_cap_pinch_M3x12": cap_pinch[1], "Nut_cap_pinch": nut_cap,
         "SHCS_heads": heads, "Nut_pinch": nut_pinch,
         "Inserts_fan": ins_fan, "Inserts_heatsink": ins_hs, "Inserts_side": ins_side,
     }
@@ -283,9 +283,9 @@ def check_toolhead_collisions(P, parts, hw):
     """Every pair among the E34M1 parts, the 3 own parts and the hardware. E34M1-to-E34M1 contacts and the
     5015 in its Rear Inlet are E34M1's own design (listed, not counted)."""
     items = {k: parts[k] for k in E34M1_PARTS + OWN}
-    for k in ("2020_X_beam", "MGN12_X_rail", "MGN12H_carriage", "Belt_A_free", "Belt_B_free", "Hotend", "PC4_M10_cap_coupler",
-              "Fan_4010", "Blower_5015", "M12_probe", "SHCS_side_M3x6", "SHCS_fan_M3x14", "SHCS_heatsink_M3x16",
-              "SHCS_ABL_M3x8", "SHCS_pinch_M3x12", "SHCS_cap_M3x8", "Nut_pinch", "Inserts_fan", "Inserts_heatsink",
+    for k in ("2020_X_beam", "MGN12_X_rail", "MGN12H_carriage", "Belt_A_free", "Belt_B_free", "Hotend",
+              "Fan_4010", "Blower_5015", "M12_probe", "SHCS_side", "SHCS_fan", "SHCS_heatsink_M3x16",
+              "SHCS_ABL_M3x8", "SHCS_pinch_M3x12", "SHCS_cap_M3x8", "SHCS_cap_pinch_M3x12", "Nut_pinch", "Nut_cap_pinch", "Inserts_fan", "Inserts_heatsink",
               "Inserts_side"):
         items[k] = hw[k]
     vendor = set(E34M1_PARTS) | {"Blower_5015", "MGN12H_carriage", "MGN12_X_rail"}
@@ -339,8 +339,9 @@ def check_fastener_access(P, parts, hw):
     hf, _ = P.hs_y
     e34 = union([parts[k] for k in E34M1_PARTS] + [hw["Blower_5015"], hw["MGN12H_carriage"]])
     fan_off = union([e34, parts["toolhead_hotend_mount"], parts["toolhead_probe_mount"], parts["toolhead_bowden_cap"],
-                     hw["Hotend"], hw["M12_probe"], hw["SHCS_pinch_M3x12"], hw["SHCS_ABL_M3x8"], hw["SHCS_side_M3x6"]])
-    everything = union([fan_off, hw["Fan_4010"], hw["SHCS_fan_M3x14"], hw["SHCS_heatsink_M3x16"], hw["SHCS_cap_M3x8"]])
+                     hw["Hotend"], hw["M12_probe"], hw["SHCS_pinch_M3x12"], hw["SHCS_ABL_M3x8"], hw["SHCS_side"]])
+    everything = union([fan_off, hw["Fan_4010"], hw["SHCS_fan"], hw["SHCS_heatsink_M3x16"], hw["SHCS_cap_M3x8"],
+                        hw["SHCS_cap_pinch_M3x12"], hw["Nut_cap_pinch"]])
     xo = P.FRONT_LEFT_X - 0.05 - P.PLATE_T
     px, py = P.PROBE_X, P.PROBE_Y
     sy_p, sz_p = py - P.PROBE_OUTER_D / 2.0 - 6.5 + 3.2, sum(P.PROBE_RING_Z) / 2.0
@@ -348,16 +349,18 @@ def check_fastener_access(P, parts, hw):
     for sx in (-1, 1):
         for z in P.SIDE_HOLE_Z:
             a, b = sorted([sx * (22.0 + hd_h + 0.2), sx * 140.0])
-            checks.append((f"Mount_side_M3x6_({sx:+d},Z{z})", xcyl(P.SIDE_HOLE_Y, z, a, b, d_tool), everything))
+            checks.append((f"Mount_side_M3x8_({sx:+d},Z{z})", xcyl(P.SIDE_HOLE_Y, z, a, b, d_tool), everything))
     for z in P.ABL_HOLE_Z:
         checks.append((f"Probe_plate_M3x8_(Z{z})", xcyl(P.ABL_HOLE_Y, z, -140.0, xo - hd_h - 0.2, d_tool), everything))
     checks.append(("Probe_pinch_M3x12", xcyl(sy_p, sz_p, -140.0, px - 6.0 - hd_h - 0.2, d_tool), everything))
     for sx in (-1, 1):                       # fan off, through the 4010 bore, the funnel and the access holes
         checks.append((f"Heatsink_M3x16_({sx:+d})", ycyl(nx + sx * P.HS_BOLT_X, P.hs_bolt_z, -140.0, hf - hd_h - 0.2, d_tool), fan_off))
     for x, z in P.fan_holes:
-        checks.append((f"Fan4010_M3x14_({x:+.0f},{z:+.0f})", ycyl(x, z, -140.0, P.FRONT_Y0 - 10.0 - hd_h - 0.2, d_tool), everything))
+        checks.append((f"Fan4010_M3x16_({x:+.0f},{z:+.0f})", ycyl(x, z, -140.0, P.FRONT_Y0 - 10.0 - hd_h - 0.2, d_tool), everything))
     for x, y in P.DECK_HOLES:
         checks.append((f"Cap_M3x8_({x:+.0f},{y:+.1f})", zcyl(x, y, P.DECK_Z + P.CAP_T + hd_h + 0.2, 140.0, d_tool), everything))
+    cy_p, cz_p = P.cap_pinch
+    checks.append(("Cap_pinch_M3x12", xcyl(cy_p, cz_p, -140.0, nx - 6.0 - hd_h - 0.2, d_tool), everything))
     blocked = []
     for name, cyl, obs in checks:
         vol = float((cyl ^ obs).volume())
@@ -396,15 +399,15 @@ def check_fastener_insertion_and_seating(P, parts, hw):
     e34_no_horns = union([parts[k] for k in E34M1_PARTS if k != "e34m1_dual_horns"])
     sweep("hotend_mount_up_into_front_from_below", union([mount, hw["Inserts_side"], hw["Inserts_fan"], hw["Inserts_heatsink"]]),
           union([e34_no_horns, hw["SHCS_ABL_M3x8"], pm]), (0, 0, -1), np.linspace(0.0, 60.0, 241))
-    static = union([e34, mount, pm, hw["Inserts_heatsink"], hw["SHCS_side_M3x6"]])
+    static = union([e34, mount, pm, hw["Inserts_heatsink"], hw["SHCS_side"]])
     sweep("hotend_up_from_below", hw["Hotend"] - zcyl(P.NOZZLE_X, P.NOZZLE_Y, P.hs_z1 + 12.0, 999.0, 99.0), static,
           (0, 0, -1), np.linspace(0.0, 70.0, 141))
     sweep("m12_probe_up_through_ring", hw["M12_probe"], union([e34, mount, pm, hw["Fan_4010"]]), (0, 0, -1), np.linspace(0.0, 80.0, 161))
     sweep("heatsink_m3x16_drive_in", hw["SHCS_heatsink_M3x16"], union([mount, hw["Hotend"], hw["Inserts_heatsink"]]),
           (0, -1, 0), np.linspace(0.0, 40.0, 81))
-    sweep("side_m3x6_drive_in_L", hw["SHCS_side_M3x6"] ^ box(-60, 0, -100, 0, -50, 50), union([e34, mount, hw["Inserts_side"], pm]),
+    sweep("side_m3x8_drive_in_L", hw["SHCS_side"] ^ box(-60, 0, -100, 0, -50, 50), union([e34, mount, hw["Inserts_side"], pm]),
           (-1, 0, 0), np.linspace(0.0, 20.0, 41))
-    sweep("side_m3x6_drive_in_R", hw["SHCS_side_M3x6"] ^ box(0, 60, -100, 0, -50, 50), union([e34, mount, hw["Inserts_side"]]),
+    sweep("side_m3x8_drive_in_R", hw["SHCS_side"] ^ box(0, 60, -100, 0, -50, 50), union([e34, mount, hw["Inserts_side"]]),
           (1, 0, 0), np.linspace(0.0, 20.0, 41))
     sweep("probe_plate_m3x8_drive_in", hw["SHCS_ABL_M3x8"], union([e34, pm]), (-1, 0, 0), np.linspace(0.0, 20.0, 41))
     sweep("pinch_m3x12_drive_in", hw["SHCS_pinch_M3x12"], union([pm, hw["Nut_pinch"], hw["M12_probe"]]), (-1, 0, 0),
@@ -412,10 +415,13 @@ def check_fastener_insertion_and_seating(P, parts, hw):
     fan_static = union([e34, mount, pm, hw["Hotend"], hw["SHCS_heatsink_M3x16"], hw["M12_probe"], hw["Inserts_fan"],
                         hw["SHCS_pinch_M3x12"]])
     sweep("4010_offer_up_from_front", hw["Fan_4010"], fan_static, (0, -1, 0), np.linspace(0.0, 40.0, 81))
-    sweep("4010_m3x14_drive_in", hw["SHCS_fan_M3x14"], union([mount, hw["Fan_4010"], hw["Inserts_fan"]]), (0, -1, 0),
+    sweep("4010_m3x16_drive_in", hw["SHCS_fan"], union([mount, hw["Fan_4010"], hw["Inserts_fan"]]), (0, -1, 0),
           np.linspace(0.0, 20.0, 41))
     sweep("cap_lower_onto_deck", cap, union([e34, hw["Hotend"]]), (0, 0, 1), np.linspace(0.0, 30.0, 61))
     sweep("cap_m3x8_drive_in", hw["SHCS_cap_M3x8"], union([e34, cap]), (0, 0, 1), np.linspace(0.0, 20.0, 41))
+    sweep("cap_pinch_nut_push_in", hw["Nut_cap_pinch"], cap, (1, 0, 0), np.linspace(0.0, 6.0, 13))
+    sweep("cap_pinch_m3x12_drive_in", hw["SHCS_cap_pinch_M3x12"], union([cap, hw["Nut_cap_pinch"], hw["Hotend"]]), (-1, 0, 0),
+          np.linspace(0.0, 20.0, 41))
     return {"sweeps": sweeps, "issues": issues, "insertion_ok": len(issues) == 0}
 
 
@@ -432,10 +438,10 @@ def check_screw_lengths(P, parts):
     S = []
     for sx in (-1, 1):
         for z in P.SIDE_HOLE_Z:     # insert in the mount: |X| 19.6 .. 15.0
-            S.append((f"Mount_side_M3x6_({sx:+d},Z{z})", "x", (P.SIDE_HOLE_Y, z), sx * 22.0, -sx, 6.0,
+            S.append((f"Mount_side_M3x8_({sx:+d},Z{z})", "x", (P.SIDE_HOLE_Y, z), sx * 22.0, -sx, P.SIDE_SCREW_L,
                       (sx * 19.6, sx * (19.6 - P.M3_INSERT_DEPTH)), 3.0))
     for x, z in P.fan_holes:
-        S.append((f"Fan4010_M3x14_({x:+.0f},{z:+.0f})", "y", (x, z), fy0, +1, P.FAN_SCREW_L,
+        S.append((f"Fan4010_M3x16_({x:+.0f},{z:+.0f})", "y", (x, z), fy0, +1, P.FAN_SCREW_L,
                   (P.FRONT_Y0, P.FRONT_Y0 + P.M3_INSERT_DEPTH), 3.0))
     for sx in (-1, 1):
         S.append((f"Heatsink_M3x16_({sx:+d})", "y", (nx + sx * P.HS_BOLT_X, P.hs_bolt_z), hf, +1, P.HS_SCREW_L,
@@ -445,6 +451,17 @@ def check_screw_lengths(P, parts):
     S.append(("Probe_pinch_M3x12", "x", (sy_p, sz_p), px - 6.0, +1, 12.0, (px + 6.0 - P.M3_NUT_H, px + 6.0 - 0.2), 2.4))
     for x, y in P.DECK_HOLES:       # E34M1 deck insert: Z 43.0 .. 38.9
         S.append((f"Cap_M3x8_({x:+.0f},{y:+.1f})", "z", (x, y), P.DECK_Z + P.CAP_T, -1, 8.0, (P.DECK_Z, 38.9), 3.0))
+    cy_p, cz_p = P.cap_pinch
+    S.append(("Cap_pinch_M3x12", "x", (cy_p, cz_p), nx - 6.0, +1, 12.0, (nx + 6.0 - P.M3_NUT_H, nx + 6.0 - 0.2), 2.4))
+    # E34M1's own joints with the lengths Flux stocks (remixed Front / Horns inserts: 4 mm, flush with the mouth)
+    for sx in (-1, 1):              # belt grabbers: M3x8 (E34M1: M3x6) from the grabber face into the Front's side inserts
+        for z in (-1.69, 21.51):
+            S.append((f"E34M1_belt_grabber_M3x8_({sx:+d},Z{z})", "x", (-24.93, z), sx * 25.0, -sx, 8.0,
+                      (sx * 22.0, sx * 18.0), 3.0))
+    S.append(("E34M1_horns_M3x8", "y", (0.0, -20.67), 18.66, -1, 8.0, (16.67, 12.67), 3.0))   # E34M1: M3x6
+    for x in (-18.0, 18.0):         # core: M3x40 (E34M1: M3x45) from the Rear Inlet's rear face into the Front's back inserts
+        for z in (-6.98, 36.02):
+            S.append((f"E34M1_core_M3x40_({x:+.0f},Z{z})", "y", (x, z), 18.66, -1, 40.0, (-18.15, -22.15), 3.0))
     mk = {"x": lambda uv, a, b, d: xcyl(uv[0], uv[1], a, b, d), "y": lambda uv, a, b, d: ycyl(uv[0], uv[1], a, b, d),
           "z": lambda uv, a, b, d: zcyl(uv[0], uv[1], a, b, d)}
     rows, bad = [], []
@@ -489,7 +506,9 @@ def check_sensorless_contact_order(P, parts, hw, xjoints, toolhead_solid, X_YRAI
     # E34M1 Top on a stop block, nothing else touches within 1 mm of further travel, the MGN12H stays on its rail.
     xj = {-1: union([xjoints["XJoint_L_Bottom"], xjoints["XJoint_L_Top"]]),
           1: union([xjoints["XJoint_R_Bottom"], xjoints["XJoint_R_Top"]])}
-    stop = {-1: parts["x_stop_block_left"], 1: parts["x_stop_block_right"]}
+    xm = (P.X_STOP_NOZZLE_X + P.CARRIAGE_X / 2.0 + 1.5 + P.X_STOP_X1) / 2.0   # M5x8 SHCS: seat Y -13, head 8.5 x 5
+    stop = {s: union([parts["x_stop_block_left" if s < 0 else "x_stop_block_right"],
+                      ycyl(s * xm, 10.0, P.X_STOP_Y[0] + 3.0 - 5.0, P.X_STOP_Y[0] + 3.0, 8.5)]) for s in (-1, 1)}
     named = {k: parts[k] for k in E34M1_PARTS + OWN}
     for k in ("Hotend", "Fan_4010", "Blower_5015", "M12_probe", "SHCS_heads", "MGN12H_carriage"):
         named[k] = hw[k]
@@ -546,7 +565,7 @@ def check_sensorless_contact_order(P, parts, hw, xjoints, toolhead_solid, X_YRAI
 
 def toolhead_envelope(parts, hw):
     return union([parts[k] for k in E34M1_PARTS + OWN] + [hw[k] for k in (
-        "Hotend", "PC4_M10_cap_coupler", "Fan_4010", "Blower_5015", "M12_probe", "MGN12H_carriage", "SHCS_heads")])
+        "Hotend", "Fan_4010", "Blower_5015", "M12_probe", "MGN12H_carriage", "SHCS_heads")])
 
 
 def mass_and_com(parts, hw):
@@ -1120,7 +1139,7 @@ def main():
 
     render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts, contact_order)
 
-    print("\n=== REV 19 FULL VERIFICATION SUMMARY ===")
+    print("\n=== REV 19.1 FULL VERIFICATION SUMMARY ===")
     print(f"Toolhead collisions (screws, nuts, inserts): {len(th_collisions)} / {pairs_checked} pairs")
     for c in th_collisions: print("  COLLISION:", c)
     print(f"E34M1 internal contacts (not counted)    : {len(vendor_contacts)}")

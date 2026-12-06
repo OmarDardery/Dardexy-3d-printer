@@ -1,4 +1,4 @@
-"""ZeroG Mercury One.1 + HyperCube 300 V2 (3x MGN12H) — toolhead CAD (Rev 19: E34M1 toolhead + own mounts).
+"""ZeroG Mercury One.1 + HyperCube 300 V2 (3x MGN12H) — toolhead CAD (Rev 19.1: E34M1 toolhead + own mounts, remixed for hardware sold in Egypt).
 
 Coordinate system (installed toolhead local frame, mm):
   X = 0    : nozzle & MGN12H carriage centerline (+X = right, -X = left)
@@ -14,13 +14,14 @@ Mercury One.1 belt datums (from ZeroG `mercury_235_assembly.step`):
   - Upper Belt B       : Z = [+12.0, +18.0]  (center Z_BELT_B = +15.000 mm)
 
 Rev 19 toolhead:
-  E34M1 (EVA 3 for Mercury One.1, Jonathan Harper, CC BY-NC-SA 4.0), used unchanged: Front (basic) with
-  2 belt grabbers, Top (sensorless, no endstop), Rear Inlet (single 5015), Dual Horns. Placed by
-  cad/e34m1_import.py into stl/toolhead/e34m1/installed/; their print files are in stl/toolhead/e34m1/print/.
+  E34M1 (EVA 3 for Mercury One.1, Jonathan Harper, CC BY-NC-SA 4.0): Front (basic) with 2 belt grabbers,
+  Top (sensorless, no endstop), Rear Inlet (single 5015), Dual Horns. Placed by cad/e34m1_import.py into
+  stl/toolhead/e34m1/installed/; print files in stl/toolhead/e34m1/print/. Remix (19.1): the Front's and Horns'
+  insert holes are re-bored for M3 x 4.25 OD x 4 inserts (Flux 25583); every screw is a length Flux stocks.
   Own parts (this file, also CC BY-NC-SA 4.0 since they are made for E34M1):
     1. toolhead_hotend_mount.stl — CR-10 heatsink (Volcano) mount for the Front's hotend bay, 4010 on its face
     2. toolhead_probe_mount.stl  — M12 inductive probe clamp on the Front's ABL side-mount holes
-    3. toolhead_bowden_cap.stl   — PTFE strain relief (PC4-M10) on the Front's drive-mount inserts
+    3. toolhead_bowden_cap.stl   — PTFE clamp (M3x12 pinch, no coupler) on the Front's drive-mount inserts
 Also: y_homing_bumper_left/right.stl, idler_bushing_5to3_30mm_x8.stl (frame parts).
 
 Usage:
@@ -54,13 +55,14 @@ class ToolheadParams:
     Z_BELT_A: float = 5.000       # Lower Belt A center (+2.0 .. +8.0)
     Z_BELT_B: float = 15.000      # Upper Belt B center (+12.0 .. +18.0)
 
-    # --- Fasteners (Bambu Lab X1C, 0.4 mm nozzle). Inserts: Voron-style M3 x 5 OD x 4 L, as E34M1 ---
+    # --- Fasteners (Bambu Lab X1C, 0.4 mm nozzle). Inserts: M3 x 4.25 OD x 4 L (Flux 25583), sold in Egypt ---
     M3_CLEAR_D: float = 3.40
     M3_SHCS_HEAD_D: float = 5.50
     M3_SHCS_HEAD_H: float = 3.00
     M3_NUT_PRESS_AF: float = 5.55
     M3_NUT_H: float = 2.60
-    M3_INSERT_D: float = 4.70     # hole for the 5.0 OD insert (same as the E34M1 Front)
+    M3_INSERT_D: float = 3.95     # hole for the 4.25 OD insert (same as the remixed E34M1 Front)
+    M3_TIP_D: float = 3.30        # screw-tip clearance past an insert
     M3_INSERT_DEPTH: float = 4.60
 
     # --- E34M1 Front interfaces (measured on the placed Front, this frame) ---
@@ -83,18 +85,19 @@ class ToolheadParams:
     # --- Hotend: Creality CR-10 heatsink (20 x 12 x 27) + bimetal heatbreak + Volcano block ---
     NOZZLE_X: float = 0.0
     NOZZLE_Y: float = -34.64      # the Front's PTFE hole axis
-    NOZZLE_TIP_Z: float = -32.0   # 0.9 mm below the Dual Horns (Z -31.07)
+    NOZZLE_TIP_Z: float = -30.5   # 0.96 mm below the Dual Horns (Z -29.54)
     HS_W: float = 20.0
     HS_D: float = 12.0
     HS_H: float = 27.0            # tip + 27 .. tip + 54
     HS_BOLT_X: float = 7.0        # 2x M3x16 along +Y through the top block (4 mm under its top)
     HS_SCREW_L: float = 16.0
-    MOUNT_Z0: float = -2.7        # bottom of the hotend mount, 0.27 mm over the Dual Horns (top Z -2.97)
+    MOUNT_Z0: float = -1.2        # bottom of the hotend mount, 0.27 mm over the Dual Horns (top Z -1.47)
+    SIDE_SCREW_L: float = 8.0     # Front side walls -> mount inserts (E34M1 uses M3x6; Flux stocks M3x8)
 
     # --- 4010 heatsink fan on the mount face (Y -58.15 .. -48.15) ---
-    FAN_Z_CTR: float = 17.0
+    FAN_Z_CTR: float = 18.5        # moves with the hotend (Rev 19.1: +1.5)
     FAN_HOLE_DXY: float = 32.0
-    FAN_SCREW_L: float = 14.0     # through the 10 mm fan into inserts in the mount face
+    FAN_SCREW_L: float = 16.0     # through the 10 mm fan into inserts in the mount face (tip bore past them)
 
     # --- M12 inductive probe (front-left, clamped by a pinched ring) ---
     PROBE_X: float = -35.0
@@ -111,9 +114,10 @@ class ToolheadParams:
     # --- Bowden cap ---
     CAP_T: float = 4.0
     CAP_BOSS_D: float = 16.0
-    CAP_BOSS_H: float = 9.0
-    COUPLER_TAP_D: float = 8.6    # PC4-M10 coupler threads straight into the boss
-    PTFE_D: float = 4.3
+    CAP_BOSS_H: float = 11.0
+    PTFE_D: float = 4.3           # PTFE bore through the plate
+    PTFE_CLAMP_D: float = 4.1     # clamped section of the boss (4.0 OD tube)
+    CAP_PINCH_DY: float = 5.0     # M3x12 pinch axis in front of the PTFE axis
 
     # --- Rear Y sensorless homing stops (frame parts) ---
     X_STOP_NOZZLE_X: float = 166.25   # sensorless X stops: nozzle X at contact (+-), the E34M1 Top's side hits
@@ -150,6 +154,20 @@ class ToolheadParams:
     def fan_holes(self):
         h = self.FAN_HOLE_DXY / 2.0
         return [(self.NOZZLE_X + sx * h, self.FAN_Z_CTR + sz * h) for sx in (-1, 1) for sz in (-1, 1)]
+
+    @property
+    def side_tip_x(self):
+        """|X| the side-screw tip bores reach: 0.75 mm past the tip (head face at the Front's wall, |X| 22.05)."""
+        return 22.05 - self.SIDE_SCREW_L - 0.75
+
+    @property
+    def fan_tip_y(self):
+        return self.FRONT_Y0 - 10.0 + self.FAN_SCREW_L + 0.75
+
+    @property
+    def cap_pinch(self):
+        """(y, z) of the Bowden cap's M3x12 pinch screw (runs along X, head at -X, nut at +X)."""
+        return self.NOZZLE_Y - self.CAP_PINCH_DY, self.DECK_Z + self.CAP_T + 6.5   # key path clears the deck screw heads
 
     @property
     def probe_tip_z(self):
@@ -291,8 +309,8 @@ def hotend_bay(P: ToolheadParams, front=None, fit=0.3):
 def build_hotend_mount(P: ToolheadParams, front=None):
     """Fills the Front's hotend bay. CR-10 heatsink goes up into its pocket from below and is held by 2x M3x16
     along +Y through the top block into inserts behind it; the 4010 blows through a funnel onto the fins and
-    the air leaves down behind the heatsink. 4 side inserts take the Front's M3x6 side screws (as any E34M1
-    hotend mount). Prints upright (bottom on the bed): pocket and coupler bore vertical, funnel roof ~20 deg
+    the air leaves down behind the heatsink. 4 side inserts take the Front's side screws (M3x8, tip bores past the
+    inserts). Prints upright (bottom on the bed): pocket and coupler bore vertical, funnel roof ~20 deg
     off vertical."""
     nx, ny = P.NOZZLE_X, P.NOZZLE_Y
     hf, hb = P.hs_y
@@ -317,8 +335,10 @@ def build_hotend_mount(P: ToolheadParams, front=None):
             xf = sx * 19.65
             cuts.append(xcyl(P.SIDE_HOLE_Y, z, min(xf, xf - sx * P.M3_INSERT_DEPTH) - (0.5 if sx < 0 else 0.0),
                              max(xf, xf - sx * P.M3_INSERT_DEPTH) + (0.5 if sx > 0 else 0.0), P.M3_INSERT_D))
+            cuts.append(xcyl(P.SIDE_HOLE_Y, z, *sorted([xf - sx * (P.M3_INSERT_DEPTH - 0.1), sx * P.side_tip_x]), P.M3_TIP_D))
     for x, z in P.fan_holes:                                                               # 4010 inserts in the face
         cuts.append(ycyl(x, z, P.FRONT_Y0 - 1.0, P.FRONT_Y0 + P.M3_INSERT_DEPTH, P.M3_INSERT_D))
+        cuts.append(ycyl(x, z, P.FRONT_Y0 + P.M3_INSERT_DEPTH - 0.1, P.fan_tip_y, P.M3_TIP_D))
     M = body - union(cuts)
     pieces = sorted(M.decompose(), key=lambda m: -m.volume())
     if len(pieces) > 1 and pieces[1].volume() > 1.0:
@@ -355,18 +375,27 @@ def build_probe_mount(P: ToolheadParams):
 
 # --------------------------------------------------------------------------- own part 3: Bowden cap
 def build_bowden_cap(P: ToolheadParams):
-    """Plate on the Front's deck (4x M3x8 into the drive-mount inserts) with a boss for a PC4-M10 coupler on
-    the PTFE axis: takes the tube's side load off the heatsink coupler. Prints plate down."""
+    """Plate on the Front's deck (4x M3x8 into the drive-mount inserts) with a split boss that clamps the 4 mm
+    PTFE tube (M3x12 + nut across the slot, as the probe ring): takes the tube's side load off the heatsink
+    coupler, no PC4 fitting needed. Prints plate down (slot vertical, screw hole and nut pocket horizontal)."""
     xs = [h[0] for h in P.DECK_HOLES]
     ys = [h[1] for h in P.DECK_HOLES]
+    nx, ny = P.NOZZLE_X, P.NOZZLE_Y
     z0, z1 = P.DECK_Z, P.DECK_Z + P.CAP_T
+    ztop = z1 + P.CAP_BOSS_H
+    sy, sz = P.cap_pinch
     plate = box(min(xs) - 4.0, max(xs) + 4.0, min(ys) - 4.0, max(ys) + 4.0, z0, z1)
     plate = plate - union([box(-30, 30, -30.5, -10, z0 - 1, z1 + 1) - box(-14.0, 14.0, -30.5, -10, z0 - 2, z1 + 2)])
-    boss = zcyl(P.NOZZLE_X, P.NOZZLE_Y, z0, z1 + P.CAP_BOSS_H, P.CAP_BOSS_D)
-    web = box(-3.0, 3.0, min(ys) - 4.0, max(ys) + 4.0, z1 - 0.01, z1 + 3.0)
-    M = union([plate, boss, web])
-    cuts = [zcyl(P.NOZZLE_X, P.NOZZLE_Y, z0 - 1.0, z1 + P.CAP_BOSS_H + 1.0, P.PTFE_D),
-            zcyl(P.NOZZLE_X, P.NOZZLE_Y, z1 + 1.0, z1 + P.CAP_BOSS_H + 1.0, P.COUPLER_TAP_D)]
+    boss = zcyl(nx, ny, z0, ztop, P.CAP_BOSS_D)
+    ears = box(nx - 6.0, nx + 6.0, sy - 3.5, ny, z0, ztop)
+    web = box(-3.0, 3.0, ny, max(ys) + 4.0, z1 - 0.01, z1 + 3.0)
+    M = union([plate, boss, ears, web])
+    cuts = [zcyl(nx, ny, z0 - 1.0, z1 + 0.01, P.PTFE_D),
+            zcyl(nx, ny, z1, ztop + 1.0, P.PTFE_CLAMP_D),
+            box(nx - 0.75, nx + 0.75, sy - 5.0, ny, z1 + 1.0, ztop + 1.0),                 # pinch slot
+            xcyl(sy, sz, nx - 7.0, nx + 7.0, P.M3_CLEAR_D),                                   # M3x12 across the slot
+            hex_prism_x(sy, sz, nx + 6.0 - P.M3_NUT_H, nx + 7.0, P.M3_NUT_PRESS_AF)]          # nut, pressed in from +X
+    cuts += [box(*sorted([nx + s * 6.0, nx + s * 20.0]), sy - 4.0, ny + 0.5, z1 + 0.5, ztop + 1.0) for s in (-1, 1)]  # boss flat at ears
     cuts += [zcyl(x, y, z0 - 1.0, z1 + 4.0, P.M3_CLEAR_D) for x, y in P.DECK_HOLES]
     return M - union(cuts)
 
@@ -447,6 +476,23 @@ def build_idler_bushing(height=30.0, od=4.95, id_=3.25):
 
 
 
+def tip_bore_walls(P: ToolheadParams, mount):
+    """Thinnest wall check for the mount's screw-tip bores: material missing from a 1.2 mm shell round each bore
+    (mm^3; 0 = at least 1.2 mm of wall all round)."""
+    out = {}
+    for sx in (-1, 1):
+        for z in P.SIDE_HOLE_Z:
+            a, b = sorted([sx * (19.65 - P.M3_INSERT_DEPTH), sx * P.side_tip_x])
+            bore = xcyl(P.SIDE_HOLE_Y, z, a, b, P.M3_TIP_D)
+            shell = xcyl(P.SIDE_HOLE_Y, z, a, b, P.M3_TIP_D + 2.4)
+            out[f"side_{sx:+d}_Z{z}"] = round(float((shell - bore - mount).volume()), 3)
+    for x, z in P.fan_holes:
+        a, b = P.FRONT_Y0 + P.M3_INSERT_DEPTH, P.fan_tip_y
+        bore = ycyl(x, z, a, b, P.M3_TIP_D)
+        out[f"fan_{x:+.0f}_{z:+.0f}"] = round(float((ycyl(x, z, a, b, P.M3_TIP_D + 2.4) - bore - mount).volume()), 3)
+    return out
+
+
 def _clean(t):
     """Drop the zero-area sliver shells the CSG leaves (in an STL they would show up as extra, empty bodies)."""
     t = trimesh.Trimesh(t.vertices.astype(np.float32).astype(np.float64), t.faces)   # as an STL stores it
@@ -484,7 +530,7 @@ def build_all(out_dir=None, P=None):
     installed = {k: M.simplify(1e-3) for k, M in installed.items()}   # drops zero-area CSG slivers (exact to 1 um)
     printed = {k: drop_to_bed(M.rotate(rot[k])) for k, M in installed.items()}
 
-    info = {"params": asdict(P), "parts": {}}
+    info = {"params": asdict(P), "parts": {}, "tip_bore_wall_deficit_mm3": tip_bore_walls(P, installed["toolhead_hotend_mount"])}
     for name, M in installed.items():
         ti = _clean(to_trimesh(M))
         tp = _clean(to_trimesh(printed[name]))
