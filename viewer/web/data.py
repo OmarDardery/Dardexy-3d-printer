@@ -60,7 +60,7 @@ SPECS = [
         ("Part cooling", "Single 5015 + E34M1 Dual Horns", "Nozzle tip 0.96 mm below the horns"),
         ("Heatsink fan", "4010 on the hotend mount face", ""),
         ("Probe", "M12 inductive, low C-clamp at the Front's corner", "x_offset −28.5, y_offset −14.66"),
-        ("Moving mass", "177.2 g", "CoM (−7.65, −24.36, 18.15) mm"),
+        ("Moving mass", "177.7 g", "CoM (−7.75, −24.49, 17.13) mm"),
     ]},
     {"id": "verify", "title": "Verification (simulation)", "rows": [
         ("Collision pairs", "0 / 406", "Every part vs every part"),
@@ -290,7 +290,7 @@ PLATES = [
     (2, "Rear stepper mounts", "batch2_rear_corners_petg_hs.gcode.3mf", "3h 58m", 83, "Bottom L/R + top L/R"),
     (3, "Front towers", "batch3_front_corners_petg_hs.gcode.3mf", "2h 06m", 50, "Towers L/R + tension plates"),
     (4, "X-joints", "batch4_xjoints_petg_hs.gcode.3mf", "3h 04m", 59, "Bottom / top L/R, spacers"),
-    (5, "Toolhead", "batch5_toolhead_petg_hs.gcode.3mf", "4h 56m", 89, "E34M1 remix + 3 own mounts"),
+    (5, "Toolhead", "batch5_toolhead_petg_hs.gcode.3mf", "4h 58m", 89, "E34M1 remix + 3 own mounts"),
     (6, "Stops", "batch6_stops_petg_hs.gcode.3mf", "1h 00m", 21, "Y bumpers, X stop blocks"),
     (7, "Extras", "batch7_extras_petg_hs.gcode.3mf", "2h 10m", 50, "Split-loom arm, nozzle brush"),
     (8, "Z bed holder ×2", "batch8_z_bed_holder_petg_hs.gcode.3mf", "4h 05m", 99, "Print twice"),

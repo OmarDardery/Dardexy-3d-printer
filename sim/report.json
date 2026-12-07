@@ -43,7 +43,7 @@
       "probe_tip_above_nozzle_mm": 2.0,
       "probe_to_dual_horns_min_gap_mm": 3.55,
       "probe_to_4010_min_gap_mm": 2.5,
-      "probe_mount_to_dual_horns_min_gap_mm": 4.66,
+      "probe_mount_to_dual_horns_min_gap_mm": 1.1,
       "probe_offset_xy_mm": [
         -28.5,
         -14.66
@@ -293,11 +293,11 @@
     "all_contact_orders_ok": true
   },
   "mass_and_com": {
-    "total_g": 177.2,
+    "total_g": 177.7,
     "com_xyz_mm": [
-      -7.65,
-      -24.36,
-      18.15
+      -7.75,
+      -24.49,
+      17.13
     ],
     "parts_g": {
       "e34m1_front": 18.3,
@@ -306,7 +306,7 @@
       "e34m1_rear_inlet": 8.9,
       "e34m1_dual_horns": 12.3,
       "toolhead_hotend_mount": 16.9,
-      "toolhead_probe_mount": 5.0,
+      "toolhead_probe_mount": 5.5,
       "toolhead_bowden_cap": 4.6,
       "CR-10 hotend (Volcano)": 38.0,
       "4010 fan": 9.0,

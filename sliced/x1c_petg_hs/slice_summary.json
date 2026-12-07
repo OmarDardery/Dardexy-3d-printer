@@ -4,8 +4,8 @@
   "filament": "PETG-HS (245 C / 235 C 1st layer, 18 mm3/s max volumetric flow)",
   "process": "0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40% Gyroid infill, 0.15 mm elephant-foot comp",
   "total_parts": 104,
-  "total_filament_g": 1671.4,
-  "total_time_str": "71h 16m",
+  "total_filament_g": 1672.0,
+  "total_time_str": "71h 17m",
   "plates": [
     {
       "plate_id": 1,
@@ -133,10 +133,10 @@
         "e34m1_belt_grabber.stl"
       ],
       "layers": 296,
-      "estimated_time": "4h 56m 14s",
-      "prediction_sec": 17774,
-      "filament_g": 88.83,
-      "filament_m": 28.85,
+      "estimated_time": "4h 57m 40s",
+      "prediction_sec": 17860,
+      "filament_g": 89.44,
+      "filament_m": 29.05,
       "support_used": false,
       "outside_bed": false,
       "printer_model_id": "BL-P001",
