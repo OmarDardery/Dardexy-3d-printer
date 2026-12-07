@@ -126,11 +126,11 @@ class ToolheadParams:
     X_STOP_X1: float = 202.0          # outer end (the X-joints start at |X| 205.5)
     # Rev 20: frame Y members 440 -> 480 (outer 480 x 480, front towers at Y -240, rear stepper towers' front
     # face at +215). The 350 mm Y rails now set the Y travel: rails at -155 .. +195, +Y stop with the
-    # carriage 1.0 mm short of the rail end.
+    # carriage 1.5 mm short of the rail end.
     FRAME_Y_OUT: float = 480.0
     Y_RAIL_Y0: float = -155.0
     Y_RAIL_Y1: float = 195.0
-    Y_BUMPER_STRIKE_Y: float = 189.35 # +Y stop at Y_beam 175.35 (soft limit 174.85)
+    Y_BUMPER_STRIKE_Y: float = 188.85 # +Y stop at Y_beam 174.85 (soft limit 174.35)
     Y_BUMPER_REAR_Y: float = 215.00   # braced against the rear stepper towers' front face (FRAME_Y_OUT / 2 - 25)
     Y_BUMPER_X_INB0: float = 14.5
     Y_BUMPER_X_INB1: float = 23.0
@@ -409,14 +409,14 @@ def build_y_homing_bumper(P: ToolheadParams, side: str = "left"):
 
     Built in Y-rail local coordinates:
       x_local = 0 at Y-2020 extrusion center (+X = right; inboard is +X for left, -X for right)
-      y_local = world Y (strike face at Y_BUMPER_STRIKE_Y = +189.35, rear brace at +215.00)
+      y_local = world Y (strike face at Y_BUMPER_STRIKE_Y = +188.85, rear brace at +215.00)
       z_local = Z above Y-2020 top face (Z = 0 is top of Y-2020, Z = -20 is bottom of Y-2020)
 
     Clearance guarantees (verified with real stock ZeroG XJoint + MGN12H carriage STLs):
       - Lower mounting foot (x_inboard = [10.0, 14.5], Z = [-16.0, +1.5]): bolts into inboard
         Y-2020 side T-slot (M5x10 + M5 T-nut at Z = -10.0) strictly BELOW the MGN12H carriage
         underside (+3.0 mm -> +1.5 mm vertical gap!).
-      - Riser & elevated strike pad (x_inboard = [14.5, 23.0], Z = [-16.0, +26.5], Y = [189.35, 215.00]):
+      - Riser & elevated strike pad (x_inboard = [14.5, 23.0], Z = [-16.0, +26.5], Y = [188.85, 215.00]):
         sits +1.0 mm LATERALLY OUTSIDE the +-13.5 mm MGN12H carriage AND rises to Z = +14.5..+26.5
         (+1.5 mm ABOVE carriage top) where it meets the solid rear wall of stock XJoint_Bottom
         (x_inboard = [-6.36, +24.06], Z = [+13.0, +29.85], Y_rel = +14.00) dead-flat!
@@ -424,8 +424,8 @@ def build_y_homing_bumper(P: ToolheadParams, side: str = "left"):
       - +21.0 mm clear of both Y-belts (which run on the outboard side at x_inboard = -7.88..-6.50)!
       - Print orientation: Flat on its inboard face (x_inboard = 23.0 on bed -> 0.0 mm^2 support!).
     """
-    y0 = P.Y_BUMPER_STRIKE_Y     # 189.35
-    y1 = P.Y_BUMPER_REAR_Y       # 215.00 (25.65 mm solid strike block)
+    y0 = P.Y_BUMPER_STRIKE_Y     # 188.85
+    y1 = P.Y_BUMPER_REAR_Y       # 215.00 (26.15 mm solid strike block)
     y_foot1 = y1 + 4.85          # side-slot foot under Rear Stepper Tower (clears the rear X-2020 at FRAME_Y_OUT/2 - 20)
     x0 = P.Y_BUMPER_X_INB0       # 14.5 (+1.0 mm clear of MGN12H carriage at +13.5!)
     x1 = P.Y_BUMPER_X_INB1       # 23.0
