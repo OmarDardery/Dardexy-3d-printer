@@ -8,7 +8,7 @@ Toolhead (Rev 19.1): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC B
 
 ## 1. Before you start
 - Print the batches in order ([PARTS_LIST §1](PARTS_LIST.md#1-print-bambu-x1c-petg-hs-textured-pei)); each holds the parts for the next stage.
-- **Frame (Rev 20.1):** **4× 440 mm X members** and **4× 400 mm Y members** (top and bottom), **uprights 400 mm** between the top and bottom members (frame 480 × 440 × 440 outside). From the original kit (4× 500, 4× 440, 6× 400): the 4× 440 are the X members, the 6× 400 plus **2 of the 500s cut to 400** give the 4 Y members and 4 uprights (re-tap the cut ends if your joints screw into the profile ends). With the Z motors hanging below the frame, Z travel is ≈ 312 mm. Square the frame (equal diagonals) before fitting anything.
+- **Frame (Rev 20.1):** **4× 440 mm X members** and **4× 400 mm Y members** (top and bottom), **uprights 400 mm** between the top and bottom members (frame 480 × 440 × 440 outside). From the original kit (4× 500, 4× 440, 6× 400): the 4× 440 are the X members, the 6× 400 plus **2 of the 500s cut to 400** give the 4 Y members and 4 uprights, and a **third 500 cut to 440** is the X beam (the fourth is spare) (re-tap the cut ends if your joints screw into the profile ends). With the Z motors hanging below the frame, Z travel is ≈ 312 mm. Square the frame (equal diagonals) before fitting anything.
 - **Material:** everything prints in **PETG-HS**. The Dual Horns sit 4.2 mm from the heater block, near PETG's ≈ 80 °C softening point, so **fit the silicone sock**. If the horns' outlets droop after the 7a heat check, reprint the Dual Horns in ASA.
 
 ---

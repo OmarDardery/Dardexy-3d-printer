@@ -71,7 +71,6 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 |---:|---|---|---:|---:|
 | 3 | MGN12 rail 500 mm (cut 1× 400 + 2× 350) | 26319 | 650 | 1,950 |
 | 3 | MGN12**H** bearing block | B02D14 | 550 | 1,650 |
-| 1 | 2020 V-slot 1 m, black (cut 1× 440 mm X beam) | 24162 | 275 | 275 |
 | 22 | F695ZZ flanged bearing 5×13×4 (20 + 2 spare) | B02D36 | 30 | 660 |
 | 2 | 20T GT2 idler, 6 mm, 5 mm bore (confirm 20 teeth) | B01D32S1 | 35 | 70 |
 | 2 | 8 mm chrome rod 1 m (cut to 4 Z rods, 446 mm) | 22926 | 285 | 570 |
@@ -102,7 +101,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 2 packs | M3 flat washer | 25386 | 3 | 6 | |
 | 1 | Mini wire brush set (brass one → nozzle brush) | 26721 | 35 | 35 | |
 
-**Flux total ≈ 7,387 EGP**
+**Flux total ≈ 7,112 EGP**
 
 ### Other stores
 
@@ -119,7 +118,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 2 | Steel M5 flat washer (door catch) | counter | — |
 | 2 kg | PETG-HS | any | — |
 
-**Grand total ≈ 8,037 EGP** + acrylic + counter items + filament.
+**Grand total ≈ 7,762 EGP** + acrylic + counter items + filament.
 
 ### Check at the counter
 - **M5×60:** needs **≥ 30 mm of smooth, unthreaded shank**.
@@ -141,7 +140,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 4010 fan (heatsink), 5015 blower (part cooling) | |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
 | Bed 310 × 310 + 4× M4 screws, springs, knobs | check the 240 mm hole spacing |
-| HyperCube 2020 frame | Rev 20.1, all from the original kit: 4× 440 → X members; 6× 400 + **2× 500 cut to 400** → 4 Y members + 4 uprights (between the top and bottom members). Frame 480 × 440 × 440 |
+| HyperCube 2020 frame | Rev 20.1, all from the original kit: 4× 440 → X members; 6× 400 + **2× 500 cut to 400** → 4 Y members + 4 uprights (between the top and bottom members); **1× 500 cut to 440 → X beam**; 1× 500 spare. Frame 480 × 440 × 440. **No aluminium to buy.** |
 
 Not reused: the old belts (2× 1,778 mm is too short).
 
