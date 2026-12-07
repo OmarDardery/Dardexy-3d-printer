@@ -538,6 +538,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     new ResizeObserver(draw).observe(canvas);
     const theme = matchMedia('(prefers-color-scheme:dark)');
     theme.addEventListener('change',()=> {applyTheme(); updateBed(); draw();});
+    window.addEventListener('dx-theme',()=> {applyTheme(); updateBed(); draw();});
     status.hidden = true;
     readMode();
   } catch(error) {
