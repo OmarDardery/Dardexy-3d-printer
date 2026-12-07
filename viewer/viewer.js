@@ -147,15 +147,41 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
       group.add(obj);
       return obj;
     }
+    // 2020 aluminium extrusion: real cross-section (4 T-slots with lips, centre bore, rounded corners)
+    const alu = new T.MeshStandardMaterial({color:'#c3c9d0', metalness:.35, roughness:.42, side:T.DoubleSide});
+    const profileShape = (() => {
+      const side = [[8.5,10],[3.1,10],[3.1,8.2],[5.6,8.2],[5.6,7.0],[2.9,3.9],[-2.9,3.9],[-5.6,7.0],
+                    [-5.6,8.2],[-3.1,8.2],[-3.1,10],[-8.5,10]];
+      for (let i = 1; i < 4; i++) side.push([-8.5 - 1.5*Math.sin(i*Math.PI/8), 8.5 + 1.5*Math.cos(i*Math.PI/8)]);
+      const pts = [];
+      for (let k = 0; k < 4; k++) {
+        const c = Math.cos(k*Math.PI/2), s = Math.sin(k*Math.PI/2);
+        for (const [x,y] of side) pts.push(new T.Vector2(c*x - s*y, s*x + c*y));
+      }
+      const shape = new T.Shape(pts);
+      const bore = new T.Path(); bore.absarc(0, 0, 2.1, 0, Math.PI*2, true);
+      shape.holes.push(bore);
+      return shape;
+    })();
+    function profile(group, axis, length, pos) {
+      const g = new T.ExtrudeGeometry(profileShape, {depth:length, bevelEnabled:false, curveSegments:6});
+      g.translate(0, 0, -length/2);
+      if (axis === 'x') g.rotateY(Math.PI/2);
+      if (axis === 'y') g.rotateX(Math.PI/2);
+      const obj = new T.Mesh(g, alu);
+      obj.position.set(...pos);
+      group.add(obj);
+      return obj;
+    }
     // Frame: top layer Y members run through the corners (Mercury), X members between them;
     // bottom layer X members run through, Y members between; 400 mm uprights between the layers
     const fy = travel.frame_y_out, [yr0, yr1] = travel.y_rail;
     const zTop = -29.85, zBot = zTop - (printer.frame_h - 20), hy = fy/2 - 10;
-    for (const x of [-230,230]) block(shop,[20,fy,20],[x,0,zTop],'metal');
-    for (const y of [-hy, hy]) block(shop,[440,20,20],[0,y,zTop],'metal');
-    for (const y of [-hy, hy]) block(shop,[480,20,20],[0,y,zBot],'metal');
-    for (const x of [-230,230]) block(shop,[20,fy-40,20],[x,0,zBot],'metal');
-    for (const x of [-230,230]) for (const y of [-hy,hy]) block(shop,[20,20,printer.frame_h-40],[x,y,(zTop+zBot)/2],'metal');
+    for (const x of [-230,230]) profile(shop,'y',fy,[x,0,zTop]);
+    for (const y of [-hy, hy]) profile(shop,'x',440,[0,y,zTop]);
+    for (const y of [-hy, hy]) profile(shop,'x',480,[0,y,zBot]);
+    for (const x of [-230,230]) profile(shop,'y',fy-40,[x,0,zBot]);
+    for (const x of [-230,230]) for (const y of [-hy,hy]) profile(shop,'z',printer.frame_h-40,[x,y,(zTop+zBot)/2]);
     // Z axis, feet and bed (cad/z_axis.py); zCar rides with the bed
     const zCar = new T.Group();
     shop.add(zCar);
@@ -167,7 +193,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
       block(shop,[12,yr1-yr0,8],[x,(yr0+yr1)/2,-15.85],'bright');
       block(beam,[27,45.4,10],[x,-4.05,-11.85],'metal');
     }
-    block(beam,[440,20,20],[0,0,10],'metal');
+    profile(beam,'x',440,[0,0,10]);
     block(beam,[400,12,8],[0,0,24],'bright');
 
     // --- Real-time CoreXY 3D Belt Solver & Extruded Ribbon Renderer ---
