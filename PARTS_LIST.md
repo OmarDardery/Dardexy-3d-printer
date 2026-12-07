@@ -140,7 +140,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 4010 fan (heatsink), 5015 blower (part cooling) | |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
 | Bed 310 × 310 + 4× M4 screws, springs, knobs | check the 240 mm hole spacing |
-| HyperCube 2020 frame | Rev 20.1, all from the original kit: 4× 440 → X members; 6× 400 + **2× 500 cut to 400** → 4 Y members + 4 uprights (between the top and bottom members); **1× 500 cut to 440 → X beam**; 1× 500 spare. Frame 480 × 440 × 440. **No aluminium to buy.** |
+| HyperCube 2020 frame | Rev 20.1, all from the original kit. Top (Y through the corners): 2× 440 Y + 2× 440 X between. Bottom (X through the corners): **2× 500 cut to 480** X + 2× 400 Y between. 4× 400 uprights. **1× 500 cut to 440 → X beam**; 1× 500 spare. Frame 480 × 440 × 440. **No aluminium to buy.** |
 
 Not reused: the old belts (2× 1,778 mm is too short).
 
@@ -162,7 +162,7 @@ E34M1's own joints follow its assembly guide, with the lengths below (all sold b
 | M12 probe pinch | 1× M3×12 + 1 nut |
 | Bowden cap → Front deck | 4× M3×8 into the deck inserts; PTFE pinch 1× M3×12 + 1 nut |
 | X stop block → X beam (each) | 1× **M5×8** SHCS + T-nut (head 2 mm proud, 2.2 mm from the belts) |
-| Belts | Per E34M1 (belt grabbers), ≈ 1.82 m per loop |
+| Belts | Per E34M1 (belt grabbers), cut **1.95 m** per loop (1.82 m path + grabber ends + trim) |
 
 ## 6. Fastener counts — gantry + toolhead
 

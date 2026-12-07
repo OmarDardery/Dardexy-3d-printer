@@ -1,6 +1,6 @@
 # HyperCube 300 V2 → ZeroG Mercury One.1 Linear-Rail Conversion
 
-Converts a **HyperCube 300 V2** (Rev 20.1 frame: 440 × 400 mm internal / 480 × 440 × 440 mm outer, 400 mm uprights between the top and bottom 2020s) from rods to a **ZeroG Mercury One.1 CoreXY** gantry:
+Converts a **HyperCube 300 V2** (Rev 20.1 frame: 440 × 400 mm internal / 480 × 440 × 440 mm outer, Y through the top corners, X through the bottom corners, 400 mm uprights) from rods to a **ZeroG Mercury One.1 CoreXY** gantry:
 - 3× MGN12H rails and the stock ZeroG printed towers and X-joints.
 - Sensorless X/Y homing with auto-squaring hard stops.
 - The **E34M1** toolhead (EVA 3 for Mercury One.1), remixed for hardware sold in Egypt, with this repo's own mounts for the existing **CR-10 heatsink + bimetal + Volcano** hotend (4010 on its face) and an M12 probe; single 5015, Bowden.
@@ -47,7 +47,7 @@ Frame coordinates: (0, 0) is the centre of the 440 × 400 mm internal frame, and
 
 | Parameter | Value | Notes |
 |---|---|---|
-| Frame (Rev 20.1) | 2020: **4× 440 mm** X and **4× 400 mm** Y members (top + bottom), **4× 400 mm** uprights between the top and bottom members; outer 480 × 440 × 440 | Z motors hang below the frame on 65 mm feet: **Z travel ≈ 312 mm** |
+| Frame (Rev 20.1) | 2020, top: **2× 440 Y running through the corners** + 2× 440 X between; bottom: **2× 480 X running through** + 2× 400 Y between; **4× 400 mm** uprights; outer 480 × 440 × 440 | Z motors hang below the frame on 65 mm feet: **Z travel ≈ 312 mm** |
 | X beam | 2020, **440 mm** (not 430: the X-joint T-nuts need full engagement) | Bottom face 19.85 mm above the frame top |
 | Rails | 1× 400 mm X, 2× 350 mm Y (MGN12H) | Y rails at Y **−160..+190** (Rev 19: 4.5 mm forward so the Rear Inlet clears the rear stepper mounts) |
 | Belt plane | Y −20.89, belt A at Z +5, belt B at Z +15 | GT2, 6 teeth per end clamped |

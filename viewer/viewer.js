@@ -147,14 +147,14 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
       group.add(obj);
       return obj;
     }
-    // Rev 20 frame: 440 mm X and Y members (top + bottom), corner joints, 400 mm uprights between the layers
+    // Frame: top layer Y members run through the corners (Mercury), X members between them;
+    // bottom layer X members run through, Y members between; 400 mm uprights between the layers
     const fy = travel.frame_y_out, [yr0, yr1] = travel.y_rail;
     const zTop = -29.85, zBot = zTop - (printer.frame_h - 20), hy = fy/2 - 10;
-    for (const z of [zTop, zBot]) {
-      for (const y of [-hy, hy]) block(shop,[440,20,20],[0,y,z],'metal');
-      for (const x of [-230,230]) block(shop,[20,fy-40,20],[x,0,z],'metal');
-      for (const x of [-230,230]) for (const y of [-hy,hy]) block(shop,[20,20,20],[x,y,z],'metal');
-    }
+    for (const x of [-230,230]) block(shop,[20,fy,20],[x,0,zTop],'metal');
+    for (const y of [-hy, hy]) block(shop,[440,20,20],[0,y,zTop],'metal');
+    for (const y of [-hy, hy]) block(shop,[480,20,20],[0,y,zBot],'metal');
+    for (const x of [-230,230]) block(shop,[20,fy-40,20],[x,0,zBot],'metal');
     for (const x of [-230,230]) for (const y of [-hy,hy]) block(shop,[20,20,printer.frame_h-40],[x,y,(zTop+zBot)/2],'metal');
     // Z axis, feet and bed (cad/z_axis.py); zCar rides with the bed
     const zCar = new T.Group();

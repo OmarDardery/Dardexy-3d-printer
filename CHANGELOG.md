@@ -2,6 +2,12 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 20.2 — real frame corners
+- **Frame cut list fixed:** the model had a 20 mm block at every corner, so the old list (X 440 + Y 400 + 400 uprights) would only have built 440 × 440. Now the top Y members (440) run through the corners as Mercury needs, the top X members (440) fit between them; at the bottom the X members (500s cut to 480) run through and the Y members (400) fit between. Same 480 × 440 × 440 frame, same printed parts, still all from the kit (one 500 spare).
+- **Y reach stays 294.1:** checked at both ends: the rear stepper mounts (1 mm) and front tensioner towers (1.2 mm) limit it, not the rails; a full 300 would need a 446 mm deep frame (one more profile).
+- **Belts:** cut 1.95 m per loop (1822.6 mm path + the ends in the grabbers + trim).
+- **Viewer:** frame drawn with the real corner joints.
+
 ## Rev 20.1 — Y frame back to 440 outside
 - **Frame:** Y members 440 → **400 mm**, so the frame is 480 × 440 × 440 outside (440 × 400 internal) and the Y rails start right behind the front tensioners (≈ 5 mm gap, was 65 mm). X members 440, uprights 400 (between the top and bottom members). All from the original kit (2 of the 500s cut to 400, a third cut to 440 for the X beam), so no 2020 to buy (−275 EGP).
 - **Gantry back to Rev 19.1:** Y rails at Y −160..+190, +Y stop at Y_beam 161.35 (the rear stepper mounts limit Y again). Nozzle reach 330.5 × 294.1; the bed shifts 17.8 mm forward (`Y_BED_CENTER = -17.8`) and the rear ≈ 6 mm of a 300 bed is unreachable. Y bumpers back to the Rev 19.1 shape; plate 6 re-sliced (1h 00m, 21 g). Sim ALL CLEAR (0/406 pairs, 0/18 blocked, 27/27 screws, 0/25 gantry poses); belts 1.82 m per loop.
