@@ -39,7 +39,7 @@ ARM_RISE = 10.5        # bed-arm pad above the holder's z = 0 (Rev 19.1: the noz
                        # holder keeps its Rev 18 travel and the arms lift the bed instead)
 X_INNER = 220.0
 Z_TOP_UNDERSIDE = -39.85
-UPRIGHT_L = 350.0      # Rev 20: corner uprights 500 -> 350 mm (H = UPRIGHT_L - 40 = 310)
+UPRIGHT_L = 400.0      # Rev 20: corner uprights 500 -> 400 mm (H = UPRIGHT_L - 40 = 360)
 H_FRAME = UPRIGHT_L - 40.0   # underside of the top side 2020 to the top of the bottom side 2020
 COUPLER_TOP = 72.0     # 5x8 coupler top above the bottom 2020: motor shelf top 47 + 25 mm coupler
 NUT_FLANGE = 3.5       # TR8 brass-nut flange under the bed holder's tab

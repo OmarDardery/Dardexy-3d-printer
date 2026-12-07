@@ -74,8 +74,8 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 1 | 2020 V-slot 1 m, black (cut 1× 440 mm X beam) | 24162 | 275 | 275 |
 | 22 | F695ZZ flanged bearing 5×13×4 (20 + 2 spare) | B02D36 | 30 | 660 |
 | 2 | 20T GT2 idler, 6 mm, 5 mm bore (confirm 20 teeth) | B01D32S1 | 35 | 70 |
-| 2 | 8 mm chrome rod 1 m (cut to 4 Z rods, 297 mm) | 22926 | 285 | 570 |
-| 1 | TR8x8 lead screw 1.5 m (cut to 2, ≈ 276 mm) | 24562 | 375 | 375 |
+| 2 | 8 mm chrome rod 1 m (cut to 4 Z rods, 347 mm) | 22926 | 285 | 570 |
+| 1 | TR8x8 lead screw 1.5 m (cut to 2, ≈ 326 mm) | 24562 | 375 | 375 |
 | 2 | TR8x8 brass nut, **pitch 8** (not the 3duino pitch-2 nuts) | B02D67S1 | 30 | 60 |
 | 2 | 608ZZ bearing | B02D60S1 | 15 | 30 |
 | 2 | 5×8 mm flexible coupler | B03D33 | 50 | 100 |
@@ -141,7 +141,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 4010 fan (heatsink), 5015 blower (part cooling) | |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
 | Bed 310 × 310 + 4× M4 screws, springs, knobs | check the 240 mm hole spacing |
-| HyperCube 2020 frame | Rev 20, all from the original kit: 4× 440 → X members; 4× 500 **cut to 440** → Y members; 4× 400 **cut to 350** → uprights. Frame 480 × 480 × 350 |
+| HyperCube 2020 frame | Rev 20, all from the original kit: 4× 440 → X members; 4× 500 **cut to 440** → Y members; 4× 400 (uncut) → uprights. Frame 480 × 480 × 400 |
 
 Not reused: the old belts (2× 1,778 mm is too short).
 

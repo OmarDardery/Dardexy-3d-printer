@@ -8,7 +8,7 @@ Toolhead (Rev 19.1): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC B
 
 ## 1. Before you start
 - Print the batches in order ([PARTS_LIST §1](PARTS_LIST.md#1-print-bambu-x1c-petg-hs-textured-pei)); each holds the parts for the next stage.
-- **Frame (Rev 20):** uprights at the corners, **all 8 X/Y members 440 mm** between them, **uprights 350 mm** (frame 480 × 480 × 350). From the original kit (4× 500, 4× 440, 6× 400): keep the 4× 440 as X members, **cut the 4× 500 → 440** for the Y members and **cut 4 of the 400s → 350** for the uprights (re-tap the cut ends if your joints screw into the profile ends). The extra 40 mm of Y lets the 350 mm Y rails set the Y travel (full 300 mm bed); the uprights leave ≈ 156 mm of Z travel. Square the frame (equal diagonals) before fitting anything.
+- **Frame (Rev 20):** uprights at the corners, **all 8 X/Y members 440 mm** between them, **uprights 400 mm** (frame 480 × 480 × 400). From the original kit (4× 500, 4× 440, 6× 400): keep the 4× 440 as X members, **cut the 4× 500 → 440** for the Y members (re-tap the cut ends if your joints screw into the profile ends) and use **4 of the 400s, uncut,** as the uprights. The extra 40 mm of Y lets the 350 mm Y rails set the Y travel (full 300 mm bed); the uprights leave ≈ 206 mm of Z travel. Square the frame (equal diagonals) before fitting anything.
 - **Material:** everything prints in **PETG-HS**. The Dual Horns sit 4.2 mm from the heater block, near PETG's ≈ 80 °C softening point, so **fit the silicone sock**. If the horns' outlets droop after the 7a heat check, reprint the Dual Horns in ASA.
 
 ---
@@ -86,7 +86,7 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 3. **Cut lengths:** let `H` = the vertical distance from the underside of the top side 2020 to the top of the bottom side 2020.
    - **Rods:** `H − 13 mm`, so each rod runs fully through both holders' 25.5 mm blocks.
    - **Lead screw:** about `H − 34 mm`. That's 12 mm into the coupler and 6 mm through the 608.
-   - With the Rev 20 350 mm uprights, `H` = 310 mm: **rods 297 mm, lead screws ≈ 276 mm**. Z travel ≈ 156 mm (`position_max: 155`).
+   - With the Rev 20 400 mm uprights, `H` = 360 mm: **rods 347 mm, lead screws ≈ 326 mm**. Z travel ≈ 206 mm (`position_max: 205`).
 4. **Order:**
    - Fit the bottom rod holders and the motor mount, then the motor (the motor covers the mount's lower screw access).
    - Fit the bed holder on the rods, and the brass nut under the tab with M3s from the top.
@@ -100,7 +100,7 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 
 3 mm clear acrylic all round, a full-height door hinged on the left with magnetic catches, a lift-off lid, and an open bottom (the Z motors hang below the bottom 2020s). Made for PETG/PLA: passive, no heater or filter; leave the door ajar for PLA in hot weather. Picture and panel drawings: `docs/img/enclosure.png`.
 
-**Size:** 504 × 536 × 503 mm (W × D × H, lid included), plus the 12 mm feet. The panels stand off the frame to clear the Mercury parts. The clearances were measured from the gantry model:
+**Size:** 504 × 536 × 553 mm (W × D × H, lid included), plus the 12 mm feet. The panels stand off the frame to clear the Mercury parts. The clearances were measured from the gantry model:
 
 | Panel | Inner face | Closest part | Gap |
 |---|---|---|---|
@@ -117,10 +117,10 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 
 | File | Size (mm) | Holes |
 |---|---|---|
-| `panel_side_left.dxf` | 536 × 500 | 24 (includes the hinges) |
-| `panel_side_right.dxf` | 536 × 500 | 18 |
-| `panel_rear.dxf` | 498 × 500 | 25 + cable slot |
-| `panel_door.dxf` | 497 × 498 | 10 |
+| `panel_side_left.dxf` | 536 × 550 | 24 (includes the hinges) |
+| `panel_side_right.dxf` | 536 × 550 | 18 |
+| `panel_rear.dxf` | 498 × 550 | 25 + cable slot |
+| `panel_door.dxf` | 497 × 548 | 10 |
 | `panel_lid.dxf` | 504 × 536 | 6 |
 
 Prints: batches 12–14 in [PARTS_LIST](PARTS_LIST.md) (STLs in `stl/enclosure/`).

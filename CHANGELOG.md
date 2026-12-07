@@ -2,12 +2,12 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
-## Rev 20 — longer Y frame, 350 mm uprights
-- **Frame:** uprights at the corners with every X/Y member **440 mm** between them (Y members were 400): outer 480 × 480 (was 480 × 440), internal 440 × 440; uprights 500 → **350 mm**. All cut from the original kit. The front towers move to Y −240 and the rear stepper towers' front face to +215.
+## Rev 20 — longer Y frame, 400 mm uprights
+- **Frame:** uprights at the corners with every X/Y member **440 mm** between them (Y members were 400): outer 480 × 480 (was 480 × 440), internal 440 × 440; uprights 500 → **400 mm** (the kit's 400s, uncut). All from the original kit. The front towers move to Y −240 and the rear stepper towers' front face to +215.
 - **Y travel:** the 350 mm Y rails now limit it, not the rear stepper mounts. Rails at Y **−155..+195**, +Y stop at Y_beam 174.85 with 1.5 mm of rail left (Y bumpers re-cut: strike face +188.85, braced at +215). Nozzle reach **330.5 × 302.6 mm**: the whole 300 × 300 bed is printable (bed centre Y −11.6, was −17.8 with a 6 mm rear strip unreachable).
-- **Z:** H = 310 mm, **Z travel ≈ 156 mm** (rods 297 mm, lead screws ≈ 276 mm). `cad/z_axis.py` prints the travel.
-- **Enclosure:** 504 × 536 × 503 mm; panels re-cut (sides 536 × 500, rear 498 × 500, door 497 × 498, lid 504 × 536); hinges, catches, handle and cable slot moved to fit the shorter frame. Printed enclosure parts unchanged.
-- **Klipper:** `stepper_y` endstop/max 294.5 → 301.8, `bed_mesh` Y max 276 → 284, new `stepper_z position_max: 155`.
+- **Z:** H = 360 mm, **Z travel ≈ 206 mm** (rods 347 mm, lead screws ≈ 326 mm). `cad/z_axis.py` prints the travel.
+- **Enclosure:** 504 × 536 × 553 mm; panels re-cut (sides 536 × 550, rear 498 × 550, door 497 × 548, lid 504 × 536); hinges, catches, handle and cable slot moved to fit the shorter frame. Printed enclosure parts unchanged.
+- **Klipper:** `stepper_y` endstop/max 294.5 → 301.8, `bed_mesh` Y max 276 → 284, new `stepper_z position_max: 205`.
 - **Buy:** nothing extra for the frame; belts ≈ 1.90 m per loop (5 m still enough).
 - **Sim:** ALL CLEAR. 0/406 collision pairs, 0/18 blocked fasteners, 27/27 screw lengths, X/Y contact order OK, 0/25 gantry poses, belts clear. Plate 6 re-sliced: 1h 07m, 25 g.
 
