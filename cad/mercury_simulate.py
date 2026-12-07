@@ -86,17 +86,17 @@ def load_real_stock_xjoints(X_YRAIL=230.0, Z_FRAME_TOP=-19.85, bottom_suffix="")
     return out
 
 
-def load_real_stepper_mounts(X_OUT=480.0, Y_OUT=440.0, Z_FRAME_TOP=-19.85):
+def load_real_stepper_mounts(X_OUT=480.0, Y_OUT=480.0, Z_FRAME_TOP=-19.85):
     """Load the official stock ZeroG rear stepper mount STLs (bottom & top, left & right)
     placed at their exact STEP-verified positions on the HyperCube 300 V2 rear corners.
 
     Exact motor shaft & rear idler pin axes verified directly against STL bores & STEP:
-      - Motor shafts (20T pulleys):  X = +-210.00, Y = +228.00
-      - Front single F695 idlers:    X = +-230.00, Y = +219.00
-      - Rear double F695 idlers:     X = +-230.00, Y = +246.00
+      - Motor shafts (20T pulleys):  X = +-210.00, Y = +248.00
+      - Front single F695 idlers:    X = +-230.00, Y = +239.00
+      - Rear double F695 idlers:     X = +-230.00, Y = +266.00
     """
     x_ext = X_OUT / 2.0      # 240.0
-    y_front = Y_OUT / 2.0 - 25.0  # 195.0 (tower front face)
+    y_front = Y_OUT / 2.0 - 25.0  # 215.0 (tower front face)
     z_top = Z_FRAME_TOP + 45.50   # +25.65 (motor mounting face)
 
     t_bl = trimesh.load(os.path.join(ZEROG_DIR, "a_stepper_mount_bottom_left.stl"))
@@ -127,9 +127,9 @@ def load_real_stepper_mounts(X_OUT=480.0, Y_OUT=440.0, Z_FRAME_TOP=-19.85):
     }
 
 
-def load_real_front_towers(X_YRAIL=230.0, Y_OUT=440.0, Z_FRAME_TOP=-19.85):
+def load_real_front_towers(X_YRAIL=230.0, Y_OUT=480.0, Z_FRAME_TOP=-19.85):
     """Load the official stock ZeroG front tension towers & tension plates at their exact
-    STEP-verified positions (front F695 idler pin axes at X = +-230.00, Y = -182.00)."""
+    STEP-verified positions (front F695 idler pin axes at X = +-230.00, Y = -202.00)."""
     out = {}
     for side in ("Left", "Right"):
         sign = -1 if side == "Left" else 1
@@ -635,8 +635,8 @@ def route_belt(nodes):
 
 # --------------------------------------------------------------------------- Full Gantry Simulation
 def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints, toolhead_solid, x_home):
-    X_IN, Y_IN = 440.0, 400.0
-    X_OUT, Y_OUT = 480.0, 440.0
+    X_OUT, Y_OUT = 480.0, P.FRAME_Y_OUT
+    X_IN, Y_IN = X_OUT - 40.0, Y_OUT - 40.0
     X_YRAIL = 230.0
     Z_FRAME_TOP, Z_FRAME_BOT = -19.85, -39.85
 
@@ -670,8 +670,8 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints, toolhead_sol
         "y_bumper_L":    yb_L_w,
         "y_bumper_R":    yb_R_w,
         # Rev 10: NEMA17 bodies on the rear mounts (the rear blower must pass in front of / beside them)
-        "Stepper_body_L": box(-231.0, -189.0, 207.0, 249.0, 25.65, 73.65),
-        "Stepper_body_R": box(189.0, 231.0, 207.0, 249.0, 25.65, 73.65),
+        "Stepper_body_L": box(-231.0, -189.0, Y_OUT / 2 - 13.0, Y_OUT / 2 + 29.0, 25.65, 73.65),
+        "Stepper_body_R": box(189.0, 231.0, Y_OUT / 2 - 13.0, Y_OUT / 2 + 29.0, 25.65, 73.65),
     }
 
     th_below_frame = toolhead_solid ^ box(-100, 100, -100, 100, -100, Z_FRAME_TOP + 0.5)
@@ -701,7 +701,7 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints, toolhead_sol
         x0, x1 = (189.0, 231.0) if sign > 0 else (-231.0, -189.0)
         gap = -1.0
         for d in np.arange(0.0, 5.01, 0.25):
-            grown = box(x0 - d, x1 + d, 207.0 - d, 249.0 + d, 25.65 - d, 73.65 + d)
+            grown = box(x0 - d, x1 + d, Y_OUT / 2 - 13.0 - d, Y_OUT / 2 + 29.0 + d, 25.65 - d, 73.65 + d)
             if float((th ^ grown).volume()) > 0.01:
                 break
             gap = float(d)
@@ -1010,11 +1010,12 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         _add_mesh(ax1, installed[k], "#ec4899", 0.9, lw=0.05)
     for k in E34M1_PARTS + ("toolhead_hotend_mount", "toolhead_probe_mount", "toolhead_bowden_cap"):
         _add_mesh(ax1, installed[k], COLORS[k], 0.9, lw=0.02)
-    ax1.set_xlim(-260, 260); ax1.set_ylim(-240, 270); ax1.set_zlim(-60, 100)
+    ax1.set_xlim(-260, 260); ax1.set_ylim(-260, 290); ax1.set_zlim(-60, 100)
     ax1.set_box_aspect([520, 510, 160]); ax1.view_init(elev=28, azim=-50)
     ax1.set_title("HyperCube 300 V2 + ZeroG Mercury One.1 + E34M1 (real mounts & belts)", fontsize=12, fontweight="bold")
     ax2 = fig.add_subplot(1, 2, 2)
-    ax2.plot([-240, 240, 240, -240, -240], [-220, -220, 220, 220, -220], "k-", lw=2, label="Outer frame (480x440)")
+    hy = P.FRAME_Y_OUT / 2.0
+    ax2.plot([-240, 240, 240, -240, -240], [-hy, -hy, hy, hy, -hy], "k-", lw=2, label=f"Outer frame (480x{P.FRAME_Y_OUT:.0f})")
     ba = gantry_res["bed_and_probe_reach"]
     xr, yr = ba["nozzle_reach_X_mm"], ba["nozzle_reach_Y_mm"]
     pxr, pyr = ba["probe_reach_X_mm"], ba["probe_reach_Y_mm"]
@@ -1030,7 +1031,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         ax2.plot([p1_[0], p2_[0]], [p1_[1], p2_[1]], color="#ef4444", lw=1.6, alpha=0.7)
     for p1_, p2_ in sB:
         ax2.plot([p1_[0], p2_[0]], [p1_[1], p2_[1]], color="#f59e0b", lw=1.3, ls="--", alpha=0.7)
-    ax2.set_aspect("equal"); ax2.set_xlim(-265, 265); ax2.set_ylim(-245, 275); ax2.grid(True, alpha=0.3)
+    ax2.set_aspect("equal"); ax2.set_xlim(-265, 265); ax2.set_ylim(-265, 295); ax2.grid(True, alpha=0.3)
     ax2.set_xlabel("X (mm)"); ax2.set_ylabel("Y (mm, -Y = front)")
     ax2.set_title("Nozzle reach, probe reach & bed placement", fontsize=12, fontweight="bold")
     ax2.legend(loc="lower center", fontsize=7.8, ncol=2)
@@ -1139,7 +1140,7 @@ def main():
 
     render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts, contact_order)
 
-    print("\n=== REV 19.1 FULL VERIFICATION SUMMARY ===")
+    print("\n=== REV 20 FULL VERIFICATION SUMMARY ===")
     print(f"Toolhead collisions (screws, nuts, inserts): {len(th_collisions)} / {pairs_checked} pairs")
     for c in th_collisions: print("  COLLISION:", c)
     print(f"E34M1 internal contacts (not counted)    : {len(vendor_contacts)}")

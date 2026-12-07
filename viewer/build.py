@@ -109,7 +109,7 @@ def front_tensioner(side, meshes):
     """Position stock front tensioner meshes from the upstream Mercury 235 STEP datums.
 
     Local origin is the center of the side extrusion at its front top edge:
-    (±230, -220, -19.85) mm. Front F695 idler pin sits at local (0, 38) -> world (±230, -182).
+    (±230, -FRAME_Y_OUT/2, -19.85) mm = (±230, -240, -19.85). Front F695 idler pin sits at local (0, 38) -> world (±230, -202).
     """
     sign = -1 if side == "Left" else 1
     stock = REPO / "stl" / "zerog_m1_1"
@@ -161,17 +161,17 @@ def front_tensioner(side, meshes):
         for z in (-44.8, -29.8)
     ])
     add("PlateScrews", to_trimesh(plate_screws), "screw", "metal", [0, -44, 0])
-    return {"origin": [230 * sign, -220, -19.85], "parts": parts}
+    return {"origin": [230 * sign, -ToolheadParams.FRAME_Y_OUT / 2, -19.85], "parts": parts}
 
 
 def stepper_mount(side, meshes):
     """Position the actual stock ZeroG rear stepper mounts (bottom + top STLs), NEMA17 motor,
     20T motor pulley, and front/rear F695 idler stacks from exact Mercury 235 STEP datums.
 
-    Local origin is the outer rear corner at front tower face & frame top: (±240, +195, -19.85).
-      - Motor shaft:        local (∓30, 33) -> world (±210, +228)
-      - Front single idler: local (∓10, 24) -> world (±230, +219)
-      - Rear double idler:  local (∓10, 51) -> world (±230, +246)
+    Local origin is the outer rear corner at front tower face & frame top: (±240, FRAME_Y_OUT/2 - 25, -19.85) = (±240, +215, -19.85).
+      - Motor shaft:        local (∓30, 33) -> world (±210, +248)
+      - Front single idler: local (∓10, 24) -> world (±230, +239)
+      - Rear double idler:  local (∓10, 51) -> world (±230, +266)
     """
     sign = -1 if side == "Left" else 1
     stock = REPO / "stl" / "zerog_m1_1"
@@ -224,7 +224,7 @@ def stepper_mount(side, meshes):
     add("DoubleShims", trimesh.util.concatenate([sh_d1, sh_d2]), "idler", "bright", [24 * sign, 18, 12])
     add("DoublePin", to_trimesh(zcyl(ix, iy_d, 15.05, 45.05, 5.0, 24)), "idler", "bright", [24 * sign, 18, 44])
 
-    return {"origin": [240.0 * sign, 195.0, -19.85], "parts": parts}
+    return {"origin": [240.0 * sign, ToolheadParams.FRAME_Y_OUT / 2 - 25.0, -19.85], "parts": parts}
 
 
 def xjoint_idlers(meshes):
@@ -300,6 +300,8 @@ def build(destination):
     travel = {key: report[key] for key in ("x_range_mm", "bed_and_probe_reach")}
     travel["nozzle_y"] = params.NOZZLE_Y          # nozzle Y relative to the X beam centre
     travel["nozzle_z"] = params.NOZZLE_TIP_Z      # bed top sits at the nozzle tip
+    travel["frame_y_out"] = params.FRAME_Y_OUT
+    travel["y_rail"] = [params.Y_RAIL_Y0, params.Y_RAIL_Y1]
     belt_routing = {
         "y_belt": params.Y_BELT,
         "z_belt_A": params.Z_BELT_A,

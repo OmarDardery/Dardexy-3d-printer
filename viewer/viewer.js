@@ -147,10 +147,11 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
       group.add(obj);
       return obj;
     }
-    for (const y of [-210,210]) block(shop,[440,20,20],[0,y,-29.85],'metal');
+    const fy = travel.frame_y_out, [yr0, yr1] = travel.y_rail;
+    for (const y of [-(fy/2-10),fy/2-10]) block(shop,[440,20,20],[0,y,-29.85],'metal');
     for (const x of [-230,230]) {
-      block(shop,[20,440,20],[x,0,-29.85],'metal');
-      block(shop,[12,350,8],[x,19.5,-15.85],'bright');
+      block(shop,[20,fy,20],[x,0,-29.85],'metal');
+      block(shop,[12,yr1-yr0,8],[x,(yr0+yr1)/2,-15.85],'bright');
       block(beam,[27,45.4,10],[x,-4.05,-11.85],'metal');
     }
     block(beam,[440,20,20],[0,0,10],'metal');

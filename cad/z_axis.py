@@ -39,6 +39,10 @@ ARM_RISE = 10.5        # bed-arm pad above the holder's z = 0 (Rev 19.1: the noz
                        # holder keeps its Rev 18 travel and the arms lift the bed instead)
 X_INNER = 220.0
 Z_TOP_UNDERSIDE = -39.85
+UPRIGHT_L = 385.0      # Rev 20: corner verticals 500 -> 385 mm (H = UPRIGHT_L - 40 = 345)
+H_FRAME = UPRIGHT_L - 40.0   # underside of the top side 2020 to the top of the bottom side 2020
+COUPLER_TOP = 72.0     # 5x8 coupler top above the bottom 2020: motor shelf top 47 + 25 mm coupler
+NUT_FLANGE = 3.5       # TR8 brass-nut flange under the bed holder's tab
 CLEAR_Z = -6.5         # inward protrusions of top parts stay below this (local z)
 BED_ABOVE_ARM = 13.0   # bed top above the bed-arm pad: 3 mm plate + 10 mm compressed spring (worst case)
 # ---- hardware
@@ -225,3 +229,8 @@ if __name__ == "__main__":
         assert t.is_watertight and t.is_volume and len(t.split()) == 1, name
         t.export(os.path.join(OUT, name + ".stl"))
         print(f"{name:20s} {t.extents.round(1)} mm  {t.volume / 1000:6.2f} cm3")
+    z_bot_top = Z_TOP_UNDERSIDE - H_FRAME
+    holder_at_z0 = NOZZLE_Z - BED_ABOVE_ARM - ARM_RISE              # bed holder z = 0 with the bed at the nozzle
+    holder_lowest = z_bot_top + COUPLER_TOP + NUT_FLANGE + 1.0 + 63.0   # tab bottom (z -63) 1 mm over the nut flange
+    print(f"Z travel (bed top at the nozzle -> lowest): {holder_at_z0 - holder_lowest:.1f} mm "
+          f"(uprights {UPRIGHT_L:.0f}, H {H_FRAME:.0f}; rods {H_FRAME - 13:.0f}, lead screw ~{H_FRAME - 34:.0f})")
