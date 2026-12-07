@@ -36,7 +36,7 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 
 Check dimensions for assembly: [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png) (A: nozzle 0.96 mm below the horns; B: probe 2.0 mm above the nozzle). Sections: [`docs/img/mercury_toolhead_sections.png`](docs/img/mercury_toolhead_sections.png).
 
-- **Mass and balance:** moving mass is about 175.9 g (Rev 18: 189.8 g). CoM is (−8.80, −24.32, 17.43) mm from the X-rail.
+- **Mass and balance:** moving mass is about 177.2 g (Rev 18: 189.8 g). CoM is (−7.65, −24.36, 18.15) mm from the X-rail.
 - **Clearances:** heater block to horns 4.23 mm, mount to Front 0.15 mm, probe to horns 6.87 mm.
 - **Material:** everything prints in **PETG-HS**; fit the silicone sock and do the heat check in BUILD_KIT 7a. If the horns droop, reprint them in ASA.
 - **Printing:** E34M1 parts in their published orientation; plate 5 needs no supports.

@@ -70,7 +70,7 @@
       "side_m3x8_drive_in_L": 0.0,
       "side_m3x8_drive_in_R": 0.0,
       "probe_plate_m3x8_drive_in": 0.0,
-      "pinch_m3x12_drive_in": 0.0,
+      "probe_clamp_m3x8_drive_in": 0.0,
       "4010_offer_up_from_front": 0.0,
       "4010_m3x16_drive_in": 0.0,
       "cap_lower_onto_deck": 0.0,

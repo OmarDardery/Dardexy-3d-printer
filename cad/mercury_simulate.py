@@ -408,7 +408,7 @@ def check_fastener_insertion_and_seating(P, parts, hw):
     sweep("side_m3x8_drive_in_R", hw["SHCS_side"] ^ box(0, 60, -100, 0, -50, 50), union([e34, mount, hw["Inserts_side"]]),
           (1, 0, 0), np.linspace(0.0, 20.0, 41))
     sweep("probe_plate_m3x8_drive_in", hw["SHCS_ABL_M3x8"], union([e34, pm]), (-1, 0, 0), np.linspace(0.0, 20.0, 41))
-    sweep("pinch_m3x12_drive_in", hw["SHCS_probe_clamp_M3x8"], union([pm, hw["Nut_pinch"], hw["M12_probe"]]), (-1, 0, 0),
+    sweep("probe_clamp_m3x8_drive_in", hw["SHCS_probe_clamp_M3x8"], union([pm, hw["Nut_pinch"], hw["M12_probe"]]), (-1, 0, 0),
           np.linspace(0.0, 20.0, 41))
     fan_static = union([e34, mount, pm, hw["Hotend"], hw["SHCS_heatsink_M3x16"], hw["M12_probe"], hw["Inserts_fan"],
                         hw["SHCS_probe_clamp_M3x8"]])
