@@ -21,14 +21,14 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 07m | 25 g |
 | 7 | Rear split-loom arm (1), nozzle brush base (1) + holder (1) | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |
-| 9 | Z rod holder (4), Z motor mount (2) | none | 6h 24m | 160 g |
+| 9 | Z rod holder (4), Z motor mount (2, Rev 20: motor below the frame) | none | 5h 44m | 140 g |
 | 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 13m | 123 g |
-| 11 | Frame foot (4), Z bed arm (4) | none | 5h 25m | 134 g |
+| 11 | Frame foot (4, Rev 20: 65 mm tall), Z bed arm (4) | none | 14h 12m | 338 g |
 | 12 | Enclosure side gusset (8), front gusset (2) | none | 9h 08m | 241 g |
 | 13 | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 21m | 258 g |
 | 14 | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1) | none | 4h 42m | 108 g |
 
-**Total ≈ 67.3 h and ≈ 1.59 kg PETG-HS** (batch 8 counted twice), so buy **2 kg PETG-HS**.
+**Total ≈ 75.4 h and ≈ 1.77 kg PETG-HS** (batch 8 counted twice), so buy **2 kg PETG-HS**.
 
 **Material:**
 - All parts are PETG-HS. The E34M1 Dual Horns sit 4.2 mm from the heater block and PETG softens at about 80 °C: fit the silicone sock and do the BUILD_KIT 7a heat check. If the horns droop, reprint them in ASA.
