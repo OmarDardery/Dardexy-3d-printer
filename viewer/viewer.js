@@ -9,7 +9,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 
     const response = await fetch(new URL('./assembly.json', import.meta.url));
     if (!response.ok) throw new Error('CAD asset request failed: ' + response.status);
-    const { meshes: payload, travel, tensioners, motors, beltRouting, revision } = await response.json();
+    const { meshes: payload, travel, tensioners, motors, beltRouting, printer, revision } = await response.json();
     if (/^[0-9a-f]{40}$/.test(revision)) root.querySelector('[data-source]').href += '/tree/' + revision;
     const ui = Object.fromEntries([...root.querySelectorAll('[data-control]')].map(el => [el.dataset.control, el]));
     const readouts = Object.fromEntries([...root.querySelectorAll('[data-read]')].map(el => [el.dataset.read, el]));
@@ -147,10 +147,23 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
       group.add(obj);
       return obj;
     }
+    // Rev 20 frame: 440 mm X and Y members (top + bottom), corner joints, 400 mm uprights between the layers
     const fy = travel.frame_y_out, [yr0, yr1] = travel.y_rail;
-    for (const y of [-(fy/2-10),fy/2-10]) block(shop,[440,20,20],[0,y,-29.85],'metal');
+    const zTop = -29.85, zBot = zTop - (printer.frame_h - 20), hy = fy/2 - 10;
+    for (const z of [zTop, zBot]) {
+      for (const y of [-hy, hy]) block(shop,[440,20,20],[0,y,z],'metal');
+      for (const x of [-230,230]) block(shop,[20,fy-40,20],[x,0,z],'metal');
+      for (const x of [-230,230]) for (const y of [-hy,hy]) block(shop,[20,20,20],[x,y,z],'metal');
+    }
+    for (const x of [-230,230]) for (const y of [-hy,hy]) block(shop,[20,20,printer.frame_h-40],[x,y,(zTop+zBot)/2],'metal');
+    // Z axis, feet and bed (cad/z_axis.py); zCar rides with the bed
+    const zCar = new T.Group();
+    shop.add(zCar);
+    for (const part of printer.parts) {
+      const mesh = attach(part.mesh, part.material, part.moving ? zCar : shop);
+      mesh.position.fromArray(part.pos);
+    }
     for (const x of [-230,230]) {
-      block(shop,[20,fy,20],[x,0,-29.85],'metal');
       block(shop,[12,yr1-yr0,8],[x,(yr0+yr1)/2,-15.85],'bright');
       block(beam,[27,45.4,10],[x,-4.05,-11.85],'metal');
     }
@@ -284,8 +297,8 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 
     const bedCenter = travel.bed_and_probe_reach.optimal_front_shifted_300x300_bed.recommended_bed_center_Y_mm;
     const bed = new T.Group();
-    shop.add(bed);
-    bed.position.set(0,bedCenter,travel.nozzle_z);   // bed top at the nozzle tip
+    zCar.add(bed);
+    bed.position.set(0,bedCenter,travel.nozzle_z + .2);   // print area on the bed top (bed top at the nozzle tip at Z 0)
     const bedMaterial = new T.MeshBasicMaterial({transparent:true,opacity:.12,side:T.DoubleSide,depthWrite:false});
     const bedFace = new T.Mesh(new T.PlaneGeometry(300,300),bedMaterial);
     bed.add(bedFace);
@@ -304,6 +317,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     ui.y.min = travel.bed_and_probe_reach.nozzle_reach_Y_mm[0];
     ui.y.max = travel.bed_and_probe_reach.nozzle_reach_Y_mm[1];
     ui.x.value = 0; ui.y.value = travel.nozzle_y;
+    ui.z.max = printer.z_max; ui.z.value = 60;
     let mode = 'gantry', azimuth = .57, elevation = .49, zoom = 1;
     let playing = false, playFrame = 0, playPhase = 0, lastTick = 0;
     const explosion = {tool: 0, tensioners: 67, motors: 55};
@@ -321,7 +335,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
         const bounds = canvas.getBoundingClientRect();
         if (!bounds.width || !bounds.height) return;
         const aspect = bounds.width/bounds.height;
-        const half = (mode === 'gantry' ? 298 : fittedRadius) / zoom;
+        const half = (mode === 'gantry' ? 470 : fittedRadius) / zoom;
         const vertical = half / Math.min(aspect,1);
         camera.left = -vertical*aspect; camera.right = -camera.left;
         camera.top = vertical; camera.bottom = -vertical;
@@ -352,7 +366,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
         item.mesh.position.copy(item.base).addScaledVector(item.offset, amount);
       }
       stageLabel.textContent = gantry
-        ? 'Lower Belt A (orange, Z=+5) · Upper Belt B (blue, Z=+15)'
+        ? 'Full printer · Belt A (orange) / B (blue) · Bed Z ' + Number(ui.z.value).toFixed(0) + ' mm'
         : tension ? 'Front ' + ui.side.value.toLowerCase() + (ui.tensionPart.value ? ' · ' + tensionNames[ui.tensionPart.value] : ' · Belt tensioner')
         : motorView ? 'Rear ' + ui.side.value.toLowerCase() + (ui.motorPart.value ? ' · ' + motorNames[ui.motorPart.value] : ' · Stepper & idler mount')
         : ui.part.value ? ui.part.selectedOptions[0].textContent : 'Toolhead';
@@ -374,6 +388,8 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
       readouts.zoom.value = Math.round(zoom*100) + '%';
       readouts.x.value = x.toFixed(2) + ' mm';
       readouts.y.value = y.toFixed(2) + ' mm';
+      zCar.position.z = -Number(ui.z.value);
+      readouts.z.value = Number(ui.z.value).toFixed(0) + ' mm';
       draw();
     }
     function stopPlay() {
@@ -407,7 +423,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     });
     function fitTarget() {
       target.set(0,14,-6);
-      if (mode === 'gantry') return;
+      if (mode === 'gantry') { target.set(0,0,-215); return; }
       const bounds = new T.Box3();
       scene.updateMatrixWorld(true);
       const active = mode === 'tool' ? tracked : mode === 'motors' ? motorParts : detailParts;
@@ -461,7 +477,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     ui.zoom.addEventListener('input',()=> {zoom=Number(ui.zoom.value)/100; update();});
     for (const id of ['part','tensionPart','motorPart','explode']) ui[id].addEventListener('input',()=> {update(); fitTarget();});
     ui.side.addEventListener('input',()=> {ui.camera.value='iso'; update(); selectCamera();});
-    for (const id of ['x','y']) ui[id].addEventListener('input',()=> {stopPlay(); update();});
+    for (const id of ['x','y','z']) ui[id].addEventListener('input',()=> {stopPlay(); update();});
     function zoomBy(scale) {
       zoom = Math.min(3.2,Math.max(.5,zoom*scale));
       ui.zoom.value = Math.round(zoom*100);

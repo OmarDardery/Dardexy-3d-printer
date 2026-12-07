@@ -14,7 +14,7 @@ Converts a **HyperCube 300 V2** (Rev 20 frame: 440 × 440 mm internal / 480 × 4
 
 **[Interactive CAD viewer](https://omardardery.github.io/Dardexy-3d-printer/)** · [Exploded motor mounts](https://omardardery.github.io/Dardexy-3d-printer/#motors) · [Exploded front tensioners](https://omardardery.github.io/Dardexy-3d-printer/#tensioners)
 
-The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
+The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). The **Printer** tab shows the whole Rev 20 machine: frame, both Z sides (real printed STLs, motors below the frame), 65 mm feet and the 310 mm bed on its arms, with a **Bed Z** slider (0–310 mm). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 
