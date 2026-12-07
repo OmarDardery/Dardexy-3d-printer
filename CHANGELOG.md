@@ -2,6 +2,12 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 20.3 — M12 probe mount redesign
+- **Closer to the nozzle:** the probe moves from (−35.0, −14.86) to **(−28.5, −14.66)**, tight against the E34M1 Front's front-left corner: 0.5 mm off the Front's wall, 2.5 mm off the 4010, 3.5 mm off the Dual Horns, and just in front of the hotend mount's side-screw hex-key path (hotend service unchanged). A full sweep of every position around the toolhead found this to be the closest the Front and side screws allow (behind the nozzle is blocked by the belts and beam; in front of the 4010 blocks its intake).
+- **Stiffer:** the long arm is gone. A tall plate on the same 2 ABL holes carries an **18 mm C-clamp** (was a 12 mm pinched ring) at Z 25..43, above the side screws' key paths. The bore opens toward the Front; one **radial M3×8** from outside (nut pressed into a pocket at the bore) pushes the probe onto the clamp's lips. Prints on its inner face, no supports.
+- **Mesh:** probe reach X −193.75..+136.77; the unprobed strip on the right shrinks from ≈ 20 mm to ≈ 13 mm. Klipper: `x_offset: -28.5`, `y_offset: -14.66`, `mesh_max: 284, 276`.
+- **Hardware:** probe pinch M3×12 → clamp M3×8 (M3×8 76, M3×12 3). Plate 5 re-sliced.
+
 ## Rev 20.2 — real frame corners
 - **Frame cut list fixed:** the model had a 20 mm block at every corner, so the old list (X 440 + Y 400 + 400 uprights) would only have built 440 × 440. Now the top Y members (440) run through the corners as Mercury needs, the top X members (440) fit between them; at the bottom the X members (500s cut to 480) run through and the Y members (400) fit between. Same 480 × 440 × 440 frame, same printed parts, still all from the kit (one 500 spare).
 - **Y reach stays 294.1:** checked at both ends: the rear stepper mounts (1 mm) and front tensioner towers (1.2 mm) limit it, not the rails; a full 300 would need a 446 mm deep frame (one more profile).

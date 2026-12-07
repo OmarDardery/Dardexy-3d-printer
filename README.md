@@ -31,7 +31,7 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 | Rear Inlet (single 5015) | E34M1 | 5015 blower |
 | Dual Horns (stock bottom) | E34M1, insert hole remixed | Part-cooling outlets; 1× M3×8 from the Rear Inlet |
 | **Hotend mount** | own | CR-10 heatsink seat (2× M3×16), 4010 on its face (4× M3×16), 4 side inserts for the Front's M3×8 side screws. Goes **up into the Front from below** before the horns |
-| **Probe mount** | own | M12 ring with pinch (M3×12 + nut) on the Front's ABL holes (2× M3×8); probe at X −35, Y −14.86 from the nozzle |
+| **Probe mount** | own | Rev 20.3: tall plate on the Front's ABL holes (2× M3×8) with an 18 mm C-clamp tight against the Front's front-left corner, one radial M3×8 + nut; probe at X −28.5, Y −14.66 from the nozzle |
 | **Bowden cap** | own | Split boss that clamps the PTFE tube (M3×12 + nut, no PC4 fitting) on the Front's deck inserts (4× M3×8) |
 
 Check dimensions for assembly: [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png) (A: nozzle 0.96 mm below the horns; B: probe 2.0 mm above the nozzle). Sections: [`docs/img/mercury_toolhead_sections.png`](docs/img/mercury_toolhead_sections.png).
@@ -53,7 +53,7 @@ Frame coordinates: (0, 0) is the centre of the 440 × 400 mm internal frame, and
 | Belt plane | Y −20.89, belt A at Z +5, belt B at Z +15 | GT2, 6 teeth per end clamped |
 | Nozzle reach | X −165.25..+165.27, Y −167.89..+126.21 (**330.5 × 294.1 mm**) | Hard stops at X ±166.25 (X stop blocks) and Y_nozzle +126.71 |
 | Nozzle datum (toolhead frame) | X 0, Y −34.64, Z −30.5 (Volcano tip) | 10.65 mm below the frame top |
-| M12 probe offset | `x_offset: -35.0`, `y_offset: -14.86` | Probe reach X −200.25..+130.27, Y −182.75..+111.35 |
+| M12 probe offset | `x_offset: -28.5`, `y_offset: -14.66` | Probe reach X −193.75..+136.77, Y −182.55..+111.55 |
 | Part cooling | E34M1 Rear Inlet (single 5015) + Dual Horns | Nozzle tip 0.96 mm below the horns |
 | Belt length change across the workspace | ±0.0039 mm | 25 poses |
 | Sim audits | **0 / 406** collision pairs · **0 / 18** blocked fasteners · **27 / 27** screw lengths (E34M1's joints included) · insertion sweeps clear (incl. hotend mount up into the Front) · X/Y stop contact order OK · **0 / 25** gantry poses | [`sim/report.json`](sim/report.json) |
@@ -67,7 +67,7 @@ The nozzle sits 34.64 mm forward of the beam centre and the +Y stop moved forwar
 | A — frame-centred | X ±150, Y ±150 | 300 × 276.2 (23.8 mm short at the rear) | |
 | **B — shifted 17.8 mm forward (recommended)** | X ±150, Y −167.8..+132.2 | **300 × 294** (rear ≈ 6 mm strip unreachable) | Z axis is built for this (`Y_BED_CENTER = -17.8`) |
 
-The probe can't reach the right ≈ 20 mm or the rear ≈ 21 mm of the bed, so `bed_mesh` extrapolates there.
+The probe can't reach the right ≈ 13 mm or the rear ≈ 21 mm of the bed, so `bed_mesh` extrapolates there.
 
 ## Klipper reference config
 
@@ -90,13 +90,13 @@ homing_retract_dist: 0
 position_max: 310            # Rev 20.1: ~312 mm of bed travel (cad/z_axis.py)
 
 [probe]
-x_offset: -35.0
-y_offset: -14.86
+x_offset: -28.5
+y_offset: -14.66
 # PROBE_CALIBRATE; set the M12 tip ~1.5-2.0 mm above the nozzle tip
 
 [bed_mesh]
 mesh_min: 10, 10
-mesh_max: 278, 276           # probe reach: bed X <= 280.3, Y <= 279.2
+mesh_max: 284, 276           # probe reach: bed X <= 286.8, Y <= 279.4
 probe_count: 5, 5
 ```
 

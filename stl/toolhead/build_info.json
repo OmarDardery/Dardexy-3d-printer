@@ -152,15 +152,18 @@
     "FAN_Z_CTR": 18.5,
     "FAN_HOLE_DXY": 32.0,
     "FAN_SCREW_L": 16.0,
-    "PROBE_X": -35.0,
-    "PROBE_Y": -49.5,
+    "PROBE_X": -28.5,
+    "PROBE_Y": -49.3,
     "PROBE_TIP_ABOVE_NOZZLE": 2.0,
     "PROBE_BORE_D": 12.3,
-    "PROBE_OUTER_D": 19.0,
+    "PROBE_OUTER_D": 21.0,
     "PROBE_RING_Z": [
-      -9.0,
-      3.0
+      25.0,
+      43.0
     ],
+    "PROBE_CLAMP_X_OUT": -41.0,
+    "PROBE_CLAMP_Z": 34.0,
+    "PROBE_SCREW_L": 8.0,
     "PROBE_BODY_L": 72.0,
     "PLATE_T": 4.0,
     "PLATE_Y1": -28.9,
@@ -212,23 +215,23 @@
       ]
     },
     "toolhead_probe_mount": {
-      "volume_cm3": 4.09,
+      "volume_cm3": 5.61,
       "watertight": true,
       "genus": 4,
       "bounds_installed_min": [
-        -44.5,
-        -65.5,
+        -41.0,
+        -59.8,
         -9.0
       ],
       "bounds_installed_max": [
         -22.05,
         -28.9,
-        19.5
+        43.0
       ],
       "extents_print": [
-        22.45,
-        36.6,
-        28.5
+        52.0,
+        30.9,
+        18.95
       ]
     },
     "toolhead_bowden_cap": {

@@ -149,7 +149,7 @@ def home():
   <div class="hero-grid" aria-hidden="true"></div>
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap hero-inner">
-    <a class="pill" href="{D.BLOB}CHANGELOG.md"><span class="pill-dot"></span>{E(D.REV)} · Real frame corners, belts 1.95 m {ICON['arrow']}</a>
+    <a class="pill" href="{D.BLOB}CHANGELOG.md"><span class="pill-dot"></span>{E(D.REV)} · New M12 probe mount, 6 mm closer {ICON['arrow']}</a>
     <h1 class="hero-title">Build <span class="grad">Dardexy</span>.<br>A CoreXY from a kit you already own.</h1>
     <p class="hero-sub">A HyperCube 300 V2 rebuilt as a <b>ZeroG Mercury One.1</b> CoreXY with linear rails, sensorless homing and a remixed <b>E34M1</b> toolhead. Every part is listed, priced in EGP and verified in simulation.</p>
     <div class="cta-row">

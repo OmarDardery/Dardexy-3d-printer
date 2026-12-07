@@ -41,12 +41,12 @@
       "hotend_mount_to_front_min_gap_mm": 0.15,
       "heatsink_to_mount_min_gap_mm": 0.2,
       "probe_tip_above_nozzle_mm": 2.0,
-      "probe_to_dual_horns_min_gap_mm": 6.87,
-      "probe_to_4010_min_gap_mm": 9.0,
+      "probe_to_dual_horns_min_gap_mm": 3.55,
+      "probe_to_4010_min_gap_mm": 2.5,
       "probe_mount_to_dual_horns_min_gap_mm": 4.66,
       "probe_offset_xy_mm": [
-        -35.0,
-        -14.86
+        -28.5,
+        -14.66
       ],
       "clearances_ok": true
     }
@@ -158,9 +158,9 @@
         "ok": true
       },
       {
-        "screw": "Probe_pinch_M3x12",
+        "screw": "Probe_clamp_M3x8",
         "shank_clash_mm3": 0.0,
-        "engagement_mm": 2.4,
+        "engagement_mm": 2.6,
         "ok": true
       },
       {
@@ -293,11 +293,11 @@
     "all_contact_orders_ok": true
   },
   "mass_and_com": {
-    "total_g": 175.9,
+    "total_g": 177.2,
     "com_xyz_mm": [
-      -8.8,
-      -24.32,
-      17.43
+      -7.65,
+      -24.36,
+      18.15
     ],
     "parts_g": {
       "e34m1_front": 18.3,
@@ -306,7 +306,7 @@
       "e34m1_rear_inlet": 8.9,
       "e34m1_dual_horns": 12.3,
       "toolhead_hotend_mount": 16.9,
-      "toolhead_probe_mount": 3.6,
+      "toolhead_probe_mount": 5.0,
       "toolhead_bowden_cap": 4.6,
       "CR-10 hotend (Volcano)": 38.0,
       "4010 fan": 9.0,
@@ -355,8 +355,8 @@
     "y_travel_mm": 294.1,
     "nozzle_z_below_frame_top_mm": 10.65,
     "probe_offset_from_nozzle_mm": [
-      -35.0,
-      -14.86
+      -28.5,
+      -14.659999999999997
     ],
     "bed_and_probe_reach": {
       "nozzle_reach_X_mm": [
@@ -368,12 +368,12 @@
         126.21
       ],
       "probe_reach_X_mm": [
-        -200.25,
-        130.27
+        -193.75,
+        136.77
       ],
       "probe_reach_Y_mm": [
-        -182.75,
-        111.35
+        -182.55,
+        111.55
       ],
       "frame_centered_300x300_bed": {
         "bed_X_mm": [
@@ -387,7 +387,7 @@
         "nozzle_rear_shortfall_mm": 23.79,
         "usable_nozzle_Y_mm": 276.21,
         "probe_left_shortfall_mm": 0.0,
-        "probe_right_shortfall_mm": 19.73
+        "probe_right_shortfall_mm": 13.23
       },
       "optimal_front_shifted_300x300_bed": {
         "recommended_bed_center_Y_mm": -17.8,
@@ -404,11 +404,11 @@
         "nozzle_coverage_pct": 98.0,
         "probe_mesh_X_mm": [
           -150.0,
-          130.27
+          136.77
         ],
         "probe_mesh_Y_mm": [
           -167.8,
-          111.35
+          111.55
         ]
       }
     },

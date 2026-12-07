@@ -99,13 +99,16 @@ class ToolheadParams:
     FAN_HOLE_DXY: float = 32.0
     FAN_SCREW_L: float = 16.0     # through the 10 mm fan into inserts in the mount face (tip bore past them)
 
-    # --- M12 inductive probe (front-left, clamped by a pinched ring) ---
-    PROBE_X: float = -35.0
-    PROBE_Y: float = -49.5        # 1.0 mm in front of the Dual Horns' left outlet
+    # --- M12 inductive probe (Rev 20.3: tight to the Front's front-left corner, C-clamp + radial M3x8) ---
+    PROBE_X: float = -28.5        # 0.5 mm off the Front's left wall (X -22) and the hotend mount's side screw
+    PROBE_Y: float = -49.3        # just in front of the side screws' hex-key path (Y -40.15 +- 2.9); 2.5 mm off the 4010
     PROBE_TIP_ABOVE_NOZZLE: float = 2.0
     PROBE_BORE_D: float = 12.3
-    PROBE_OUTER_D: float = 19.0
-    PROBE_RING_Z: tuple = (-9.0, 3.0)
+    PROBE_OUTER_D: float = 21.0
+    PROBE_RING_Z: tuple = (25.0, 43.0)   # 18 mm clamp above the side screws' key paths (Z <= 24.15), top flush with the Front
+    PROBE_CLAMP_X_OUT: float = -41.0     # outer face of the screw boss
+    PROBE_CLAMP_Z: float = 34.0          # radial M3x8 pushes the probe onto the C-clamp's lips
+    PROBE_SCREW_L: float = 8.0
     PROBE_BODY_L: float = 72.0    # thread + body + cable gland (LJ12A3-4-Z/BX class)
     PLATE_T: float = 4.0
     PLATE_Y1: float = -28.9       # plate rear edge: 0.4 mm in front of the left belt grabber (Y -28.48)
@@ -172,6 +175,15 @@ class ToolheadParams:
     def cap_pinch(self):
         """(y, z) of the Bowden cap's M3x12 pinch screw (runs along X, head at -X, nut at +X)."""
         return self.NOZZLE_Y - self.CAP_PINCH_DY, self.DECK_Z + self.CAP_T + 6.5   # key path clears the deck screw heads
+
+    @property
+    def probe_screw(self):
+        """Radial clamp screw along +X: (y, z, head face X, (nut X0, X1)). The nut sits in a pocket that opens into
+        the bore (pressed in from the bore before the probe goes in); installed, the tip is 0.1 mm off the probe."""
+        bore = self.PROBE_X - self.PROBE_BORE_D / 2.0
+        nut1 = bore - 0.15
+        head = self.PROBE_X - 6.0 - 0.1 - self.PROBE_SCREW_L
+        return self.PROBE_Y, self.PROBE_CLAMP_Z, head, (nut1 - self.M3_NUT_H, nut1)
 
     @property
     def probe_tip_z(self):
@@ -352,29 +364,36 @@ def build_hotend_mount(P: ToolheadParams, front=None):
 
 # --------------------------------------------------------------------------- own part 2: M12 probe mount
 def build_probe_mount(P: ToolheadParams):
-    """Plate on the Front's left face (2x M3x8 into the Front's ABL inserts) + arm + pinched ring for an M12
-    inductive probe in front of the Dual Horns' left outlet. Prints as installed (flat bottom Z -9)."""
+    """Rev 20.3: tall plate on the Front's left face (2x M3x8 into the Front's ABL inserts) carrying an 18 mm
+    C-clamp tight against the Front's front-left corner. The bore opens toward the Front (+X); one radial M3x8
+    from the outside (nut pressed into a pocket at the bore) pushes the probe onto the clamp's lips.
+    Prints on its inner face (X -22.05: plate and clamp coplanar): bore horizontal with a teardrop roof."""
     px, py = P.PROBE_X, P.PROBE_Y
     rz0, rz1 = P.PROBE_RING_Z
-    xi = P.FRONT_LEFT_X - 0.05                     # plate inner face
+    xi = P.FRONT_LEFT_X - 0.05                     # plate inner face = clamp face toward the Front
     xo = xi - P.PLATE_T
     hy = P.ABL_HOLE_Y
-    plate = box(xo, xi, P.PLATE_Y0, P.PLATE_Y1, rz0, P.ABL_HOLE_Z[1] + 4.5)
-    ring = zcyl(px, py, rz0, rz1, P.PROBE_OUTER_D)
-    arm = m3.Manifold.batch_hull([box(xo, xi, P.PLATE_Y0, hy - 1.5, rz0, rz1), zcyl(px, py, rz0, rz1, 10.0)])
-    ears_y0 = py - P.PROBE_OUTER_D / 2.0 - 6.5
-    ears = box(px - 6.0, px + 6.0, ears_y0, py - 4.0, rz0, rz1)
-    M = union([plate, ring, arm, ears])
-    sz = (rz0 + rz1) / 2.0
-    sy = ears_y0 + 3.2
-    cuts = [zcyl(px, py, rz0 - 1.0, rz1 + 1.0, P.PROBE_BORE_D),
-            box(px - 0.75, px + 0.75, ears_y0 - 1.0, py, rz0 - 1.0, rz1 + 1.0),            # pinch slot
-            xcyl(sy, sz, px - 7.0, px + 7.0, P.M3_CLEAR_D),                                 # M3x12 across the slot
-            hex_prism_x(sy, sz, px + 6.0 - P.M3_NUT_H, px + 7.0, P.M3_NUT_PRESS_AF)]        # nut, pressed in from +X
-    for z in P.ABL_HOLE_Z:
-        cuts.append(xcyl(hy, z, xo - 1.0, xi + 1.0, P.M3_CLEAR_D))
-        cuts.append(xcyl(hy, z, xo - 30.0, xo, 6.2))                                 # head + hex key through the arm
-    return M - union(cuts)
+    r = P.PROBE_OUTER_D / 2.0
+    plate = box(xo, xi, P.PLATE_Y0, P.PLATE_Y1, P.ABL_HOLE_Z[0] - 4.0, rz1)
+    clamp = m3.Manifold.batch_hull([zcyl(px, py, rz0, rz1, 2.0 * r),
+                                    box(P.PROBE_CLAMP_X_OUT, px, py - 5.0, py + 5.0, rz0, rz1)])
+    web = m3.Manifold.batch_hull([box(px - 2.0, xi, py, py + 1.0, rz0, rz1),
+                                  box(xo, xi, P.PLATE_Y0, P.PLATE_Y0 + 6.0, rz0, rz1)])
+    M = union([plate, clamp, web]) ^ box(-80.0, xi, -80.0, 0.0, -40.0, 60.0)
+    y, z, head, (n0, n1) = P.probe_screw
+    rb = P.PROBE_BORE_D / 2.0
+    tear = m3.Manifold.batch_hull([zcyl(px, py, rz0 - 1.0, rz1 + 1.0, P.PROBE_BORE_D),            # roof toward -X (up in print)
+                                   box(px - rb * 1.414 - 0.01, px - rb * 1.414, py - 0.01, py + 0.01, rz0 - 1.0, rz1 + 1.0)])
+    cuts = [tear,
+            xcyl(y, z, P.PROBE_CLAMP_X_OUT - 1.0, px, P.M3_CLEAR_D),
+            hex_prism_x(y, z, n0, px, P.M3_NUT_PRESS_AF)]                                        # nut, from the bore
+    for zz in P.ABL_HOLE_Z:
+        cuts.append(xcyl(hy, zz, xo - 1.0, xi + 1.0, P.M3_CLEAR_D))
+    M = M - union(cuts)
+    pieces = sorted(M.decompose(), key=lambda m: -m.volume())
+    if len(pieces) > 1 and pieces[1].volume() > 1.0:
+        raise RuntimeError(f"probe mount splits: {[round(q.volume(), 1) for q in pieces]}")
+    return pieces[0]
 
 
 # --------------------------------------------------------------------------- own part 3: Bowden cap
@@ -523,7 +542,7 @@ def build_all(out_dir=None, P=None):
     }
     rot = {
         "toolhead_hotend_mount": [0, 0, 0],           # upright, bottom on the bed
-        "toolhead_probe_mount": [0, 0, 0],            # as installed, flat bottom on the bed
+        "toolhead_probe_mount": [0, 90, 0],           # inner face (X -22.05) on the bed
         "toolhead_bowden_cap": [0, 0, 0],             # plate on the bed
         "y_homing_bumper_left": [0, 90, 0],
         "y_homing_bumper_right": [0, -90, 0],

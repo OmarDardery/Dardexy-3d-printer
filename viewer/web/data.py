@@ -8,7 +8,7 @@ REPO = "https://github.com/OmarDardery/Dardexy-3d-printer"
 RAW = REPO + "/raw/main/"
 BLOB = REPO + "/blob/main/"
 TREE = REPO + "/tree/main/"
-REV = "Rev 20.2"
+REV = "Rev 20.3"
 
 # --------------------------------------------------------------------------- headline numbers
 HERO_STATS = [
@@ -59,7 +59,7 @@ SPECS = [
         ("Extrusion", "Bowden", "PTFE clamped in a printed cap"),
         ("Part cooling", "Single 5015 + E34M1 Dual Horns", "Nozzle tip 0.96 mm below the horns"),
         ("Heatsink fan", "4010 on the hotend mount face", ""),
-        ("Probe", "M12 inductive", "x_offset −35.0, y_offset −14.86"),
+        ("Probe", "M12 inductive, C-clamp at the Front's corner", "x_offset −28.5, y_offset −14.66"),
         ("Moving mass", "175.9 g", "CoM (−8.80, −24.32, 17.43) mm"),
     ]},
     {"id": "verify", "title": "Verification (simulation)", "rows": [
@@ -103,13 +103,13 @@ sensor_type: Generic 3950    # metal-cased NTC 100K
 # PID_CALIBRATE HEATER=extruder TARGET=250
 
 [probe]
-x_offset: -35.0
-y_offset: -14.86
+x_offset: -28.5
+y_offset: -14.66
 # PROBE_CALIBRATE; set the M12 tip ~1.5-2.0 mm above the nozzle tip
 
 [bed_mesh]
 mesh_min: 10, 10
-mesh_max: 278, 276           # probe reach: bed X <= 280.3, Y <= 279.2
+mesh_max: 284, 276           # probe reach: bed X <= 286.8, Y <= 279.4
 probe_count: 5, 5
 """
 
@@ -174,8 +174,8 @@ BOM = [
         item("M5×12 SHCS", "2 packs", "X-joints, frame feet", "buy", FLUX, "24721", 12, 24),
         item("M5×10 SHCS", "11 packs", "Y bumpers, Z holders, enclosure", "buy", FLUX, "24482", 12, 132),
         item("M5×8 SHCS", "1 pack", "Tension plates, X stop blocks", "buy", FLUX, "24164", 12, 12),
-        item("M3×8 SHCS", "7 packs", "Rails, X-joints, toolhead (75 used)", "buy", FLUX, "25340", 12, 84),
-        item("M3×12 SHCS", "3 packs", "Brush, pinches, Z motors, handles", "buy", FLUX, "25683", 12, 36),
+        item("M3×8 SHCS", "7 packs", "Rails, X-joints, toolhead (76 used)", "buy", FLUX, "25340", 12, 84),
+        item("M3×12 SHCS", "3 packs", "Brush, cap pinch, Z motors, handles", "buy", FLUX, "25683", 12, 36),
         item("M3×16 SHCS", "2 packs", "22 used: towers, brush, heatsink, 4010, Z nuts, lid", "buy", "Ampere / LampaTronics"),
         item("M3×20 SHCS", "4 packs", "Stepper towers, 5015, Z pinch", "buy", FLUX, "25151", 14, 56),
         item("M3×30 SHCS", "1 pack", "X-joint tops (6)", "buy", FLUX, "24966", 18, 18),
@@ -247,12 +247,12 @@ GUIDE = [
         {"title": "Stops", "body": "Y homing bumpers on the Y members, braced on the stepper towers' front face (Y +195). X stop blocks on the <b>front face of the X beam</b>, 1× M5×8 + T-nut each, outer end 3.5 mm in from the X-joint.", "parts": ["Batch 6"], "warn": "Don't use M5×10 on the stop blocks: it runs 7 mm into the slot and may bottom."},
     ]},
     {"id": "toolhead", "title": "Toolhead", "time": "3 h", "summary": "E34M1 remix with the CR-10 hotend mount, M12 probe mount and Bowden cap.", "steps": [
-        {"title": "Inserts first", "body": "E34M1 Front: 14 (per E34M1's map); Dual Horns: 1. Hotend mount: 2 behind the heatsink seat, 4 in the side walls, 4 in the fan face. One M3 nut each into the probe-mount and Bowden-cap pinch pockets.", "parts": ["Inserts ×25", "Batch 5"], "warn": "Don't print the original E34M1 Front / Horns: their Ø4.7 holes need 5 mm Voron inserts."},
+        {"title": "Inserts first", "body": "E34M1 Front: 14 (per E34M1's map); Dual Horns: 1. Hotend mount: 2 behind the heatsink seat, 4 in the side walls, 4 in the fan face. One M3 nut into the probe clamp's bore-side pocket and one into the Bowden-cap pinch pocket.", "parts": ["Inserts ×25", "Batch 5"], "warn": "Don't print the original E34M1 Front / Horns: their Ø4.7 holes need 5 mm Voron inserts."},
         {"title": "Top and belt grabbers", "body": "Top onto the X carriage (4× M3×8). Belts into the grabbers, grabbers into the Front (4× M3×8)."},
         {"title": "Hotend into the mount", "body": "Heatsink set screw facing front, coupler up through the mount's roof; 2× M3×16 through the heatsink top block into the seat inserts.", "parts": ["CR-10 hotend"]},
         {"title": "Mount up into the Front", "body": "Before the Dual Horns go on, slide the mount up into the Front from below and fix it with 4× M3×8 through the Front's side walls."},
         {"title": "Rear Inlet, core and horns", "body": "Rear Inlet with the 5015 (M3×20 + washer), then the Front onto the Top / Rear Inlet with 4× <b>M3×40</b>. Dual Horns on with 1× M3×8. Check A: nozzle tip <b>0.96 mm</b> below the horns (≥ 0.5).", "parts": ["5015", "M3×40 ×4"]},
-        {"title": "Probe, fan and Bowden cap", "body": "Probe mount on the Front's left (ABL) holes, 2× M3×8; set the M12 tip 1.5–2.0 mm above the nozzle (feeler gauge) and pinch. Wire up, then the 4010 (4× M3×16). Bowden cap on the deck (4× M3×8), PTFE through it into the coupler, pinch until it can't be pulled out.", "parts": ["M12 probe", "4010", "PTFE"]},
+        {"title": "Probe, fan and Bowden cap", "body": "Probe mount on the Front's left (ABL) holes, 2× M3×8; push the M12 up through the C-clamp, set its tip 1.5–2.0 mm above the nozzle (feeler gauge) and snug the radial M3×8. Wire up, then the 4010 (4× M3×16). Bowden cap on the deck (4× M3×8), PTFE through it into the coupler, pinch until it can't be pulled out.", "parts": ["M12 probe", "4010", "PTFE"]},
     ]},
     {"id": "belts", "title": "Belts", "time": "1 h", "summary": "Two 1.95 m loops, routed and tensioned.", "steps": [
         {"title": "Cut and route", "body": "Cut each belt to <b>1.95 m</b>: 1822.6 mm path between the grabbers + ≈ 30 mm in each grabber + ≈ 35 mm spare per end. Fit one end, route belt A at Z +5 and belt B at Z +15, then the other end.", "parts": ["GT2 5 m"]},
@@ -264,10 +264,10 @@ GUIDE = [
         {"title": "Power", "body": "Mount the board flat on the rear 2020s. Keep the PSU outside or under the printer."},
     ]},
     {"id": "klipper", "title": "Klipper & tuning", "time": "2 h", "summary": "Config, homing, PID, probe offset and the bed mesh.", "steps": [
-        {"title": "Load the reference config", "body": "Start from the <a href=\"../specs/#klipper\">reference config</a>: X −16.25 … 315, Y 0 … 294.5, Z max 310, probe offset (−35.0, −14.86), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
+        {"title": "Load the reference config", "body": "Start from the <a href=\"../specs/#klipper\">reference config</a>: X −16.25 … 315, Y 0 … 294.5, Z max 310, probe offset (−28.5, −14.66), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
         {"title": "Sensorless homing", "body": "Tune StallGuard on X and Y so each axis stops cleanly on its printed stop (the X stop blocks and Y bumpers). <code>homing_retract_dist: 0</code>."},
         {"title": "Hotend", "body": "<code>sensor_type: Generic 3950</code>, then <code>PID_CALIBRATE HEATER=extruder TARGET=250</code>. Start PETG-HS at 18–20 mm³/s and raise it after a flow test."},
-        {"title": "Probe and mesh", "body": "<code>PROBE_CALIBRATE</code>, then a 5 × 5 mesh (10,10 → 278,276). The probe can't reach the right ≈ 20 mm or rear ≈ 21 mm, so the mesh extrapolates there."},
+        {"title": "Probe and mesh", "body": "<code>PROBE_CALIBRATE</code>, then a 5 × 5 mesh (10,10 → 284,276). The probe can't reach the right ≈ 13 mm or rear ≈ 21 mm, so the mesh extrapolates there."},
     ]},
     {"id": "verify", "title": "Acceptance tests", "time": "2 h", "summary": "Prove the toolhead before relying on it.", "steps": [
         {"title": "Prototype fit", "body": "Every screw clamps tight without bottoming, the mount slides into the Front freely, and the toolhead clears the beam over the full X travel."},

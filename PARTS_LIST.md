@@ -92,8 +92,8 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 2 packs | M5×12 SHCS | 24721 | 12 | 24 | X-joints, frame feet |
 | 11 packs | M5×10 SHCS | 24482 | 12 | 132 | Y bumpers, Z holders, enclosure |
 | 1 pack | M5×8 SHCS | 24164 | 12 | 12 | tension plates, X stop blocks |
-| 7 packs | M3×8 SHCS | 25340 | 12 | 84 | rails, X-joints, toolhead (19) |
-| 3 packs | M3×12 SHCS | 25683 | 12 | 36 | brush, probe and Bowden-cap pinches, Z motors, enclosure handles |
+| 7 packs | M3×8 SHCS | 25340 | 12 | 84 | rails, X-joints, toolhead (20) |
+| 3 packs | M3×12 SHCS | 25683 | 12 | 36 | brush, Bowden-cap pinch, Z motors, enclosure handles |
 | 4 packs | M3×20 SHCS | 25151 | 14 | 56 | stepper towers, 5015, Z pinch/bearing |
 | 1 pack | M3×30 SHCS | 24966 | 18 | 18 | X-joint tops |
 | 1 pack | M3×40 SHCS | 25236 | 25 | 25 | E34M1 core (4) |
@@ -136,7 +136,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 2× NEMA17 (A/B) + 20T 5 mm-bore pulleys | CoreXY motors |
 | 2× NEMA17 (Z) | up to 48 mm long (new: Flux 22942, 17HS8401S, 500 EGP each) |
 | Hotend: CR-10 heatsink + push-fit coupler, bimetal heatbreak, Volcano block, 0.4 CHT Volcano nozzle, 50 W 24 V heater, metal-cased NTC 100K, **silicone sock** | Klipper `sensor_type: Generic 3950` |
-| M12 inductive probe | `x_offset: -35.0`, `y_offset: -14.86` |
+| M12 inductive probe | `x_offset: -28.5`, `y_offset: -14.66` |
 | 4010 fan (heatsink), 5015 blower (part cooling) | |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
 | Bed 310 × 310 + 4× M4 screws, springs, knobs | check the 240 mm hole spacing |
@@ -159,7 +159,7 @@ E34M1's own joints follow its assembly guide, with the lengths below (all sold b
 | Hotend mount → Front (from the sides) | 4× **M3×8** through the Front's walls into 4 inserts in the mount |
 | 4010 fan → hotend mount | 4× **M3×16** into 4 inserts in the mount face |
 | Probe mount → Front (ABL holes) | 2× M3×8 into the Front's inserts |
-| M12 probe pinch | 1× M3×12 + 1 nut |
+| M12 probe clamp | 1× M3×8 (radial, from outside) + 1 nut in the bore-side pocket |
 | Bowden cap → Front deck | 4× M3×8 into the deck inserts; PTFE pinch 1× M3×12 + 1 nut |
 | X stop block → X beam (each) | 1× **M5×8** SHCS + T-nut (head 2 mm proud, 2.2 mm from the belts) |
 | Belts | Per E34M1 (belt grabbers), cut **1.95 m** per loop (1.82 m path + grabber ends + trim) |
@@ -170,12 +170,12 @@ Z-axis and enclosure hardware is listed per part in [BUILD_KIT](BUILD_KIT.md) se
 
 | Screw | Used | Where |
 |---|---:|---|
-| M3×8 | 75 | Rails 44 (every hole), X-joint bottoms 8, cable arm 2, toolhead 19 (Top 4, probe plate 2, Bowden cap 4, mount sides 4, belt grabbers 4, horns 1), brush base 2 |
-| M3×12 | 4 | Brush clamp 2, probe pinch 1, Bowden-cap pinch 1 |
+| M3×8 | 76 | Rails 44 (every hole), X-joint bottoms 8, cable arm 2, toolhead 20 (Top 4, probe plate 2, probe clamp 1, Bowden cap 4, mount sides 4, belt grabbers 4, horns 1), brush base 2 |
+| M3×12 | 3 | Brush clamp 2, Bowden-cap pinch 1 |
 | M3×16 | 10 | Tension towers 2, brush holder 2, heatsink 2, 4010 fan 4 |
 | M3×20 | 7 | Stepper towers 6, 5015 1 |
 | M3×40 | 4 | E34M1 core |
 | M3×30 | 6 | X-joint tops |
 | M5×8 / ×10 / ×12 / ×20 / ×50 | 6 / 2 / 4 / 2 / 4 | Tension plates + X stop blocks / Y bumpers / X-joints / tension towers / stepper towers |
 | M3 T-nut / M5 T-nut | 48 / 18 | |
-| M3 nut / M3 washer | 6 / 13 | Toolhead: probe pinch 1, cap pinch 1, 5015 washer 1; brush 4 |
+| M3 nut / M3 washer | 6 / 13 | Toolhead: probe clamp 1, cap pinch 1, 5015 washer 1; brush 4 |
