@@ -4,7 +4,7 @@ Current state: [README](README.md). Verification numbers for the current revisio
 
 ## Rev 20.1 — Y frame back to 440 outside
 - **Frame:** Y members 440 → **400 mm**, so the frame is 480 × 440 × 440 outside (440 × 400 internal) and the Y rails start right behind the front tensioners (≈ 5 mm gap, was 65 mm). X members 440, uprights 400 (between the top and bottom members). All from the original kit (2 of the 500s cut to 400).
-- **Gantry back to Rev 19.1:** Y rails at Y −160..+190, +Y stop at Y_beam 161.35 (the rear stepper mounts limit Y again). Nozzle reach 330.5 × 294.1; the bed shifts 17.8 mm forward (`Y_BED_CENTER = -17.8`) and the rear ≈ 6 mm of a 300 bed is unreachable. Y bumpers back to the Rev 19.1 shape; plate 6 re-sliced.
+- **Gantry back to Rev 19.1:** Y rails at Y −160..+190, +Y stop at Y_beam 161.35 (the rear stepper mounts limit Y again). Nozzle reach 330.5 × 294.1; the bed shifts 17.8 mm forward (`Y_BED_CENTER = -17.8`) and the rear ≈ 6 mm of a 300 bed is unreachable. Y bumpers back to the Rev 19.1 shape; plate 6 re-sliced (1h 00m, 21 g). Sim ALL CLEAR (0/406 pairs, 0/18 blocked, 27/27 screws, 0/25 gantry poses); belts 1.82 m per loop.
 - **Kept from Rev 20:** Z motors below the frame, 65 mm feet, **Z travel ≈ 312 mm**.
 - **Klipper:** `stepper_y` endstop/max 294.5, `bed_mesh` Y max 276, `stepper_z position_max: 310`.
 - **Enclosure:** 504 × 496 × 593 mm (sides 496 × 590, rear 498 × 590, door 497 × 588, lid 504 × 496).
