@@ -2,6 +2,15 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 20 — longer Y frame, shorter uprights
+- **Frame:** Y (side) members 440 → **480 mm** (outer 480 × 480, internal 440 × 440); uprights 500 → **385 mm**; X members unchanged. The front towers move to Y −240 and the rear stepper towers' front face to +215.
+- **Y travel:** the 350 mm Y rails now limit it, not the rear stepper mounts. Rails at Y **−155..+195**, +Y stop at Y_beam 174.85 with 1.5 mm of rail left (Y bumpers re-cut: strike face +188.85, braced at +215). Nozzle reach **330.5 × 302.6 mm**: the whole 300 × 300 bed is printable (bed centre Y −11.6, was −17.8 with a 6 mm rear strip unreachable).
+- **Z:** H = 345 mm, **Z travel ≈ 191 mm** (rods 332 mm, lead screws ≈ 311 mm). `cad/z_axis.py` prints the travel.
+- **Enclosure:** 504 × 536 × 538 mm; panels re-cut (sides 536 × 535, rear 498 × 535, door 497 × 533, lid 504 × 536); hinges, catches, handle and cable slot moved to fit the shorter frame. Printed enclosure parts unchanged.
+- **Klipper:** `stepper_y` endstop/max 294.5 → 301.8, `bed_mesh` Y max 276 → 284, new `stepper_z position_max: 190`.
+- **Buy:** 2 more 2020 1 m sticks (Flux 24162); belts ≈ 1.90 m per loop (5 m still enough).
+- **Sim:** ALL CLEAR. 0/406 collision pairs, 0/18 blocked fasteners, 27/27 screw lengths, X/Y contact order OK, 0/25 gantry poses, belts clear. Plate 6 re-sliced: 1h 07m, 25 g.
+
 ## Rev 19.1 — remixed for hardware sold in Egypt
 - **Inserts:** the E34M1 Front's 14 and Dual Horns' 1 insert holes are re-bored from Ø4.7 (5 mm Voron inserts, not sold locally) to Ø3.95 for Flux's M3 × 4.25 OD × 4 (SKU 25583), in `cad/e34m1_import.py` (fill + re-bore, nothing else changed). Our hotend mount's 10 insert holes match. All 33 inserts in the build are now the one Flux part.
 - **Screws, all lengths Flux stocks:** E34M1's M3×6 (belt grabbers 4, horns 1) and our mount's side M3×6 become **M3×8**; the 4010's M3×14 become **M3×16**; E34M1's core M3×45 become **M3×40** (3.2 mm thread in the insert; the Rear Inlet's 2 mm flange has no room for a deeper head pocket). The X stops take an **M5×8 SHCS** (head 2 mm proud, 2.2 mm from the belts). The mount has 1.2 mm-walled tip bores past its side and fan inserts. The screw-length audit now also covers E34M1's own joints: 27/27.

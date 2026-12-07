@@ -8,6 +8,7 @@ Toolhead (Rev 19.1): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC B
 
 ## 1. Before you start
 - Print the batches in order ([PARTS_LIST §1](PARTS_LIST.md#1-print-bambu-x1c-petg-hs-textured-pei)); each holds the parts for the next stage.
+- **Frame (Rev 20):** rebuild the HyperCube frame with **4× 480 mm Y (side) members** (top and bottom, new 2020, so 2× 1 m cut 2× 480 each) and **cut the 4 uprights 500 → 385 mm**. The 4 X members (440 mm) stay. The extra 40 mm of Y lets the 350 mm Y rails set the Y travel (full 300 mm bed); the shorter uprights leave ≈ 191 mm of Z travel. Square the frame (equal diagonals) before fitting anything.
 - **Material:** everything prints in **PETG-HS**. The Dual Horns sit 4.2 mm from the heater block, near PETG's ≈ 80 °C softening point, so **fit the silicone sock**. If the horns' outlets droop after the 7a heat check, reprint the Dual Horns in ASA.
 
 ---
@@ -48,8 +49,8 @@ Toolhead (Rev 19.1): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC B
    2. **Cooling:** print a small overhang/bridge coupon at 4 rotations (0/90/180/270°) at a fixed fan speed.
    3. **Stiffness:** with a dial gauge on the nozzle tip, push sideways (X and Y) with a fixed load, cold, hot (250 °C, 10 min), and after removing/refitting the hotend. Readings should repeat within ±0.02 mm.
    4. **Heat check:** measure A and B cold and again after **1 h at 250 °C with the part-cooling fan off**. A must stay ≥ 0.5 mm and the horns' outlets must not droop; if they do, reprint the Dual Horns in ASA.
-8. **Homing and stops:** the Y bumpers (Batch 6) are the sensorless Y hard stops; the **X stop blocks** (Batch 6, left and right) are the X hard stops. Bolt each X stop block to the **front face of the X beam** with 1× **M5×8 SHCS** (Flux 24164) + drop-in T-nut. Its head stands 2 mm proud of the block, 2.2 mm from the belts (checked in the sim); don't use M5×10, which would run 7 mm into the slot and may bottom, outer end 3.5 mm in from the X-joint (block end at frame X ±202); the E34M1 Top's flat side hits its bumper at nozzle X ±166.25, with 1 mm to spare to the carriage. **Y rails:** mount them at frame **Y −160..+190** (4.5 mm further forward than Rev 18) so the Rear Inlet clears the rear stepper mounts. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
-9. **Belt loop:** about 1.84 m each, so 5 m covers both belts with spare.
+8. **Homing and stops:** the Y bumpers (Batch 6) are the sensorless Y hard stops; the **X stop blocks** (Batch 6, left and right) are the X hard stops. Bolt each X stop block to the **front face of the X beam** with 1× **M5×8 SHCS** (Flux 24164) + drop-in T-nut. Its head stands 2 mm proud of the block, 2.2 mm from the belts (checked in the sim); don't use M5×10, which would run 7 mm into the slot and may bottom, outer end 3.5 mm in from the X-joint (block end at frame X ±202); the E34M1 Top's flat side hits its bumper at nozzle X ±166.25, with 1 mm to spare to the carriage. **Y rails:** mount them at frame **Y −155..+195**, i.e. 85 mm from the outer front end of the 480 mm Y members (front tower face) and 45 mm from the rear end. The Y bumpers are braced on the stepper towers' front face (Y +215); at the stop 1.5 mm of rail is left behind the carriage. If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
+9. **Belt loop:** about 1.90 m each, so 5 m covers both belts with spare.
 10. **Nozzle brush (Batch 7):** the only free strip the nozzle can reach is **bed X -15 to -1** (left of the bed), so the brush goes there and wipes along Y.
    - Cut the brass brush's head off its handle (keep about 35-40 mm). Clamp it in the holder channel (fits heads up to 12 mm wide) with 2× M3×12 into the drop-in nuts.
    - Bolt the base's plate to the **outside face of a bed-frame 2020** (2x M3x8 + T-nuts, slots give 23 mm of height adjustment). The gusset goes on the side away from the extrusion.
@@ -85,6 +86,7 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 3. **Cut lengths:** let `H` = the vertical distance from the underside of the top side 2020 to the top of the bottom side 2020.
    - **Rods:** `H − 13 mm`, so each rod runs fully through both holders' 25.5 mm blocks.
    - **Lead screw:** about `H − 34 mm`. That's 12 mm into the coupler and 6 mm through the 608.
+   - With the Rev 20 385 mm uprights, `H` = 345 mm: **rods 332 mm, lead screws ≈ 311 mm**. Z travel ≈ 191 mm (`position_max: 190`).
 4. **Order:**
    - Fit the bottom rod holders and the motor mount, then the motor (the motor covers the mount's lower screw access).
    - Fit the bed holder on the rods, and the brass nut under the tab with M3s from the top.
@@ -98,13 +100,13 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 
 3 mm clear acrylic all round, a full-height door hinged on the left with magnetic catches, a lift-off lid, and an open bottom (the Z motors hang below the bottom 2020s). Made for PETG/PLA: passive, no heater or filter; leave the door ajar for PLA in hot weather. Picture and panel drawings: `docs/img/enclosure.png`.
 
-**Size:** 504 × 496 × 653 mm (W × D × H, lid included), plus the 12 mm feet. The panels stand off the frame to clear the Mercury parts. The clearances were measured from the gantry model:
+**Size:** 504 × 536 × 538 mm (W × D × H, lid included), plus the 12 mm feet. The panels stand off the frame to clear the Mercury parts. The clearances were measured from the gantry model:
 
 | Panel | Inner face | Closest part | Gap |
 |---|---|---|---|
 | Sides | X ±249 | X-joints (X ±243.5) | 5.5 mm |
-| Rear | Y 256 | Rear stepper mounts and XY motors | 4 mm |
-| Door | Y −234 | Front tension plates (Y −224) | 10 mm |
+| Rear | Y 276 | Rear stepper mounts and XY motors | 4 mm |
+| Door | Y −254 | Front tension plates (Y −244) | 10 mm |
 | Lid | Z +130 (150 mm above the frame) | XY motors (top ≈ +74; the hotend coupler top is at about +42) | 56 mm |
 
 **Frame stiffening:** every frame joint the panels cover now has a gusset corner bracket. There are 12 in all, 4 on each side face and 4 on the rear. Each one bolts into both the vertical and the rail with 2 M5 each, and also holds the panel. The 2 bottom front joints get flat brackets. The top front joints are taken by the Mercury tension plates.
@@ -115,11 +117,11 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 
 | File | Size (mm) | Holes |
 |---|---|---|
-| `panel_side_left.dxf` | 496 × 650 | 24 (includes the hinges) |
-| `panel_side_right.dxf` | 496 × 650 | 18 |
-| `panel_rear.dxf` | 498 × 650 | 25 + cable slot |
-| `panel_door.dxf` | 497 × 648 | 10 |
-| `panel_lid.dxf` | 504 × 496 | 6 |
+| `panel_side_left.dxf` | 536 × 535 | 24 (includes the hinges) |
+| `panel_side_right.dxf` | 536 × 535 | 18 |
+| `panel_rear.dxf` | 498 × 535 | 25 + cable slot |
+| `panel_door.dxf` | 497 × 533 | 10 |
+| `panel_lid.dxf` | 504 × 536 | 6 |
 
 Prints: batches 12–14 in [PARTS_LIST](PARTS_LIST.md) (STLs in `stl/enclosure/`).
 

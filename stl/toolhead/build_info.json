@@ -181,10 +181,11 @@
       42.5
     ],
     "X_STOP_X1": 202.0,
-    "Y_RAIL_Y0": -160.0,
-    "Y_RAIL_Y1": 190.0,
-    "Y_BUMPER_STRIKE_Y": 175.35,
-    "Y_BUMPER_REAR_Y": 195.0,
+    "FRAME_Y_OUT": 480.0,
+    "Y_RAIL_Y0": -155.0,
+    "Y_RAIL_Y1": 195.0,
+    "Y_BUMPER_STRIKE_Y": 188.85,
+    "Y_BUMPER_REAR_Y": 215.0,
     "Y_BUMPER_X_INB0": 14.5,
     "Y_BUMPER_X_INB1": 23.0,
     "Y_BUMPER_PAD_Z1": 26.5
@@ -251,42 +252,42 @@
       ]
     },
     "y_homing_bumper_left": {
-      "volume_cm3": 9.17,
+      "volume_cm3": 12.03,
       "watertight": true,
       "genus": 1,
       "bounds_installed_min": [
         10.0,
-        175.35,
+        188.85,
         -16.0
       ],
       "bounds_installed_max": [
         23.0,
-        199.85,
+        219.85,
         26.5
       ],
       "extents_print": [
         42.5,
-        24.5,
+        31.0,
         13.0
       ]
     },
     "y_homing_bumper_right": {
-      "volume_cm3": 9.17,
+      "volume_cm3": 12.03,
       "watertight": true,
       "genus": 1,
       "bounds_installed_min": [
         -23.0,
-        175.35,
+        188.85,
         -16.0
       ],
       "bounds_installed_max": [
         -10.0,
-        199.85,
+        219.85,
         26.5
       ],
       "extents_print": [
         42.5,
-        24.5,
+        31.0,
         13.0
       ]
     },
