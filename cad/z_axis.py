@@ -33,13 +33,13 @@ SEG = 72
 AXIS_U = 30.0          # rod / screw axis, inward from the frame's inner face
 ROD_DY = 120.0         # rod to screw (240 mm rod spacing = bed hole spacing)
 BED_HOLE = 240.0
-Y_BED_CENTER = -11.6   # bed Y -161.6 .. 138.4 (Rev 20, 480 mm Y frame): nozzle covers the whole 300 bed (README)
+Y_BED_CENTER = -11.6   # bed Y -161.6 .. 138.4 (Rev 20, 480 mm outer Y frame): nozzle covers the whole 300 bed (README)
 NOZZLE_Z = -30.5       # nozzle tip, gantry frame (Rev 19.1: E34M1, horns placed by their screw holes; Rev 18 was -44)
 ARM_RISE = 10.5        # bed-arm pad above the holder's z = 0 (Rev 19.1: the nozzle sits 13.5 mm higher than Rev 18, so the
                        # holder keeps its Rev 18 travel and the arms lift the bed instead)
 X_INNER = 220.0
 Z_TOP_UNDERSIDE = -39.85
-UPRIGHT_L = 385.0      # Rev 20: corner verticals 500 -> 385 mm (H = UPRIGHT_L - 40 = 345)
+UPRIGHT_L = 350.0      # Rev 20: corner uprights 500 -> 350 mm (H = UPRIGHT_L - 40 = 310)
 H_FRAME = UPRIGHT_L - 40.0   # underside of the top side 2020 to the top of the bottom side 2020
 COUPLER_TOP = 72.0     # 5x8 coupler top above the bottom 2020: motor shelf top 47 + 25 mm coupler
 NUT_FLANGE = 3.5       # TR8 brass-nut flange under the bed holder's tab

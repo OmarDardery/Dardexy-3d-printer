@@ -124,7 +124,7 @@ class ToolheadParams:
     X_STOP_Y: tuple = (-16.0, -10.0)  # stop block on the X beam's front face (beam Y -10), in front of the carriage
     X_STOP_BUMPER_Z: tuple = (34.0, 42.5)  # bumper above the carriage (top Z 33), on the Top's flat side (X +-22)
     X_STOP_X1: float = 202.0          # outer end (the X-joints start at |X| 205.5)
-    # Rev 20: frame Y members 440 -> 480 (outer 480 x 480, front towers at Y -240, rear stepper towers' front
+    # Rev 20: frame Y members 400 -> 440 between the corner uprights (outer 480 x 480, front towers at Y -240, rear stepper towers' front
     # face at +215). The 350 mm Y rails now set the Y travel: rails at -155 .. +195, +Y stop with the
     # carriage 1.5 mm short of the rail end.
     FRAME_Y_OUT: float = 480.0

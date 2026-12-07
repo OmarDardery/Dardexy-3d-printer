@@ -1,15 +1,15 @@
 """Enclosure for the HyperCube 300 V2 + Mercury One.1: 3 mm acrylic skin, full-height hinged front door,
 lift-off lid, open bottom (the Z motors hang below the bottom 2020s).
 
-World coordinates = the gantry model (README): frame 480 x 480 outer (Rev 20: Y members 480), 2020 tops at
-Z = -19.85, 385 mm verticals (bottom at Z = -404.85). Measured protrusions of the Mercury parts (cad/mercury_simulate.py loaders):
+World coordinates = the gantry model (README): frame 480 x 480 outer (Rev 20: 440 mm X/Y members between 350 mm
+corner uprights), 2020 tops at Z = -19.85, bottom at Z = -369.85. Measured protrusions of the Mercury parts (cad/mercury_simulate.py loaders):
   X-joints reach X = +-243.5 (Z -6.8..26.9)          -> side panels' inner faces at X = +-249 (5.5 mm clear)
   rear stepper mounts reach Y = 272 (Z up to 25.6),
   XY motors sit on top (Y 227..269, Z 25.65..~74)    -> rear panel's inner face at Y = 276 (4 mm clear)
   front tension plates reach Y = -244 (Z -71.6..-9.6) -> door's inner face at Y = -254 (10 mm clear)
   V6 top at Z = 45 (+ PC4 collet), motors ~74        -> lid underside at Z = +130.15 (150 mm above the frame)
 
-Outer size: 504 (X) x 536 (Y) x 538 (Z, incl. lid) mm; 12 mm feet below.
+Outer size: 504 (X) x 536 (Y) x 503 (Z, incl. lid) mm; 12 mm feet below.
 
 Printed parts (PETG):
   enc_gusset_side    x8   9 mm corner gusset at every side-face frame joint (stiffens the frame + holds the
@@ -28,7 +28,7 @@ Printed parts (PETG):
   enc_cable_grommet  x1   rear panel, cable slot. 2x M3x10 + nut
 
 Panels (dxf/enclosure/*.dxf, 3 mm clear acrylic, all holes cut by the laser shop):
-  side_left / side_right 536 x 535, rear 498 x 535, door 497 x 533, lid 504 x 536.
+  side_left / side_right 536 x 500, rear 498 x 500, door 497 x 498, lid 504 x 536.
 """
 import os
 import manifold3d as m3
@@ -42,15 +42,15 @@ SEG = 64
 
 # ---- frame & skin (world mm)
 PT = 3.0
-FY = 240.0                             # half the frame's outer Y (Rev 20: 480 mm Y members)
-Z_FTOP, Z_FBOT = -19.85, -404.85       # 385 mm verticals
+FY = 240.0                             # half the frame's outer Y (Rev 20: 440 mm Y members + uprights)
+Z_FTOP, Z_FBOT = -19.85, -369.85       # 350 mm uprights
 X_IN, X_OUT = 249.0, 252.0
 Y_DOOR_IN, Y_DOOR_OUT = -FY - 14.0, -FY - 17.0
 Y_REAR_IN, Y_REAR_OUT = FY + 36.0, FY + 39.0
 Z_LID = 130.15                         # lid underside = top of side/rear panels
 DOOR_GAP = 0.5
 # fixing positions
-Z_VERT = (-212.0,)                     # plain standoffs: middle of the corner verticals
+Z_VERT = (-195.0,)                     # plain standoffs: middle of the corner verticals
 GUSSET_L = 75.0                        # corner gusset arm length (from the frame corner)
 GUSSET_M5 = (-32.0, -62.0)             # M5 positions along each arm (slot centre at -10 across)
 GUSSET_M3 = ((-29.0, -50.0), (-50.0, -29.0))   # panel screws, in the open window behind the gusset
@@ -58,11 +58,11 @@ Z_RAIL = (-29.85, Z_FBOT + 10.0)             # standoffs on top/bottom rails (ce
 Y_VERT_SIDE = (-FY + 10.0, FY - 10.0)          # vertical slot centres seen from the side
 X_VERT_REAR = (-230.0, 230.0)          # vertical slot centres seen from the rear
 Z_BRACKET = (45.0, 90.0)
-Z_HINGE = (-270.0, -105.0, 60.0)       # hinge centres
+Z_HINGE = (-240.0, -90.0, 60.0)       # hinge centres
 HINGE_H = 42.0
 PIVOT = (-256.0, Y_DOOR_IN - 7.0)               # left hinge axis (X, Y)
-Z_CATCH = (-100.0, -300.0)             # catch centres; magnet 10 mm above centre
-Z_HANDLE = -140.0
+Z_CATCH = (-90.0, -260.0)             # catch centres; magnet 10 mm above centre
+Z_HANDLE = -125.0
 # ---- hardware
 M3, M5 = 3.4, 5.4
 M3_AF, M3_NT = 5.6, 2.6
@@ -373,7 +373,7 @@ def world_parts():
     out.append(("handle", _orient_handle_door(handle())))
     out.append(("handle", handle().translate([0, 11.0, Z_LID + PT])))
     out.append(("pc4_grommet", _orient_rear_grommet(pc4_grommet(), 0.0, 90.0)))
-    out.append(("cable_grommet", _orient_rear_grommet(cable_grommet(), 0.0, -330.0)))
+    out.append(("cable_grommet", _orient_rear_grommet(cable_grommet(), 0.0, -300.0)))
     return out
 
 
@@ -419,7 +419,7 @@ def panels():
     corner seen from OUTSIDE the enclosure."""
     P = {}
     zb = Z_FBOT
-    H = Z_LID - Z_FBOT                     # 535
+    H = Z_LID - Z_FBOT                     # 500
     # side panels: seen from outside. Right side: u = Y + 257 (front at left). Left side: u = 279 - Y.
     side_w = Y_REAR_OUT - Y_DOOR_OUT       # 536
     for name, sx in (("side_left", -1), ("side_right", 1)):
@@ -467,11 +467,11 @@ def panels():
     for dx in (-9.5, 9.5):
         holes.append((u_of(dx), 90.0 - zb, M3))
     for dx in (-39.0, 39.0):
-        holes.append((u_of(dx), -330.0 - zb, M3))
-    P["rear"] = (rw, H, holes, [(u_of(0.0), -330.0 - zb, SLOT_W, SLOT_H, 6.0)])
+        holes.append((u_of(dx), -300.0 - zb, M3))
+    P["rear"] = (rw, H, holes, [(u_of(0.0), -300.0 - zb, SLOT_W, SLOT_H, 6.0)])
     # door: seen from the front, u = X + 248.5
     dz0 = Z_FBOT + 1.0
-    dw, dh = 2 * (X_IN - DOOR_GAP), (Z_LID - 1.0) - dz0     # 497 x 533
+    dw, dh = 2 * (X_IN - DOOR_GAP), (Z_LID - 1.0) - dz0     # 497 x 498
     u_of = lambda X: X + (X_IN - DOOR_GAP)
     holes = []
     for zc in Z_HINGE:
