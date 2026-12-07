@@ -8,7 +8,7 @@ Toolhead (Rev 19.1): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC B
 
 ## 1. Before you start
 - Print the batches in order ([PARTS_LIST §1](PARTS_LIST.md#1-print-bambu-x1c-petg-hs-textured-pei)); each holds the parts for the next stage.
-- **Frame (Rev 20):** uprights at the corners, **all 8 X/Y members 440 mm** between them, **uprights 400 mm** (frame 480 × 480 × 400). From the original kit (4× 500, 4× 440, 6× 400): keep the 4× 440 as X members, **cut the 4× 500 → 440** for the Y members (re-tap the cut ends if your joints screw into the profile ends) and use **4 of the 400s, uncut,** as the uprights. The extra 40 mm of Y lets the 350 mm Y rails set the Y travel (full 300 mm bed); the uprights leave ≈ 206 mm of Z travel. Square the frame (equal diagonals) before fitting anything.
+- **Frame (Rev 20):** **all 8 X/Y members 440 mm**, **uprights 400 mm** between the top and bottom members (frame 480 × 480 × 440 outside). From the original kit (4× 500, 4× 440, 6× 400): keep the 4× 440 as X members, **cut the 4× 500 → 440** for the Y members (re-tap the cut ends if your joints screw into the profile ends) and use **4 of the 400s, uncut,** as the uprights. The extra 40 mm of Y lets the 350 mm Y rails set the Y travel (full 300 mm bed); with the Z motors hanging below the frame, Z travel is ≈ 312 mm. Square the frame (equal diagonals) before fitting anything.
 - **Material:** everything prints in **PETG-HS**. The Dual Horns sit 4.2 mm from the heater block, near PETG's ≈ 80 °C softening point, so **fit the silicone sock**. If the horns' outlets droop after the 7a heat check, reprint the Dual Horns in ASA.
 
 ---
@@ -67,18 +67,18 @@ Per side, in one line along Y on the inner face of the left/right 2020s: **8 mm 
 
 | Part (`stl/z_axis/`) | Per side | Total | Hardware each |
 |---|---:|---:|---|
-| `z_rod_holder` (top and bottom; flip it for the bottom) | 4 | 8 | 2× M5×10 + T-nut, 2× M3×20 + nut (pinch) |
-| `z_motor_mount` (motor hangs under the shelf, shaft up) | 1 | 2 | 2× M5×10 + T-nut, 4× M3×12 into the motor |
+| `z_rod_holder` (top and bottom, all the same way up: the bottom ones' clamp blocks hang **below** the bottom 2020) | 4 | 8 | 2× M5×10 + T-nut, 2× M3×20 + nut (pinch) |
+| `z_motor_mount` (shelf flush with the underside of the bottom 2020; the motor hangs **below the frame**, shaft up) | 1 | 2 | 2× M5×10 + T-nut, 4× M3×12 into the motor |
 | `z_screw_top_holder` (608ZZ pocket, opens downward) | 1 | 2 | 2× M5×10 + T-nut |
 | `z_bed_holder` (2× LM8LUU + brass nut) | 1 | 2 | 4× M3×20 + nut (bearing pinch), 4× M3×16 + nut (brass nut) |
 | `z_bed_arm` (bolts beside each bearing, carries one bed corner) | 2 | 4 | 2× M5×20 + M5 nut into the holder (nut in the side slot); 1× M4×40 + spring + knob from the bed |
-| `frame_foot` (12 mm tall L-foot) | — | 4 | 2× M5×12 + T-nut (counterbored from below) |
+| `frame_foot` (**65 mm** tall L-foot: the motors hang 55 mm below the frame) | — | 4 | 2× M5×12 + T-nut (counterbored from below) |
 
 Prints: batches 8–11 in [PARTS_LIST](PARTS_LIST.md) (print batch 8 twice).
 
 **Checked:** no part needs supports. With the bed at its highest point (nozzle on the bed), the bed holder and arms clear the top holders by 3.2 mm. Everything at the top that sticks inward past the 2020 stays below Z −46.35; the toolhead never goes lower than −30.5 (Rev 19.1: the nozzle sits 13.5 mm higher than Rev 18, so the bed arms rise 10.5 mm to keep the bed in the same place relative to the holders).
 
-Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-store). Reused: your 2 Z NEMA17s (anything up to 48 mm long fits above the 12 mm feet) and your bed's 4× M4 screws, springs and knobs (no bed frame needed).
+Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-store). Reused: your 2 Z NEMA17s (anything up to 48 mm long fits above the floor on the 65 mm feet) and your bed's 4× M4 screws, springs and knobs (no bed frame needed).
 
 ### Build notes (Z axis)
 1. **Measure first:** the 240 mm bed-hole spacing comes from seller listings for the common 310 × 310 bed, so check yours with calipers. `BED_HOLE` in `cad/z_axis.py` changes the bearing spacing.
@@ -86,9 +86,9 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 3. **Cut lengths:** let `H` = the vertical distance from the underside of the top side 2020 to the top of the bottom side 2020.
    - **Rods:** `H − 13 mm`, so each rod runs fully through both holders' 25.5 mm blocks.
    - **Lead screw:** about `H − 34 mm`. That's 12 mm into the coupler and 6 mm through the 608.
-   - With the Rev 20 400 mm uprights, `H` = 360 mm: **rods 347 mm, lead screws ≈ 326 mm**. Z travel ≈ 206 mm (`position_max: 205`).
+   - Rev 20 (`H` = 400 mm, motors and bottom rod clamps below the frame): **rods 446 mm** (from the bottom of the lower clamp block, 52 mm under the bottom 2020's top, to the top of the upper one) and **lead screws ≈ 392 mm** (12 mm into the coupler, 6 mm into the 608). Z travel ≈ 312 mm (`position_max: 310`).
 4. **Order:**
-   - Fit the bottom rod holders and the motor mount, then the motor (the motor covers the mount's lower screw access).
+   - Fit the frame feet first (the motor and bottom rod clamps hang below the frame), then the bottom rod holders (clamp block down, below the 2020) and the motor mount, then the motor from below (4× M3×12 down through the shelf).
    - Fit the bed holder on the rods, and the brass nut under the tab with M3s from the top.
    - Bolt the 2 arms to the holder (M5×20, nuts dropped into the side slots), then set the bed on the 4 arms with springs and knobs.
    - Fit the top rod holders and the 608 holder last.
@@ -100,7 +100,7 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 
 3 mm clear acrylic all round, a full-height door hinged on the left with magnetic catches, a lift-off lid, and an open bottom (the Z motors hang below the bottom 2020s). Made for PETG/PLA: passive, no heater or filter; leave the door ajar for PLA in hot weather. Picture and panel drawings: `docs/img/enclosure.png`.
 
-**Size:** 504 × 536 × 553 mm (W × D × H, lid included), plus the 12 mm feet. The panels stand off the frame to clear the Mercury parts. The clearances were measured from the gantry model:
+**Size:** 504 × 536 × 593 mm (W × D × H, lid included), plus the 65 mm feet. The panels stand off the frame to clear the Mercury parts. The clearances were measured from the gantry model:
 
 | Panel | Inner face | Closest part | Gap |
 |---|---|---|---|
@@ -117,10 +117,10 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 
 | File | Size (mm) | Holes |
 |---|---|---|
-| `panel_side_left.dxf` | 536 × 550 | 24 (includes the hinges) |
-| `panel_side_right.dxf` | 536 × 550 | 18 |
-| `panel_rear.dxf` | 498 × 550 | 25 + cable slot |
-| `panel_door.dxf` | 497 × 548 | 10 |
+| `panel_side_left.dxf` | 536 × 590 | 24 (includes the hinges) |
+| `panel_side_right.dxf` | 536 × 590 | 18 |
+| `panel_rear.dxf` | 498 × 590 | 25 + cable slot |
+| `panel_door.dxf` | 497 × 588 | 10 |
 | `panel_lid.dxf` | 504 × 536 | 6 |
 
 Prints: batches 12–14 in [PARTS_LIST](PARTS_LIST.md) (STLs in `stl/enclosure/`).

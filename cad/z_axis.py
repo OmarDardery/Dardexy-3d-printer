@@ -6,17 +6,21 @@ bed's 240 x 240 mounting-hole spacing), screw in the middle. All on the inner fa
 (Y-direction) 2020s, 30 mm in from that face (X = +-190; the 310 bed edge is at +-155).
 
 Printed parts (one side; x2 for both sides):
-  z_rod_holder      x4  rod clamp (2 top + 2 bottom, same part flipped), 2x M5x10 + T-nut, 1x M3x20 + nut pinch
-  z_motor_mount     x1  NEMA17 hangs under the shelf (shaft up), 2x M5x10 + T-nut, 4x M3x12 into the motor
+  z_rod_holder      x4  rod clamp (2 top + 2 bottom, all the same way up: the bottom ones' clamp blocks hang
+                        below the bottom 2020), 2x M5x10 + T-nut, 1x M3x20 + nut pinch
+  z_motor_mount     x1  Rev 20: shelf at the underside of the bottom 2020, NEMA17 hangs below the frame (shaft up),
+                        2x M5x10 + T-nut, 4x M3x12 into the motor
   z_screw_top_holder x1 608ZZ pocket for the lead screw's top end, 2x M5x10 + T-nut
   z_bed_holder      x1  2x LM8LUU (pinch-clamped, 2x M3x20 + nut each) + TR8x8 brass nut (4x M3x16 + nut)
   z_bed_arm         x2  bolts to the holder beside each bearing (2x M5x20 + nut), carries one bed corner:
                         M4x40 down through the bed, spring, knob under the arm (no bed frame)
-  frame_foot        x4  (whole frame) L-foot under each bottom corner, 2x M5x12 + T-nut, 12 mm high
+  frame_foot        x4  (whole frame) L-foot under each bottom corner, 2x M5x12 + T-nut, 65 mm high (Rev 20:
+                        the Z motors and bottom rod clamps hang below the frame)
 
 Local coordinates per part: u = distance inward from the frame's inner face (X = 220 - u on the right),
 y along the frame side, z up. Top parts: z = 0 at the underside of the top 2020 (world Z = -39.85 in the
-gantry model). Everything that protrudes inward past u = 6 stays below z = -6.5 (world Z = -46.35): the
+gantry model). Bottom parts: z = 0 at the top of the bottom 2020 (that 2020 spans z -20 .. 0).
+Everything at the top that protrudes inward past u = 6 stays below z = -6.5 (world Z = -46.35): the
 toolhead never goes below Z = -30.5 (Rev 19.1) and reaches u = 21 (left) / 36 (right) at its X limits.
 """
 import math
@@ -39,10 +43,13 @@ ARM_RISE = 10.5        # bed-arm pad above the holder's z = 0 (Rev 19.1: the noz
                        # holder keeps its Rev 18 travel and the arms lift the bed instead)
 X_INNER = 220.0
 Z_TOP_UNDERSIDE = -39.85
-UPRIGHT_L = 400.0      # Rev 20: corner uprights 500 -> 400 mm (H = UPRIGHT_L - 40 = 360)
-H_FRAME = UPRIGHT_L - 40.0   # underside of the top side 2020 to the top of the bottom side 2020
-COUPLER_TOP = 72.0     # 5x8 coupler top above the bottom 2020: motor shelf top 47 + 25 mm coupler
+UPRIGHT_L = 400.0      # Rev 20: uprights 400 mm, fitted between the top and bottom 2020s
+H_FRAME = UPRIGHT_L    # underside of the top side 2020 to the top of the bottom side 2020
+MOTOR_SHELF = (-27.0, -20.0)   # motor shelf (bottom-local z): its top flush with the underside of the bottom 2020
+NEMA_L = 48.0          # longest Z motor body that fits above the feet
+COUPLER_TOP = 6.0      # 5x8 coupler (25 mm) top: sits 1 mm over the shelf, 16 mm on the motor shaft
 NUT_FLANGE = 3.5       # TR8 brass-nut flange under the bed holder's tab
+FOOT_H = 65.0          # frame feet: motor bottom (z -75) is 55 below the frame, + 10 mm floor clearance
 CLEAR_Z = -6.5         # inward protrusions of top parts stay below this (local z)
 BED_ABOVE_ARM = 13.0   # bed top above the bed-arm pad: 3 mm plate + 10 mm compressed spring (worst case)
 # ---- hardware
@@ -113,18 +120,25 @@ def screw_top_holder():
     return m
 
 
+def gusset_up(u0, u1, y0, y1, z0, h):
+    """Gusset standing on a shelf top (z0): full height h at u0, zero at u1."""
+    cs = m3.CrossSection([[[u0, z0], [u1, z0], [u0, z0 + h]]])
+    return m3.Manifold.extrude(cs, y1 - y0).rotate([90, 0, 0]).translate([0, y1, 0])
+
+
 def motor_mount():
-    """Bottom: z 0..20 against the bottom 2020; motor hangs under the shelf (z 40), shaft up."""
-    zs, t = 40.0, 7.0
-    m = box(0, 6, -36, 36, 0, zs + t) + box(0, 55, -26, 26, zs, zs + t)
-    for s in (-1, 1):
-        y0, y1 = (22.2, 26.0) if s > 0 else (-26.0, -22.2)
-        m += tri_u(5.9, 50.0, y0, y1, zs + 0.01, 8.0)
-    m = frame_screws(m, (-31, 31))
-    m -= zcyl(AXIS_U, 0, zs - 1, zs + t + 1, NEMA_BOSS + 1.0)
+    """Bottom-local (z = 0 at the top of the bottom 2020, which spans z -20 .. 0): back plate on the 2020's inner
+    face, shelf flush with the 2020's underside (z -27 .. -20), motor hangs below the frame, shaft up.
+    Gussets stand on the shelf up to z 0, so nothing rises above the 2020."""
+    z0, zs = MOTOR_SHELF
+    m = box(0, 6, -36, 36, z0, 0) + box(0, 55, -26, 26, z0, zs)
+    for y0, y1 in ((22.2, 26.0), (-26.0, -22.2)):
+        m += gusset_up(5.9, 50.0, y0, y1, zs - 0.01, -zs)
+    m = frame_screws(m, (-31, 31), z=-10.0)
+    m -= zcyl(AXIS_U, 0, z0 - 1, zs + 1, NEMA_BOSS + 1.0)
     for du in (-1, 1):
         for dy in (-1, 1):
-            m -= zcyl(AXIS_U + du * NEMA_HOLE / 2, dy * NEMA_HOLE / 2, zs - 1, zs + t + 1, M3)
+            m -= zcyl(AXIS_U + du * NEMA_HOLE / 2, dy * NEMA_HOLE / 2, z0 - 1, zs + 1, M3)
     return m
 
 
@@ -183,12 +197,14 @@ def bed_arm():
 
 
 def frame_foot():
-    """L-foot under a bottom frame corner (outer corner at u=y=0), 12 mm high; screws into the bottom slots."""
-    h, arm, w = 12.0, 48.0, 20.0
+    """L-foot under a bottom frame corner (outer corner at u=y=0), FOOT_H high; screws into the bottom slots.
+    The M5x12 goes in from below through a long counterbore (7 mm of foot under the head)."""
+    h, arm, w = FOOT_H, 48.0, 20.0
     m = box(0, arm, 0, w, 0, h) + box(0, w, 0, arm, 0, h)
+    m += m3.Manifold.extrude(m3.CrossSection([[[w - 0.01, w - 0.01], [w + 14, w - 0.01], [w - 0.01, w + 14]]]), h)  # inner fillet
     for (u, y) in ((34.0, 10.0), (10.0, 34.0)):
         m -= zcyl(u, y, -1, h + 1, M5)
-        m -= zcyl(u, y, -1, 5.5, 9.5)                                       # head counterbore (from below)
+        m -= zcyl(u, y, -1, h - 7.0, 9.5)                                   # head counterbore (from below)
     m -= zcyl(-6, -6, -1, h + 1, 30)                                         # rounded outer corner
     return m
 
@@ -207,7 +223,7 @@ def drop(t):
 PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
     "z_rod_holder": (rod_holder, [0, 0, 0]),             # block down, bore vertical
     "z_screw_top_holder": (screw_top_holder, [0, 0, 0]),  # bearing pocket opens onto the bed
-    "z_motor_mount": (motor_mount, [180, 0, 0]),          # shelf top on the bed
+    "z_motor_mount": (motor_mount, [0, 0, 0]),            # Rev 20: shelf on the bed, gussets point up
     "z_bed_holder": (bed_holder, [0, 0, 42]),             # spine down; 42 deg so it fits the X1C plate
     "z_bed_arm": (bed_arm, [90, 0, 0]),                   # lying on its side
     "frame_foot": (frame_foot, [0, 0, 0]),
@@ -231,6 +247,10 @@ if __name__ == "__main__":
         print(f"{name:20s} {t.extents.round(1)} mm  {t.volume / 1000:6.2f} cm3")
     z_bot_top = Z_TOP_UNDERSIDE - H_FRAME
     holder_at_z0 = NOZZLE_Z - BED_ABOVE_ARM - ARM_RISE              # bed holder z = 0 with the bed at the nozzle
-    holder_lowest = z_bot_top + COUPLER_TOP + NUT_FLANGE + 1.0 + 63.0   # tab bottom (z -63) 1 mm over the nut flange
+    holder_lowest = z_bot_top + COUPLER_TOP + 1.0 + NUT_FLANGE + 63.0   # nut flange 1 mm over the coupler; tab at z -63
+    rod_l = H_FRAME - 6.5 + 52.0          # top clamp block top (z -6.5 under the top 2020) .. bottom block bottom (z -52)
+    screw_l = (H_FRAME - 14.0) - (COUPLER_TOP - 12.0)   # 6 mm into the top 608 .. 12 mm into the coupler
+    motor_bottom = MOTOR_SHELF[0] - NEMA_L
     print(f"Z travel (bed top at the nozzle -> lowest): {holder_at_z0 - holder_lowest:.1f} mm "
-          f"(uprights {UPRIGHT_L:.0f}, H {H_FRAME:.0f}; rods {H_FRAME - 13:.0f}, lead screw ~{H_FRAME - 34:.0f})")
+          f"(uprights {UPRIGHT_L:.0f} between the 2020s; rods {rod_l:.0f}, lead screw ~{screw_l:.0f}; "
+          f"motor bottom {-motor_bottom - 20:.0f} below the frame, feet {FOOT_H:.0f})")

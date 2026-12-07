@@ -3,11 +3,11 @@
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
 ## Rev 20 — longer Y frame, 400 mm uprights
-- **Frame:** uprights at the corners with every X/Y member **440 mm** between them (Y members were 400): outer 480 × 480 (was 480 × 440), internal 440 × 440; uprights 500 → **400 mm** (the kit's 400s, uncut). All from the original kit. The front towers move to Y −240 and the rear stepper towers' front face to +215.
+- **Frame:** every X/Y member **440 mm** (Y members were 400): outer 480 × 480 × 440 (was 480 × 440 × 540), internal 440 × 440; uprights 500 → **400 mm** between the top and bottom members (the kit's 400s, uncut). All from the original kit. The front towers move to Y −240 and the rear stepper towers' front face to +215.
 - **Y travel:** the 350 mm Y rails now limit it, not the rear stepper mounts. Rails at Y **−155..+195**, +Y stop at Y_beam 174.85 with 1.5 mm of rail left (Y bumpers re-cut: strike face +188.85, braced at +215). Nozzle reach **330.5 × 302.6 mm**: the whole 300 × 300 bed is printable (bed centre Y −11.6, was −17.8 with a 6 mm rear strip unreachable).
-- **Z:** H = 360 mm, **Z travel ≈ 206 mm** (rods 347 mm, lead screws ≈ 326 mm). `cad/z_axis.py` prints the travel.
-- **Enclosure:** 504 × 536 × 553 mm; panels re-cut (sides 536 × 550, rear 498 × 550, door 497 × 548, lid 504 × 536); hinges, catches, handle and cable slot moved to fit the shorter frame. Printed enclosure parts unchanged.
-- **Klipper:** `stepper_y` endstop/max 294.5 → 301.8, `bed_mesh` Y max 276 → 284, new `stepper_z position_max: 205`.
+- **Z redesign, motors below the frame:** the motor mount's shelf is now flush with the underside of the bottom 2020, so the NEMA17 hangs below the frame and the coupler top is 6 mm above the bottom 2020 (was 72). The bottom rod holders are fitted the same way up as the top ones (clamp block below the 2020). Frame feet 12 → **65 mm**. Only 88 mm of the 400 mm is unusable: **Z travel ≈ 312 mm** (rods 446 mm, lead screws ≈ 392 mm). `cad/z_axis.py` prints the travel; plates 9 and 11 re-sliced.
+- **Enclosure:** 504 × 536 × 593 mm on 65 mm feet; panels re-cut (sides 536 × 590, rear 498 × 590, door 497 × 588, lid 504 × 536); hinges, catches, handle and cable slot moved to fit the shorter frame. Printed enclosure parts unchanged.
+- **Klipper:** `stepper_y` endstop/max 294.5 → 301.8, `bed_mesh` Y max 276 → 284, new `stepper_z position_max: 310`.
 - **Buy:** nothing extra for the frame; belts ≈ 1.90 m per loop (5 m still enough).
 - **Sim:** ALL CLEAR. 0/406 collision pairs, 0/18 blocked fasteners, 27/27 screw lengths, X/Y contact order OK, 0/25 gantry poses, belts clear. Plate 6 re-sliced: 1h 07m, 25 g.
 
