@@ -31,7 +31,7 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 | Rear Inlet (single 5015) | E34M1 | 5015 blower |
 | Dual Horns (stock bottom) | E34M1, insert hole remixed | Part-cooling outlets; 1× M3×8 from the Rear Inlet |
 | **Hotend mount** | own | CR-10 heatsink seat (2× M3×16), 4010 on its face (4× M3×16), 4 side inserts for the Front's M3×8 side screws. Goes **up into the Front from below** before the horns |
-| **Probe mount** | own | Rev 20.3: tall plate on the Front's ABL holes (2× M3×8) with an 18 mm C-clamp tight against the Front's front-left corner, one radial M3×8 + nut; probe at X −28.5, Y −14.66 from the nozzle |
+| **Probe mount** | own | Rev 20.3: plate on the Front's ABL holes (2× M3×8) with a 24 mm C-clamp low down (10.5 mm above the probe tip), tight against the Front's front-left corner, one radial M3×8 + nut; probe at X −28.5, Y −14.66 from the nozzle |
 | **Bowden cap** | own | Split boss that clamps the PTFE tube (M3×12 + nut, no PC4 fitting) on the Front's deck inserts (4× M3×8) |
 
 Check dimensions for assembly: [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png) (A: nozzle 0.96 mm below the horns; B: probe 2.0 mm above the nozzle). Sections: [`docs/img/mercury_toolhead_sections.png`](docs/img/mercury_toolhead_sections.png).

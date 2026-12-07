@@ -158,11 +158,12 @@
     "PROBE_BORE_D": 12.3,
     "PROBE_OUTER_D": 21.0,
     "PROBE_RING_Z": [
-      25.0,
-      43.0
+      -18.0,
+      6.0
     ],
+    "PROBE_WEB_Z0": -13.0,
     "PROBE_CLAMP_X_OUT": -41.0,
-    "PROBE_CLAMP_Z": 34.0,
+    "PROBE_CLAMP_Z": -6.0,
     "PROBE_SCREW_L": 8.0,
     "PROBE_BODY_L": 72.0,
     "PLATE_T": 4.0,
@@ -215,21 +216,21 @@
       ]
     },
     "toolhead_probe_mount": {
-      "volume_cm3": 5.61,
+      "volume_cm3": 6.22,
       "watertight": true,
       "genus": 4,
       "bounds_installed_min": [
         -41.0,
         -59.8,
-        -9.0
+        -18.0
       ],
       "bounds_installed_max": [
         -22.05,
         -28.9,
-        43.0
+        19.0
       ],
       "extents_print": [
-        52.0,
+        37.0,
         30.9,
         18.95
       ]

@@ -99,15 +99,16 @@ class ToolheadParams:
     FAN_HOLE_DXY: float = 32.0
     FAN_SCREW_L: float = 16.0     # through the 10 mm fan into inserts in the mount face (tip bore past them)
 
-    # --- M12 inductive probe (Rev 20.3: tight to the Front's front-left corner, C-clamp + radial M3x8) ---
+    # --- M12 inductive probe (Rev 20.3: low C-clamp at the Front's front-left corner + radial M3x8) ---
     PROBE_X: float = -28.5        # 0.5 mm off the Front's left wall (X -22) and the hotend mount's side screw
     PROBE_Y: float = -49.3        # just in front of the side screws' hex-key path (Y -40.15 +- 2.9); 2.5 mm off the 4010
     PROBE_TIP_ABOVE_NOZZLE: float = 2.0
     PROBE_BORE_D: float = 12.3
     PROBE_OUTER_D: float = 21.0
-    PROBE_RING_Z: tuple = (25.0, 43.0)   # 18 mm clamp above the side screws' key paths (Z <= 24.15), top flush with the Front
+    PROBE_RING_Z: tuple = (-18.0, 6.0)   # 24 mm clamp, 10.5 mm above the probe tip: between the Dual Horns (Z < -20) and the side screws' key paths (Z >= 10.5)
+    PROBE_WEB_Z0: float = -13.0          # plate + web start here: lower, they would hit the Dual Horns
     PROBE_CLAMP_X_OUT: float = -41.0     # outer face of the screw boss
-    PROBE_CLAMP_Z: float = 34.0          # radial M3x8 pushes the probe onto the C-clamp's lips
+    PROBE_CLAMP_Z: float = -6.0          # radial M3x8 pushes the probe onto the C-clamp's lips
     PROBE_SCREW_L: float = 8.0
     PROBE_BODY_L: float = 72.0    # thread + body + cable gland (LJ12A3-4-Z/BX class)
     PLATE_T: float = 4.0
@@ -364,8 +365,8 @@ def build_hotend_mount(P: ToolheadParams, front=None):
 
 # --------------------------------------------------------------------------- own part 2: M12 probe mount
 def build_probe_mount(P: ToolheadParams):
-    """Rev 20.3: tall plate on the Front's left face (2x M3x8 into the Front's ABL inserts) carrying an 18 mm
-    C-clamp tight against the Front's front-left corner. The bore opens toward the Front (+X); one radial M3x8
+    """Rev 20.3: plate on the Front's left face (2x M3x8 into the Front's ABL inserts) carrying a 24 mm
+    C-clamp low down (10.5 mm above the probe tip), tight against the Front's front-left corner. The bore opens toward the Front (+X); one radial M3x8
     from the outside (nut pressed into a pocket at the bore) pushes the probe onto the clamp's lips.
     Prints on its inner face (X -22.05: plate and clamp coplanar): bore horizontal with a teardrop roof."""
     px, py = P.PROBE_X, P.PROBE_Y
@@ -374,11 +375,12 @@ def build_probe_mount(P: ToolheadParams):
     xo = xi - P.PLATE_T
     hy = P.ABL_HOLE_Y
     r = P.PROBE_OUTER_D / 2.0
-    plate = box(xo, xi, P.PLATE_Y0, P.PLATE_Y1, P.ABL_HOLE_Z[0] - 4.0, rz1)
+    wz0, wz1 = P.PROBE_WEB_Z0, max(rz1, P.ABL_HOLE_Z[1] + 4.0)
+    plate = box(xo, xi, P.PLATE_Y0, P.PLATE_Y1, wz0, wz1)
     clamp = m3.Manifold.batch_hull([zcyl(px, py, rz0, rz1, 2.0 * r),
                                     box(P.PROBE_CLAMP_X_OUT, px, py - 5.0, py + 5.0, rz0, rz1)])
-    web = m3.Manifold.batch_hull([box(px - 2.0, xi, py, py + 1.0, rz0, rz1),
-                                  box(xo, xi, P.PLATE_Y0, P.PLATE_Y0 + 6.0, rz0, rz1)])
+    web = m3.Manifold.batch_hull([box(px - 2.0, xi, py, py + 1.0, wz0, rz1),
+                                  box(xo, xi, P.PLATE_Y0, P.PLATE_Y0 + 6.0, wz0, rz1)])
     M = union([plate, clamp, web]) ^ box(-80.0, xi, -80.0, 0.0, -40.0, 60.0)
     y, z, head, (n0, n1) = P.probe_screw
     rb = P.PROBE_BORE_D / 2.0
@@ -389,6 +391,7 @@ def build_probe_mount(P: ToolheadParams):
             hex_prism_x(y, z, n0, px, P.M3_NUT_PRESS_AF)]                                        # nut, from the bore
     for zz in P.ABL_HOLE_Z:
         cuts.append(xcyl(hy, zz, xo - 1.0, xi + 1.0, P.M3_CLEAR_D))
+        cuts.append(xcyl(hy, zz, -80.0, xo, P.M3_SHCS_HEAD_D + 1.0))   # head + hex-key pocket through the web
     M = M - union(cuts)
     pieces = sorted(M.decompose(), key=lambda m: -m.volume())
     if len(pieces) > 1 and pieces[1].volume() > 1.0:

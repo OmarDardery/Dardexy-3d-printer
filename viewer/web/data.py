@@ -59,7 +59,7 @@ SPECS = [
         ("Extrusion", "Bowden", "PTFE clamped in a printed cap"),
         ("Part cooling", "Single 5015 + E34M1 Dual Horns", "Nozzle tip 0.96 mm below the horns"),
         ("Heatsink fan", "4010 on the hotend mount face", ""),
-        ("Probe", "M12 inductive, C-clamp at the Front's corner", "x_offset −28.5, y_offset −14.66"),
+        ("Probe", "M12 inductive, low C-clamp at the Front's corner", "x_offset −28.5, y_offset −14.66"),
         ("Moving mass", "177.2 g", "CoM (−7.65, −24.36, 18.15) mm"),
     ]},
     {"id": "verify", "title": "Verification (simulation)", "rows": [
