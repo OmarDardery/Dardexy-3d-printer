@@ -1,15 +1,15 @@
 """Enclosure for the HyperCube 300 V2 + Mercury One.1: 3 mm acrylic skin, full-height hinged front door,
 lift-off lid, open bottom (the Z motors hang below the bottom 2020s).
 
-World coordinates = the gantry model (README): frame 480 x 480 outer (Rev 20: 440 mm X/Y members, 400 mm uprights
-between the top and bottom 2020s), 2020 tops at Z = -19.85, bottom at Z = -459.85. Measured protrusions of the Mercury parts (cad/mercury_simulate.py loaders):
+World coordinates = the gantry model (README): frame 480 x 440 outer (Rev 20.1: 440 mm X / 400 mm Y members, 400 mm
+uprights between the top and bottom 2020s), 2020 tops at Z = -19.85, bottom at Z = -459.85. Measured protrusions of the Mercury parts (cad/mercury_simulate.py loaders):
   X-joints reach X = +-243.5 (Z -6.8..26.9)          -> side panels' inner faces at X = +-249 (5.5 mm clear)
-  rear stepper mounts reach Y = 272 (Z up to 25.6),
-  XY motors sit on top (Y 227..269, Z 25.65..~74)    -> rear panel's inner face at Y = 276 (4 mm clear)
-  front tension plates reach Y = -244 (Z -71.6..-9.6) -> door's inner face at Y = -254 (10 mm clear)
+  rear stepper mounts reach Y = 252 (Z up to 25.6),
+  XY motors sit on top (Y 207..249, Z 25.65..~74)    -> rear panel's inner face at Y = 256 (4 mm clear)
+  front tension plates reach Y = -224 (Z -71.6..-9.6) -> door's inner face at Y = -234 (10 mm clear)
   V6 top at Z = 45 (+ PC4 collet), motors ~74        -> lid underside at Z = +130.15 (150 mm above the frame)
 
-Outer size: 504 (X) x 536 (Y) x 593 (Z, incl. lid) mm; 65 mm feet below (Z motors hang under the frame).
+Outer size: 504 (X) x 496 (Y) x 593 (Z, incl. lid) mm; 65 mm feet below (Z motors hang under the frame).
 
 Printed parts (PETG):
   enc_gusset_side    x8   9 mm corner gusset at every side-face frame joint (stiffens the frame + holds the
@@ -28,7 +28,7 @@ Printed parts (PETG):
   enc_cable_grommet  x1   rear panel, cable slot. 2x M3x10 + nut
 
 Panels (dxf/enclosure/*.dxf, 3 mm clear acrylic, all holes cut by the laser shop):
-  side_left / side_right 536 x 590, rear 498 x 590, door 497 x 588, lid 504 x 536.
+  side_left / side_right 496 x 590, rear 498 x 590, door 497 x 588, lid 504 x 496.
 """
 import os
 import manifold3d as m3
@@ -42,7 +42,7 @@ SEG = 64
 
 # ---- frame & skin (world mm)
 PT = 3.0
-FY = 240.0                             # half the frame's outer Y (Rev 20: 440 mm Y members + uprights)
+FY = 220.0                             # half the frame's outer Y (Rev 20.1: 400 mm Y members + corner joints)
 Z_FTOP, Z_FBOT = -19.85, -459.85       # 400 mm uprights between the top and bottom 2020s
 X_IN, X_OUT = 249.0, 252.0
 Y_DOOR_IN, Y_DOOR_OUT = -FY - 14.0, -FY - 17.0
@@ -260,7 +260,7 @@ def hinge_door():
 
 
 def _hinge_side_holes_rel():
-    return (Y_DOOR_IN + 6.0 - PIVOT[1], Y_DOOR_IN + 21.0 - PIVOT[1])     # world Y -248, -233
+    return (Y_DOOR_IN + 6.0 - PIVOT[1], Y_DOOR_IN + 21.0 - PIVOT[1])     # world Y -228, -213
 
 
 def _hinge_door_holes_rel():
@@ -420,8 +420,8 @@ def panels():
     P = {}
     zb = Z_FBOT
     H = Z_LID - Z_FBOT                     # 590
-    # side panels: seen from outside. Right side: u = Y + 257 (front at left). Left side: u = 279 - Y.
-    side_w = Y_REAR_OUT - Y_DOOR_OUT       # 536
+    # side panels: seen from outside. Right side: u = Y + 237 (front at left). Left side: u = 259 - Y.
+    side_w = Y_REAR_OUT - Y_DOOR_OUT       # 496
     for name, sx in (("side_left", -1), ("side_right", 1)):
         u_of = (lambda Y: Y - Y_DOOR_OUT) if sx > 0 else (lambda Y: Y_REAR_OUT - Y)
         holes = []
@@ -482,7 +482,7 @@ def panels():
     for dzh in (-44.0, 44.0):
         holes.append((u_of(236.0), Z_HANDLE + dzh - dz0, M3))
     P["door"] = (dw, dh, holes, [])
-    # lid: seen from above, u = X + 252, v = Y + 257
+    # lid: seen from above, u = X + 252, v = Y + 237
     holes = []
     for sx in (-1, 1):
         for y in (Y_DOOR_IN + 1.0 - 12.0 * -1, Y_REAR_IN - 1.0 - 12.0):

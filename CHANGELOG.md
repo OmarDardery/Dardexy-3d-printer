@@ -2,6 +2,13 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 20.1 — Y frame back to 440 outside
+- **Frame:** Y members 440 → **400 mm**, so the frame is 480 × 440 × 440 outside (440 × 400 internal) and the Y rails start right behind the front tensioners (≈ 5 mm gap, was 65 mm). X members 440, uprights 400 (between the top and bottom members). All from the original kit (2 of the 500s cut to 400).
+- **Gantry back to Rev 19.1:** Y rails at Y −160..+190, +Y stop at Y_beam 161.35 (the rear stepper mounts limit Y again). Nozzle reach 330.5 × 294.1; the bed shifts 17.8 mm forward (`Y_BED_CENTER = -17.8`) and the rear ≈ 6 mm of a 300 bed is unreachable. Y bumpers back to the Rev 19.1 shape; plate 6 re-sliced.
+- **Kept from Rev 20:** Z motors below the frame, 65 mm feet, **Z travel ≈ 312 mm**.
+- **Klipper:** `stepper_y` endstop/max 294.5, `bed_mesh` Y max 276, `stepper_z position_max: 310`.
+- **Enclosure:** 504 × 496 × 593 mm (sides 496 × 590, rear 498 × 590, door 497 × 588, lid 504 × 496).
+
 ## Rev 20 — longer Y frame, 400 mm uprights
 - **Frame:** every X/Y member **440 mm** (Y members were 400): outer 480 × 480 × 440 (was 480 × 440 × 540), internal 440 × 440; uprights 500 → **400 mm** between the top and bottom members (the kit's 400s, uncut). All from the original kit. The front towers move to Y −240 and the rear stepper towers' front face to +215.
 - **Y travel:** the 350 mm Y rails now limit it, not the rear stepper mounts. Rails at Y **−155..+195**, +Y stop at Y_beam 174.85 with 1.5 mm of rail left (Y bumpers re-cut: strike face +188.85, braced at +215). Nozzle reach **330.5 × 302.6 mm**: the whole 300 × 300 bed is printable (bed centre Y −11.6, was −17.8 with a 6 mm rear strip unreachable).

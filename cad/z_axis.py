@@ -37,7 +37,7 @@ SEG = 72
 AXIS_U = 30.0          # rod / screw axis, inward from the frame's inner face
 ROD_DY = 120.0         # rod to screw (240 mm rod spacing = bed hole spacing)
 BED_HOLE = 240.0
-Y_BED_CENTER = -11.6   # bed Y -161.6 .. 138.4 (Rev 20, 480 mm outer Y frame): nozzle covers the whole 300 bed (README)
+Y_BED_CENTER = -17.8   # bed Y -167.8 .. 132.2 (Rev 20.1, 440 mm outer Y): front edge at the nozzle's front reach (README)
 NOZZLE_Z = -30.5       # nozzle tip, gantry frame (Rev 19.1: E34M1, horns placed by their screw holes; Rev 18 was -44)
 ARM_RISE = 10.5        # bed-arm pad above the holder's z = 0 (Rev 19.1: the nozzle sits 13.5 mm higher than Rev 18, so the
                        # holder keeps its Rev 18 travel and the arms lift the bed instead)

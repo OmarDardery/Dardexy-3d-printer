@@ -21,9 +21,9 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 07m | 25 g |
 | 7 | Rear split-loom arm (1), nozzle brush base (1) + holder (1) | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |
-| 9 | Z rod holder (4), Z motor mount (2, Rev 20: motor below the frame) | none | 5h 44m | 140 g |
+| 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 44m | 140 g |
 | 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 13m | 123 g |
-| 11 | Frame foot (4, Rev 20: 65 mm tall), Z bed arm (4) | none | 14h 12m | 338 g |
+| 11 | Frame foot (4, 65 mm tall), Z bed arm (4) | none | 14h 12m | 338 g |
 | 12 | Enclosure side gusset (8), front gusset (2) | none | 9h 08m | 241 g |
 | 13 | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 21m | 258 g |
 | 14 | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1) | none | 4h 42m | 108 g |
@@ -141,7 +141,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 4010 fan (heatsink), 5015 blower (part cooling) | |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
 | Bed 310 × 310 + 4× M4 screws, springs, knobs | check the 240 mm hole spacing |
-| HyperCube 2020 frame | Rev 20, all from the original kit: 4× 440 → X members; 4× 500 **cut to 440** → Y members; 4× 400 (uncut) → uprights, between the top and bottom members. Frame 480 × 480 × 440 |
+| HyperCube 2020 frame | Rev 20.1, all from the original kit: 4× 440 → X members; 6× 400 + **2× 500 cut to 400** → 4 Y members + 4 uprights (between the top and bottom members). Frame 480 × 440 × 440 |
 
 Not reused: the old belts (2× 1,778 mm is too short).
 
@@ -163,7 +163,7 @@ E34M1's own joints follow its assembly guide, with the lengths below (all sold b
 | M12 probe pinch | 1× M3×12 + 1 nut |
 | Bowden cap → Front deck | 4× M3×8 into the deck inserts; PTFE pinch 1× M3×12 + 1 nut |
 | X stop block → X beam (each) | 1× **M5×8** SHCS + T-nut (head 2 mm proud, 2.2 mm from the belts) |
-| Belts | Per E34M1 (belt grabbers), ≈ 1.90 m per loop |
+| Belts | Per E34M1 (belt grabbers), ≈ 1.82 m per loop |
 
 ## 6. Fastener counts — gantry + toolhead
 

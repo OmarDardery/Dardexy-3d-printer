@@ -1140,7 +1140,7 @@ def main():
 
     render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts, contact_order)
 
-    print("\n=== REV 20 FULL VERIFICATION SUMMARY ===")
+    print("\n=== REV 20.1 FULL VERIFICATION SUMMARY ===")
     print(f"Toolhead collisions (screws, nuts, inserts): {len(th_collisions)} / {pairs_checked} pairs")
     for c in th_collisions: print("  COLLISION:", c)
     print(f"E34M1 internal contacts (not counted)    : {len(vendor_contacts)}")
