@@ -1,0 +1,109 @@
+{
+  "type": "filament",
+  "name": "Dardexy PETG HS",
+  "from": "User",
+  "instantiation": "true",
+  "setting_id": "",
+  "filament_type": [
+    "PETG"
+  ],
+  "filament_vendor": [
+    "Patron"
+  ],
+  "filament_diameter": [
+    "1.75"
+  ],
+  "filament_density": [
+    "1.27"
+  ],
+  "filament_flow_ratio": [
+    "0.96"
+  ],
+  "filament_max_volumetric_speed": [
+    "12"
+  ],
+  "nozzle_temperature": [
+    "245"
+  ],
+  "nozzle_temperature_initial_layer": [
+    "245"
+  ],
+  "nozzle_temperature_range_low": [
+    "230"
+  ],
+  "nozzle_temperature_range_high": [
+    "265"
+  ],
+  "hot_plate_temp": [
+    "80"
+  ],
+  "hot_plate_temp_initial_layer": [
+    "80"
+  ],
+  "textured_plate_temp": [
+    "80"
+  ],
+  "textured_plate_temp_initial_layer": [
+    "80"
+  ],
+  "cool_plate_temp": [
+    "70"
+  ],
+  "cool_plate_temp_initial_layer": [
+    "70"
+  ],
+  "eng_plate_temp": [
+    "80"
+  ],
+  "eng_plate_temp_initial_layer": [
+    "80"
+  ],
+  "fan_min_speed": [
+    "30"
+  ],
+  "fan_max_speed": [
+    "50"
+  ],
+  "close_fan_the_first_x_layers": [
+    "3"
+  ],
+  "full_fan_speed_layer": [
+    "0"
+  ],
+  "overhang_fan_speed": [
+    "80"
+  ],
+  "overhang_fan_threshold": [
+    "50%"
+  ],
+  "slow_down_layer_time": [
+    "8"
+  ],
+  "slow_down_min_speed": [
+    "20"
+  ],
+  "enable_pressure_advance": [
+    "0"
+  ],
+  "pressure_advance": [
+    "0.06"
+  ],
+  "filament_retraction_length": [
+    "nil"
+  ],
+  "filament_cost": [
+    "0"
+  ],
+  "compatible_printers": [],
+  "filament_start_gcode": [
+    "; filament start gcode"
+  ],
+  "filament_end_gcode": [
+    "; filament end gcode"
+  ],
+  "filament_settings_id": [
+    "Dardexy PETG HS"
+  ],
+  "version": "1.9.0.0",
+  "notes": "ALL temps/flow/fan are GUESSES for Patron PETG HS. Tune flow, max volumetric speed, then PA via Klipper (enable_pressure_advance off: Klipper owns PA). Use a silicone sock on the Volcano block."
+}

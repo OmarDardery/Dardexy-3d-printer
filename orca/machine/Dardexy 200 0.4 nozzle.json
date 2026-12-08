@@ -1,0 +1,114 @@
+{
+  "type": "machine",
+  "name": "Dardexy 200 0.4 nozzle",
+  "from": "User",
+  "instantiation": "true",
+  "setting_id": "",
+  "printer_model": "Dardexy 200",
+  "printer_variant": "0.4",
+  "printer_technology": "FFF",
+  "nozzle_diameter": [
+    "0.4"
+  ],
+  "printable_area": [
+    "0x0",
+    "214x0",
+    "214x214",
+    "0x214"
+  ],
+  "printable_height": "300",
+  "bed_exclude_area": [],
+  "gcode_flavor": "klipper",
+  "machine_max_acceleration_extruding": [
+    "3500"
+  ],
+  "machine_max_acceleration_travel": [
+    "3500"
+  ],
+  "machine_max_acceleration_x": [
+    "3500"
+  ],
+  "machine_max_acceleration_y": [
+    "3500"
+  ],
+  "machine_max_acceleration_z": [
+    "150"
+  ],
+  "machine_max_speed_x": [
+    "350"
+  ],
+  "machine_max_speed_y": [
+    "350"
+  ],
+  "machine_max_speed_z": [
+    "15"
+  ],
+  "machine_max_speed_e": [
+    "60"
+  ],
+  "machine_max_jerk_x": [
+    "5"
+  ],
+  "machine_max_jerk_y": [
+    "5"
+  ],
+  "machine_max_jerk_z": [
+    "0.4"
+  ],
+  "machine_max_jerk_e": [
+    "2.5"
+  ],
+  "extruder_clearance_height_to_lid": "100",
+  "extruder_clearance_height_to_rod": "30",
+  "extruder_clearance_radius": "50",
+  "extruder_type": [
+    "Direct Drive"
+  ],
+  "nozzle_type": [
+    "brass"
+  ],
+  "nozzle_volume": [
+    "0"
+  ],
+  "z_hop": [
+    "0.4"
+  ],
+  "z_hop_types": [
+    "Normal Lift"
+  ],
+  "retraction_length": [
+    "0.8"
+  ],
+  "retraction_speed": [
+    "40"
+  ],
+  "deretraction_speed": [
+    "30"
+  ],
+  "retract_before_wipe": [
+    "70%"
+  ],
+  "use_firmware_retraction": "0",
+  "scan_first_layer": "0",
+  "single_extruder_multi_material": "0",
+  "support_chamber_temp_control": "0",
+  "auxiliary_fan": "0",
+  "thumbnails": [
+    "48x48/PNG",
+    "300x300/PNG"
+  ],
+  "machine_start_gcode": "SET_PRINT_STATS_INFO TOTAL_LAYER=[total_layer_count]\nSTART_PRINT BED_TEMP=[bed_temperature_initial_layer_single] EXTRUDER_TEMP=[nozzle_temperature_initial_layer]",
+  "machine_end_gcode": "END_PRINT",
+  "machine_pause_gcode": "PAUSE",
+  "change_filament_gcode": "M600",
+  "layer_change_gcode": "",
+  "before_layer_change_gcode": "",
+  "printing_by_object_gcode": "",
+  "default_filament_profile": [
+    "Dardexy PETG HS"
+  ],
+  "default_print_profile": "Dardexy 0.20mm Standard",
+  "printer_settings_id": "Dardexy 200 0.4 nozzle",
+  "version": "1.9.0.0",
+  "notes": "GUESS values: printable_height, retraction, clearances. Klipper limits mirror printer.cfg."
+}
