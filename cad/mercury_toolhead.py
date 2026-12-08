@@ -33,12 +33,20 @@ import math
 import os
 import numpy as np
 import manifold3d as m3
+import sys
 import trimesh
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import variants as _variants
 
 SEG = 96
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 E34M1_DIR = os.path.join(ROOT, "stl", "toolhead", "e34m1")
 E34M1_PARTS = ("e34m1_front", "e34m1_belt_grabbers", "e34m1_top", "e34m1_rear_inlet", "e34m1_dual_horns")
+
+
+_V = _variants.active()
+_DX, _DY = _V['dx'], _V['dy']   # 200 variant: frame 100 mm shorter in X and Y
 
 
 @dataclass
@@ -124,21 +132,21 @@ class ToolheadParams:
     CAP_PINCH_DY: float = 5.0     # M3x12 pinch axis in front of the PTFE axis
 
     # --- Rear Y sensorless homing stops (frame parts) ---
-    X_STOP_NOZZLE_X: float = 156.25   # sensorless X stops: nozzle X at contact (+-), the E34M1 Top's side hits
+    X_STOP_NOZZLE_X: float = 156.25 - _DX / 2.0   # sensorless X stops: nozzle X at contact (+-), the E34M1 Top's side hits
     X_STOP_Y: tuple = (-16.0, -10.0)  # stop block on the X beam's front face (beam Y -10), in front of the carriage
     X_STOP_BUMPER_Z: tuple = (34.0, 42.5)  # bumper above the carriage (top Z 33), on the Top's flat side (X +-22)
-    X_STOP_X1: float = 192.0          # outer end (the X-joints start at |X| 195.5)
+    X_STOP_X1: float = 192.0 - _DX / 2.0          # outer end (the X-joints start at |X| 195.5)
     # Rev 20.6: frame 460 x 440 outer (420 mm X / 400 mm Y between the corner uprights): front towers at
     # Y -220, rear stepper towers' front face at +195. 350 mm Y rails 4.5 mm forward of Rev 18 so the E34M1 Rear
     # Inlet clears the rear stepper mounts; the front towers allow 4.6 mm at the front.
-    FRAME_X_OUT: float = 460.0
-    X_RAIL_LEN: float = 375.0
-    FRAME_Y_OUT: float = 440.0
-    Y_RAIL_Y0: float = -160.0
-    Y_RAIL_Y1: float = 190.0
-    Y_BUMPER_STRIKE_Y: float = 175.35 # +Y stop at Y_beam 161.35: at the X ends the Rear Inlet / 5015 stay 1 mm
+    FRAME_X_OUT: float = 460.0 - _DX
+    X_RAIL_LEN: float = 375.0 - _DX
+    FRAME_Y_OUT: float = 440.0 - _DY
+    Y_RAIL_Y0: float = -160.0 + _DY / 2.0
+    Y_RAIL_Y1: float = 190.0 - _DY / 2.0
+    Y_BUMPER_STRIKE_Y: float = 175.35 - _DY / 2.0 # +Y stop at Y_beam 161.35: at the X ends the Rear Inlet / 5015 stay 1 mm
                                       # off the rear stepper mounts (soft limit 160.85)
-    Y_BUMPER_REAR_Y: float = 195.00   # braced against the rear stepper towers' front face (FRAME_Y_OUT / 2 - 25)
+    Y_BUMPER_REAR_Y: float = 195.00 - _DY / 2.0   # braced against the rear stepper towers' front face (FRAME_Y_OUT / 2 - 25)
     Y_BUMPER_X_INB0: float = 14.5
     Y_BUMPER_X_INB1: float = 23.0
     Y_BUMPER_PAD_Z1: float = 26.5
