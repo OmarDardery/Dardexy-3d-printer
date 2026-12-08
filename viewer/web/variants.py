@@ -1,0 +1,174 @@
+"""Bed-size variants of the Dardexy build (300 mm default, 200 mm option).
+
+data.py describes the 300 mm build. A variant is a set of numbers; apply() rewrites every string of the 300 data
+with the variant's numbers (text substitution, each rule must match or the build fails) and overrides a few BOM
+items. The 200 mm numbers are PROVISIONAL until the CAD thread publishes cad/variants.py: only the Z bed holder
+STL (stl/z_axis/z_bed_holder_200.stl) is a new part; every other STL is shared.
+"""
+import copy
+
+BASE = dict(
+    key="300", label="300 mm", fx=460, fy=440, bed=310, hole=240, vx=300, vy=294,
+    rail_x=375, rail_y=350, belt_path=1782.6, belt_m=1.90,
+    xmax=305.0, ymax=294.5, mesh_x=274, mesh_y=276, home_x=178.5, home_y=164.66,
+)
+
+# 200 mm bed (214 mm MK2b-style plate, 209 mm hole spacing). Frame shrink: X by 25 (rail steps are 25 mm),
+# Y by 100. Belt path shrinks by 2 x (dX + dY).
+V200 = dict(BASE, key="200", label="200 mm", provisional=True)
+_dx, _dy = 25, 100
+V200.update(
+    fx=BASE["fx"] - _dx, fy=BASE["fy"] - _dy, bed=214, hole=209,
+    vx=BASE["vx"] - _dx, vy=BASE["vy"] - _dy,
+    rail_x=BASE["rail_x"] - _dx, rail_y=BASE["rail_y"] - _dy,
+    belt_path=round(BASE["belt_path"] - 2 * (_dx + _dy), 1), belt_m=1.65,
+    xmax=BASE["xmax"] - _dx, ymax=BASE["ymax"] - _dy,
+    mesh_x=BASE["mesh_x"] - _dx, mesh_y=BASE["mesh_y"] - _dy,
+)
+V200["home_x"] = round((V200["vx"] / 2) + 28.5, 2)
+V200["home_y"] = round((V200["vy"] / 2) + 14.66, 2)
+
+VARIANTS = {"300": BASE, "200": V200}
+SIZES = [("300", "300 mm"), ("200", "200 mm")]
+
+
+def n(v):
+    return f"{v:g}"
+
+
+def rules(v):
+    """(old, new) pairs turning the 300 mm text into the variant's text. Longest/most specific first."""
+    b = BASE
+    top_x, bot_y = v["fx"] - 40, v["fy"] - 40
+    r = [
+        # key numbers + frame
+        ("460 × 440 × 440 mm", f"{v['fx']} × {v['fy']} × 440 mm"),
+        ("300 × 294 × 306 mm", f"{v['vx']} × {v['vy']} × 306 mm"),
+        ("X 375 mm · Y 2× 350 mm at Y −160 … +190", f"X {v['rail_x']} mm · Y 2× {v['rail_y']} mm at Y −160 … +{v['rail_y'] - 160}"),
+        ("310 × 310, 240 × 240 holes", f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} holes"),
+        (", centred 17.8 mm forward", ", centring to be confirmed"),
+        ("expected 240 × 240 on a 310 bed", f"expected {v['hole']} × {v['hole']} on a {v['bed']} bed"),
+        ("X −6.25 … 305 · Y 0 … 294.5 · Z 305", f"X −6.25 … {n(v['xmax'])} · Y 0 … {n(v['ymax'])} · Z 305"),
+        ("X −6.25 … 305, Y 0 … 294.5, Z max 305", f"X −6.25 … {n(v['xmax'])}, Y 0 … {n(v['ymax'])}, Z max 305"),
+        ("178.5, 164.66</code>", f"{n(v['home_x'])}, {n(v['home_y'])}</code>"),
+        ("(10,10 → 274,276)", f"(10,10 → {v['mesh_x']},{v['mesh_y']})"),
+        # belts
+        ("1782.6 mm", f"{n(v['belt_path'])} mm"),
+        ("1.90 m", f"{v['belt_m']:.2f} m"),
+        # frame cut list (guide)
+        ("Cut 2× 440 → <b>420 mm</b> (top X), 2× 500 → <b>460 mm</b> (bottom X) and 1× 500 → <b>420 mm</b> (X beam); one 500 stays spare.",
+         f"Cut 2× 440 → <b>{top_x} mm</b> (top X), 2× 500 → <b>{v['fx']} mm</b> (bottom X), 2× 400 → <b>{bot_y} mm</b> (bottom Y), "
+         f"2× 440 → <b>{v['fy']} mm</b> (top Y) and 1× 500 → <b>{top_x} mm</b> (X beam); one 500 stays spare."),
+        ("2020: 500 ×3, 440 ×2", "2020: 500 ×3, 440 ×4, 400 ×2"),
+        ("The two <b>440 Y members run through the corners</b>; the two 420 X members fit between them. Outside: 460 × 440.",
+         f"The two <b>{v['fy']} Y members run through the corners</b>; the two {top_x} X members fit between them. Outside: {v['fx']} × {v['fy']}."),
+        ("2020: 440 ×2", f"2020: {v['fy']} ×2"),
+        ("2020: 420 ×2", f"2020: {top_x} ×2"),
+        ("The two <b>460 X members run through the corners</b>; the two 400 Y members fit between them. Same 460 × 440 outside.",
+         f"The two <b>{v['fx']} X members run through the corners</b>; the two {bot_y} Y members fit between them. Same {v['fx']} × {v['fy']} outside."),
+        ("2020: 460 ×2", f"2020: {v['fx']} ×2"),
+        ("2020: 400 ×2", f"2020: {bot_y} ×2"),
+        # rails
+        ("Cut 500 → 375 (1×, 15 holes) and 500 → 350 (2×, 14 holes)",
+         f"Cut 500 → {v['rail_x']} (1×, {v['rail_x'] // 25} holes) and 500 → {v['rail_y']} (2×, {v['rail_y'] // 25} holes)"),
+        ("each 440 mm Y member", f"each {v['fy']} mm Y member"),
+        ("MGN12 350 ×2", f"MGN12 {v['rail_y']} ×2"),
+        ("Y −160 … +190</b>", f"Y −160 … +{v['rail_y'] - 160}</b>"),
+        ("the 420 beam into the joints", f"the {top_x} beam into the joints"),
+        ("Then the 375 X rail", f"Then the {v['rail_x']} X rail"),
+        ("2020 420 beam", f"2020 {top_x} beam"),
+        ("MGN12 375", f"MGN12 {v['rail_x']}"),
+        # enclosure
+        ("484 × 496 × 593 mm", f"{v['fx'] + 24} × {v['fy'] + 56} × 593 mm"),
+        # nozzle brush warning refers to the 300 bed offset
+        (" (−1.25 on a 310 mm bed)", ""),
+        ("460 mm frame", f"{v['fx']} mm frame"),
+        # klipper reference config
+        ("position_max: 305.0          # 1.27 mm shy of the +X stop (frame X +156.27)",
+         f"position_max: {v['xmax']:.1f}          # PROVISIONAL: stay ~1 mm shy of your measured +X stop"),
+        ("position_endstop: 294.5      # +Y stop (frame Y_nozzle +126.71)",
+         f"position_endstop: {v['ymax']}      # PROVISIONAL: measure your +Y stop"),
+        ("position_max: 294.5", f"position_max: {v['ymax']}"),
+        ("# -X stop (frame X -156.25) is 6.25 mm left of bed X 0", "# -X stop is 6.25 mm left of bed X 0 (measure to confirm)"),
+        ("home_xy_position: 178.5, 164.66", f"home_xy_position: {n(v['home_x'])}, {n(v['home_y'])}"),
+        ("mesh_max: 274, 276           # probe reach: bed X <= 276.8, Y <= 279.4",
+         f"mesh_max: {v['mesh_x']}, {v['mesh_y']}           # probe reach: bed X <= {v['xmax'] - 28.5:g}, Y <= {v['ymax'] - 14.66:g}"),
+        ("# Dardexy reference config (Rev 20.6), bed option B (shifted 17.8 mm forward)",
+         "# Dardexy reference config (Rev 20.6), 200 mm bed option. PROVISIONAL numbers: verify every limit on the machine."),
+    ]
+    return r
+
+
+def _walk(o, fn):
+    if isinstance(o, str):
+        return fn(o)
+    if isinstance(o, list):
+        return [_walk(x, fn) for x in o]
+    if isinstance(o, tuple):
+        return tuple(_walk(x, fn) for x in o)
+    if isinstance(o, dict):
+        return {k: _walk(x, fn) for k, x in o.items()}
+    return o
+
+
+def item_overrides(v):
+    """BOM lines whose type or notes change, keyed by item name."""
+    top_x, bot_y = v["fx"] - 40, v["fy"] - 40
+    return {
+        "2020, top Y (through corners)": dict(spec=f"{v['fy']} mm", source="make", note="Cut from 440"),
+        "2020, top X": dict(spec=f"{top_x} mm", note="Cut from 440"),
+        "2020, bottom X (through corners)": dict(spec=f"{v['fx']} mm"),
+        "2020, bottom Y": dict(spec=f"{bot_y} mm", source="make", note="Cut from 400"),
+        "2020, X beam": dict(spec=f"{top_x} mm"),
+        "MGN12 linear rail": dict(spec=f"1× {v['rail_x']} + 2× {v['rail_y']} mm"),
+        "Z bed holder": dict(file="stl/z_axis/z_bed_holder_200.stl", used="Z · 200 mm holder, plate printed twice"),
+        "Heated bed": dict(spec=f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} M4 holes"),
+    }
+
+
+def apply(key, data):
+    """Return (reference, klipper_cfg, bom, guide, plates, bundles, notice) for a size key."""
+    v = VARIANTS[key]
+    ref, cfg, bom, guide = data.REFERENCE, data.KLIPPER_CFG, copy.deepcopy(data.BOM), copy.deepcopy(data.GUIDE)
+    plates, bundles = list(data.PLATES), list(data.BUNDLES)
+    if key == "300":
+        return ref, cfg, bom, guide, plates, bundles, ""
+    pairs = rules(v)
+    hits = {old: 0 for old, _ in pairs}
+
+    def sub(s):
+        for old, new in pairs:
+            if old in s:
+                hits[old] += s.count(old)
+                s = s.replace(old, new)
+        return s
+
+    ref, cfg, guide = _walk(ref, sub), sub(cfg), _walk(guide, sub)
+    miss = [o for o, c in hits.items() if not c]
+    if miss:
+        raise SystemExit("variant rules matched nothing (data.py text changed?): " + "; ".join(m[:50] for m in miss))
+    ov = item_overrides(v)
+    seen = set()
+    for c in bom:
+        for it in c["items"]:
+            if it["name"] in ov:
+                it.update(ov[it["name"]])
+                seen.add(it["name"])
+            for f in ("spec", "qty", "note", "used", "buy"):
+                it[f] = sub(it[f])
+    if seen != set(ov):
+        raise SystemExit("BOM overrides matched nothing: " + ", ".join(sorted(set(ov) - seen)))
+    # acrylic panels shrink; DXFs for this size are not published yet
+    dx, dy = BASE["fx"] - v["fx"], BASE["fy"] - v["fy"]
+    panel = {"left side": (496 - dy, 590), "right side": (496 - dy, 590), "rear": (478 - dx, 590),
+             "door": (477 - dx, 588), "lid": (484 - dx, 496 - dy)}
+    for c in bom:
+        for it in c["items"]:
+            if it["name"].startswith("Acrylic panel, "):
+                w, h = panel[it["name"].split(", ", 1)[1]]
+                it.update(spec=f"{w} × {h} mm, 3 mm clear", file="", note="Cut-file for this size not published yet")
+    plates = [p if p[0] != 8 else (8, "Z bed holder ×2 (200 mm)", "", p[3], p[4], "Print twice from stl/z_axis/z_bed_holder_200.stl (no sliced plate yet)") for p in plates]
+    bundles = [(n_, p, s, d + " · 300 mm set; swap in z_bed_holder_200.stl") for n_, p, s, d in bundles]
+    notice = ("200 mm option: Numbers are provisional until the 200 mm CAD variant is final. "
+              "Only the Z bed holder STL differs; every other printed part is shared with the 300 mm build.")
+    return ref, cfg, bom, guide, plates, bundles, notice

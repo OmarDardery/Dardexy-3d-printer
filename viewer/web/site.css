@@ -293,3 +293,19 @@ a.sku.file svg { width: 13px; height: 13px; }
 .ref-grid dd { margin: 0; font-family: var(--mono); font-size: 12.5px; }
 .phase .code { margin-top: 20px; }
 @media (max-width: 860px) { .ref-grid { grid-template-columns: 1fr; } .ref-grid div:nth-child(2) { border-top: 1px solid var(--line); } }
+
+/* ------------------------------------------------------------------ bed-size switch (300 / 200 mm) */
+.size-switch { display: flex; align-items: center; gap: 2px; height: 34px; padding: 3px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg-2); margin-right: 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.size-switch .size-label, .size-switch .size-unit { padding: 0 5px; }
+.size-switch a { display: grid; place-items: center; height: 26px; padding: 0 9px; border-radius: 6px; color: var(--fg-2); transition: background .15s, color .15s; }
+.size-switch a:hover { background: var(--bg-3); color: var(--fg); }
+.size-switch a[aria-checked="true"] { background: var(--fg); color: var(--bg); }
+.size-notice { padding: 8px 24px; font-size: 13px; line-height: 1.45; text-align: center; color: var(--fg-2); background: color-mix(in srgb, var(--amber) 9%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--amber) 30%, transparent); }
+.size-notice b { color: var(--amber); font-weight: 600; }
+@media (max-width: 1080px) { .size-switch .size-label { display: none; } }
+@media (max-width: 640px) {
+  .brand-rev, .size-switch .size-unit, .topbar-actions > a.icon-btn { display: none; }
+  .topbar-inner { gap: 12px; }
+  .size-notice { padding: 8px 16px; text-align: left; font-size: 12.5px; }
+}
+@media print { .size-switch, .kbar-btn, .menu-btn { display: none; } }
