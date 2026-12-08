@@ -142,8 +142,9 @@ if (document.body.classList.contains('bom')) {
       r.classList.toggle('have', on);
       $('input[data-have]', r).checked = on;
     }
-    $('[data-have-count]').textContent = `${rows.filter(r => have.has(r.dataset.row)).length} / ${rows.length}`;
-    $('[data-have-bar]').style.width = (100 * have.size / rows.length) + '%';
+    const n = rows.filter(r => have.has(r.dataset.row)).length;
+    $('[data-have-count]').textContent = `${n} / ${rows.length}`;
+    $('[data-have-bar]').style.width = (100 * n / rows.length) + '%';
     filter();
   };
   const filter = () => {

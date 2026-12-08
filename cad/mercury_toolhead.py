@@ -1,4 +1,4 @@
-"""ZeroG Mercury One.1 + HyperCube 300 V2 (3x MGN12H) — toolhead CAD (Rev 19.1: E34M1 toolhead + own mounts, remixed for hardware sold in Egypt).
+"""ZeroG Mercury One.1 + HyperCube 300 V2 (3x MGN12H) — toolhead CAD (Rev 20.5: E34M1 toolhead + own mounts, remixed for hardware sold in Egypt).
 
 Coordinate system (installed toolhead local frame, mm):
   X = 0    : nozzle & MGN12H carriage centerline (+X = right, -X = left)
@@ -117,7 +117,7 @@ class ToolheadParams:
 
     # --- Bowden cap ---
     CAP_T: float = 4.0
-    CAP_BOSS_D: float = 16.0
+    CAP_BOSS_D: float = 13.5
     CAP_BOSS_H: float = 11.0
     PTFE_D: float = 4.3           # PTFE bore through the plate
     PTFE_CLAMP_D: float = 4.1     # clamped section of the boss (4.0 OD tube)
@@ -325,29 +325,42 @@ def hotend_bay(P: ToolheadParams, front=None, fit=0.3):
 # --------------------------------------------------------------------------- own part 1: CR-10 hotend mount
 def build_hotend_mount(P: ToolheadParams, front=None):
     """Fills the Front's hotend bay. CR-10 heatsink goes up into its pocket from below and is held by 2x M3x16
-    along +Y through the top block into inserts behind it; the 4010 blows through a funnel onto the fins and
-    the air leaves down behind the heatsink. 4 side inserts take the Front's side screws (M3x8, tip bores past the
-    inserts). Prints upright (bottom on the bed): pocket and coupler bore vertical, funnel roof ~20 deg
-    off vertical."""
+    along +Y through the top block into inserts behind it (tip bores clear both 10 mm and 12 mm CR-10 heatsinks);
+    the 4010 blows through a funnel onto the fins and exhausts out the Front's rear honeycomb vent. A 45-deg
+    bottom-front relief arch gives 7.3 mm vertical headroom above the front-facing Volcano cartridge/thermistor
+    under a 1.6 mm solid heat shield, and a front-right cable rib with 2 zip-tie loops routes leads upward beside
+    the 4010. 4 side inserts take the Front's side screws (M3x8, tip bores past the inserts). Prints upright
+    (bottom on the bed): pocket and coupler bore vertical, funnel roof ~20 deg off vertical."""
     nx, ny = P.NOZZLE_X, P.NOZZLE_Y
     hf, hb = P.hs_y
     z0, z1 = P.MOUNT_Z0, P.BAY_Z1
     body = hotend_bay(P, front)
+    rib = box(21.2, 26.0, P.FRONT_Y0, -45.40, z0, 36.5)           # front-right cable rib (ahead of Front side wall)
+    body = union([body, rib])
     fin_top = P.hs_z1 - 8.0                                       # top block = upper 8 mm of the heatsink
+    arch_top = 1.8                                                # 7.3 mm headroom above Volcano top (Z -5.5) for vertical leads
+    fin_bot = arch_top + 1.6                                      # 1.6 mm solid PETG heat shield above wire arch
+    wire_arch_xz = [[-8.5, z0 - 1.0], [12.0, z0 - 1.0], [12.0, z0], [9.0, arch_top], [-5.5, arch_top], [-8.5, z0]]
+    plenum_xz = [[-9.0, z0 - 1.0], [9.0, z0 - 1.0], [9.0, 9.5], [3.0, 15.5], [-3.0, 15.5], [-9.0, 9.5]]
+    exhaust_xz = [[-9.0, z0 + 2.0], [9.0, z0 + 2.0], [9.0, 9.5], [3.0, 15.5], [-3.0, 15.5], [-9.0, 9.5]]
     cuts = [
         box(nx - 10.25, nx + 10.25, hf - 0.25, hb + 0.25, z0 - 1.0, P.hs_z1 + 0.2),        # heatsink pocket
         # funnel: fan bore (37 mm) at the face -> fin window at the heatsink front
         m3.Manifold.batch_hull([ycyl(nx, P.FAN_Z_CTR, P.FRONT_Y0 - 1.0, P.FRONT_Y0 + 0.5, 37.0),
-                                box(nx - 10.0, nx + 10.0, hf - 0.3, hf - 0.2, z0, fin_top)])
-        ^ box(-30, 30, P.FRONT_Y0 - 2.0, hf, z0 - 1.0, fin_top + 18.0),
-        box(nx - 9.0, nx + 9.0, hb, hb + 3.5, z0 - 1.0, fin_top - 1.0),                  # exhaust down behind the fins
+                                box(nx - 10.0, nx + 10.0, hf - 0.3, hf - 0.2, fin_bot, fin_top)])
+        ^ box(-30, 30, P.FRONT_Y0 - 2.0, hf, fin_bot, fin_top + 18.0),
+        prism_y(P.FRONT_Y0 - 1.0, hf + 0.1, wire_arch_xz),                                 # Volcano wire-exit headroom arch (7.3 mm above block)
+        prism_y(hb, hb + 2.3, plenum_xz),                                                  # rear fin plenum (clears Volcano)
+        prism_y(hb + 2.0, P.BAY_Y1 + 1.0, exhaust_xz),                                     # arched exhaust to Front vent
         zcyl(nx, ny, P.hs_z1, z1 + 1.0, 14.0),                                             # coupler bore
-        box(nx - 3.0, nx + 3.0, hb + 3.5, -18.0, z0 - 1.0, z1 + 1.0),                     # hotend wire channel (rear)
+        box(22.1, 24.3, P.FRONT_Y0 - 1.0, -44.5, 8.0, 12.5),                               # lower right zip-tie loop (heater + thermistor)
+        box(22.1, 24.3, P.FRONT_Y0 - 1.0, -44.5, 27.5, 32.0),                              # upper right zip-tie loop (heater + thermistor + 4010)
     ]
     for sx in (-1, 1):
         x = nx + sx * P.HS_BOLT_X
-        cuts += [ycyl(x, P.hs_bolt_z, P.FRONT_Y0 - 1.0, hf, 6.5),                         # driver / head access
-                 ycyl(x, P.hs_bolt_z, hb, hb + P.M3_INSERT_DEPTH, P.M3_INSERT_D)]          # insert behind the heatsink
+        cuts += [teardrop_y(x, P.hs_bolt_z, P.FRONT_Y0 - 1.0, hf, 6.5, up_z=+1.0),        # self-supporting driver bore
+                 ycyl(x, P.hs_bolt_z, hb, hb + P.M3_INSERT_DEPTH, P.M3_INSERT_D),          # insert behind the heatsink
+                 ycyl(x, P.hs_bolt_z, hb + P.M3_INSERT_DEPTH - 0.1, P.BAY_Y1 + 1.0, P.M3_TIP_D)]  # tip bore (10/12 mm heatsink)
         for z in P.SIDE_HOLE_Z:                                                            # side inserts (horizontal)
             xf = sx * 19.65
             cuts.append(xcyl(P.SIDE_HOLE_Y, z, min(xf, xf - sx * P.M3_INSERT_DEPTH) - (0.5 if sx < 0 else 0.0),
@@ -404,7 +417,9 @@ def build_probe_mount(P: ToolheadParams):
 def build_bowden_cap(P: ToolheadParams):
     """Plate on the Front's deck (4x M3x8 into the drive-mount inserts) with a split boss that clamps the 4 mm
     PTFE tube (M3x12 + nut across the slot, as the probe ring): takes the tube's side load off the heatsink
-    coupler, no PC4 fitting needed. Prints plate down (slot vertical, screw hole and nut pocket horizontal)."""
+    coupler, no PC4 fitting needed. Side deck-edge ears (X +-18..+-22) add bridged zip-tie loops for the
+    hotend/4010 (+X) and probe (-X) harnesses into e34m1_top's cable slots. Prints plate down (slot vertical,
+    screw hole, nut pocket, and 4 mm zip-tie bridges horizontal)."""
     xs = [h[0] for h in P.DECK_HOLES]
     ys = [h[1] for h in P.DECK_HOLES]
     nx, ny = P.NOZZLE_X, P.NOZZLE_Y
@@ -413,17 +428,23 @@ def build_bowden_cap(P: ToolheadParams):
     sy, sz = P.cap_pinch
     plate = box(min(xs) - 4.0, max(xs) + 4.0, min(ys) - 4.0, max(ys) + 4.0, z0, z1)
     plate = plate - union([box(-30, 30, -30.5, -10, z0 - 1, z1 + 1) - box(-14.0, 14.0, -30.5, -10, z0 - 2, z1 + 2)])
+    ears_cable = union([box(17.9, 22.0, -39.5, -32.5, z0, z1),
+                        box(-22.0, -17.9, -39.5, -32.5, z0, z1)])
     boss = zcyl(nx, ny, z0, ztop, P.CAP_BOSS_D)
     ears = box(nx - 6.0, nx + 6.0, sy - 3.5, ny, z0, ztop)
-    web = box(-3.0, 3.0, ny, max(ys) + 4.0, z1 - 0.01, z1 + 3.0)
-    M = union([plate, boss, ears, web])
+    web = box(-3.0, 3.0, ny + 4.2, max(ys) + 4.0, z1 - 0.01, z1 + 3.0)
+    M = union([plate, ears_cable, boss, ears, web])
     cuts = [zcyl(nx, ny, z0 - 1.0, z1 + 0.01, P.PTFE_D),
             zcyl(nx, ny, z1, ztop + 1.0, P.PTFE_CLAMP_D),
-            box(nx - 0.75, nx + 0.75, sy - 5.0, ny, z1 + 1.0, ztop + 1.0),                 # pinch slot
+            box(nx - 0.75, nx + 0.75, sy - 5.0, ny, z1 + 0.4, ztop + 1.0),                 # pinch slot
+            box(nx - 0.6, nx + 0.6, ny, ny + 4.2, z1 + 0.4, ztop + 1.0),                   # rear living-hinge relief
             xcyl(sy, sz, nx - 7.0, nx + 7.0, P.M3_CLEAR_D),                                   # M3x12 across the slot
             hex_prism_x(sy, sz, nx + 6.0 - P.M3_NUT_H, nx + 7.0, P.M3_NUT_PRESS_AF)]          # nut, pressed in from +X
     cuts += [box(*sorted([nx + s * 6.0, nx + s * 20.0]), sy - 4.0, ny + 0.5, z1 + 0.5, ztop + 1.0) for s in (-1, 1)]  # boss flat at ears
     cuts += [zcyl(x, y, z0 - 1.0, z1 + 4.0, P.M3_CLEAR_D) for x, y in P.DECK_HOLES]
+    for s in (-1, 1):
+        cuts.append(box(*sorted([s * 18.2, s * 22.5]), -38.0, -34.0, z0 - 0.5, z0 + 1.8))   # side-entry zip-tie tunnel (4 mm bridge)
+        cuts.append(box(*sorted([s * 18.2, s * 20.2]), -38.0, -34.0, z0 - 0.5, z1 + 1.0))   # inner zip-tie rise slot
     return M - union(cuts)
 
 

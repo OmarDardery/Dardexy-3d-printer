@@ -57,12 +57,12 @@ GUSSET_M3 = ((-29.0, -50.0), (-50.0, -29.0))   # panel screws, in the open windo
 Z_RAIL = (-29.85, Z_FBOT + 10.0)             # standoffs on top/bottom rails (centre of the panel)
 Y_VERT_SIDE = (-FY + 10.0, FY - 10.0)          # vertical slot centres seen from the side
 X_VERT_REAR = (-230.0, 230.0)          # vertical slot centres seen from the rear
-Z_BRACKET = (45.0, 90.0)
+Z_BRACKET = (84.5, 107.0)              # above 48 mm NEMA17 top (73.65) and below lid_corner (118.15)
 Z_HINGE = (-310.0, -125.0, 60.0)       # hinge centres
 HINGE_H = 42.0
 PIVOT = (-256.0, Y_DOOR_IN - 7.0)               # left hinge axis (X, Y)
 Z_CATCH = (-110.0, -330.0)             # catch centres; magnet 10 mm above centre
-Z_HANDLE = -165.0
+Z_HANDLE = -180.0                      # keeps upper door handle screw (Z -136) below upper magnet catch (-130..-90)
 # ---- hardware
 M3, M5 = 3.4, 5.4
 M3_AF, M3_NT = 5.6, 2.6
@@ -134,7 +134,7 @@ def frame_gusset(depth, panel=True):
     occupies a in [-20, 0] (running along -b), the rail b in [-20, 0] (running along -a); z = 0 on the frame
     face, z = depth toward the panel. 4x M5 (2 per arm) tie vertical and rail together; with a panel, 2x M3
     through the gusset web (side: hex pockets from inside the frame; rear: side-entry nut slots near the panel)."""
-    L, e = GUSSET_L, -0.3
+    L, e = GUSSET_L, -1.5
     hull = m3.CrossSection([ccw([[e, e], [e, -L], [-20, -L], [-L, -20], [-L, e]])])
     t_base = depth if depth <= 12 else 6.0
     m = m3.Manifold.extrude(hull, t_base)
@@ -204,8 +204,8 @@ def gusset_sites():
 
 
 def corner_bracket():
-    """Inside corner, legs along +x (against panel A) and +y (against panel B), z up. 5 thick, 26 long, 22 tall."""
-    t, L, H = 5.0, 26.0, 22.0
+    """Inside corner, legs along +x (against panel A) and +y (against panel B), z up. 5 thick, 26 long, 18 tall."""
+    t, L, H = 5.0, 26.0, 18.0
     m = box(0, L, 0, t, 0, H) + box(0, t, 0, L, 0, H)
     m += m3.Manifold.extrude(m3.CrossSection([[[t, t], [t + 10, t], [t, t + 10]]]), H)   # fillet
     for a in (0, 1):
@@ -225,10 +225,15 @@ def lid_corner():
     return m
 
 
-def _knuckles(zs, d):
+def _knuckles_chamf(zs, r, bed_axis):
+    """Knuckle cylinder clipped 45 deg on the bed-facing outer quadrant so it prints with 0 mm2 support."""
+    s = 2.0 * r
     m = None
     for z0, z1 in zs:
-        c = zcyl(0, 0, z0, z1, d)
+        c = zcyl(0, 0, z0, z1, s)
+        cut = m3.Manifold.cube([2.0 * s, 2.0 * s, z1 - z0 + 2.0]).translate([r / np.sqrt(2.0), -s, z0 - 1.0])
+        cut = cut.rotate([0, 0, -45.0 if bed_axis == "x" else 135.0])
+        c = c - cut
         m = c if m is None else m + c
     return m
 
@@ -241,27 +246,27 @@ KN_DOOR = ((14.2, 27.8),)
 def hinge_side():
     """Local: pivot at (0,0), hinge centre height at z = 21. Side panel's outer face is x = +4 (rel. to pivot),
     leaf on x 1..4, running +y. (World: x_rel = X - PIVOT_X, y_rel = Y - PIVOT_Y; left side.)"""
-    m = _knuckles(KN_SIDE, 2 * R_KN)
+    m = _knuckles_chamf(KN_SIDE, R_KN, "x")
     m += box(1.0, 4.0, 4.5, 36.0, 0, HINGE_H)                              # leaf
-    m += box(0.0, 4.0, 0.0, 4.5, KN_SIDE[0][0], KN_SIDE[0][1]) + box(0.0, 4.0, 0.0, 4.5, KN_SIDE[1][0], KN_SIDE[1][1])
+    m += box(0.0, 4.0, -0.05, 4.55, KN_SIDE[0][0], KN_SIDE[0][1]) + box(0.0, 4.0, -0.05, 4.55, KN_SIDE[1][0], KN_SIDE[1][1])
     m -= zcyl(0, 0, KN_DOOR[0][0] - 0.4, KN_DOOR[0][1] + 0.4, 2 * R_KN + 1.0)
     m -= zcyl(0, 0, -1, HINGE_H + 1, M3)
     for y in _hinge_side_holes_rel():
         m -= xcyl(0, 5, y, HINGE_H / 2, M3)
-    return m
+    return m.simplify(1e-3)
 
 
 def hinge_door():
     """Door's outer face is y = +4 (rel. to pivot), leaf on y 1..4, running +x."""
-    m = _knuckles(KN_DOOR, 2 * R_KN)
+    m = _knuckles_chamf(KN_DOOR, R_KN, "y")
     m += box(4.5, 38.0, 1.0, 4.0, 0, HINGE_H)
-    m += box(0.0, 4.5, 0.0, 4.0, KN_DOOR[0][0], KN_DOOR[0][1])
+    m += box(-0.05, 4.55, 0.0, 4.0, KN_DOOR[0][0], KN_DOOR[0][1])
     for z0, z1 in KN_SIDE:
         m -= zcyl(0, 0, z0 - 0.4, z1 + 0.4, 2 * R_KN + 1.0)
     m -= zcyl(0, 0, -1, HINGE_H + 1, M3)
     for x in _hinge_door_holes_rel():
         m -= ycyl(x, 0, 5, HINGE_H / 2, M3)
-    return m
+    return m.simplify(1e-3)
 
 
 def _hinge_side_holes_rel():
@@ -288,7 +293,6 @@ def magnet_catch():
 
 def handle():
     """Bar handle, profile in the x-z plane (z = 0 on the panel), 12 thick in y. Posts 88 apart."""
-    pts = [[-56, 0], [-44 + 6, 0], [-44 + 6, 14], [44 - 6, 14], [44 - 6, 0], [56, 0], [56, 24], [-56, 24]]
     pts = [[-50, 0], [-38, 0], [-34, 14], [34, 14], [38, 0], [50, 0], [46, 24], [-46, 24]]
     m = m3.Manifold.extrude(m3.CrossSection([pts]), 12).rotate([90, 0, 0]).translate([0, 6, 0])
     for x in (-44.0, 44.0):
@@ -356,7 +360,7 @@ def world_parts():
     gs = {"side": gusset_side(), "rear": gusset_rear(), "front": gusset_front()}
     for kind, o, ea, eb, ez in gusset_sites():
         out.append(("gusset_" + kind, place_gusset(gs[kind], np.array(o), np.array(ea), np.array(eb), np.array(ez))))
-    cb = corner_bracket().translate([0, 0, -11.0]).mirror([0, 1, 0])        # legs along +x and -y
+    cb = corner_bracket().translate([0, 0, -9.0]).mirror([0, 1, 0])         # legs along +x and -y (H = 18.0)
     for sx in (-1, 1):
         for z in Z_BRACKET:
             b = cb if sx < 0 else cb.mirror([1, 0, 0])

@@ -294,7 +294,7 @@ def printer_parts(meshes):
             pad = zc + Z.ARM_RISE
             hw = (Z.zcyl(u_hole, dy, pad, pad + 10.0, 9.0, 16)                      # spring
                   + Z.zcyl(u_hole, dy, pad - 28.0, pad + 13.0, 4.0, 12)            # M4x40
-                  + Z.zcyl(u_hole, dy, pad - 22.0, pad - 14.0, 20.0, 24))          # knob under the pad
+                  + Z.zcyl(u_hole, dy, pad - 18.0, pad - 10.0, 40.0, 24))          # thumbwheel under 10 mm pad
             groups["PZCarHw"].append(side(tm(hw.translate([0, 0, 0])), s))
         groups["PZPrinted"].append(side(tm(Z.screw_top_holder().translate([0, 0, zt])), s))
         groups["PZPrinted"].append(side(tm(Z.motor_mount().translate([0, 0, zb])), s))

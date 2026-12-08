@@ -170,7 +170,7 @@
     "PLATE_Y1": -28.9,
     "PLATE_Y0": -36.9,
     "CAP_T": 4.0,
-    "CAP_BOSS_D": 16.0,
+    "CAP_BOSS_D": 13.5,
     "CAP_BOSS_H": 11.0,
     "PTFE_D": 4.3,
     "PTFE_CLAMP_D": 4.1,
@@ -196,21 +196,21 @@
   },
   "parts": {
     "toolhead_hotend_mount": {
-      "volume_cm3": 19.0,
+      "volume_cm3": 19.79,
       "watertight": true,
-      "genus": 3,
+      "genus": 8,
       "bounds_installed_min": [
         -21.9,
         -48.15,
         -1.2
       ],
       "bounds_installed_max": [
-        21.9,
+        26.0,
         -21.3,
         37.6
       ],
       "extents_print": [
-        43.8,
+        47.9,
         26.85,
         38.8
       ]
@@ -236,21 +236,21 @@
       ]
     },
     "toolhead_bowden_cap": {
-      "volume_cm3": 5.18,
+      "volume_cm3": 4.99,
       "watertight": true,
-      "genus": 7,
+      "genus": 9,
       "bounds_installed_min": [
-        -18.0,
+        -22.0,
         -47.65,
         43.0
       ],
       "bounds_installed_max": [
-        18.0,
+        22.0,
         -21.65,
         58.0
       ],
       "extents_print": [
-        36.0,
+        44.0,
         26.0,
         15.0
       ]

@@ -2,6 +2,20 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 20.5 — full-machine critique & engineering fixes
+- **Hotend mount & Volcano wire routing (`cad/mercury_toolhead.py`, `cad/mercury_simulate.py`):** carved a 45°-sided bottom-front wire-exit relief arch (`7.3 mm` headroom above the heater block for vertical cartridge/thermistor leads) topped by a solid `1.6 mm` PETG-HS heat shield (replacing the `0.01 mm` funnel feather edge), redirected heatsink airflow out the E34M1 Front's rear honeycomb vents instead of blowing down onto the heater block, removed the dead-end rear wire slot, added a front-right vertical cable-routing rib with 2 Y-through zip-tie loops beside the 4010, added `M3×16` tip-clearance bores supporting both 10 mm and 12 mm CR-10 heatsinks, switched driver access bores to teardrops, and modeled the real asymmetric front-facing `20 × 11.5 × 20 mm` E3D Volcano block (`9.98 mm` to Dual Horns bare / `7.98 mm` with a 2 mm silicone sock). Moving mass `178.1 g`, CoM `(−7.67, −25.42, 17.13)`.
+- **Bowden cap (`cad/mercury_toolhead.py`):** reduced clamp boss OD (`16.0 → 13.5 mm`), deepened the pinch slot, added a rear living-hinge relief groove (`2.55 mm` hinge) so the PTFE clamp flexes smoothly under `M3×12` tension, and added left/right bridged deck-edge zip-tie ears (`0.0 mm²` support) aligned with `e34m1_top`'s rear cable slots.
+- **Z bed arms (`cad/z_axis.py`):** reshaped the arm root (`u = 68 mm`) and pad (`10 mm` thick) so standard **Ø40–60 mm leveling thumbwheels** fit flush underneath (previously blocked at Ø26 mm) and `M4×40` screws reach the knobs cleanly; increased `M5×20` tip margin in `z_bed_holder` (`0.5 → 2.0 mm`) and added 45° counterbore roofs (`0.0 mm²` support needed, down from `28.7 mm²`).
+- **Enclosure (`cad/enclosure.py`):**
+  - Moved rear `enc_corner_bracket` heights (`Z_BRACKET = 84.5, 107.0`, `H = 18 mm`) above 48 mm NEMA17 stepper motors (previously the lower bracket's `M3×10` tip had `0.0 mm` Y gap to the motor back face); `2.72 mm` clear of motors, `2.15 mm` below `lid_corner`.
+  - Lowered door handle (`Z_HANDLE = -180.0`) so its upper `M3×12` bolt clears the upper `enc_magnet_catch` (`8.20 mm` gap).
+  - Pulled frame gusset inner edges (`e = -0.3 → -1.5 mm`) for `≥ 1.50 mm` clearance against `Stepper_Bottom` / `FrontPlate` / `FrontTower`.
+  - Chamfered hinge knuckles 45° on the bed-facing quadrant (`0.0 mm²` support needed, down from `23.9 / 10.5 mm²`).
+- **Hardware, Klipper & site (`PARTS_LIST.md`, `README.md`, `viewer/web/data.py`, `viewer/web/site.js`):**
+  - Fixed `RearSplitloomArm_V1-1-0.stl` mounting fasteners to **1× M5×10 + 1× M5×12 + 2× M5 T-nuts** (its bores are `Ø6.0 mm`) placed off-center from the top-rear `enc_standoff_rear`.
+  - Added `[stepper_z] endstop_pin: probe:z_virtual_endstop`, `position_min: -2.0`, and `[safe_z_home]` (`178.5, 164.66` to center the M12 probe over the bed) to the Klipper reference config.
+  - Fixed BOM progress bar math in `viewer/web/site.js`, updated schematic Z thumbwheel in `viewer/build.py`, cleaned `cad/slice_x1c.py`, and re-sliced batches 5 and 11–14.
+
 ## Rev 20.4 — pre-build audit fixes
 - **M12 probe mount (`cad/mercury_toolhead.py`):** opened the `+X` C-clamp slot (8 mm wide) so it leaves genuine 1.78 mm lips instead of a 0.30 mm closed skin on the build-plate face; still 0 mm² supports (`cad/printcheck.py`). Mass 177.6 g, CoM (−7.74, −24.47, 17.15).
 - **Z axis (`cad/z_axis.py`):**

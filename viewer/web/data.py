@@ -1,14 +1,14 @@
 """Dardexy build site data: BOM, guide, specs and files.
 
 Single source for every page of the site. Numbers come from PARTS_LIST.md, BUILD_KIT.md, README.md and
-sim/report.json (Rev 20.4); keep them in step when those change.
+sim/report.json (Rev 20.5); keep them in step when those change.
 """
 
 REPO = "https://github.com/OmarDardery/Dardexy-3d-printer"
 RAW = REPO + "/raw/main/"
 BLOB = REPO + "/blob/main/"
 TREE = REPO + "/tree/main/"
-REV = "Rev 20.4"
+REV = "Rev 20.5"
 
 # --------------------------------------------------------------------------- key numbers (guide header)
 REFERENCE = [
@@ -19,14 +19,14 @@ REFERENCE = [
     ("Belts", "2 loops × 1.95 m (path 1822.6 mm), A at Z +5, B at Z +15"),
     ("Z", "Rod–screw–rod per side · rods 4× 446 mm · screws 2× 392 mm"),
     ("Bed", "310 × 310, 240 × 240 holes, centred 17.8 mm forward"),
-    ("Toolhead", "E34M1 remix · CR-10 + Volcano · 5015 · M12 probe · 177.6 g"),
+    ("Toolhead", "E34M1 remix · CR-10 + Volcano · 5015 · M12 probe · 178.1 g"),
     ("Klipper limits", "X −16.25 … 315 · Y 0 … 294.5 · Z 305"),
     ("Probe offset", "x −28.5 · y −14.66"),
     ("Printing", "PETG-HS · 0.20 mm · 4 walls · 40 % gyroid · 245 °C / 70 °C"),
-    ("Print time", "≈ 75.7 h · ≈ 1.78 kg · 14 plates (batch 8 ×2)"),
+    ("Print time", "≈ 74.0 h · ≈ 1.74 kg · 14 plates (batch 8 ×2)"),
 ]
 
-KLIPPER_CFG = """# Dardexy reference config (Rev 20.4), bed option B (shifted 17.8 mm forward)
+KLIPPER_CFG = """# Dardexy reference config (Rev 20.5), bed option B (shifted 17.8 mm forward)
 # Measure your real -X and +Y stop positions against the bed's front-left corner first.
 
 [stepper_x]
@@ -42,8 +42,15 @@ position_max: 294.5
 homing_retract_dist: 0
 
 [stepper_z]
+endstop_pin: probe:z_virtual_endstop
+position_min: -2.0           # probe Z-offset calibration + optional nozzle brush
 position_max: 305            # ~306 mm of bed travel
-# position_min: -1.0         # only with the nozzle brush (clean_nozzle.cfg)
+
+[safe_z_home]
+home_xy_position: 178.5, 164.66   # centres M12 probe (-28.5, -14.66) at X 150, Y 150
+speed: 100
+z_hop: 10
+z_hop_speed: 10
 
 [extruder]
 sensor_type: Generic 3950    # metal-cased NTC 100K
@@ -103,7 +110,7 @@ BOM = [
         item("Brass wire brush", "1", "Nozzle brush head", "buy", FLUX, "26721", 35, 35, buy="Mini brush set", note="Optional (300 mm bed only)"),
     ]},
     {"id": "fasteners", "title": "Fasteners", "items": [
-        item("M3×8 SHCS", "78", "", "buy", FLUX, "25340", 12, 96, buy="8 packs", used="Rails 44 · X-joints 8 · toolhead 20 · cable arm 2 · door catches 2 · brush 2 (opt)", note="Add 1–2 M3 washers on X-joint carriage bolts"),
+        item("M3×8 SHCS", "76", "", "buy", FLUX, "25340", 12, 96, buy="8 packs", used="Rails 44 · X-joints 8 · toolhead 20 · door catches 2 · brush 2 (opt)", note="Add 1–2 M3 washers on X-joint carriage bolts"),
         item("M3×10 button head", "72", "", "buy", "Counter", buy="72", used="Enclosure panels 72", tag=ENC),
         item("M3×12 SHCS", "15", "", "buy", FLUX, "25683", 12, 24, buy="2 packs", used="Z motors 8 · handles 4 · brush 2 (opt) · Bowden cap 1"),
         item("M3×16 SHCS", "22", "", "buy", "Ampere / LampaTronics", buy="3 packs", used="Z brass nuts 8 · 4010 fan 4 · lid corners 4 · heatsink 2 · tension towers 2 · brush 2 (opt)"),
@@ -112,14 +119,14 @@ BOM = [
         item("M3×40 SHCS", "4", "", "buy", FLUX, "25236", 25, 25, buy="1 pack", used="E34M1 core 4"),
         item("M3×50 SHCS", "3", "", "buy", "Counter", used="Hinge pins 3", tag=ENC),
         item("M5×8 SHCS", "48", "", "buy", FLUX, "24164", 12, 60, buy="5 packs", used="Enclosure 42 · tension plates 4 · X stop blocks 2"),
-        item("M5×10 SHCS", "54", "", "buy", FLUX, "24482", 12, 72, buy="6 packs", used="Enclosure 28 · Z holders 24 · Y bumpers 2"),
-        item("M5×12 SHCS", "12", "", "buy", FLUX, "24721", 12, 24, buy="2 packs", used="Frame feet 8 · X-joints 4"),
+        item("M5×10 SHCS", "55", "", "buy", FLUX, "24482", 12, 72, buy="6 packs", used="Enclosure 28 · Z holders 24 · Y bumpers 2 · cable arm 1"),
+        item("M5×12 SHCS", "13", "", "buy", FLUX, "24721", 12, 24, buy="2 packs", used="Frame feet 8 · X-joints 4 · cable arm 1"),
         item("M5×20 SHCS", "10", "", "buy", FLUX, "23588", 16, 32, buy="2 packs", used="Z bed arms 8 · tension towers 2"),
         item("M5×50 SHCS", "4", "", "buy", FLUX, "24973", 27, 27, buy="1 pack", used="Stepper towers 4"),
         item("M5×60 SHCS", "12", "Cut to 30 mm idler pins", "buy", FLUX, "24956", 28, 56, buy="2 packs", note="≥ 30 mm smooth shank, 8.8 grade; confirm ≥ 12 bolts total"),
         item("M4×40 + spring + knob", "4", "Bed levelling", "reuse", "Heated bed kit"),
-        item("M3 spring T-nut", "48", "", "buy", FLUX, "27186", 5, 250, buy="50", used="Rails 44 · cable arm 2 · brush 2 (opt)"),
-        item("M5 spring T-nut", "120", "", "buy", FLUX, "B03D71", 5, 620, buy="124", used="Enclosure 70 · Z 32 · gantry 18"),
+        item("M3 spring T-nut", "46", "", "buy", FLUX, "27186", 5, 250, buy="50", used="Rails 44 · brush 2 (opt)"),
+        item("M5 spring T-nut", "122", "", "buy", FLUX, "B03D71", 5, 620, buy="124", used="Enclosure 70 · Z 32 · gantry 20"),
         item("M3 hex nut", "123", "", "buy", FLUX, "24566", 5, 75, buy="15 packs", used="Enclosure 85 · Z 32 · gantry + toolhead + brush 6"),
         item("M5 hex nut", "8", "", "buy", "Counter / Flux", used="Z bed arms 8"),
         item("M3 flat washer", "21–37", "", "buy", FLUX, "25386", 3, 12, buy="4 packs", used="Toolhead + brush 13 · X-joints 8–16 · Z motors 8 (opt)"),
@@ -198,7 +205,7 @@ BOM = [
         printed("Magnet catch", 2, EN + "enc_magnet_catch.stl", 14, "Enclosure", ENC),
         printed("PC4 grommet", 1, EN + "enc_pc4_grommet.stl", 14, "Enclosure", ENC),
         printed("Cable grommet", 1, EN + "enc_cable_grommet.stl", 14, "Enclosure", ENC),
-        item("PETG-HS filament", "1.78 kg", "", "buy", "Any", buy="2 kg"),
+        item("PETG-HS filament", "1.74 kg", "", "buy", "Any", buy="2 kg"),
     ]},
     {"id": "enclosure", "title": "Enclosure (optional)", "items": [
         item("Acrylic panel, left side", "1", "496 × 590 mm, 3 mm clear", "make", "Laser-cut shop", file="dxf/enclosure/panel_side_left.dxf", tag=ENC),
@@ -232,8 +239,8 @@ GUIDE = [
         {"title": "Measure the bed", "body": "Check the bed's hole spacing with calipers (expected 240 × 240 on a 310 bed, M4 holes). <code>BED_HOLE</code> in <code>cad/z_axis.py</code> changes the bearing spacing if yours differs."},
         {"title": "Cut rods and lead screws", "body": "Rods: <b>4× 446 mm</b> from the two 1 m rods. Lead screws: <b>2× ≈ 392 mm</b> from the 1.5 m TR8x8.", "parts": ["8 mm rod ×2", "TR8x8 1.5 m"]},
         {"title": "Feet, bottom holders and motors", "body": "Poke out the 0.2 mm sacrificial bridges in the 4 frame feet (65 mm) and bolt with 2× M5×12 each (needs a ≥ 65 mm long 4 mm hex key through the bottom clearance bore). Then fit the bottom rod holders (clamp block <b>below</b> the 2020; +y counterbored for M3×20 pinch screws) and the motor mounts; the motor goes in from below with 4× M3×12 (add M3 washers if taps are shallow), shaft up.", "parts": ["Batch 11 feet", "Batch 9", "NEMA17 ×2"]},
-        {"title": "Bed holders and arms", "body": "Slide each bed holder onto its rods (2× LM8LUU each, M3×20 pinch), fit the brass nut under the tab with <b>4× M3×16 inserted upward from below</b> and nuts on top (so screw tips never hit the coupler), and bolt on the 2 arms (M5×20 straight through the open arm bores into nuts in the side slots).", "parts": ["Batch 8 ×2", "LM8LUU ×4", "Brass nut ×2"]},
-        {"title": "Top holders, align, bed on", "body": "Poke out the 0.2 mm sacrificial bridges in the 608 lead-screw top holders, fit them with the top rod holders, line everything up, then tighten the pinch screws. The bed bolts straight to the 4 arms: M4×40 down through the bed, spring, arm pad, knob underneath.", "parts": ["Batch 10", "608ZZ ×2"]},
+        {"title": "Bed holders and arms", "body": "Slide each bed holder onto its rods (2× LM8LUU each, M3×20 pinch), fit the brass nut under the tab with <b>4× M3×16 inserted upward from below</b> and nuts on top (so screw tips never hit the coupler), and bolt on the 2 arms (M5×20 straight through the open arm bores into nuts in the side slots, leaving ~2 mm tip clearance before the vertical rod).", "parts": ["Batch 8 ×2", "LM8LUU ×4", "Brass nut ×2"]},
+        {"title": "Top holders, align, bed on", "body": "Poke out the 0.2 mm sacrificial bridges in the 608 lead-screw top holders, fit them with the top rod holders, line everything up, then tighten the pinch screws. The bed bolts straight to the 4 arms: M4×40 down through the bed, spring, 10 mm arm pad, Ø40–60 mm knob flush underneath.", "parts": ["Batch 10", "608ZZ ×2"]},
         {"title": "Level the two sides", "body": "Both Z motors share one driver. With them unpowered, turn each lead screw by hand until the bed is level side to side, then power on. Re-check after any crash.", "tip": "Bed at its highest (306 mm travel, Klipper <code>position_max: 305</code>): the holder and arms clear the top holders by 3.15 mm."},
     ]},
     {"id": "gantry", "title": "Gantry", "time": "4 h", "summary": "Rails, stepper mounts, front towers, X-joints and the X beam.", "steps": [
@@ -249,10 +256,10 @@ GUIDE = [
     {"id": "toolhead", "title": "Toolhead", "time": "3 h", "summary": "E34M1 remix with the CR-10 hotend mount, M12 probe mount and Bowden cap.", "steps": [
         {"title": "Inserts first", "body": "E34M1 Front: 14 (per E34M1's map); Dual Horns: 1. Hotend mount: 2 behind the heatsink seat, 4 in the side walls, 4 in the fan face. One M3 nut into the probe clamp's bore-side pocket and one into the Bowden-cap pinch pocket.", "parts": ["Inserts ×25", "Batch 5"], "warn": "Don't print the original E34M1 Front / Horns: their Ø4.7 holes need 5 mm Voron inserts."},
         {"title": "Top and belt grabbers", "body": "Top onto the X carriage (4× M3×8). Belts into the grabbers, grabbers into the Front (4× M3×8)."},
-        {"title": "Hotend into the mount", "body": "Heatsink set screw facing front, coupler up through the mount's roof; 2× M3×16 through the heatsink top block into the seat inserts.", "parts": ["CR-10 hotend"]},
+        {"title": "Hotend into the mount", "body": "Heatsink set screw facing front, <b>clock the asymmetric Volcano block with its cartridge/thermistor end facing forward (−Y)</b> (fit the silicone sock; 9.98 mm clear of Dual Horns bare, 7.98 mm with sock), coupler up through the mount's roof; 2× M3×16 through the heatsink top block into the seat inserts.", "parts": ["CR-10 hotend"]},
         {"title": "Mount up into the Front", "body": "Before the Dual Horns go on, slide the mount up into the Front from below and fix it with 4× M3×8 through the Front's side walls."},
         {"title": "Rear Inlet, core and horns", "body": "Rear Inlet with the 5015 (M3×20 + washer), then the Front onto the Top / Rear Inlet with 4× <b>M3×40</b>. Dual Horns on with 1× M3×8. Check A: nozzle tip <b>0.96 mm</b> below the horns (≥ 0.5).", "parts": ["5015", "M3×40 ×4"]},
-        {"title": "Probe, fan and Bowden cap", "body": "Probe mount on the Front's left (ABL) holes, 2× M3×8; push the M12 up through the open C-clamp, set its tip 1.5–2.0 mm above the nozzle (feeler gauge) and snug the radial M3×8. Wire up, then the 4010 (4× M3×16). Bowden cap on the deck (4× M3×8), PTFE through it into the coupler, pinch until it can't be pulled out.", "parts": ["M12 probe", "4010", "PTFE"]},
+        {"title": "Probe, fan and Bowden cap", "body": "Probe mount on the Front's left (ABL) holes, 2× M3×8; push the M12 up through the open C-clamp, set its tip 1.5–2.0 mm above the nozzle (feeler gauge) and snug the radial M3×8 gently. Wire up, then the 4010 (4× M3×16, cable top-right). Bowden cap on the deck (4× M3×8), PTFE through it into the coupler, pinch gently across the rear flex groove until the tube cannot be pulled out.", "parts": ["M12 probe", "4010", "PTFE"]},
     ]},
     {"id": "belts", "title": "Belts", "time": "1 h", "summary": "Two 1.95 m loops, routed and tensioned.", "steps": [
         {"title": "Cut and route", "body": "Cut each belt to <b>1.95 m</b>: 1822.6 mm path between the grabbers + ≈ 30 mm in each grabber + ≈ 35 mm spare per end. Fit one end, route belt A at Z +5 and belt B at Z +15, then the other end.", "parts": ["GT2 5 m"]},
@@ -260,11 +267,11 @@ GUIDE = [
     ]},
     {"id": "electronics", "title": "Electronics", "time": "2 h", "summary": "Mainboard, drivers, wiring and the umbilical.", "steps": [
         {"title": "Drivers", "body": "TMC2209 / 2226 in UART mode with <b>DIAG wired</b> on X and Y for sensorless homing. Both Z motors on one driver, in parallel."},
-        {"title": "Toolhead wiring", "body": "Bundle heater, thermistor, fans and probe wires up the Front, along the Top to the umbilical, then back to the rear split-loom arm (batch 7). Leave a service loop so nothing pulls on the heater or thermistor.", "parts": ["Batch 7"]},
+        {"title": "Toolhead wiring", "body": "Bend the heater-cartridge and thermistor leads gently right (+X) inside the hotend mount's <b>7.3 mm bottom wire arch</b> (under the 1.6 mm heat shield), zip-tie up the <b>front-right cable rib</b> (2 loops) with the 4010 fan wire, cross the Bowden cap's right deck ear and <code>e34m1_top</code>'s right slots (mirror M12 probe on the left), then back to the rear split-loom arm (batch 7), mounted with <b>1× M5×10</b> (rear tab) + <b>1× M5×12</b> (top tab) + <b>2× M5 T-nuts</b> offset ~30–50 mm from the top-rear <code>enc_standoff_rear</code>. Leave a service loop so nothing pulls on the heater or thermistor.", "parts": ["Batch 7"]},
         {"title": "Power", "body": "Mount the board flat on the rear 2020s. Keep the PSU outside or under the printer."},
     ]},
     {"id": "klipper", "title": "Klipper & tuning", "time": "2 h", "summary": "Config, homing, PID, probe offset and the bed mesh.", "steps": [
-        {"title": "Load the reference config", "body": "Start from the <a href=\"#klipper-config\">reference config</a> (below): X −16.25 … 315, Y 0 … 294.5, Z max 305, probe offset (−28.5, −14.66), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
+        {"title": "Load the reference config", "body": "Start from the <a href=\"#klipper-config\">reference config</a> (below): X −16.25 … 315, Y 0 … 294.5, Z max 305 (<code>probe:z_virtual_endstop</code> + <code>[safe_z_home]</code> at <code>178.5, 164.66</code>), probe offset (−28.5, −14.66), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
         {"title": "Sensorless homing", "body": "Tune StallGuard on X and Y so each axis stops cleanly on its printed stop (the X stop blocks and Y bumpers). <code>homing_retract_dist: 0</code>."},
         {"title": "Hotend", "body": "<code>sensor_type: Generic 3950</code>, then <code>PID_CALIBRATE HEATER=extruder TARGET=250</code>. Start PETG-HS at 18–20 mm³/s and raise it after a flow test."},
         {"title": "Probe and mesh", "body": "<code>PROBE_CALIBRATE</code>, then a 5 × 5 mesh (10,10 → 284,276). The probe can't reach the right ≈ 13 mm or rear ≈ 21 mm, so the mesh extrapolates there."},
@@ -279,7 +286,7 @@ GUIDE = [
     {"id": "enclosure", "title": "Enclosure", "time": "4 h", "optional": True, "summary": "Optional acrylic box: 504 × 496 × 593 mm, door on the left, lift-off lid.", "steps": [
         {"title": "Gussets and standoffs", "body": "With the frame square, poke out the 0.2 mm sacrificial bridges in the standoffs and gussets, fit the 14 gussets (8 side with 4× M5×8 each, 4 rear + 2 front with 4× M5×10 each) and the standoffs (side M5×8, rear M5×10). They lock the frame square and carry the panels.", "parts": ["Batches 12–14"]},
         {"title": "Panels", "body": "Laser-cut the 5 DXFs from one 1220 × 2440 sheet of 3 mm acrylic. Hang the sides and rear with 72× M3×10 button heads + nuts (side gussets take M3 nuts in their back hex pockets; rear gussets have side-entry nut slots).", "warn": "Snug, not tight: over-tightened M3s crack acrylic. Nylon washers help."},
-        {"title": "Door and lid", "body": "Corner brackets, hinges (M3×50 pins), door and magnet catches (M5×8 + 0.2 mm bridge on frame; M3×8 + steel M5 washer + nut on the door); adjust the washer stack so it closes onto the magnets. Lid sits on its 4 corners."},
+        {"title": "Door and lid", "body": "Corner brackets sit at Z +84.5 / +107 mm (clear above the 48 mm NEMA17 motors), hinges (M3×50 pins), door, magnet catches (M5×8 + 0.2 mm bridge on frame; M3×8 + steel M5 washer + nut on the door) and door handle at Z −180 mm (clear of the upper catch); adjust the washer stack so it closes onto the magnets. Lid sits on its 4 corners."},
         {"title": "Filament and cables", "body": "Spool and extruder outside at the back; PTFE through the PC4 grommet (110 mm above the frame top). Cables through the rear cable grommet. Orient the rear A/B motor JST plugs inward (±X) or forward (−Y) to clear the rear panel (7 mm gap)."},
     ]},
 ]
@@ -290,20 +297,20 @@ PLATES = [
     (2, "Rear stepper mounts", "batch2_rear_corners_petg_hs.gcode.3mf", "3h 58m", 83, "Bottom L/R + top L/R"),
     (3, "Front towers", "batch3_front_corners_petg_hs.gcode.3mf", "2h 06m", 50, "Towers L/R + tension plates"),
     (4, "X-joints", "batch4_xjoints_petg_hs.gcode.3mf", "3h 04m", 59, "Bottom / top L/R, spacers"),
-    (5, "Toolhead", "batch5_toolhead_petg_hs.gcode.3mf", "4h 57m", 89, "E34M1 remix + 3 own mounts"),
+    (5, "Toolhead", "batch5_toolhead_petg_hs.gcode.3mf", "4h 58m", 90, "E34M1 remix + 3 own mounts"),
     (6, "Stops", "batch6_stops_petg_hs.gcode.3mf", "1h 00m", 21, "Y bumpers, X stop blocks"),
     (7, "Extras", "batch7_extras_petg_hs.gcode.3mf", "2h 10m", 50, "Split-loom arm, nozzle brush"),
     (8, "Z bed holder ×2", "batch8_z_bed_holder_petg_hs.gcode.3mf", "4h 05m", 99, "Print twice"),
     (9, "Z bottom", "batch9_z_bottom_petg_hs.gcode.3mf", "5h 56m", 146, "Rod holders ×4, motor mounts ×2"),
     (10, "Z top", "batch10_z_top_petg_hs.gcode.3mf", "5h 27m", 128, "Rod holders ×4, screw top holders ×2"),
-    (11, "Feet & bed arms", "batch11_feet_bed_arms_petg_hs.gcode.3mf", "14h 16m", 339, "Feet ×4 (65 mm), bed arms ×4"),
-    (12, "Enclosure A", "batch12_enclosure_a_petg_hs.gcode.3mf", "9h 11m", 243, "Side + front gussets"),
-    (13, "Enclosure B", "batch13_enclosure_b_petg_hs.gcode.3mf", "10h 10m", 256, "Rear gussets, hinges, handles"),
-    (14, "Enclosure C", "batch14_enclosure_c_petg_hs.gcode.3mf", "4h 37m", 108, "Standoffs, brackets, catches"),
+    (11, "Feet & bed arms", "batch11_feet_bed_arms_petg_hs.gcode.3mf", "13h 14m", 315, "Feet ×4 (65 mm), bed arms ×4"),
+    (12, "Enclosure A", "batch12_enclosure_a_petg_hs.gcode.3mf", "8h 51m", 233, "Side + front gussets"),
+    (13, "Enclosure B", "batch13_enclosure_b_petg_hs.gcode.3mf", "10h 02m", 252, "Rear gussets, hinges, handles"),
+    (14, "Enclosure C", "batch14_enclosure_c_petg_hs.gcode.3mf", "4h 29m", 105, "Standoffs, brackets, catches"),
 ]
 
 BUNDLES = [
-    ("All sliced plates", "dist/hypercube_300v2_x1c_petg_hs_sliced.zip", "77 MB", "14 × .gcode.3mf for Bambu X1C, PETG-HS"),
+    ("All sliced plates", "dist/hypercube_300v2_x1c_petg_hs_sliced.zip", "75 MB", "14 × .gcode.3mf for Bambu X1C, PETG-HS"),
     ("All STLs", "dist/hypercube_300v2_mercury_one1_stls.zip", "8.5 MB", "Print-oriented STLs + acrylic DXFs"),
 ]
 

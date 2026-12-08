@@ -181,18 +181,19 @@ def bed_holder():
 
 def bed_arm():
     """Carries one bed corner: bolts flat against the holder's block (u = 55), M4 bed screw at u = BED_HOLE_U.
-    Profile in (u, z), 14 mm thick; the pad underside is open for the spring knob."""
+    Profile in (u, z), 14 mm thick; clears standard Ø40-60 mm bed knobs flush under the 10 mm pad and prints flat
+    with 0 mm² supports via a 45-deg counterbore roof."""
     u_hole = X_INNER - BED_HOLE / 2                                       # 100
     r = ARM_RISE
-    pts = [[ARM_BLOCK_U[1], -63.0], [70.0, -63.0], [u_hole - 12, r - 14.0], [u_hole + 12, r - 14.0],
-           [u_hole + 12, r], [ARM_BLOCK_U[1], r]]
+    u0, u_root, pad_t = ARM_BLOCK_U[1], 68.0, 10.0                        # 32 mm to u_hole -> clears Ø60 mm knobs
+    pts = [[u0, -63.0], [u_root, -63.0], [u_root, r - pad_t - 2.0], [u_root + 2.0, r - pad_t],
+           [u_hole + 12, r - pad_t], [u_hole + 12, r], [u0, r]]
     m = m3.Manifold.extrude(m3.CrossSection([pts]), 2 * ARM_Y).rotate([90, 0, 0]).translate([0, ARM_Y, 0])
-    m -= box(ARM_BLOCK_U[1] + 6, 72.0, -ARM_Y - 1, ARM_Y + 1, -50.0, -12.0)    # lighten (leaves 6 mm frame)
-    m += tri_u(ARM_BLOCK_U[1] + 5.9, 72.0, -ARM_Y, ARM_Y, -12.0, -50.0)        # diagonal brace in the window
     for z in ARM_BOLT_Z:
-        m -= ucyl(ARM_BLOCK_U[1] - 1, ARM_BLOCK_U[1] + 7, 0, z, M5)
-        m -= ucyl(ARM_BLOCK_U[1] + 6, 95.0, 0, z, 9.5)                      # head / driver access
-    m -= zcyl(u_hole, 0, r - 15, r + 1, 4.5)                                # M4 bed screw
+        m -= ucyl(u0 - 1, u0 + 8.5, 0, z, M5)
+        cb = ucyl(u0 + 7.5, u_root + 2.0, 0, z, 9.5)                     # 7.5 mm flange -> M5x20 tip at u=42.5 (2.0 mm clear)
+        m -= m3.Manifold.batch_hull([cb, box(u0 + 7.5, u_root + 2.0, 5.5, 5.6, z - 1.2, z + 1.2)])  # 45-deg roof (+y -> +z print)
+    m -= zcyl(u_hole, 0, r - pad_t - 1, r + 1, 4.5)                       # M4 bed screw
     return m
 
 

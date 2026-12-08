@@ -4,7 +4,7 @@ Produces ready-to-print Bambu Studio `.gcode.3mf` plates (one per build stage, s
   - Printer   : Bambu Lab X1 Carbon (0.4 mm nozzle, 256 x 256 mm)
   - BuildPlate: Bambu Textured PEI Plate (70 C, official -0.04 mm Z-offset start G-code)
   - Filament  : PETG-HS (based on Bambu PETG HF @BBL X1C: 245 C nozzle / 235 C 1st layer / 70 C bed / 18 mm3/s)
-  - Process   : ZeroG Mercury One.1 Spec (0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom, 40% Cubic)
+  - Process   : ZeroG Mercury One.1 Spec (0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom, 40% Gyroid)
 
 Run via cad/slice_extras_x1c.py (Flathub Bambu Studio) to slice every batch, or pass batch ids.
 """
@@ -28,7 +28,7 @@ PROF_ROOT = os.path.join(BAMBU_ROOT, "resources", "profiles", "BBL")
 CFG_DIR = "/tmp/x1c_cfg"
 OUT_DIR = os.path.join(ROOT, "sliced", "x1c_petg_hs")
 DIST_ZIP = os.path.join(ROOT, "dist", "hypercube_300v2_x1c_petg_hs_sliced.zip")
-ARTIFACT_DIR = "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/2fd4ae12-42b6-4b10-a2ec-85ff565a317f"
+ARTIFACT_DIR = ""
 
 
 def _find_profile(kind, name):
@@ -165,7 +165,7 @@ PLATES = [
             Z + "XJoint_left_top.stl", Z + "XJoint_right_top.stl",
             Z + "a_Xjoint_8mm_Idler_Spacers.stl", Z + "a_Xjoint_9mm_Idler_Spacers.stl",
             Z + "a_Xjoint_10mm_Idler_Spacers.stl", Z + "a_FlangeSpacer_pair.stl"]),
-    # Toolhead Rev 19: E34M1 parts (Jonathan Harper, CC BY-NC-SA 4.0) as published + own CR-10 / M12 / Bowden parts
+    # Toolhead Rev 20.5: E34M1 parts (Jonathan Harper, CC BY-NC-SA 4.0) as published + own CR-10 / M12 / Bowden parts
     _plate(5, "toolhead", "Toolhead: E34M1 Front, Top, Rear Inlet, Dual Horns, 2 Belt Grabbers + CR-10 Hotend Mount, "
            "M12 Probe Mount, Bowden Cap (0 Sup, 0 Brim)", "nosup_nobrim",
            [E + "e34m1_front_basic.stl", E + "e34m1_top_no_endstop.stl", E + "e34m1_rear_inlet_single_5015.stl",
@@ -388,6 +388,9 @@ def main(ids=None):
     for pf in os.listdir(OUT_DIR):                   # sliced CLI leftovers
         if pf.startswith("plate_") and ".gcode" in pf or pf == "result.json":
             os.remove(os.path.join(OUT_DIR, pf))
+    root_res = os.path.join(ROOT, "result.json")
+    if os.path.exists(root_res):
+        os.remove(root_res)
 
     tot_g = round(sum(s["filament_g"] for s in summaries), 1)
     tot_sec = sum(s["prediction_sec"] for s in summaries)

@@ -1,5 +1,5 @@
 {
-  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame \u2014 toolhead Rev 20.4: E34M1 (EVA 3 for Mercury One.1, CC BY-NC-SA 4.0) Front/Top/Rear Inlet/Dual Horns + own CR-10 hotend mount, M12 probe mount and Bowden cap",
+  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame \u2014 toolhead Rev 20.5: E34M1 (EVA 3 for Mercury One.1, CC BY-NC-SA 4.0) Front/Top/Rear Inlet/Dual Horns + own CR-10 hotend mount, M12 probe mount and Bowden cap",
   "step_verification": {
     "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
     "Y_BELT_mm": -20.89,
@@ -35,7 +35,7 @@
     ],
     "clearances": {
       "nozzle_tip_below_dual_horns_mm": 0.96,
-      "heater_block_to_dual_horns_min_gap_mm": 4.23,
+      "heater_block_to_dual_horns_min_gap_mm": 9.98,
       "heatsink_to_dual_horns_min_gap_mm": 10.65,
       "hotend_mount_to_dual_horns_min_gap_mm": 3.41,
       "hotend_mount_to_front_min_gap_mm": 0.15,
@@ -293,11 +293,11 @@
     "all_contact_orders_ok": true
   },
   "mass_and_com": {
-    "total_g": 177.6,
+    "total_g": 178.1,
     "com_xyz_mm": [
-      -7.74,
-      -24.47,
-      17.15
+      -7.67,
+      -25.42,
+      17.13
     ],
     "parts_g": {
       "e34m1_front": 18.3,
@@ -305,9 +305,9 @@
       "e34m1_top": 11.2,
       "e34m1_rear_inlet": 8.9,
       "e34m1_dual_horns": 12.3,
-      "toolhead_hotend_mount": 16.9,
+      "toolhead_hotend_mount": 17.6,
       "toolhead_probe_mount": 5.4,
-      "toolhead_bowden_cap": 4.6,
+      "toolhead_bowden_cap": 4.4,
       "CR-10 hotend (Volcano)": 38.0,
       "4010 fan": 9.0,
       "5015 blower": 18.0,
