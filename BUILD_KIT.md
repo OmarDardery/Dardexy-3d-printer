@@ -2,6 +2,8 @@
 
 What to print and buy (sliced plates, priced shopping list, fastener counts): [PARTS_LIST.md](PARTS_LIST.md).
 
+**Building the 200 mm variant?** This guide describes the 300 mm build; read [§ 200 mm build](#200-mm-build-changes-to-this-guide) at the end for every number that changes.
+
 Toolhead (Rev 20.5): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC BY-NC-SA 4.0): Front (basic) + 2 belt grabbers, Top (sensorless, no endstop), Rear Inlet (single 5015) and Dual Horns, **remixed for hardware sold in Egypt**: the Front's and Horns' insert holes are re-bored for Flux's M3 × 4.25 OD inserts, and every screw is a length Flux stocks. This repo adds 3 parts: a **hotend mount** for your existing **CR-10 heatsink + bimetal heatbreak + Volcano block** (50 W / 24 V heater, metal-cased NTC 100K, 0.4 Volcano CHT nozzle) with the 4010 on its face (7.3 mm wire-exit headroom arch under a 1.6 mm heat shield, front-right cable rib with zip-tie loops, exhaust out the Front's rear honeycomb), an **M12 probe mount** on the Front's ABL side holes, and a **Bowden cap** that clamps the PTFE tube (no PC4 fitting) with deck-edge zip-tie ears. Bowden extruder. Homing: sensorless X/Y (TMC2209/2226 in UART mode with DIAG wired) onto printed stops.
 
 ---
@@ -145,3 +147,25 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 3. **Door:** with the catches mounted, adjust the washer-and-nut stack on the door so the door closes onto the magnets. The front lid corners stop the door 1 mm inside.
 4. **Electronics:** the rear bay between the frame and the rear panel is 36 mm deep. That's enough for a mainboard mounted flat on the rear 2020s, but not for a PSU. Keep the PSU outside or under the printer, and run cables through the cable grommet. Orient the rear A/B stepper motor JST connectors inward (±X) or forward (−Y) so they clear the rear panel (7 mm gap behind the motor bodies).
 5. **Filament:** keep the spool and extruder outside at the back. The PTFE tube goes through the PC4 grommet in the rear panel (110 mm above the frame top, 40 mm below the lid), with 72 mm vertical clearance above the Bowden cap.
+
+---
+
+## 200 mm build: changes to this guide
+
+Numbers from [`cad/variants.py`](cad/variants.py) and [`sim/report_200.json`](sim/report_200.json) (`all_clear`). Everything not listed here is identical. BOM and cut table: [PARTS_LIST_200.md](PARTS_LIST_200.md).
+
+| Step | 300 mm | 200 mm |
+|---|---|---|
+| Frame outside (§ 1) | 460 × 440 × 440 | **360 × 340 × 440** (320 × 300 internal): top Y 2× 340, top X 2× 320, bottom X 2× 360, bottom Y 2× 300, uprights 4× 400, X beam 320 |
+| Cut rails (step 1) | 375 (15 holes) + 2× 350 (14 holes) | **275 (11 holes) + 2× 250 (10 holes)**, from three 500 mm rails (275 + 250 does not fit one rail) |
+| Y rail position (step 8) | frame Y −160..+190 | **frame Y −110..+140**: still 60 mm from the front end and 30 mm from the rear end of each (now 340 mm) Y member |
+| X stop block outer end (step 8) | frame X ±192 | **±142**; the carriage hits it at nozzle X ±106.25 (300: ±156.25), same 1.0 mm and 3.5 mm margins |
+| Y bumpers / stepper-tower front face | Y +199.85 / +195 | **Y +149.85 / +145** (everything at the rear moves 50 mm forward; the Y-plus stop contact is at beam Y 111.35) |
+| Belt (step 9) | 1.90 m per loop | **1.50 m** per loop (path 1.383 m); both loops use 3.0 m of the 5 m |
+| Z rods / lead screws (Z section) | 446 / ≈ 392 | unchanged; Z travel ≈ 306 mm |
+| Printed Z parts | `z_bed_holder` ×2, `z_bed_arm` ×4 | **`z_bed_holder_200` ×2, `z_bed_arm_200` ×4** (plates 15 and 16 replace 8 and 11) |
+| Bed | 310 × 310 plate, M4 × 40 screws, 240 mm holes | 214 × 214 plate, **M3 × 40 screws**, 209 mm holes, knobs up to Ø 20 mm |
+| Acrylic | `dxf/enclosure/` | `dxf/enclosure_200/` (sides 396 × 590, rear 378 × 590, door 377 × 588, lid 384 × 396) |
+| Klipper | `printer.cfg` | `printer_200.cfg`: X −6.25..205, Y 0..194.5, bed centre 100,100, mesh 10,10 .. 174,176 |
+
+Printable area is about 200 × 194 mm (nozzle Y reach −117.89..+76.21 against a 214 mm plate). The Z arm clearance is checked by `cad/z_clearance.py`: with the bed at the nozzle, the 200 arm clears the top rod clamp by 4.5 mm and the lead-screw top holder by 3.5 mm (300 build: 4.0 and 3.0 mm).

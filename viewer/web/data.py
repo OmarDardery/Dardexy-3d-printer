@@ -150,7 +150,8 @@ BOM = [
         item("Volcano CHT nozzle", "1", "0.4 mm", "reuse"),
         item("Heater cartridge", "1", "50 W 24 V", "reuse"),
         item("Thermistor", "1", "NTC 100K, metal-cased", "reuse"),
-        item("PTFE tube", "1", "Bowden", "reuse"),
+        item("CR-10S dual-gear Bowden extruder", "1", "outside, at the back", "reuse"),
+        item("PTFE tube 4 mm OD", "1", "≈ 450 mm + extruder PC4 fitting", "reuse"),
     ]},
     {"id": "printed", "title": "Printed parts", "items": [
         printed("Rail alignment tool", 2, ZG + "rail_alignment_tool.stl", 1, "Tool"),

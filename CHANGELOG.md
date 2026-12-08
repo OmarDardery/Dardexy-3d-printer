@@ -2,6 +2,12 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Build-readiness audit (both sizes)
+- Cut lengths, acrylic DXFs, rods/screws, belts, plate quantities and Klipper limits cross-checked against the CAD scripts and sim: all consistent.
+- BOM: added the **CR-10S dual-gear Bowden extruder** and the **PTFE tube** (4 mm OD, ≈ 450 mm) to the reused list (and the site BOM); Batch 7 brush parts marked unused on Rev 20.6.
+- 200 mm: BUILD_KIT section with every changed number (rails, rail/stop/bumper positions, belt, bed screws, acrylic, Klipper); quantity changes in `PARTS_LIST_200.md` (31 rail holes, 3.0 m belt, 8× M3×40); 200 files added to the `dist/` zips; new `cad/z_clearance.py` (arm vs top Z parts, 300 and 200 both pass).
+- Still open: plates 15 and 16 (200 mm bed holder and arms) are not sliced; it needs Bambu Studio.
+
 ## 200 mm bed variant (additive, Rev 20.6 stays the default)
 - **One variant table** (`cad/variants.py`, export `sim/variants.json`; select with `DARDEXY_VARIANT=200`): bed 214 × 214 mm (MK2b-style, 209 mm holes), frame `460 × 440 → 360 × 340`, X rail `375 → 275`, Y rails `350 → 250`, belt `1.90 → 1.50 m` per loop, uprights and Z unchanged.
 - **Only two printed STLs change** (`cad/z_axis.py`): `z_bed_holder_200.stl` (rod spacing `240 → 209`) and `z_bed_arm_200.stl` (bed screw at `u = 55.5`, pad on a cantilever). `cad/variant_check.py` asserts every other toolhead, Z and frame part is identical; enclosure STLs are too, only the 5 DXFs scale (`dxf/enclosure_200/`).
