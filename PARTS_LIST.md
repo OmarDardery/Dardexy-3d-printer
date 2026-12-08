@@ -1,4 +1,4 @@
-# Parts List — HyperCube 300 V2 → ZeroG Mercury One.1 (Rev 20.5: E34M1, Egypt remix)
+# Parts List — HyperCube 300 V2 → ZeroG Mercury One.1 (Rev 20.6: E34M1, Egypt remix)
 
 The single list of everything to print and buy: gantry, toolhead, Z axis and enclosure. Prices are in EGP (Cairo, Dec 2026). Assembly: [BUILD_KIT.md](BUILD_KIT.md).
 
@@ -23,12 +23,12 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |
 | 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 56m | 146 g |
 | 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 27m | 128 g |
-| 11 | Frame foot (4, 65 mm tall), Z bed arm (4) | none | 13h 14m | 315 g |
+| 11 | Frame foot (4, 65 mm tall), Z bed arm (4) | none | 13h 07m | 311 g |
 | 12 | Enclosure side gusset (8), front gusset (2) | none | 8h 51m | 233 g |
 | 13 | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 02m | 252 g |
 | 14 | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1) | none | 4h 29m | 105 g |
 
-**Total ≈ 74.0 h and ≈ 1.74 kg PETG-HS** (batch 8 counted twice), so buy **2 kg PETG-HS**.
+**Total ≈ 73.9 h and ≈ 1.74 kg PETG-HS** (batch 8 counted twice), so buy **2 kg PETG-HS**.
 
 **Material:**
 - All parts are PETG-HS. With the Volcano block clocked facing forward, the E34M1 Dual Horns sit 10.0 mm away bare (8.0 mm with a 2 mm silicone sock); still fit the silicone sock and do the BUILD_KIT 7a heat check. If the horns droop, reprint them in ASA.
@@ -69,7 +69,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 
 | Qty | Item | SKU | Unit | Total |
 |---:|---|---|---:|---:|
-| 3 | MGN12 rail 500 mm (cut 1× 400 + 2× 350) | 26319 | 650 | 1,950 |
+| 3 | MGN12 rail 500 mm (cut 1× 375 + 2× 350) | 26319 | 650 | 1,950 |
 | 3 | MGN12**H** bearing block | B02D14 | 550 | 1,650 |
 | 22 | F695ZZ flanged bearing 5×13×4 (20 + 2 spare) | B02D36 | 30 | 660 |
 | 2 | 20T GT2 idler, 6 mm, 5 mm bore (confirm 20 teeth) | B01D32S1 | 35 | 70 |
@@ -83,7 +83,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 
 | Qty | Item | SKU | Unit | Total | Used for |
 |---:|---|---|---:|---:|---|
-| 50 | M3 spring T-nut | 27186 | 5 | 250 | rails, optional brush (46) |
+| 50 | M3 spring T-nut | 27186 | 5 | 250 | rails 43, optional legacy brush 2 (45) |
 | 124 | M5 spring T-nut | B03D71 | 5 | 620 | gantry 20 (incl. X stop blocks 2, cable arm 2), Z 32, enclosure 70, spare 2 |
 | 40 | M3 knurled insert 4.25 OD × 4 | 25583 | 4 | 160 | X-joints 6, front towers 2, toolhead 25 (E34M1 Front 14, Horns 1, hotend mount 10), spare 7 |
 | 2 packs | M5×60 SHCS (cut 12× 30 mm idler pins) | 24956 | 28 | 56 | idler pins |
@@ -92,14 +92,14 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 2 packs | M5×12 SHCS | 24721 | 12 | 24 | X-joints 4, frame feet 8, cable arm 1 (13 needed) |
 | 6 packs | M5×10 SHCS | 24482 | 12 | 72 | Y bumpers 2, cable arm 1, Z holders 24, enclosure 28 (55 needed) |
 | 5 packs | M5×8 SHCS | 24164 | 12 | 60 | tension plates 4, X stop blocks 2, enclosure 42 (48 needed) |
-| 8 packs | M3×8 SHCS | 25340 | 12 | 96 | rails 44, X-joints 8 (+ washers), toolhead 20, door catches 2, optional brush 2 (76 needed) |
+| 8 packs | M3×8 SHCS | 25340 | 12 | 96 | rails 43, X-joints 8 (+ washers), toolhead 20, door catches 2, optional brush 2 (75 needed; 73 without brush) |
 | 2 packs | M3×12 SHCS | 25683 | 12 | 24 | Z motors 8, enclosure handles 4, optional brush 2, Bowden-cap pinch 1 (15 needed) |
 | 4 packs | M3×20 SHCS | 25151 | 14 | 56 | stepper towers, 5015, Z pinch/bearing |
 | 1 pack | M3×30 SHCS | 24966 | 18 | 18 | X-joint tops |
 | 1 pack | M3×40 SHCS | 25236 | 25 | 25 | E34M1 core (4) |
 | 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead + brush 6, Z 32, enclosure 85 (123 needed) |
 | 4 packs | M3 flat washer | 25386 | 3 | 12 | toolhead + brush 13, X-joint M3×8 washers 8–16, optional Z motors 8 |
-| 1 | Mini wire brush set (optional — 300 mm bed only; skip with 310 mm bed) | 26721 | 35 | 35 | |
+| 1 | Mini wire brush set (optional — legacy 480 mm frame only; skip on Rev 20.6 460 mm frame) | 26721 | 35 | 35 | |
 
 **Flux total ≈ 7,107 EGP**
 
@@ -140,11 +140,11 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 4010 fan (heatsink), 5015 blower (part cooling) | |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
 | Bed 310 × 310 + 4× M4 screws, springs, knobs | check the 240 mm hole spacing |
-| HyperCube 2020 frame | Rev 20.5, all from the original kit. Top (Y through the corners): 2× 440 Y + 2× 440 X between. Bottom (X through the corners): **2× 500 cut to 480** X + 2× 400 Y between. 4× 400 uprights. **1× 500 cut to 440 → X beam**; 1× 500 spare. Frame 480 × 440 × 440. **No aluminium to buy.** |
+| HyperCube 2020 frame | Rev 20.6, all from the original kit (5 cuts). Top (Y through the corners): 2× 440 Y + **2× 440 cut to 420** X between. Bottom (X through the corners): **2× 500 cut to 460** X + 2× 400 Y between. 4× 400 uprights. **1× 500 cut to 420 → X beam**; 1× 500 spare. Frame 460 × 440 × 440. **No aluminium to buy.** |
 
-Not reused: the old belts (2× 1,778 mm is too short).
+Not reused: the old belts (2× 1,778 mm is too short for the 1,783 mm path + grabber ends).
 
-## 5. Toolhead hardware (Rev 20.5)
+## 5. Toolhead hardware (Rev 20.6)
 
 E34M1's own joints follow its assembly guide, with the lengths below (all sold by Flux); the sim checks every one.
 
@@ -162,7 +162,7 @@ E34M1's own joints follow its assembly guide, with the lengths below (all sold b
 | M12 probe clamp | 1× M3×8 (radial, from outside — snug gently so the clamp holds without stressing the boss) + 1 nut in the bore-side pocket |
 | Bowden cap → Front deck | 4× M3×8 into the deck inserts; PTFE pinch 1× M3×12 + 1 nut |
 | X stop block → X beam (each) | 1× **M5×8** SHCS + T-nut (head 2 mm proud, 2.2 mm from the belts) |
-| Belts | Per E34M1 (belt grabbers), cut **1.95 m** per loop (1.82 m path + grabber ends + trim) |
+| Belts | Per E34M1 (belt grabbers), cut **1.90 m** per loop (1.78 m path + grabber ends + trim) |
 
 ## 6. Fastener counts — gantry + toolhead
 
@@ -170,12 +170,12 @@ Z-axis and enclosure hardware is listed per part in [BUILD_KIT](BUILD_KIT.md) se
 
 | Screw | Used | Where |
 |---|---:|---|
-| M3×8 | 74 | Rails 44 (every hole), X-joint bottoms 8 (+ 1–2 M3 washers each), toolhead 20 (Top 4, probe plate 2, probe clamp 1, Bowden cap 4, mount sides 4, belt grabbers 4, horns 1), brush base 2 (optional) |
+| M3×8 | 73 | Rails 43 (every hole), X-joint bottoms 8 (+ 1–2 M3 washers each), toolhead 20 (Top 4, probe plate 2, probe clamp 1, Bowden cap 4, mount sides 4, belt grabbers 4, horns 1), brush base 2 (optional) |
 | M3×12 | 3 | Brush clamp 2 (optional), Bowden-cap pinch 1 |
 | M3×16 | 10 | Tension towers 2, brush holder 2 (optional), heatsink 2, 4010 fan 4 |
 | M3×20 | 7 | Stepper towers 6, 5015 1 |
 | M3×40 | 4 | E34M1 core |
 | M3×30 | 6 | X-joint tops |
 | M5×8 / ×10 / ×12 / ×20 / ×50 | 6 / 3 / 5 / 2 / 4 | Tension plates + X stop blocks / Y bumpers + cable arm / X-joints + cable arm / tension towers / stepper towers |
-| M3 T-nut / M5 T-nut | 46 / 20 | Brush uses 2 of the 46 M3 T-nuts (optional); cable arm uses 2 of the 20 M5 T-nuts |
+| M3 T-nut / M5 T-nut | 45 / 20 | Rails 43 + optional brush 2; cable arm uses 2 of the 20 M5 T-nuts |
 | M3 nut / M3 washer | 6 / 21–29 | Nuts: probe clamp 1, cap pinch 1, optional brush 4. Washers: 5015 1, X-joint bottoms 8–16, optional brush 4 (+ 8 optional on Z motors) |

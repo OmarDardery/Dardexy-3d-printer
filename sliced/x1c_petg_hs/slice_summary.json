@@ -4,8 +4,8 @@
   "filament": "PETG-HS (245 C / 235 C 1st layer, 18 mm3/s max volumetric flow)",
   "process": "0.20 mm layer, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40% Gyroid infill, 0.15 mm elephant-foot comp",
   "total_parts": 104,
-  "total_filament_g": 1641.3,
-  "total_time_str": "69h 57m",
+  "total_filament_g": 1637.1,
+  "total_time_str": "69h 50m",
   "plates": [
     {
       "plate_id": 1,
@@ -293,10 +293,10 @@
         "z_bed_arm.stl"
       ],
       "layers": 325,
-      "estimated_time": "13h 14m 7s",
-      "prediction_sec": 47647,
-      "filament_g": 315.15,
-      "filament_m": 102.36,
+      "estimated_time": "13h 7m 9s",
+      "prediction_sec": 47229,
+      "filament_g": 310.96,
+      "filament_m": 101.0,
       "support_used": false,
       "outside_bed": false,
       "printer_model_id": "BL-P001",

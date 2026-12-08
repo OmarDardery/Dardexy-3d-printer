@@ -3,7 +3,7 @@ rotated 180 deg about Z (every part is symmetric in Y).
 
 Per side, in one line along Y: 8 mm rod - TR8x8 lead screw - 8 mm rod, rods 240 mm apart (= the 310 mm
 bed's 240 x 240 mounting-hole spacing), screw in the middle. All on the inner face of the left/right
-(Y-direction) 2020s, 30 mm in from that face (X = +-190; the 310 bed edge is at +-155).
+(Y-direction) 2020s, 30 mm in from that face (X = +-180; the 310 bed edge is at +-155).
 
 Printed parts (one side; x2 for both sides):
   z_rod_holder      x4  rod clamp (2 top + 2 bottom, all the same way up: the bottom ones' clamp blocks hang
@@ -17,7 +17,7 @@ Printed parts (one side; x2 for both sides):
   frame_foot        x4  (whole frame) L-foot under each bottom corner, 2x M5x12 + T-nut, 65 mm high (Rev 20:
                         the Z motors and bottom rod clamps hang below the frame)
 
-Local coordinates per part: u = distance inward from the frame's inner face (X = 220 - u on the right),
+Local coordinates per part: u = distance inward from the frame's inner face (X = 210 - u on the right),
 y along the frame side, z up. Top parts: z = 0 at the underside of the top 2020 (world Z = -39.85 in the
 gantry model). Bottom parts: z = 0 at the top of the bottom 2020 (that 2020 spans z -20 .. 0).
 Everything at the top that protrudes inward past u = 6 stays below z = -6.5 (world Z = -46.35): the
@@ -40,7 +40,7 @@ BED_HOLE = 240.0
 Y_BED_CENTER = -17.8   # bed Y -167.8 .. 132.2 (Rev 20.1, 440 mm outer Y): front edge at the nozzle's front reach (README)
 NOZZLE_Z = -30.5       # nozzle tip, gantry frame (Rev 19.1: E34M1, horns placed by their screw holes; Rev 18 was -44)
 ARM_RISE = 13.5        # bed-arm pad above the holder's z = 0 (Rev 20.4: fixed Rev 19.1 sign error; +1.5 mm above Rev 19's 12.0 so top clearance stays 3.15 mm)
-X_INNER = 220.0
+X_INNER = 210.0
 Z_TOP_UNDERSIDE = -39.85
 UPRIGHT_L = 400.0      # Rev 20: uprights 400 mm, fitted between the top and bottom 2020s
 H_FRAME = UPRIGHT_L    # underside of the top side 2020 to the top of the bottom side 2020
@@ -182,12 +182,14 @@ def bed_holder():
 def bed_arm():
     """Carries one bed corner: bolts flat against the holder's block (u = 55), M4 bed screw at u = BED_HOLE_U.
     Profile in (u, z), 14 mm thick; clears standard Ø40-60 mm bed knobs flush under the 10 mm pad and prints flat
-    with 0 mm² supports via a 45-deg counterbore roof."""
-    u_hole = X_INNER - BED_HOLE / 2                                       # 100
+    with 0 mm² supports via a 45-deg counterbore roof.
+    Rev 20.6: X_INNER 220 -> 210 puts the bed screw at u = 90, so the upper neck steps inward (u 48..57) above the
+    bolt block to keep 33 mm between the neck and the screw (clears Ø60 mm knobs) without touching the rod holder."""
+    u_hole = X_INNER - BED_HOLE / 2                                       # 90
     r = ARM_RISE
-    u0, u_root, pad_t = ARM_BLOCK_U[1], 68.0, 10.0                        # 32 mm to u_hole -> clears Ø60 mm knobs
-    pts = [[u0, -63.0], [u_root, -63.0], [u_root, r - pad_t - 2.0], [u_root + 2.0, r - pad_t],
-           [u_hole + 12, r - pad_t], [u_hole + 12, r], [u0, r]]
+    u0, u_root, pad_t = ARM_BLOCK_U[1], 68.0, 10.0
+    pts = [[u0, -63.0], [u_root, -63.0], [u_root, -34.0], [57.0, -23.0], [57.0, r - pad_t - 2.0],
+           [59.0, r - pad_t], [u_hole + 12, r - pad_t], [u_hole + 12, r], [48.0, r], [48.0, -27.0], [u0, -34.0]]
     m = m3.Manifold.extrude(m3.CrossSection([pts]), 2 * ARM_Y).rotate([90, 0, 0]).translate([0, ARM_Y, 0])
     for z in ARM_BOLT_Z:
         m -= ucyl(u0 - 1, u0 + 8.5, 0, z, M5)
@@ -232,7 +234,7 @@ PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
 
 
 def world_right(name, m):
-    """Installed pose on the right side (X = 220 - u), print-Z for the bed at the nozzle (Z = 0 print height)."""
+    """Installed pose on the right side (X = 210 - u), print-Z for the bed at the nozzle (Z = 0 print height)."""
     mir = m.scale([-1, 1, 1]).translate([X_INNER, Y_BED_CENTER, 0])
     if name in ("z_bed_holder", "z_bed_arm"):
         return mir.translate([0, 0, NOZZLE_Z - BED_ABOVE_ARM - ARM_RISE])

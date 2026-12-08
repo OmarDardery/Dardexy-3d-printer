@@ -175,7 +175,7 @@
     "PTFE_D": 4.3,
     "PTFE_CLAMP_D": 4.1,
     "CAP_PINCH_DY": 5.0,
-    "X_STOP_NOZZLE_X": 166.25,
+    "X_STOP_NOZZLE_X": 156.25,
     "X_STOP_Y": [
       -16.0,
       -10.0
@@ -184,7 +184,9 @@
       34.0,
       42.5
     ],
-    "X_STOP_X1": 202.0,
+    "X_STOP_X1": 192.0,
+    "FRAME_X_OUT": 460.0,
+    "X_RAIL_LEN": 375.0,
     "FRAME_Y_OUT": 440.0,
     "Y_RAIL_Y0": -160.0,
     "Y_RAIL_Y1": 190.0,
@@ -300,12 +302,12 @@
       "watertight": true,
       "genus": 1,
       "bounds_installed_min": [
-        -202.0,
+        -192.0,
         -16.0,
         0.0
       ],
       "bounds_installed_max": [
-        -188.25,
+        -178.25,
         -8.5,
         42.5
       ],
@@ -320,12 +322,12 @@
       "watertight": true,
       "genus": 1,
       "bounds_installed_min": [
-        188.25,
+        178.25,
         -16.0,
         0.0
       ],
       "bounds_installed_max": [
-        202.0,
+        192.0,
         -8.5,
         42.5
       ],

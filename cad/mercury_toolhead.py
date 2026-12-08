@@ -1,4 +1,4 @@
-"""ZeroG Mercury One.1 + HyperCube 300 V2 (3x MGN12H) — toolhead CAD (Rev 20.5: E34M1 toolhead + own mounts, remixed for hardware sold in Egypt).
+"""ZeroG Mercury One.1 + HyperCube 300 V2 (3x MGN12H) — toolhead CAD (Rev 20.6: E34M1 toolhead + own mounts, remixed for hardware sold in Egypt).
 
 Coordinate system (installed toolhead local frame, mm):
   X = 0    : nozzle & MGN12H carriage centerline (+X = right, -X = left)
@@ -124,13 +124,15 @@ class ToolheadParams:
     CAP_PINCH_DY: float = 5.0     # M3x12 pinch axis in front of the PTFE axis
 
     # --- Rear Y sensorless homing stops (frame parts) ---
-    X_STOP_NOZZLE_X: float = 166.25   # sensorless X stops: nozzle X at contact (+-), the E34M1 Top's side hits
+    X_STOP_NOZZLE_X: float = 156.25   # sensorless X stops: nozzle X at contact (+-), the E34M1 Top's side hits
     X_STOP_Y: tuple = (-16.0, -10.0)  # stop block on the X beam's front face (beam Y -10), in front of the carriage
     X_STOP_BUMPER_Z: tuple = (34.0, 42.5)  # bumper above the carriage (top Z 33), on the Top's flat side (X +-22)
-    X_STOP_X1: float = 202.0          # outer end (the X-joints start at |X| 205.5)
-    # Rev 20.1: frame back to 480 x 440 outer (400 mm Y members between the corner uprights): front towers at
+    X_STOP_X1: float = 192.0          # outer end (the X-joints start at |X| 195.5)
+    # Rev 20.6: frame 460 x 440 outer (420 mm X / 400 mm Y between the corner uprights): front towers at
     # Y -220, rear stepper towers' front face at +195. 350 mm Y rails 4.5 mm forward of Rev 18 so the E34M1 Rear
     # Inlet clears the rear stepper mounts; the front towers allow 4.6 mm at the front.
+    FRAME_X_OUT: float = 460.0
+    X_RAIL_LEN: float = 375.0
     FRAME_Y_OUT: float = 440.0
     Y_RAIL_Y0: float = -160.0
     Y_RAIL_Y1: float = 190.0

@@ -1,6 +1,6 @@
 # HyperCube 300 V2 → ZeroG Mercury One.1 Linear-Rail Conversion
 
-Converts a **HyperCube 300 V2** (Rev 20.5 frame: 440 × 400 mm internal / 480 × 440 × 440 mm outer, Y through the top corners, X through the bottom corners, 400 mm uprights) from rods to a **ZeroG Mercury One.1 CoreXY** gantry:
+Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 × 440 × 440 mm outer, Y through the top corners, X through the bottom corners, 400 mm uprights) from rods to a **ZeroG Mercury One.1 CoreXY** gantry:
 - 3× MGN12H rails and the stock ZeroG printed towers and X-joints.
 - Sensorless X/Y homing with auto-squaring hard stops.
 - The **E34M1** toolhead (EVA 3 for Mercury One.1), remixed for hardware sold in Egypt, with this repo's own mounts for the existing **CR-10 heatsink + bimetal + Volcano** hotend (4010 on its face) and an M12 probe; single 5015, Bowden.
@@ -10,11 +10,11 @@ Converts a **HyperCube 300 V2** (Rev 20.5 frame: 440 × 400 mm internal / 480 ×
 |---|---|
 | [PARTS_LIST.md](PARTS_LIST.md) | Everything to print (14 sliced X1C plates, part orientations and supports) and to buy (priced Cairo list) |
 | [BUILD_KIT.md](BUILD_KIT.md) | Assembly: gantry, toolhead, Z axis, enclosure |
-| [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 20.5) |
+| [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 20.6) |
 
 **[Build site: 3D model, guide, BOM](https://omardardery.github.io/Dardexy-3d-printer/)** · [Guide](https://omardardery.github.io/Dardexy-3d-printer/guide/) · [BOM](https://omardardery.github.io/Dardexy-3d-printer/bom/) · [Exploded motor mounts](https://omardardery.github.io/Dardexy-3d-printer/#motors) · [Exploded front tensioners](https://omardardery.github.io/Dardexy-3d-printer/#tensioners)
 
-The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). The **Printer** tab shows the whole Rev 20.5 machine: frame, both Z sides (real printed STLs, motors below the frame), 65 mm feet and the 310 mm bed on its arms, with a **Bed Z** slider (0–305 mm). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
+The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). The **Printer** tab shows the whole Rev 20.6 machine: frame, both Z sides (real printed STLs, motors below the frame), 65 mm feet and the 310 mm bed on its arms, with a **Bed Z** slider (0–305 mm). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 
@@ -43,17 +43,17 @@ Check dimensions for assembly: [`docs/img/toolhead_check_dims.png`](docs/img/too
 
 ## Key numbers
 
-Frame coordinates: (0, 0) is the centre of the 440 × 400 mm internal frame, and +Y is the rear (stepper towers).
+Frame coordinates: (0, 0) is the centre of the 420 × 400 mm internal frame, and +Y is the rear (stepper towers).
 
 | Parameter | Value | Notes |
 |---|---|---|
-| Frame (Rev 20.5) | 2020, top: **2× 440 Y running through the corners** + 2× 440 X between; bottom: **2× 480 X running through** + 2× 400 Y between; **4× 400 mm** uprights; outer 480 × 440 × 440 | Z motors hang below the frame on 65 mm feet: **Z travel ≈ 306 mm** |
-| X beam | 2020, **440 mm** (not 430: the X-joint T-nuts need full engagement) | Bottom face 19.85 mm above the frame top |
-| Rails | 1× 400 mm X, 2× 350 mm Y (MGN12H) | Y rails at Y **−160..+190** (Rev 19: 4.5 mm forward so the Rear Inlet clears the rear stepper mounts) |
+| Frame (Rev 20.6) | 2020, top: **2× 440 Y running through the corners** + 2× 420 X between; bottom: **2× 460 X running through** + 2× 400 Y between; **4× 400 mm** uprights; outer 460 × 440 × 440 (X sized so the nozzle spans the 310 mm bed plate) | Z motors hang below the frame on 65 mm feet: **Z travel ≈ 306 mm** |
+| X beam | 2020, **420 mm** (internal width; shorter and the X-joint T-nuts lose engagement) | Bottom face 19.85 mm above the frame top |
+| Rails | 1× 375 mm X (15 holes), 2× 350 mm Y (MGN12H) | Y rails at Y **−160..+190** (Rev 19: 4.5 mm forward so the Rear Inlet clears the rear stepper mounts) |
 | Belt plane | Y −20.89, belt A at Z +5, belt B at Z +15 | GT2, 6 teeth per end clamped |
-| Nozzle reach | X −165.25..+165.27, Y −167.89..+126.21 (**330.5 × 294.1 mm**) | Hard stops at X ±166.25 (X stop blocks) and Y_nozzle +126.71 |
+| Nozzle reach | X −155.25..+155.27, Y −167.89..+126.21 (**310.5 × 294.1 mm**) | Hard stops at X ±156.25 (X stop blocks, 8.55 mm of X rail left) and Y_nozzle +126.71 |
 | Nozzle datum (toolhead frame) | X 0, Y −34.64, Z −30.5 (Volcano tip) | 10.65 mm below the frame top |
-| M12 probe offset | `x_offset: -28.5`, `y_offset: -14.66` | Probe reach X −193.75..+136.77, Y −182.55..+111.55 |
+| M12 probe offset | `x_offset: -28.5`, `y_offset: -14.66` | Probe reach X −183.75..+126.77, Y −182.55..+111.55 |
 | Part cooling | E34M1 Rear Inlet (single 5015) + Dual Horns | Nozzle tip 0.96 mm below the horns |
 | Belt length change across the workspace | ±0.0039 mm | 25 poses |
 | Sim audits | **0 / 406** collision pairs · **0 / 18** blocked fasteners · **27 / 27** screw lengths (E34M1's joints included) · insertion sweeps clear (incl. hotend mount up into the Front) · X/Y stop contact order OK · **0 / 25** gantry poses | [`sim/report.json`](sim/report.json) |
@@ -67,17 +67,17 @@ The nozzle sits 34.64 mm forward of the beam centre and the +Y stop moved forwar
 | A — frame-centred | X ±150, Y ±150 | 300 × 276.2 (23.8 mm short at the rear) | |
 | **B — shifted 17.8 mm forward (recommended)** | X ±150, Y −167.8..+132.2 | **300 × 294** (rear ≈ 6 mm strip unreachable) | Z axis is built for this (`Y_BED_CENTER = -17.8`) |
 
-The probe can't reach the right ≈ 13 mm or the rear ≈ 21 mm of the bed, so `bed_mesh` extrapolates there.
+The probe can't reach the right ≈ 23 mm or the rear ≈ 21 mm of the bed, so `bed_mesh` extrapolates there.
 
 ## Klipper reference config
 
-> Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges. The values below are for bed option B (Rev 20.5 frame).
+> Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges. The values below are for bed option B (Rev 20.6 frame).
 
 ```ini
 [stepper_x]
-position_min: -16.25         # -X stop (frame X -166.25) is 16.25 mm left of bed X 0
-position_endstop: -16.25
-position_max: 315.0          # 1.25 mm shy of the +X stop
+position_min: -6.25          # -X stop (frame X -156.25) is 6.25 mm left of bed X 0
+position_endstop: -6.25
+position_max: 305.0          # 1.27 mm shy of the +X stop (frame X +156.27)
 homing_retract_dist: 0       # sensorless (TMC2209 StallGuard)
 
 [stepper_y]
@@ -88,8 +88,8 @@ homing_retract_dist: 0
 
 [stepper_z]
 endstop_pin: probe:z_virtual_endstop
-position_min: -2.0           # allows PROBE_CALIBRATE / TESTZ and optional nozzle brush
-position_max: 305            # Rev 20.5: ~306 mm of bed travel (cad/z_axis.py)
+position_min: -2.0           # allows PROBE_CALIBRATE / TESTZ
+position_max: 305            # Rev 20.6: ~306 mm of bed travel (cad/z_axis.py)
 
 [safe_z_home]
 home_xy_position: 178.5, 164.66  # puts the M12 probe (-28.5, -14.66) at the bed centre (150, 150)
@@ -104,11 +104,11 @@ y_offset: -14.66
 
 [bed_mesh]
 mesh_min: 10, 10
-mesh_max: 284, 276           # probe reach: bed X <= 286.8, Y <= 279.4
+mesh_max: 274, 276           # probe reach: bed X <= 276.8, Y <= 279.4
 probe_count: 5, 5
 ```
 
-Nozzle wipe macro: [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg) (setup in [BUILD_KIT](BUILD_KIT.md) step 10).
+Nozzle wipe macro: [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg) (setup in [BUILD_KIT](BUILD_KIT.md) step 10; Rev 20.6: the narrower frame leaves no reachable strip left of the bed, so the brush is unsupported).
 
 ## Repository
 

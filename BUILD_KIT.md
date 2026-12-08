@@ -8,13 +8,13 @@ Toolhead (Rev 20.5): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC B
 
 ## 1. Before you start
 - Print the batches in order ([PARTS_LIST §1](PARTS_LIST.md#1-print-bambu-x1c-petg-hs-textured-pei)); each holds the parts for the next stage.
-- **Frame (Rev 20.5):** 480 × 440 × 440 outside, all from the original kit (4× 500, 4× 440, 6× 400). **Top layer (Mercury):** 2× **440 Y members run through the corners** (kit 440s), 2× **440 X members** between them (kit 440s). **Bottom layer:** 2× **480 X members run through the corners** (500s cut by 20), 2× **400 Y members** between them (kit 400s). **Uprights:** 4× **400** (kit 400s) between the top Y members and the bottom X members. **X beam:** 440 (a 500 cut by 60). One 500 is spare. Re-tap the cut ends if your joints screw into the profile ends; top-rear corners **must** use tapped-end blind joints (no internal corner L-brackets, since the Y bumpers reach `Y +199.85`). With the Z motors hanging below the frame, Z travel is ≈ 306 mm. Square the frame (equal diagonals) before fitting anything.
+- **Frame (Rev 20.6):** 460 × 440 × 440 outside (420 × 400 internal; X sized so the nozzle spans the 310 mm bed plate), all from the original kit (4× 500, 4× 440, 6× 400 — 5 cuts, one 500 spare, no aluminium bought). **Top layer (Mercury):** 2× **440 Y members run through the corners** (kit 440s), 2× **420 X members** between them (2× kit 440s cut by 20). **Bottom layer:** 2× **460 X members run through the corners** (2× 500s cut by 40), 2× **400 Y members** between them (kit 400s). **Uprights:** 4× **400** (kit 400s) between the top Y members and the bottom X members. **X beam:** 420 (1× 500 cut by 80). One 500 is spare. Re-tap the cut ends if your joints screw into the profile ends; top-rear corners **must** use tapped-end blind joints (no internal corner L-brackets, since the Y bumpers reach `Y +199.85`). With the Z motors hanging below the frame, Z travel is ≈ 306 mm. Square the frame (equal diagonals) before fitting anything.
 - **Material:** everything prints in **PETG-HS**. With the Volcano block clocked facing forward, the Dual Horns sit `9.98 mm` away bare (`7.98 mm` with a 2 mm silicone sock); still **fit the silicone sock** and run the 7a heat check. If the horns' outlets droop, reprint the Dual Horns in ASA.
 
 ---
 
 ## 2. Gantry and toolhead
-1. **Cutting rails:** cut 500 → 400 mm (1×) and 500 → 350 mm (2×) with a cut-off disc, keeping the carriage off the rail. Deburr, then clean with IPA. The hole pitch is 25 mm, so cutting at 400 / 350 leaves 12.5 mm end distances.
+1. **Cutting rails:** cut 500 → 375 mm (1×, 15 holes) and 500 → 350 mm (2×, 14 holes each) with a cut-off disc, keeping the carriage off the rail. Deburr, then clean with IPA. The hole pitch is 25 mm, so cutting at 375 / 350 leaves 12.5 mm end distances.
 2. **Loading carriages:** slide each MGN12H block straight from its plastic dummy rail onto the steel rail, end to end. Never let the block come off a rail without one inside it, or the balls fall out. Grease after loading. When bolting the X-joint bottoms to the Y carriages (`8× M3×8`), fit 1–2 M3 washers under each head so the screws do not bottom in 3.5 mm blind MGN12H holes.
 3. **Inserts:** all inserts are Flux's **M3 × 4.25 OD × 4 mm** (SKU 25583). 8 go in the sleeved X-joint bottoms (3 each) and front towers (1 each); the bore check is [`docs/img/flux425_bores_and_shims_proof.png`](docs/img/flux425_bores_and_shims_proof.png). The toolhead takes 25: 14 in the remixed E34M1 Front, 1 in the Dual Horns, 10 in the hotend mount (step 6); its holes are Ø3.95. Press each in with the iron until flush, never proud. **Don't print the toolhead from the original E34M1 STLs:** their Ø4.7 holes are for 5 mm Voron inserts, which aren't sold locally.
 4. **Shims:** each single idler stack is 3 washers + 2 bearings (10.7 mm in an 11.2 mm pocket); each double stack is 5 washers + 4 bearings (20.5 mm in 21.2 mm). Use the Uge-One **0.9 mm** M5 washers.
@@ -37,7 +37,7 @@ Toolhead (Rev 20.5): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC B
      6. Probe mount onto the Front's left face: 2× **M3×8** into the ABL inserts (heads on the plate's outer face; the lower one sits in a pocket in the web). Push the probe up through the open C-clamp from below, set B (tip 1.5-2.0 mm above the nozzle, feeler gauge), then snug the radial **M3×8** gently from the outside until its tip presses the probe onto the clamp's lips (do not over-torque against the plastic clamp pocket; the screw head stays ≈ 1.5 mm proud).
      7. Wiring (step 7), then the 4010 onto the mount face: 4× **M3×16** into the inserts (route its fan cable out top-right to the cable rib).
      8. Bowden cap onto the Front's deck: 4× **M3×8** into the drive-mount inserts. Push the PTFE tube down through it into the heatsink coupler, then tighten the pinch (M3×12 + nut; the rear relief groove lets the jaws close firmly with light torque) until the tube can't be pulled out by hand.
-   - X travel is symmetric (±165.25 mm). The toolhead clears the rear stepper bodies by 5.0 mm.
+   - X travel is symmetric (±155.25 mm, 310.5 mm total across the 310 mm bed plate). The toolhead clears the rear stepper bodies by 5.0 mm.
    - **Hotend service:** pinch off the PTFE, snip the hotend/4010 cable ties at the front-right rib (the Bowden-cap deck zip-tie tunnels are side-accessible without unbolting the cap), 4010 off (4× M3×16), Dual Horns off, 4 side M3×8 out, and the mount with the hotend drops out below. The probe stays put; re-check the Z offset after refitting.
 7. **Hotend & wiring:**
    - **Clocking:** turn the CR-10 heatsink so its **set screw faces front (`−Y`)**, and orient the asymmetric `20 × 11.5 × 20 mm` **Volcano heater block so the heater cartridge & thermistor end faces forward (`−Y`)** (opposite the shorter nozzle end; `9.98 mm` clear of Dual Horns bare, `7.98 mm` with 2 mm sock). Rear (`+Y`) or sideways (`±X`) clocking clashes with the Front / Dual Horns.
@@ -49,13 +49,13 @@ Toolhead (Rev 20.5): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC B
    2. **Cooling:** print a small overhang/bridge coupon at 4 rotations (0/90/180/270°) at a fixed fan speed.
    3. **Stiffness:** with a dial gauge on the nozzle tip, push sideways (X and Y) with a fixed load, cold, hot (250 °C, 10 min), and after removing/refitting the hotend. Readings should repeat within ±0.02 mm.
    4. **Heat check:** measure A and B cold and again after **1 h at 250 °C with the part-cooling fan off**. A must stay ≥ 0.5 mm and the horns' outlets must not droop; if they do, reprint the Dual Horns in ASA.
-8. **Homing and stops:** the Y bumpers (Batch 6) are the sensorless Y hard stops; the **X stop blocks** (Batch 6, left and right) are the X hard stops. Bolt each X stop block to the **front face of the X beam** with 1× **M5×8 SHCS** (Flux 24164) + drop-in T-nut. Its head stands 2 mm proud of the block, 2.2 mm from the belts (checked in the sim); don't use M5×10, which would run 7 mm into the slot and may bottom, outer end 3.5 mm in from the X-joint (block end at frame X ±202); the E34M1 Top's flat side hits its bumper at nozzle X ±166.25, with 1 mm to spare to the carriage. **Y rails:** mount them at frame **Y −160..+190** (4.5 mm further forward than Rev 18), i.e. **60 mm from the front end of each 440 mm Y member and 30 mm from its rear end**, so the Rear Inlet clears the rear stepper mounts. The Y bumpers are braced on the stepper towers' front face (Y +195). If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
-9. **Belt loop:** cut each belt to **1.95 m** (1822.6 mm path between the grabbers + ≈ 30 mm in each grabber + ≈ 35 mm spare per end), fit one end, route, tension, then trim. Both loops take 3.9 m of the 5 m.
-10. **Nozzle brush (Batch 7, optional — 300 mm bed on a 2020 bed frame only; skip with the default 310 mm bed):** the only free strip the nozzle can reach is **bed X -15 to -1** (left of the bed), so the brush goes there and wipes along Y.
-   - Cut the brass brush's head off its handle (keep about 35-40 mm). Clamp it in the holder channel (fits heads up to 12 mm wide) with 2× M3×12 into the drop-in nuts.
+8. **Homing and stops:** the Y bumpers (Batch 6) are the sensorless Y hard stops; the **X stop blocks** (Batch 6, left and right) are the X hard stops. Bolt each X stop block to the **front face of the X beam** with 1× **M5×8 SHCS** (Flux 24164) + drop-in T-nut. Its head stands 2 mm proud of the block, 2.2 mm from the belts (checked in the sim); don't use M5×10, which would run 7 mm into the slot and may bottom, outer end 3.5 mm in from the X-joint (block end at frame X ±192); the E34M1 Top's flat side hits its bumper at nozzle X ±156.25, with 1 mm to spare to the carriage and 8.55 mm of X rail remaining. **Y rails:** mount them at frame **Y −160..+190** (4.5 mm further forward than Rev 18), i.e. **60 mm from the front end of each 440 mm Y member and 30 mm from its rear end**, so the Rear Inlet clears the rear stepper mounts. The Y bumpers are braced on the stepper towers' front face (Y +195). If your board can't do sensorless homing, the stock `stl/zerog_m1_1/y_endstop.stl` (microswitch + 2× M3×8 + 2 T-nuts) covers Y.
+9. **Belt loop:** cut each belt to **1.90 m** (1782.6 mm path between the grabbers + ≈ 30 mm in each grabber + ≈ 30 mm spare per end), fit one end, route, tension, then trim. Both loops take 3.8 m of the 5 m.
+10. **Nozzle brush (Batch 7, optional — legacy 480 mm frame + 300 mm bed only; skip on Rev 20.6):** on the **Rev 20.6 (`460 mm`) frame**, the −X stop sits at `bed X −6.25` (300 mm bed) / `−1.25` (310 mm bed), leaving no room left of the bed for the 14 mm brush bracket (`bed X −15..−1`). Skip Batch 7's brush parts on Rev 20.6 unless you mount the brush elsewhere inside reachable XY (retained in Batch 7 only for legacy `480 mm` frames on a `300 mm` bed mounted to a 2020 bed frame).
+   - Legacy 480 mm setup: cut the brass brush's head off its handle (keep about 35-40 mm). Clamp it in the holder channel (fits heads up to 12 mm wide) with 2× M3×12 into the drop-in nuts.
    - Bolt the base's plate to the **outside face of a bed-frame 2020** (2x M3x8 + T-nuts, slots give 23 mm of height adjustment). The gusset goes on the side away from the extrusion.
    - Fix the holder to the shelf with 2x M3x16 + washer + nut. The cross-shaped foot lets the channel run along Y whether the extrusion runs along Y (side rail) or along X (front rail).
-   - The plate must not sit over the bed: this needs the bed plate's left edge at bed X >= -1 (a 300 mm plate). A 310 mm plate leaves no room on the left, and the Rev 20 Z axis mounts the bed directly on 4 printed arms without a 2020 bed frame.
+   - The plate must not sit over the bed: this needs the bed plate's left edge at bed X >= -1 (a 300 mm plate on a `480 mm` frame). A 310 mm plate or the Rev 20.6 `460 mm` frame leaves no room on the left, and the Rev 20 Z axis mounts the bed directly on 4 printed arms without a 2020 bed frame.
    - **Height:** the shelf sits 8-31 mm above the top of the extrusion, and the bristle tips about 20 mm above the shelf. Set the **bristle tips flush with the bed surface** (straightedge across). While wiping, the probe (28.5 mm left of the nozzle, tip 1.5 mm above the bristles) passes outside the brush; the Z bed holders below it sit about 43 mm under the bed surface.
    - **Klipper:** add [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg) (requires `[respond]` in `printer.cfg`), set `[stepper_z] position_min: -1.0`, and enter your measured `brush_x`, `brush_y0` and `brush_y1`. Start with `wipe_z: -0.5` (nozzle 0.5 mm into the bristles; the Dual Horns stay about 0.46 mm above them). Call `CLEAN_NOZZLE` in `PRINT_START` after heating, before the purge line.
 
@@ -63,7 +63,7 @@ Toolhead (Rev 20.5): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC B
 
 ## 3. Z axis (new, `cad/z_axis.py`)
 
-Per side, in one line along Y on the inner face of the left/right 2020s: **8 mm rod — TR8x8 lead screw — 8 mm rod**. The rods are **240 mm apart**, matching the 310 mm bed's 240 × 240 mounting holes, with the screw in the middle, 30 mm in from the frame (X ±190; the bed edge is at ±155). Both sides use the same parts (rotate 180°). The two Z motors stay on one driver (wired in parallel).
+Per side, in one line along Y on the inner face of the left/right 2020s: **8 mm rod — TR8x8 lead screw — 8 mm rod**. The rods are **240 mm apart**, matching the 310 mm bed's 240 × 240 mounting holes, with the screw in the middle, 30 mm in from the frame (X ±180; the bed edge is at ±155). Both sides use the same parts (rotate 180°). The two Z motors stay on one driver (wired in parallel).
 
 | Part (`stl/z_axis/`) | Per side | Total | Hardware each |
 |---|---:|---:|---|
@@ -91,17 +91,17 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
    - Fit the top rod holders and the 608 holder last.
    - Line everything up with the rods, then tighten the pinch screws.
 5. **Keeping both sides level (one driver):** with both motors unpowered, turn each lead screw by hand until the bed is level side to side, then power on. Re-check after any crash.
-6. **Nozzle brush conflict:** the brush bracket (Batch 7) needs the bed's left edge at bed X ≥ −1, which is a 300 mm plate on a 2020 bed frame. **A 310 mm bed leaves no room for it on the left,** so skip Batch 7's brush parts unless the brush is moved.
+6. **Nozzle brush conflict:** on the Rev 20.6 `460 mm` frame, the −X stop is at `bed X −6.25` (300 mm bed) / `−1.25` (310 mm bed), leaving no room on the left for the 14 mm brush bracket (`bed X −15..−1`) — skip Batch 7's brush parts unless the brush is mounted elsewhere inside reachable XY.
 
 ## 4. Enclosure (new, `cad/enclosure.py`)
 
 3 mm clear acrylic all round, a full-height door hinged on the left with magnetic catches, a lift-off lid, and an open bottom (the Z motors hang below the bottom 2020s). Made for PETG/PLA: passive, no heater or filter; leave the door ajar for PLA in hot weather. Picture and panel drawings: `docs/img/enclosure.png`.
 
-**Size:** 504 × 496 × 593 mm (W × D × H, lid included), plus the 65 mm feet. The panels stand off the frame to clear the Mercury parts. The clearances were measured from the gantry model:
+**Size:** 484 × 496 × 593 mm (W × D × H, lid included), plus the 65 mm feet. The panels stand off the frame to clear the Mercury parts. The clearances were measured from the gantry model:
 
 | Panel | Inner face | Closest part | Gap |
 |---|---|---|---|
-| Sides | X ±249 | X-joints (X ±243.5) | 5.5 mm |
+| Sides | X ±239 | X-joints (X ±233.5) | 5.5 mm |
 | Rear | Y 256 | Rear stepper mounts and XY motors | 4 mm |
 | Door | Y −234 | Front tension plates (Y −224) | 10 mm |
 | Lid | Z +130 (150 mm above the frame) | XY motors (top ≈ +74; the Bowden cap top is at +58, leaving 72 mm for the PTFE bend) | 56 mm |
@@ -116,9 +116,9 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 |---|---|---|
 | `panel_side_left.dxf` | 496 × 590 | 24 (includes the hinges) |
 | `panel_side_right.dxf` | 496 × 590 | 18 |
-| `panel_rear.dxf` | 498 × 590 | 25 + cable slot |
-| `panel_door.dxf` | 497 × 588 | 10 |
-| `panel_lid.dxf` | 504 × 496 | 6 |
+| `panel_rear.dxf` | 478 × 590 | 25 + cable slot |
+| `panel_door.dxf` | 477 × 588 | 10 |
+| `panel_lid.dxf` | 484 × 496 | 6 |
 
 Prints: batches 12–14 in [PARTS_LIST](PARTS_LIST.md) (STLs in `stl/enclosure/`).
 

@@ -50,7 +50,7 @@ def from_trimesh(t: trimesh.Trimesh) -> m3.Manifold:
                                tri_verts=np.asarray(t.faces, np.uint32)))
 
 
-def load_real_stock_xjoints(X_YRAIL=230.0, Z_FRAME_TOP=-19.85, bottom_suffix=""):
+def load_real_stock_xjoints(X_YRAIL=ToolheadParams.FRAME_X_OUT / 2.0 - 10.0, Z_FRAME_TOP=-19.85, bottom_suffix=""):
     """Load the official stock ZeroG XJoint STLs from `stl/zerog_m1_1/` placed into exact
     installed gantry coordinates (for Y_beam = 0; translate by [0, Y_beam, 0] for any Y!).
 
@@ -86,16 +86,16 @@ def load_real_stock_xjoints(X_YRAIL=230.0, Z_FRAME_TOP=-19.85, bottom_suffix="")
     return out
 
 
-def load_real_stepper_mounts(X_OUT=480.0, Y_OUT=480.0, Z_FRAME_TOP=-19.85):
+def load_real_stepper_mounts(X_OUT=ToolheadParams.FRAME_X_OUT, Y_OUT=480.0, Z_FRAME_TOP=-19.85):
     """Load the official stock ZeroG rear stepper mount STLs (bottom & top, left & right)
     placed at their exact STEP-verified positions on the HyperCube 300 V2 rear corners.
 
     Exact motor shaft & rear idler pin axes verified directly against STL bores & STEP:
-      - Motor shafts (20T pulleys):  X = +-210.00, Y = +248.00
-      - Front single F695 idlers:    X = +-230.00, Y = +239.00
-      - Rear double F695 idlers:     X = +-230.00, Y = +266.00
+      - Motor shafts (20T pulleys):  X = +-(X_OUT/2 - 30) = +-200.00 (Rev 20.6, 460 mm frame), Y = +248.00
+      - Front single F695 idlers:    X = +-(X_OUT/2 - 10) = +-220.00, Y = +239.00
+      - Rear double F695 idlers:     X = +-(X_OUT/2 - 10) = +-220.00, Y = +266.00
     """
-    x_ext = X_OUT / 2.0      # 240.0
+    x_ext = X_OUT / 2.0      # 230.0 (Rev 20.6)
     y_front = Y_OUT / 2.0 - 25.0  # 215.0 (tower front face)
     z_top = Z_FRAME_TOP + 45.50   # +25.65 (motor mounting face)
 
@@ -127,9 +127,9 @@ def load_real_stepper_mounts(X_OUT=480.0, Y_OUT=480.0, Z_FRAME_TOP=-19.85):
     }
 
 
-def load_real_front_towers(X_YRAIL=230.0, Y_OUT=480.0, Z_FRAME_TOP=-19.85):
+def load_real_front_towers(X_YRAIL=ToolheadParams.FRAME_X_OUT / 2.0 - 10.0, Y_OUT=480.0, Z_FRAME_TOP=-19.85):
     """Load the official stock ZeroG front tension towers & tension plates at their exact
-    STEP-verified positions (front F695 idler pin axes at X = +-230.00, Y = -202.00)."""
+    STEP-verified positions (front F695 idler pin axes at X = +-X_YRAIL = +-220.00 for Rev 20.6, Y = -202.00)."""
     out = {}
     for side in ("Left", "Right"):
         sign = -1 if side == "Left" else 1
@@ -476,7 +476,7 @@ def check_screw_lengths(P, parts):
     return {"screws_checked": len(rows), "failures": bad, "screws": rows, "lengths_ok": len(bad) == 0}
 
 
-def check_sensorless_contact_order(P, parts, hw, xjoints, toolhead_solid, X_YRAIL=230.0, Z_FRAME_TOP=-19.85,
+def check_sensorless_contact_order(P, parts, hw, xjoints, toolhead_solid, X_YRAIL=ToolheadParams.FRAME_X_OUT / 2.0 - 10.0, Z_FRAME_TOP=-19.85,
                                    DY_BEAM_FROM_YCAR=4.050):
     """+Y: the real XJoint_Bottom must reach the Y bumper before the Y carriage does.
     -X / +X: see below (X stop blocks)."""
@@ -510,13 +510,14 @@ def check_sensorless_contact_order(P, parts, hw, xjoints, toolhead_solid, X_YRAI
     named = {k: parts[k] for k in E34M1_PARTS + OWN}
     for k in ("Hotend", "Fan_4010", "Blower_5015", "M12_probe", "SHCS_heads", "MGN12H_carriage"):
         named[k] = hw[k]
-    beam_rail = union([box(-220.0, 220.0, -10.0, 10.0, 0.0, 20.0) - box(-221.0, 221.0, -10.1, -8.2, 6.9, 13.1),  # front slot
-                       box(-200.0, 200.0, -6.0, 6.0, 20.0, 28.0)])
+    hx_in, hx_rail = X_YRAIL - 10.0, P.X_RAIL_LEN / 2.0          # Rev 20.6: 420 mm beam, 375 mm rail
+    beam_rail = union([box(-hx_in, hx_in, -10.0, 10.0, 0.0, 20.0) - box(-hx_in - 1.0, hx_in + 1.0, -10.1, -8.2, 6.9, 13.1),  # front slot
+                       box(-hx_rail, hx_rail, -6.0, 6.0, 20.0, 28.0)])
     res = {}
     for sgn in (-1, 1):
         obst = union([xj[sgn], stop[sgn]])
         x_hit = None
-        for x in np.arange(140.0, 215.0, 0.25):
+        for x in np.arange(130.0, 205.0, 0.25):
             if float((toolhead_solid.translate([float(sgn * x), 0, 0]) ^ obst).volume()) > 0.01:
                 x_hit = float(x)
                 break
@@ -537,13 +538,13 @@ def check_sensorless_contact_order(P, parts, hw, xjoints, toolhead_solid, X_YRAI
             if float((Mt ^ obst).volume()) > 0.001:
                 others.append(k)
         car = hw["MGN12H_carriage"].translate([float(sgn * x), 0, 0]).bounding_box()
-        rail_left = round(200.0 - (car[3] if sgn > 0 else -car[0]), 2)
+        rail_left = round(hx_rail - (car[3] if sgn > 0 else -car[0]), 2)
         gaps = {"carriage_to_stop_block_mm": round(float(hw["MGN12H_carriage"].translate([float(sgn * x), 0, 0])
                                                          .min_gap(stop[sgn], 10.0)), 2),
                 "stop_block_to_xjoint_mm": round(float(stop[sgn].min_gap(xj[sgn], 10.0)), 2),
                 "stop_block_into_beam_rail_mm3": round(float((stop[sgn] ^ beam_rail).volume()), 3),
                 "stop_block_to_belts_mm": round(float(stop[sgn].min_gap(
-                    box(-230.0, 230.0, P.Y_BELT - P.BELT_T / 2.0, P.Y_BELT + P.BELT_T / 2.0, 2.0, 18.0), 20.0)), 2)}
+                    box(-X_YRAIL, X_YRAIL, P.Y_BELT - P.BELT_T / 2.0, P.Y_BELT + P.BELT_T / 2.0, 2.0, 18.0), 20.0)), 2)}
         ok = (hit == ["e34m1_top"] and on_stop == ["e34m1_top"] and not others and rail_left >= 3.0
               and gaps["carriage_to_stop_block_mm"] >= 1.0 and gaps["stop_block_to_xjoint_mm"] >= 1.0
               and gaps["stop_block_into_beam_rail_mm3"] <= 0.01 and gaps["stop_block_to_belts_mm"] >= 2.0)
@@ -633,13 +634,13 @@ def route_belt(nodes):
 
 # --------------------------------------------------------------------------- Full Gantry Simulation
 def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints, toolhead_solid, x_home):
-    X_OUT, Y_OUT = 480.0, P.FRAME_Y_OUT
+    X_OUT, Y_OUT = P.FRAME_X_OUT, P.FRAME_Y_OUT       # Rev 20.6: 460 x 440
     X_IN, Y_IN = X_OUT - 40.0, Y_OUT - 40.0
-    X_YRAIL = 230.0
+    X_YRAIL = X_OUT / 2.0 - 10.0
     Z_FRAME_TOP, Z_FRAME_BOT = -19.85, -39.85
 
-    X_BEAM_LEN = 440.0
-    X_RAIL_LEN = 400.0
+    X_BEAM_LEN = X_IN                                  # 420
+    X_RAIL_LEN = P.X_RAIL_LEN                          # 375
     Y_RAIL_LEN = 350.0
     Y_RAIL_Y0, Y_RAIL_Y1 = P.Y_RAIL_Y0, P.Y_RAIL_Y1
 
@@ -668,8 +669,8 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints, toolhead_sol
         "y_bumper_L":    yb_L_w,
         "y_bumper_R":    yb_R_w,
         # Rev 10: NEMA17 bodies on the rear mounts (the rear blower must pass in front of / beside them)
-        "Stepper_body_L": box(-231.0, -189.0, Y_OUT / 2 - 13.0, Y_OUT / 2 + 29.0, 25.65, 73.65),
-        "Stepper_body_R": box(189.0, 231.0, Y_OUT / 2 - 13.0, Y_OUT / 2 + 29.0, 25.65, 73.65),
+        "Stepper_body_L": box(-x_motor - 21.0, -x_motor + 21.0, Y_OUT / 2 - 13.0, Y_OUT / 2 + 29.0, 25.65, 73.65),
+        "Stepper_body_R": box(x_motor - 21.0, x_motor + 21.0, Y_OUT / 2 - 13.0, Y_OUT / 2 + 29.0, 25.65, 73.65),
     }
 
     th_below_frame = toolhead_solid ^ box(-100, 100, -100, 100, -100, Z_FRAME_TOP + 0.5)
@@ -677,8 +678,8 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints, toolhead_sol
 
     # Soft travel limits (1.0 mm inside the sensorless X stops found by the contact sweep, 0.5 mm inside +Y)
     x_home_min, x_home_max = x_home
-    x_min = max(-X_RAIL_LEN / 2.0 + P.CARRIAGE_X / 2.0, x_home_min + 1.0)    # -165.00 mm
-    x_max = min(X_RAIL_LEN / 2.0 - P.CARRIAGE_X / 2.0, x_home_max - 1.0)     # +165.00 mm
+    x_min = max(-X_RAIL_LEN / 2.0 + P.CARRIAGE_X / 2.0, x_home_min + 1.0)    # Rev 20.6: -155.25 mm
+    x_max = min(X_RAIL_LEN / 2.0 - P.CARRIAGE_X / 2.0, x_home_max - 1.0)     # Rev 20.6: +155.27 mm
 
     y_beam_home_max = P.Y_BUMPER_STRIKE_Y - 14.00        # real XJoint_Bottom rear contact on the Y bumpers
     y_beam_max = y_beam_home_max - 0.5                   # soft limit
@@ -696,7 +697,7 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints, toolhead_sol
         and the NEMA17 body box grown by d on every side."""
         x_end = x_max if sign > 0 else x_min
         th = toolhead_solid.translate([float(x_end), float(y_beam_max), 0.0])
-        x0, x1 = (189.0, 231.0) if sign > 0 else (-231.0, -189.0)
+        x0, x1 = (x_motor - 21.0, x_motor + 21.0) if sign > 0 else (-x_motor - 21.0, -x_motor + 21.0)
         gap = -1.0
         for d in np.arange(0.0, 5.01, 0.25):
             grown = box(x0 - d, x1 + d, Y_OUT / 2 - 13.0 - d, Y_OUT / 2 + 29.0 + d, 25.65 - d, 73.65 + d)
@@ -917,7 +918,8 @@ COLORS = {"toolhead_hotend_mount": "#2563eb", "toolhead_probe_mount": "#dc2626",
 
 def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts, contact):
     os.makedirs(IMG_DIR, exist_ok=True)
-    X_YRAIL, Z_FRAME_TOP = 230.0, -19.85
+    X_YRAIL, Z_FRAME_TOP = P.FRAME_X_OUT / 2.0 - 10.0, -19.85
+    hx_in, hx_rail, hx_out = X_YRAIL - 10.0, P.X_RAIL_LEN / 2.0, P.FRAME_X_OUT / 2.0
 
     # 1. Toolhead views
     fig = plt.figure(figsize=(18, 12), facecolor="white")
@@ -944,7 +946,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         ax.view_init(elev=elev, azim=azim)
         ax.set_title(title, fontsize=10.5, fontweight="bold")
         ax.set_xlabel("X"); ax.set_ylabel("Y"); ax.set_zlabel("Z")
-    plt.suptitle("Toolhead Rev 20.5 — E34M1 (grey) + own CR-10 hotend mount (blue), M12 probe mount (red), Bowden cap (green)",
+    plt.suptitle("Toolhead Rev 20.6 — E34M1 (grey) + own CR-10 hotend mount (blue), M12 probe mount (red), Bowden cap (green)",
                  fontsize=13, fontweight="bold")
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_toolhead_views.png"), dpi=150)
@@ -1000,10 +1002,10 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         col, alp = (("#ec4899", 0.9) if "bumper" in k else ("#f59e0b", 0.7) if "Front" in k
                     else ("#475569", 0.7) if "Stepper" in k else ("#94a3b8", 0.45))
         _add_mesh(ax1, m, col, alp, lw=0.05 if ("Stepper" in k or "Front" in k) else 0.2)
-    _add_mesh(ax1, box(-220, 220, -10, 10, 0, 20), "#64748b", 0.55)
-    _add_mesh(ax1, box(-200, 200, -6, 6, 20, 28), "#334155", 0.80)
-    _add_mesh(ax1, box(-236, -224, P.Y_RAIL_Y0, P.Y_RAIL_Y1, -19.85, -11.85), "#334155", 0.80)
-    _add_mesh(ax1, box(224, 236, P.Y_RAIL_Y0, P.Y_RAIL_Y1, -19.85, -11.85), "#334155", 0.80)
+    _add_mesh(ax1, box(-hx_in, hx_in, -10, 10, 0, 20), "#64748b", 0.55)
+    _add_mesh(ax1, box(-hx_rail, hx_rail, -6, 6, 20, 28), "#334155", 0.80)
+    _add_mesh(ax1, box(-X_YRAIL - 6, -X_YRAIL + 6, P.Y_RAIL_Y0, P.Y_RAIL_Y1, -19.85, -11.85), "#334155", 0.80)
+    _add_mesh(ax1, box(X_YRAIL - 6, X_YRAIL + 6, P.Y_RAIL_Y0, P.Y_RAIL_Y1, -19.85, -11.85), "#334155", 0.80)
     for k in ("x_stop_block_left", "x_stop_block_right"):
         _add_mesh(ax1, installed[k], "#ec4899", 0.9, lw=0.05)
     for k in E34M1_PARTS + ("toolhead_hotend_mount", "toolhead_probe_mount", "toolhead_bowden_cap"):
@@ -1013,7 +1015,8 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     ax1.set_title("HyperCube 300 V2 + ZeroG Mercury One.1 + E34M1 (real mounts & belts)", fontsize=12, fontweight="bold")
     ax2 = fig.add_subplot(1, 2, 2)
     hy = P.FRAME_Y_OUT / 2.0
-    ax2.plot([-240, 240, 240, -240, -240], [-hy, -hy, hy, hy, -hy], "k-", lw=2, label=f"Outer frame (480x{P.FRAME_Y_OUT:.0f})")
+    ax2.plot([-hx_out, hx_out, hx_out, -hx_out, -hx_out], [-hy, -hy, hy, hy, -hy], "k-", lw=2,
+             label=f"Outer frame ({P.FRAME_X_OUT:.0f}x{P.FRAME_Y_OUT:.0f})")
     ba = gantry_res["bed_and_probe_reach"]
     xr, yr = ba["nozzle_reach_X_mm"], ba["nozzle_reach_Y_mm"]
     pxr, pyr = ba["probe_reach_X_mm"], ba["probe_reach_Y_mm"]
@@ -1084,12 +1087,12 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         for zc, ls in ((38.0, "-"), (28.0, "--")):
             _section_plot(ax, its, [0, 0, zc], [0, 0, 1], (0, 1), ls=ls, lw=1.6, label_suffix="" if ls == "-" else " (Z=28)")
         ax.set_aspect("equal"); ax.grid(True, alpha=0.3)
-        ax.set_xlim(*sorted([sgn * 120.0, sgn * 245.0]))
+        ax.set_xlim(*sorted([sgn * 110.0, sgn * (hx_out + 5.0)]))
         ax.set_ylim(-75, 45)
         ax.set_title(f"{'+' if sgn > 0 else '-'}X stop at X={xs}: {', '.join(c['first_parts'])} on the stop block "
                      f"(Z=38 bumper solid, Z=28 carriage dashed)", fontsize=9.5, fontweight="bold")
         ax.legend(fontsize=6.5, loc="lower left", ncol=2)
-    plt.suptitle("Rev 20.5 verification — hotend / horns / probe, real-STL contact order", fontsize=13.5, fontweight="bold")
+    plt.suptitle("Rev 20.6 verification — hotend / horns / probe, real-STL contact order", fontsize=13.5, fontweight="bold")
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_verification.png"), dpi=150)
     plt.close(fig)
@@ -1112,7 +1115,7 @@ def main():
     mass = mass_and_com(installed, hw)
 
     report = {
-        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame — toolhead Rev 20.5: E34M1 (EVA 3 for "
+        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame — toolhead Rev 20.6: E34M1 (EVA 3 for "
                         "Mercury One.1, CC BY-NC-SA 4.0) Front/Top/Rear Inlet/Dual Horns + own CR-10 hotend mount, "
                         "M12 probe mount and Bowden cap",
         "step_verification": {"source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
@@ -1138,7 +1141,7 @@ def main():
 
     render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts, contact_order)
 
-    print("\n=== REV 20.5 FULL VERIFICATION SUMMARY ===")
+    print("\n=== REV 20.6 FULL VERIFICATION SUMMARY ===")
     print(f"Toolhead collisions (screws, nuts, inserts): {len(th_collisions)} / {pairs_checked} pairs")
     for c in th_collisions: print("  COLLISION:", c)
     print(f"E34M1 internal contacts (not counted)    : {len(vendor_contacts)}")

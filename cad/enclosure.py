@@ -1,15 +1,15 @@
 """Enclosure for the HyperCube 300 V2 + Mercury One.1: 3 mm acrylic skin, full-height hinged front door,
 lift-off lid, open bottom (the Z motors hang below the bottom 2020s).
 
-World coordinates = the gantry model (README): frame 480 x 440 outer (Rev 20.1: 440 mm X / 400 mm Y members, 400 mm
+World coordinates = the gantry model (README): frame 460 x 440 outer (Rev 20.6: 420 mm X / 400 mm Y internal, 400 mm
 uprights between the top and bottom 2020s), 2020 tops at Z = -19.85, bottom at Z = -459.85. Measured protrusions of the Mercury parts (cad/mercury_simulate.py loaders):
-  X-joints reach X = +-243.5 (Z -6.8..26.9)          -> side panels' inner faces at X = +-249 (5.5 mm clear)
+  X-joints reach X = +-233.5 (Z -6.8..26.9)          -> side panels' inner faces at X = +-239 (5.5 mm clear)
   rear stepper mounts reach Y = 252 (Z up to 25.6),
   XY motors sit on top (Y 207..249, Z 25.65..~74)    -> rear panel's inner face at Y = 256 (4 mm clear)
   front tension plates reach Y = -224 (Z -71.6..-9.6) -> door's inner face at Y = -234 (10 mm clear)
   V6 top at Z = 45 (+ PC4 collet), motors ~74        -> lid underside at Z = +130.15 (150 mm above the frame)
 
-Outer size: 504 (X) x 496 (Y) x 593 (Z, incl. lid) mm; 65 mm feet below (Z motors hang under the frame).
+Outer size: 484 (X) x 496 (Y) x 593 (Z, incl. lid) mm; 65 mm feet below (Z motors hang under the frame).
 
 Printed parts (PETG):
   enc_gusset_side    x8   9 mm corner gusset at every side-face frame joint (stiffens the frame + holds the
@@ -28,7 +28,7 @@ Printed parts (PETG):
   enc_cable_grommet  x1   rear panel, cable slot. 2x M3x10 + nut
 
 Panels (dxf/enclosure/*.dxf, 3 mm clear acrylic, all holes cut by the laser shop):
-  side_left / side_right 496 x 590, rear 498 x 590, door 497 x 588, lid 504 x 496.
+  side_left / side_right 496 x 590, rear 478 x 590, door 477 x 588, lid 484 x 496.
 """
 import os
 import manifold3d as m3
@@ -42,9 +42,10 @@ SEG = 64
 
 # ---- frame & skin (world mm)
 PT = 3.0
+FX = 230.0                             # half the frame's outer X (Rev 20.6: 460 mm outer X)
 FY = 220.0                             # half the frame's outer Y (Rev 20.1: 400 mm Y members + corner joints)
 Z_FTOP, Z_FBOT = -19.85, -459.85       # 400 mm uprights between the top and bottom 2020s
-X_IN, X_OUT = 249.0, 252.0
+X_IN, X_OUT = FX + 9.0, FX + 12.0      # 239.0, 242.0
 Y_DOOR_IN, Y_DOOR_OUT = -FY - 14.0, -FY - 17.0
 Y_REAR_IN, Y_REAR_OUT = FY + 36.0, FY + 39.0
 Z_LID = 130.15                         # lid underside = top of side/rear panels
@@ -56,11 +57,11 @@ GUSSET_M5 = (-32.0, -62.0)             # M5 positions along each arm (slot centr
 GUSSET_M3 = ((-29.0, -50.0), (-50.0, -29.0))   # panel screws, in the open window behind the gusset
 Z_RAIL = (-29.85, Z_FBOT + 10.0)             # standoffs on top/bottom rails (centre of the panel)
 Y_VERT_SIDE = (-FY + 10.0, FY - 10.0)          # vertical slot centres seen from the side
-X_VERT_REAR = (-230.0, 230.0)          # vertical slot centres seen from the rear
+X_VERT_REAR = (-(FX - 10.0), FX - 10.0)        # vertical slot centres seen from the rear
 Z_BRACKET = (84.5, 107.0)              # above 48 mm NEMA17 top (73.65) and below lid_corner (118.15)
 Z_HINGE = (-310.0, -125.0, 60.0)       # hinge centres
 HINGE_H = 42.0
-PIVOT = (-256.0, Y_DOOR_IN - 7.0)               # left hinge axis (X, Y)
+PIVOT = (-(X_OUT + 4.0), Y_DOOR_IN - 7.0)      # left hinge axis (X, Y)
 Z_CATCH = (-110.0, -330.0)             # catch centres; magnet 10 mm above centre
 Z_HANDLE = -180.0                      # keeps upper door handle screw (Z -136) below upper magnet catch (-130..-90)
 # ---- hardware
@@ -117,7 +118,7 @@ def standoff(length):
 
 
 def standoff_side():
-    return standoff(X_IN - 240.0)        # 9 mm
+    return standoff(X_IN - FX)           # 9 mm
 
 
 def standoff_rear():
@@ -165,7 +166,7 @@ def frame_gusset(depth, panel=True):
 
 
 def gusset_side():
-    return frame_gusset(X_IN - 240.0)
+    return frame_gusset(X_IN - FX)
 
 
 def gusset_rear():
@@ -195,11 +196,11 @@ def gusset_sites():
         for sy in (-1, 1):
             for top in (True, False):
                 zc, ebz = (Z_FTOP, 1.0) if top else (Z_FBOT, -1.0)
-                out.append(("side", (sx * 240.0, sy * FY, zc), (0, sy, 0), (0, 0, ebz), (sx, 0, 0)))
+                out.append(("side", (sx * FX, sy * FY, zc), (0, sy, 0), (0, 0, ebz), (sx, 0, 0)))
         for top in (True, False):
             zc, ebz = (Z_FTOP, 1.0) if top else (Z_FBOT, -1.0)
-            out.append(("rear", (sx * 240.0, FY, zc), (sx, 0, 0), (0, 0, ebz), (0, 1, 0)))
-        out.append(("front", (sx * 240.0, -FY, Z_FBOT), (sx, 0, 0), (0, 0, -1.0), (0, -1, 0)))
+            out.append(("rear", (sx * FX, FY, zc), (sx, 0, 0), (0, 0, ebz), (0, 1, 0)))
+        out.append(("front", (sx * FX, -FY, Z_FBOT), (sx, 0, 0), (0, 0, -1.0), (0, -1, 0)))
     return out
 
 
@@ -274,7 +275,7 @@ def _hinge_side_holes_rel():
 
 
 def _hinge_door_holes_rel():
-    return (-240.0 - PIVOT[0], -226.0 - PIVOT[0])     # world X -240, -226
+    return (-FX - PIVOT[0], -(FX - 14.0) - PIVOT[0])     # world X -230, -216 (relative 16, 30)
 
 
 CATCH_D = -FY - (Y_DOOR_IN + 5.2)                   # 8.8: M3x8 + steel washer + nut sticks 5.0 mm inside door (0.2 mm clear)
@@ -378,7 +379,7 @@ def world_parts():
         out.append(("hinge_door", hd.translate([PIVOT[0], PIVOT[1], zc - HINGE_H / 2])))
     mc = magnet_catch().rotate([90, 0, 0])                                   # local z -> world -Y, local y -> world Z
     for zc in Z_CATCH:
-        out.append(("magnet_catch", mc.translate([230.0, -FY, zc])))
+        out.append(("magnet_catch", mc.translate([FX - 10.0, -FY, zc])))
     out.append(("handle", _orient_handle_door(handle())))
     out.append(("handle", handle().translate([0, 11.0, Z_LID + PT])))
     out.append(("pc4_grommet", _orient_rear_grommet(pc4_grommet(), 0.0, 90.0)))
@@ -398,7 +399,7 @@ def _place_standoff(m, sx, y, z, along):
         m = m.rotate([0, 90, 0])            # local z -> world x; local x -> world -z (y stays y)
     if sx < 0:
         m = m.mirror([1, 0, 0])
-    return m.translate([sx * 240.0, y, z])
+    return m.translate([sx * FX, y, z])
 
 
 def _place_rear(m, x, z, along):
@@ -413,7 +414,7 @@ def _orient_handle_door(m):
     # local: x along bar, z out of the panel, y thickness. World: bar vertical (Z), out of door = -Y.
     m = m.rotate([0, 90, 0])        # x -> -z, z -> x
     m = m.rotate([0, 0, -90])       # x -> -y
-    return m.translate([236.0, Y_DOOR_OUT, Z_HANDLE])
+    return m.translate([FX - 4.0, Y_DOOR_OUT, Z_HANDLE])
 
 
 def _orient_rear_grommet(m, x, z):
@@ -453,8 +454,8 @@ def panels():
                 for y in (Y_DOOR_IN + 6.0, Y_DOOR_IN + 21.0):
                     holes.append((u_of(y), zc - zb, M3))
         P[name] = (side_w, H, holes, [])
-    # rear: seen from behind, u = 249 - X
-    rw = 2 * X_IN                          # 498
+    # rear: seen from behind, u = 239 - X
+    rw = 2 * X_IN                          # 478
     u_of = lambda X: X_IN - X
     holes = []
     for x in X_VERT_REAR:
@@ -478,20 +479,20 @@ def panels():
     for dx in (-39.0, 39.0):
         holes.append((u_of(dx), -370.0 - zb, M3))
     P["rear"] = (rw, H, holes, [(u_of(0.0), -370.0 - zb, SLOT_W, SLOT_H, 6.0)])
-    # door: seen from the front, u = X + 248.5
+    # door: seen from the front, u = X + 238.5
     dz0 = Z_FBOT + 1.0
-    dw, dh = 2 * (X_IN - DOOR_GAP), (Z_LID - 1.0) - dz0     # 497 x 588
+    dw, dh = 2 * (X_IN - DOOR_GAP), (Z_LID - 1.0) - dz0     # 477 x 588
     u_of = lambda X: X + (X_IN - DOOR_GAP)
     holes = []
     for zc in Z_HINGE:
-        for x in (-240.0, -226.0):
+        for x in (-FX, -(FX - 14.0)):
             holes.append((u_of(x), zc - dz0, M3))
     for zc in Z_CATCH:
-        holes.append((u_of(230.0), zc + 10.0 - dz0, M3))
+        holes.append((u_of(FX - 10.0), zc + 10.0 - dz0, M3))
     for dzh in (-44.0, 44.0):
-        holes.append((u_of(236.0), Z_HANDLE + dzh - dz0, M3))
+        holes.append((u_of(FX - 4.0), Z_HANDLE + dzh - dz0, M3))
     P["door"] = (dw, dh, holes, [])
-    # lid: seen from above, u = X + 252, v = Y + 237
+    # lid: seen from above, u = X + 242, v = Y + 237
     holes = []
     for sx in (-1, 1):
         for y in (Y_DOOR_IN + 1.0 - 12.0 * -1, Y_REAR_IN - 1.0 - 12.0):

@@ -1,5 +1,5 @@
 {
-  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame \u2014 toolhead Rev 20.5: E34M1 (EVA 3 for Mercury One.1, CC BY-NC-SA 4.0) Front/Top/Rear Inlet/Dual Horns + own CR-10 hotend mount, M12 probe mount and Bowden cap",
+  "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame \u2014 toolhead Rev 20.6: E34M1 (EVA 3 for Mercury One.1, CC BY-NC-SA 4.0) Front/Top/Rear Inlet/Dual Horns + own CR-10 hotend mount, M12 probe mount and Bowden cap",
   "step_verification": {
     "source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
     "Y_BELT_mm": -20.89,
@@ -259,7 +259,7 @@
       "xjoint_hits_first_ok": true
     },
     "x_minus_contact": {
-      "first_contact_X_mm": -166.25,
+      "first_contact_X_mm": -156.25,
       "first_parts": [
         "e34m1_top"
       ],
@@ -267,7 +267,7 @@
         "e34m1_top"
       ],
       "touching_after_1mm_overtravel": [],
-      "carriage_rail_remaining_mm": 11.05,
+      "carriage_rail_remaining_mm": 8.55,
       "carriage_to_stop_block_mm": 1.0,
       "stop_block_to_xjoint_mm": 3.5,
       "stop_block_into_beam_rail_mm3": 0.0,
@@ -275,7 +275,7 @@
       "ok": true
     },
     "x_plus_contact": {
-      "first_contact_X_mm": 166.27,
+      "first_contact_X_mm": 156.27,
       "first_parts": [
         "e34m1_top"
       ],
@@ -283,7 +283,7 @@
         "e34m1_top"
       ],
       "touching_after_1mm_overtravel": [],
-      "carriage_rail_remaining_mm": 11.03,
+      "carriage_rail_remaining_mm": 8.53,
       "carriage_to_stop_block_mm": 1.0,
       "stop_block_to_xjoint_mm": 3.5,
       "stop_block_into_beam_rail_mm3": 0.0,
@@ -316,15 +316,15 @@
   },
   "gantry_simulation": {
     "frame_internal_mm": [
-      440.0,
+      420.0,
       400.0
     ],
     "frame_outer_mm": [
-      480.0,
+      460.0,
       440.0
     ],
-    "x_gantry_beam_2020_mm": 440.0,
-    "x_rail_mgn12h_mm": 400.0,
+    "x_gantry_beam_2020_mm": 420.0,
+    "x_rail_mgn12h_mm": 375.0,
     "y_rail_mgn12h_mm": 350.0,
     "y_rail_placement_y_mm": [
       -160.0,
@@ -332,8 +332,8 @@
     ],
     "xjoint_to_front_tower_gap_at_y_min_mm": 1.18,
     "x_range_mm": [
-      -165.25,
-      165.27
+      -155.25,
+      155.27
     ],
     "y_beam_range_mm": [
       -133.25,
@@ -343,7 +343,7 @@
       -167.89,
       126.21
     ],
-    "x_travel_mm": 330.52,
+    "x_travel_mm": 310.52,
     "rear_toolhead_to_stepper_body_gap_at_corners": {
       "right_mm": 5.0,
       "left_mm": 5.0
@@ -360,16 +360,16 @@
     ],
     "bed_and_probe_reach": {
       "nozzle_reach_X_mm": [
-        -165.25,
-        165.27
+        -155.25,
+        155.27
       ],
       "nozzle_reach_Y_mm": [
         -167.89,
         126.21
       ],
       "probe_reach_X_mm": [
-        -193.75,
-        136.77
+        -183.75,
+        126.77
       ],
       "probe_reach_Y_mm": [
         -182.55,
@@ -387,7 +387,7 @@
         "nozzle_rear_shortfall_mm": 23.79,
         "usable_nozzle_Y_mm": 276.21,
         "probe_left_shortfall_mm": 0.0,
-        "probe_right_shortfall_mm": 13.23
+        "probe_right_shortfall_mm": 23.23
       },
       "optimal_front_shifted_300x300_bed": {
         "recommended_bed_center_Y_mm": -17.8,
@@ -404,7 +404,7 @@
         "nozzle_coverage_pct": 98.0,
         "probe_mesh_X_mm": [
           -150.0,
-          136.77
+          126.77
         ],
         "probe_mesh_Y_mm": [
           -167.8,
@@ -414,58 +414,58 @@
     },
     "belt_pulley_axes_mm": {
       "front_idler_L": [
-        -230.0,
+        -220.0,
         -182.0
       ],
       "front_idler_R": [
-        230.0,
+        220.0,
         -182.0
       ],
       "rear_single_L": [
-        -230.0,
+        -220.0,
         219.0
       ],
       "rear_single_R": [
-        230.0,
+        220.0,
         219.0
       ],
       "rear_double_L": [
-        -230.0,
+        -220.0,
         246.0
       ],
       "rear_double_R": [
-        230.0,
+        220.0,
         246.0
       ],
       "motor_pulley_L": [
-        -210.0,
+        -200.0,
         228.0
       ],
       "motor_pulley_R": [
-        210.0,
+        200.0,
         228.0
       ],
       "xjoint_toothed_offset_L": [
-        -216.76,
+        -206.76,
         -26.94
       ],
       "xjoint_f695_offset_L": [
-        -230.0,
+        -220.0,
         -13.7
       ],
       "xjoint_toothed_offset_R": [
-        216.76,
+        206.76,
         -26.94
       ],
       "xjoint_f695_offset_R": [
-        230.0,
+        220.0,
         -13.7
       ]
     },
-    "belt_A_length_mm": 1822.59,
-    "belt_B_length_mm": 1822.59,
+    "belt_A_length_mm": 1782.59,
+    "belt_B_length_mm": 1782.59,
     "belt_length_variation_mm": {
-      "belt_A": 0.00388,
+      "belt_A": 0.00387,
       "belt_B": 0.00388
     },
     "belt_3d_clearance_vs_real_mounts": {
@@ -489,61 +489,61 @@
     "poses_with_collisions": 0,
     "poses": [
       {
-        "X": -165.25,
+        "X": -155.25,
         "Y_beam": -133.25,
         "nozzle_Y": -167.89,
         "collisions": []
       },
       {
-        "X": -165.25,
+        "X": -155.25,
         "Y_beam": -59.72,
         "nozzle_Y": -94.36,
         "collisions": []
       },
       {
-        "X": -165.25,
+        "X": -155.25,
         "Y_beam": 13.8,
         "nozzle_Y": -20.84,
         "collisions": []
       },
       {
-        "X": -165.25,
+        "X": -155.25,
         "Y_beam": 87.33,
         "nozzle_Y": 52.69,
         "collisions": []
       },
       {
-        "X": -165.25,
+        "X": -155.25,
         "Y_beam": 160.85,
         "nozzle_Y": 126.21,
         "collisions": []
       },
       {
-        "X": -82.62,
+        "X": -77.62,
         "Y_beam": -133.25,
         "nozzle_Y": -167.89,
         "collisions": []
       },
       {
-        "X": -82.62,
+        "X": -77.62,
         "Y_beam": -59.72,
         "nozzle_Y": -94.36,
         "collisions": []
       },
       {
-        "X": -82.62,
+        "X": -77.62,
         "Y_beam": 13.8,
         "nozzle_Y": -20.84,
         "collisions": []
       },
       {
-        "X": -82.62,
+        "X": -77.62,
         "Y_beam": 87.33,
         "nozzle_Y": 52.69,
         "collisions": []
       },
       {
-        "X": -82.62,
+        "X": -77.62,
         "Y_beam": 160.85,
         "nozzle_Y": 126.21,
         "collisions": []
@@ -579,61 +579,61 @@
         "collisions": []
       },
       {
-        "X": 82.64,
+        "X": 77.64,
         "Y_beam": -133.25,
         "nozzle_Y": -167.89,
         "collisions": []
       },
       {
-        "X": 82.64,
+        "X": 77.64,
         "Y_beam": -59.72,
         "nozzle_Y": -94.36,
         "collisions": []
       },
       {
-        "X": 82.64,
+        "X": 77.64,
         "Y_beam": 13.8,
         "nozzle_Y": -20.84,
         "collisions": []
       },
       {
-        "X": 82.64,
+        "X": 77.64,
         "Y_beam": 87.33,
         "nozzle_Y": 52.69,
         "collisions": []
       },
       {
-        "X": 82.64,
+        "X": 77.64,
         "Y_beam": 160.85,
         "nozzle_Y": 126.21,
         "collisions": []
       },
       {
-        "X": 165.27,
+        "X": 155.27,
         "Y_beam": -133.25,
         "nozzle_Y": -167.89,
         "collisions": []
       },
       {
-        "X": 165.27,
+        "X": 155.27,
         "Y_beam": -59.72,
         "nozzle_Y": -94.36,
         "collisions": []
       },
       {
-        "X": 165.27,
+        "X": 155.27,
         "Y_beam": 13.8,
         "nozzle_Y": -20.84,
         "collisions": []
       },
       {
-        "X": 165.27,
+        "X": 155.27,
         "Y_beam": 87.33,
         "nozzle_Y": 52.69,
         "collisions": []
       },
       {
-        "X": 165.27,
+        "X": 155.27,
         "Y_beam": 160.85,
         "nozzle_Y": 126.21,
         "collisions": []

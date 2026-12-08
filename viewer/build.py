@@ -18,6 +18,9 @@ sys.path.insert(0, str(REPO / "cad"))
 from mercury_simulate import build_toolhead_hardware, load_real_stock_xjoints
 from mercury_toolhead import E34M1_DIR, E34M1_PARTS, ToolheadParams, box, to_trimesh, union, ycyl, zcyl
 
+X_OUT_HALF = ToolheadParams.FRAME_X_OUT / 2.0     # 230 (Rev 20.6: 460 mm outer X)
+X_YRAIL = X_OUT_HALF - 10.0                       # 220: Y-rail / side 2020 centre line
+
 CUSTOM = {
     "HotendMount": "toolhead_hotend_mount",
     "ProbeMount": "toolhead_probe_mount",
@@ -109,7 +112,8 @@ def front_tensioner(side, meshes):
     """Position stock front tensioner meshes from the upstream Mercury 235 STEP datums.
 
     Local origin is the center of the side extrusion at its front top edge:
-    (±230, -FRAME_Y_OUT/2, -19.85) mm = (±230, -220, -19.85). Front F695 idler pin sits at local (0, 38) -> world (±230, -182).
+    (±X_YRAIL, -FRAME_Y_OUT/2, -19.85) mm = (±220, -220, -19.85) for the Rev 20.6 460 x 440 frame.
+    Front F695 idler pin sits at local (0, 38) -> world (±220, -182).
     """
     sign = -1 if side == "Left" else 1
     stock = REPO / "stl" / "zerog_m1_1"
@@ -161,17 +165,18 @@ def front_tensioner(side, meshes):
         for z in (-44.8, -29.8)
     ])
     add("PlateScrews", to_trimesh(plate_screws), "screw", "metal", [0, -44, 0])
-    return {"origin": [230 * sign, -ToolheadParams.FRAME_Y_OUT / 2, -19.85], "parts": parts}
+    return {"origin": [X_YRAIL * sign, -ToolheadParams.FRAME_Y_OUT / 2, -19.85], "parts": parts}
 
 
 def stepper_mount(side, meshes):
     """Position the actual stock ZeroG rear stepper mounts (bottom + top STLs), NEMA17 motor,
     20T motor pulley, and front/rear F695 idler stacks from exact Mercury 235 STEP datums.
 
-    Local origin is the outer rear corner at front tower face & frame top: (±240, FRAME_Y_OUT/2 - 25, -19.85) = (±240, +195, -19.85).
-      - Motor shaft:        local (∓30, 33) -> world (±210, +228)
-      - Front single idler: local (∓10, 24) -> world (±230, +219)
-      - Rear double idler:  local (∓10, 51) -> world (±230, +246)
+    Local origin is the outer rear corner at front tower face & frame top: (±FRAME_X_OUT/2, FRAME_Y_OUT/2 - 25, -19.85)
+    = (±230, +195, -19.85) for the Rev 20.6 460 x 440 frame.
+      - Motor shaft:        local (∓30, 33) -> world (±200, +228)
+      - Front single idler: local (∓10, 24) -> world (±220, +219)
+      - Rear double idler:  local (∓10, 51) -> world (±220, +246)
     """
     sign = -1 if side == "Left" else 1
     stock = REPO / "stl" / "zerog_m1_1"
@@ -224,7 +229,7 @@ def stepper_mount(side, meshes):
     add("DoubleShims", trimesh.util.concatenate([sh_d1, sh_d2]), "idler", "bright", [24 * sign, 18, 12])
     add("DoublePin", to_trimesh(zcyl(ix, iy_d, 15.05, 45.05, 5.0, 24)), "idler", "bright", [24 * sign, 18, 44])
 
-    return {"origin": [240.0 * sign, ToolheadParams.FRAME_Y_OUT / 2 - 25.0, -19.85], "parts": parts}
+    return {"origin": [X_OUT_HALF * sign, ToolheadParams.FRAME_Y_OUT / 2 - 25.0, -19.85], "parts": parts}
 
 
 def xjoint_idlers(meshes):
@@ -236,11 +241,11 @@ def xjoint_idlers(meshes):
     bearings, pins, shims, spacers = [], [], [], []
     tall, tall2, short, short2 = stl_bodies(IDLER_SPACER_SET)
     flange = stl_bodies("a_FlangeSpacer_pair.stl")
-    # Left X-Joint: toothed @ (-216.76, -26.94) Belt A; F695 @ (-230.00, -13.70) Belt B
-    # Right X-Joint: toothed @ (+216.76, -26.94) Belt B; F695 @ (+230.00, -13.70) Belt A
+    # Left X-Joint: toothed @ (-X_YRAIL + 13.24, -26.94) Belt A; F695 @ (-X_YRAIL, -13.70) Belt B
+    # Right X-Joint: toothed @ (+X_YRAIL - 13.24, -26.94) Belt B; F695 @ (+X_YRAIL, -13.70) Belt A  (X_YRAIL = 220)
     for sign in (-1, 1):
-        xt, yt = 216.76 * sign, -26.94
-        xf, yf = 230.00 * sign, -13.70
+        xt, yt = (X_YRAIL - 13.24) * sign, -26.94
+        xf, yf = X_YRAIL * sign, -13.70
         pins.append(zcyl(xt, yt, -5.00, 25.00, 5.0, 24))
         pins.append(zcyl(xf, yf, -5.00, 25.00, 5.0, 24))
         zt = 0.60 if sign < 0 else 10.25
@@ -310,7 +315,7 @@ def printer_parts(meshes):
         for sy in (-1.0, 1.0):
             f = foot.copy()
             f.apply_transform(np.diag([-sx, -sy, 1.0, 1.0]))
-            f.apply_translation([sx * 240.0, sy * (ToolheadParams.FRAME_Y_OUT / 2.0), zb - 20.0 - Z.FOOT_H])
+            f.apply_translation([sx * X_OUT_HALF, sy * (ToolheadParams.FRAME_Y_OUT / 2.0), zb - 20.0 - Z.FOOT_H])
             if sx * sy < 0:
                 f.invert()
             groups["PZFeet"].append(f)
@@ -339,7 +344,7 @@ def build(destination):
     for name, stem in CUSTOM.items():
         mesh = trimesh.load_mesh(REPO / "stl" / "toolhead" / f"{stem}_installed.stl")
         if name.startswith("Stop"):
-            mesh.apply_translation([-230 if name == "StopL" else 230, 0, -19.85])
+            mesh.apply_translation([-X_YRAIL if name == "StopL" else X_YRAIL, 0, -19.85])
         meshes[name] = pack(mesh)
 
     for name in E34M1_PARTS:   # E34M1 (Jonathan Harper, CC BY-NC-SA 4.0), placed
@@ -371,6 +376,8 @@ def build(destination):
     travel["nozzle_y"] = params.NOZZLE_Y          # nozzle Y relative to the X beam centre
     travel["nozzle_z"] = params.NOZZLE_TIP_Z      # bed top sits at the nozzle tip
     travel["frame_y_out"] = params.FRAME_Y_OUT
+    travel["frame_x_out"] = params.FRAME_X_OUT    # Rev 20.6: 460 mm
+    travel["x_rail"] = params.X_RAIL_LEN          # Rev 20.6: 375 mm MGN12H on the 420 mm X beam
     travel["y_rail"] = [params.Y_RAIL_Y0, params.Y_RAIL_Y1]
     printer = printer_parts(meshes)
     belt_routing = {
