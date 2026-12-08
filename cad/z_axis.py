@@ -47,8 +47,8 @@ NOZZLE_Z = -30.5       # nozzle tip, gantry frame (Rev 19.1: E34M1, horns placed
 ARM_RISE = 13.5        # bed-arm pad above the holder's z = 0 (Rev 20.4: fixed Rev 19.1 sign error; +1.5 mm above Rev 19's 12.0 so top clearance stays 3.15 mm)
 X_INNER = (_variants.BASE["frame_x_out"] - _V["dx"] - 40.0) / 2.0   # 210 / 160 (frame inner half-width)
 Z_TOP_UNDERSIDE = -39.85
-UPRIGHT_L = 400.0      # Rev 20: uprights 400 mm, fitted between the top and bottom 2020s
-H_FRAME = UPRIGHT_L    # underside of the top side 2020 to the top of the bottom side 2020
+UPRIGHT_L = _V["upright_mm"]   # Rev 21: full-height uprights (400 / 320 mm), floor to the underside of the top 2020
+H_FRAME = UPRIGHT_L - 20.0     # underside of the top side 2020 to the top of the bottom side 2020 (380 / 300)
 MOTOR_SHELF = (-27.0, -20.0)   # motor shelf (bottom-local z): its top flush with the underside of the bottom 2020
 NEMA_L = 48.0          # longest Z motor body that fits above the feet
 COUPLER_TOP = 6.0      # 5x8 coupler (25 mm) top: sits 1 mm over the shelf, 16 mm on the motor shaft
@@ -271,5 +271,5 @@ if __name__ == "__main__":
     screw_l = (H_FRAME - 14.0) - (COUPLER_TOP - 12.0)   # 6 mm into the top 608 .. 12 mm into the coupler
     motor_bottom = MOTOR_SHELF[0] - NEMA_L
     print(f"Z travel (bed top at the nozzle -> lowest): {holder_at_z0 - holder_lowest:.1f} mm "
-          f"(uprights {UPRIGHT_L:.0f} between the 2020s; rods {rod_l:.0f}, lead screw ~{screw_l:.0f}; "
+          f"(uprights {UPRIGHT_L:.0f} full height; rods {rod_l:.0f}, lead screw ~{screw_l:.0f}; "
           f"motor bottom {-motor_bottom - 20:.0f} below the frame, feet {FOOT_H:.0f})")

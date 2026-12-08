@@ -2,6 +2,13 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 21 — full-height uprights, shorter Z (both sizes)
+- **Frame:** the 4 uprights now run from the floor to the underside of the top 2020s; the bottom X and Y members fit between them (no members run through the bottom corners). 300: uprights 400 (kit 400s, uncut), bottom X 460 → **420** (2× 500 cut by 80), outer height 440 → **420**. 200: uprights **320** (kit 400s cut by 80), bottom X 360 → **320**, outer height 340. Still no aluminium to buy. The bottom joints and the top (Y through) are otherwise unchanged; same joint count.
+- **Z travel:** 300 `306 → 286 mm` (H 400 → 380; rods `446 → 426`, lead screws `≈ 392 → ≈ 372`, `position_max 305 → 285`). 200 `306 → 206 mm` to match its X / Y (H = 300; rods 346, screws ≈ 292, `position_max 205`).
+- **Enclosure:** 300 panels 590 → 570 high (door 588 → 568, total 593 → 573 with the lid). 200 panels 490 (door 488). `dxf/enclosure*/` regenerated.
+- **Printed parts:** no STL changes. `frame_foot` already screws into the bottom X / Y members 14 mm past the corner square, so it works with the upright standing on the floor level of the bottom 2020. `z_clearance.py` passes (arm clearances unchanged).
+- **Code:** `variants.py` has a per-variant `upright_mm` (H = upright − 20); `z_axis.py` and `enclosure.py` read it.
+
 ## Build-readiness audit (both sizes)
 - Cut lengths, acrylic DXFs, rods/screws, belts, plate quantities and Klipper limits cross-checked against the CAD scripts and sim: all consistent.
 - BOM: added the **CR-10S dual-gear Bowden extruder** and the **PTFE tube** (4 mm OD, ≈ 450 mm) to the reused list (and the site BOM); Batch 7 brush parts marked unused on Rev 20.6.

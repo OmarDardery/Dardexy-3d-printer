@@ -174,15 +174,15 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
       return obj;
     }
     // Frame: top layer Y members run through the corners (Mercury), X members between them;
-    // bottom layer X members run through, Y members between; 400 mm uprights between the layers
+    // bottom layer X and Y members fit between the 400 mm full-height uprights
     const fy = travel.frame_y_out, [yr0, yr1] = travel.y_rail;
     const fx = travel.frame_x_out, xr = fx/2 - 10, xIn = fx - 40, xRail = travel.x_rail;
     const zTop = -29.85, zBot = zTop - (printer.frame_h - 20), hy = fy/2 - 10;
     for (const x of [-xr,xr]) profile(shop,'y',fy,[x,0,zTop]);
     for (const y of [-hy, hy]) profile(shop,'x',xIn,[0,y,zTop]);
-    for (const y of [-hy, hy]) profile(shop,'x',fx,[0,y,zBot]);
+    for (const y of [-hy, hy]) profile(shop,'x',xIn,[0,y,zBot]);
     for (const x of [-xr,xr]) profile(shop,'y',fy-40,[x,0,zBot]);
-    for (const x of [-xr,xr]) for (const y of [-hy,hy]) profile(shop,'z',printer.frame_h-40,[x,y,(zTop+zBot)/2]);
+    for (const x of [-xr,xr]) for (const y of [-hy,hy]) profile(shop,"z",printer.frame_h-20,[x,y,(zTop+zBot)/2-10]);
     // Z axis, feet and bed (cad/z_axis.py); zCar rides with the bed
     const zCar = new T.Group();
     shop.add(zCar);

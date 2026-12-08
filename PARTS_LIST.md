@@ -73,8 +73,8 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 3 | MGN12**H** bearing block | B02D14 | 550 | 1,650 |
 | 22 | F695ZZ flanged bearing 5×13×4 (20 + 2 spare) | B02D36 | 30 | 660 |
 | 2 | 20T GT2 idler, 6 mm, 5 mm bore (confirm 20 teeth) | B01D32S1 | 35 | 70 |
-| 2 | 8 mm chrome rod 1 m (cut to 4 Z rods, 446 mm) | 22926 | 285 | 570 |
-| 1 | TR8x8 lead screw 1.5 m (cut to 2, ≈ 392 mm) | 24562 | 375 | 375 |
+| 2 | 8 mm chrome rod 1 m (cut to 4 Z rods, 426 mm) | 22926 | 285 | 570 |
+| 1 | TR8x8 lead screw 1.5 m (cut to 2, ≈ 372 mm) | 24562 | 375 | 375 |
 | 2 | TR8x8 brass nut, **pitch 8** (not the 3duino pitch-2 nuts) | B02D67S1 | 30 | 60 |
 | 2 | 608ZZ bearing | B02D60S1 | 15 | 30 |
 | 2 | 5×8 mm flexible coupler | B03D33 | 50 | 100 |
@@ -142,7 +142,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | **PTFE tube**, 4 mm OD / 2 mm ID, ≈ 450 mm (the `BOWDEN=450` default in `klipper/macros.cfg`) + the extruder's own PC4 fitting | The toolhead end is clamped by the printed Bowden cap (4.0 mm OD tube, no fitting); the tube passes the rear panel through the 12 mm PC4 grommet. Measure extruder outlet → grommet → cap with a slack loop and set `BOWDEN=` to that length (same length for the 200 mm build ± 50 mm) |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
 | Bed 310 × 310 + 4× M4 screws, springs, knobs | check the 240 mm hole spacing |
-| HyperCube 2020 frame | Rev 20.6, all from the original kit (5 cuts). Top (Y through the corners): 2× 440 Y + **2× 440 cut to 420** X between. Bottom (X through the corners): **2× 500 cut to 460** X + 2× 400 Y between. 4× 400 uprights. **1× 500 cut to 420 → X beam**; 1× 500 spare. Frame 460 × 440 × 440. **No aluminium to buy.** |
+| HyperCube 2020 frame | Rev 20.6, all from the original kit (5 cuts). Top (Y through the corners): 2× 440 Y + **2× 440 cut to 420** X between. Bottom (between the full-height uprights): **2× 500 cut to 420** X + 2× 400 Y. 4× 400 uprights run from the floor to the top Y members. **1× 500 cut to 420 → X beam**; 1× 500 spare. Frame 460 × 440 × 420. **No aluminium to buy.** |
 
 Not reused: the old belts (2× 1,778 mm is too short for the 1,783 mm path + grabber ends).
 

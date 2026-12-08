@@ -3,7 +3,9 @@
 One table drives the CAD scripts, the sim audit, the Klipper limits and the website export.
 Pick a variant with the environment variable DARDEXY_VARIANT=200 (default 300); all 300 outputs stay as before.
 
-The 200 variant shrinks the frame 100 mm in X and Y (Z / uprights unchanged). Printed parts that change:
+The 200 variant shrinks the frame 100 mm in X and Y and the Z height (uprights 320, Z travel ~206).
+Both variants use full-height uprights: they run from the floor to the underside of the top 2020 and the bottom X / Y members fit between them.
+H (underside of the top 2020 to the top of the bottom 2020) = upright - 20. Printed parts that change:
   z_bed_holder_200.stl  (ROD_DY 120 -> 104.5, rods follow the bed's 209 mm hole spacing)
   z_bed_arm_200.stl     (bed screw sits at u = 55.5 instead of 90, so the arm is redrawn)
 Every other printed STL is identical to the 300 one (checked by `python3 cad/variants.py --check`).
@@ -25,6 +27,7 @@ VARIANTS = {
         "bed_plate_mm": [310, 310], "bed_hole_spacing_mm": 240.0, "print_area_mm": [300, 300],
         "bed_holder_stl": "stl/z_axis/z_bed_holder.stl", "bed_arm_stl": "stl/z_axis/z_bed_arm.stl",
         "klipper_cfg": "klipper/printer.cfg",
+        "upright_mm": 400.0,     # full-height uprights (floor to the underside of the top 2020): H = 380, Z travel ~286
     },
     "200": {
         "label": "200 mm bed (214 mm MK2b-style plate, 209 mm holes)",
@@ -32,10 +35,11 @@ VARIANTS = {
         "bed_plate_mm": [214, 214], "bed_hole_spacing_mm": 209.0, "print_area_mm": [200, 200],
         "bed_holder_stl": "stl/z_axis/z_bed_holder_200.stl", "bed_arm_stl": "stl/z_axis/z_bed_arm_200.stl",
         "klipper_cfg": "klipper/printer_200.cfg",
+        "upright_mm": 320.0,     # H = 300, Z travel ~206 (matches the 200 mm X / Y)
     },
 }
 BASE = {"frame_x_out": 460.0, "frame_y_out": 440.0, "x_rail": 375.0, "y_rail": 350.0, "x_beam": 420.0,
-        "upright": 400.0, "belt_cut_m": 1.90, "belt_path_m": 1.783}
+        "belt_cut_m": 1.90, "belt_path_m": 1.783}
 
 
 def name():
@@ -57,34 +61,36 @@ def derived(n):
     v = VARIANTS[n]
     dx, dy = v["dx"], v["dy"]
     fx, fy = BASE["frame_x_out"] - dx, BASE["frame_y_out"] - dy
+    up = v["upright_mm"]
+    h = up - 20.0
     belt_path = BASE["belt_path_m"] - 2 * (dx + dy) / 1000.0     # each CoreXY loop is ~2 (X + Y)
     return {
-        "frame_outer_mm": [fx, fy, BASE["upright"] + 40.0],
+        "frame_outer_mm": [fx, fy, up + 20.0],
         "x_inner_mm": (fx - 40.0) / 2.0,                       # = X_INNER in z_axis.py
         "z_rod_half_spacing_mm": v["bed_hole_spacing_mm"] / 2.0,
         "extrusion_2020_cuts_mm": {
             "top_Y_through_corners": fy, "top_X_between": fx - 40.0,
-            "bottom_X_through_corners": fx, "bottom_Y_between": fy - 40.0,
-            "uprights": BASE["upright"], "x_beam": fx - 40.0},
+            "bottom_X_between_uprights": fx - 40.0, "bottom_Y_between_uprights": fy - 40.0,
+            "uprights_full_height": up, "x_beam": fx - 40.0},
         "mgn12_rail_cuts_mm": {"x_rail": BASE["x_rail"] - dx, "y_rail_each": BASE["y_rail"] - dy},
-        "z_rod_cut_mm": 446.0, "z_leadscrew_cut_mm": 392.0,     # Z (uprights) unchanged
+        "z_rod_cut_mm": h + 46.0, "z_leadscrew_cut_mm": h - 8.0, "z_h_frame_mm": h,
         "belt_path_m": round(belt_path, 3), "belt_cut_per_loop_m": round(BASE["belt_cut_m"] - 2 * (dx + dy) / 1000.0, 2),
     }
 
 
 # Klipper limits per variant (printer.cfg / printer_200.cfg); 200 numbers come from sim/report_200.json
 KLIPPER = {
-    "300": {"x_position": [-6.25, 305.0], "y_position": [0.0, 294.5], "z_position": [-2.0, 305.0],
+    "300": {"x_position": [-6.25, 305.0], "y_position": [0.0, 294.5], "z_position": [-2.0, 285.0],
             "mesh_min": [10, 10], "mesh_max": [274, 276], "bed_center": [150, 150]},
-    "200": {"x_position": [-6.25, 205.0], "y_position": [0.0, 194.5], "z_position": [-2.0, 305.0],
+    "200": {"x_position": [-6.25, 205.0], "y_position": [0.0, 194.5], "z_position": [-2.0, 205.0],
             "mesh_min": [10, 10], "mesh_max": [174, 176], "bed_center": [100, 100]},
 }
 # Printed parts that differ from the 300 build (everything else prints identically)
 CHANGED_STLS = {"300": [], "200": ["stl/z_axis/z_bed_holder_200.stl", "stl/z_axis/z_bed_arm_200.stl"]}
 # Enclosure acrylic panels (W x H mm), from cad/enclosure.py
 PANELS = {
-    "300": {"side_left": [496, 590], "side_right": [496, 590], "rear": [478, 590], "door": [477, 588], "lid": [484, 496]},
-    "200": {"side_left": [396, 590], "side_right": [396, 590], "rear": [378, 590], "door": [377, 588], "lid": [384, 396]},
+    "300": {"side_left": [496, 570], "side_right": [496, 570], "rear": [478, 570], "door": [477, 568], "lid": [484, 496]},
+    "200": {"side_left": [396, 490], "side_right": [396, 490], "rear": [378, 490], "door": [377, 488], "lid": [384, 396]},
 }
 
 
