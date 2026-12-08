@@ -131,8 +131,9 @@ def totals():
     spend = sum(i["total"] or 0 for i in buy)
     n = {s: sum(1 for i in items if i["source"] == s) for s in ("buy", "reuse", "print", "make")}
     pcs = sum(int(i["qty"]) for i in items if i["source"] == "print" and i["qty"].isdigit()) + 3  # + 3 idler spacer sets
-    h = sum(hours(p[3]) for p in D.PLATES) + hours(D.PLATES[7][3])  # batch 8 twice
-    grams = sum(p[4] for p in D.PLATES) + D.PLATES[7][4]
+    twice = next(p for p in D.PLATES if p[0] in (8, 15))  # Z bed holder plate prints twice
+    h = sum(hours(p[3]) for p in D.PLATES) + hours(twice[3])
+    grams = sum(p[4] for p in D.PLATES) + twice[4]
     return dict(spend=spend, n=n, pcs=pcs, hours=h, grams=grams)
 
 
@@ -191,9 +192,9 @@ def batch_parts():
 def plates_table():
     parts = batch_parts()
     rows = "".join(
-        f'<tr><td class="mono">{n}</td><td>{E(name)}{" ×2" if n == 8 and "×" not in name else ""}<div class="row-spec">{E(desc)}</div><details class="batch-parts"><summary>{len(parts.get(n, []))} parts on this plate</summary><ul>{"".join(f"<li>{E(x)}</li>" for x in parts.get(n, []))}</ul></details></td>'
+        f'<tr><td class="mono">{n}</td><td>{E(name)}{" ×2" if n in (8, 15) and "×" not in name else ""}<div class="row-spec">{E(desc)}</div><details class="batch-parts"><summary>{len(parts.get(n, []))} parts on this plate</summary><ul>{"".join(f"<li>{E(x)}</li>" for x in parts.get(n, []))}</ul></details></td>'
         f'<td class="mono">{E(t)}</td><td class="mono">{g} g</td>'
-        f'<td>{f'<a class="sku file" href="{D.RAW}sliced/x1c_petg_hs/{f}" download>{ICON["download"]}3MF</a>' if f else '<span class="muted">STL only</span>'}</td></tr>'
+        f'<td>{f'<a class="sku file" href="{D.RAW}sliced/x1c_petg_hs/{f}" download>{ICON["download"]}3MF</a>' if f else '<a class="sku file" href="{D.BLOB}cad/slice_x1c.py">Plate definition</a>'}</td></tr>'
         for n, name, f, t, g, desc in D.PLATES)
     bundles = "".join(f'<a class="btn btn-sm" href="{D.RAW}{p}" download>{ICON["download"]}{E(name)} <span class="muted">{E(size)}</span></a>'
                       for name, p, size, _ in D.BUNDLES)

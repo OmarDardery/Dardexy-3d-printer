@@ -78,6 +78,12 @@ def rules(v):
         ("Then the 375 X rail", f"Then the {v['rail_x']} X rail"),
         ("2020 420 beam", f"2020 {top_x} beam"),
         ("MGN12 375", f"MGN12 {v['rail_x']}"),
+        # plates: 15 replaces 8 (Z bed holder), 16 replaces 11 (feet + bed arms)
+        ("14 plates (batch 8 ×2)", "14 plates (batch 15 ×2)"),
+        ("Batches 1–11", "Batches 1–7, 9, 10, 15, 16"),
+        ("Batch 8 (Z bed holder) prints twice.", "Batch 15 (200 mm Z bed holder) prints twice and replaces batch 8; batch 16 replaces batch 11."),
+        ("Batch 11 feet", "Batch 16 feet"),
+        ("Batch 8 ×2", "Batch 15 ×2"),
         # enclosure
         ("484 × 496 × 593 mm", f"{v['fx'] + 24} × {v['fy'] + 56} × 593 mm"),
         # nozzle brush warning refers to the 300 bed offset
@@ -121,8 +127,9 @@ def item_overrides(v):
         "2020, bottom Y": dict(spec=f"{bot_y} mm", source="make", note="Cut from 400"),
         "2020, X beam": dict(spec=f"{top_x} mm"),
         "MGN12 linear rail": dict(spec=f"1× {v['rail_x']} + 2× {v['rail_y']} mm"),
-        "Z bed arm": dict(file="stl/z_axis/z_bed_arm_200.stl", used="Z · redrawn 200 mm arm"),
-        "Z bed holder": dict(file="stl/z_axis/z_bed_holder_200.stl", used="Z · 200 mm holder, plate printed twice"),
+        "Z bed arm": dict(file="stl/z_axis/z_bed_arm_200.stl", used="Z · redrawn 200 mm arm", batch=16),
+        "Frame foot, 65 mm": dict(batch=16),
+        "Z bed holder": dict(file="stl/z_axis/z_bed_holder_200.stl", used="Z · 200 mm holder, plate printed twice", batch=15),
         "Heated bed": dict(spec=f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} M4 holes"),
     }
 
@@ -168,8 +175,11 @@ def apply(key, data):
             if it["name"].startswith("Acrylic panel, "):
                 w, h = panel[it["name"].split(", ", 1)[1]]
                 it.update(spec=f"{w} × {h} mm, 3 mm clear", file=it["file"].replace("dxf/enclosure/", "dxf/enclosure_200/"))
-    plates = [p if p[0] != 11 else (11, "Feet & bed arms (200 mm)", "", p[3], p[4], "Feet ×4 shared; print the 4 redrawn bed arms from stl/z_axis/z_bed_arm_200.stl (no sliced plate yet)") for p in plates]
-    plates = [p if p[0] != 8 else (8, "Z bed holder ×2 (200 mm)", "", p[3], p[4], "Print twice from stl/z_axis/z_bed_holder_200.stl (no sliced plate yet)") for p in plates]
+    # 200 mm plates 15/16 replace 8/11. Not sliced yet (needs Bambu Studio): link the plate definitions, times are the 300 mm estimates.
+    pend = " · slicing pending, plate defined in cad/slice_x1c.py (time and filament are the 300 mm plate's)"
+    swap = {8: (15, "Z bed holder ×2 (200 mm)", "Replaces batch 8 · print twice" + pend),
+            11: (16, "Feet & bed arms (200 mm)", "Replaces batch 11 · feet ×4 + redrawn bed arms ×4" + pend)}
+    plates = [p for p in plates if p[0] not in swap] + [(swap[p[0]][0], swap[p[0]][1], "", p[3], p[4], swap[p[0]][2]) for p in data.PLATES if p[0] in swap]
     bundles = [(n_, p, s, d + " · 300 mm set; swap in z_bed_holder_200.stl") for n_, p, s, d in bundles]
     notice = ("200 mm option: 214 mm plate, 209 mm holes, frame 360 × 340 mm. "
               "Only the Z bed holder and bed arm STLs differ; every other printed part is shared with the 300 mm build.")
