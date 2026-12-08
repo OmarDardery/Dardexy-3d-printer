@@ -2,8 +2,8 @@
 
 data.py describes the 300 mm build. A variant is a set of numbers; apply() rewrites every string of the 300 data
 with the variant's numbers (text substitution, each rule must match or the build fails) and overrides a few BOM
-items. The 200 mm numbers are PROVISIONAL until the CAD thread publishes cad/variants.py: only the Z bed holder
-STL (stl/z_axis/z_bed_holder_200.stl) is a new part; every other STL is shared.
+items. The 200 mm numbers are PROVISIONAL until the CAD thread publishes cad/variants.py: the Z bed holder and bed arm
+STLs (stl/z_axis/z_bed_holder_200.stl, z_bed_arm_200.stl: filenames to confirm) are new; every other STL is shared.
 """
 import copy
 
@@ -13,15 +13,15 @@ BASE = dict(
     xmax=305.0, ymax=294.5, mesh_x=274, mesh_y=276, home_x=178.5, home_y=164.66,
 )
 
-# 200 mm bed (214 mm MK2b-style plate, 209 mm hole spacing). Frame shrink: X by 25 (rail steps are 25 mm),
-# Y by 100. Belt path shrinks by 2 x (dX + dY).
+# 200 mm bed (214 mm MK2b-style plate, 209 mm hole spacing). Option B (chosen by omar): frame shrinks 100 mm in X and Y
+# with a redrawn bed arm. Belt path shrinks by 2 x (dX + dY).
 V200 = dict(BASE, key="200", label="200 mm", provisional=True)
-_dx, _dy = 25, 100
+_dx, _dy = 100, 100
 V200.update(
     fx=BASE["fx"] - _dx, fy=BASE["fy"] - _dy, bed=214, hole=209,
     vx=BASE["vx"] - _dx, vy=BASE["vy"] - _dy,
     rail_x=BASE["rail_x"] - _dx, rail_y=BASE["rail_y"] - _dy,
-    belt_path=round(BASE["belt_path"] - 2 * (_dx + _dy), 1), belt_m=1.65,
+    belt_path=round(BASE["belt_path"] - 2 * (_dx + _dy), 1), belt_m=1.50,
     xmax=BASE["xmax"] - _dx, ymax=BASE["ymax"] - _dy,
     mesh_x=BASE["mesh_x"] - _dx, mesh_y=BASE["mesh_y"] - _dy,
 )
@@ -121,6 +121,7 @@ def item_overrides(v):
         "2020, bottom Y": dict(spec=f"{bot_y} mm", source="make", note="Cut from 400"),
         "2020, X beam": dict(spec=f"{top_x} mm"),
         "MGN12 linear rail": dict(spec=f"1× {v['rail_x']} + 2× {v['rail_y']} mm"),
+        "Z bed arm": dict(file="stl/z_axis/z_bed_arm_200.stl", used="Z · redrawn 200 mm arm"),
         "Z bed holder": dict(file="stl/z_axis/z_bed_holder_200.stl", used="Z · 200 mm holder, plate printed twice"),
         "Heated bed": dict(spec=f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} M4 holes"),
     }
@@ -167,8 +168,9 @@ def apply(key, data):
             if it["name"].startswith("Acrylic panel, "):
                 w, h = panel[it["name"].split(", ", 1)[1]]
                 it.update(spec=f"{w} × {h} mm, 3 mm clear", file="", note="Cut-file for this size not published yet")
+    plates = [p if p[0] != 11 else (11, "Feet & bed arms (200 mm)", "", p[3], p[4], "Feet ×4 shared; print the 4 redrawn bed arms from stl/z_axis/z_bed_arm_200.stl (no sliced plate yet)") for p in plates]
     plates = [p if p[0] != 8 else (8, "Z bed holder ×2 (200 mm)", "", p[3], p[4], "Print twice from stl/z_axis/z_bed_holder_200.stl (no sliced plate yet)") for p in plates]
     bundles = [(n_, p, s, d + " · 300 mm set; swap in z_bed_holder_200.stl") for n_, p, s, d in bundles]
     notice = ("200 mm option: Numbers are provisional until the 200 mm CAD variant is final. "
-              "Only the Z bed holder STL differs; every other printed part is shared with the 300 mm build.")
+              "Only the Z bed holder and bed arm STLs differ; every other printed part is shared with the 300 mm build.")
     return ref, cfg, bom, guide, plates, bundles, notice

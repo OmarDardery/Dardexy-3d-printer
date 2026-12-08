@@ -309,3 +309,7 @@ a.sku.file svg { width: 13px; height: 13px; }
   .size-notice { padding: 8px 16px; text-align: left; font-size: 12.5px; }
 }
 @media print { .size-switch, .kbar-btn, .menu-btn { display: none; } }
+.batch-parts { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.batch-parts summary { cursor: pointer; }
+.batch-parts ul { margin: 4px 0 0; padding-left: 18px; columns: 2; }
+@media (max-width: 640px) { .batch-parts ul { columns: 1; } }

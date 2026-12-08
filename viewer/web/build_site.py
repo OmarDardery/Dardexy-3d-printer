@@ -177,11 +177,23 @@ def bom_row(c, i, it):
             f'<td class="c-num mono" data-total="{it["total"] or 0}">{money(it["total"])}</td></tr>')
 
 
+def batch_parts():
+    """Plate number -> '2× Name, ...' for every printed BOM line on that plate."""
+    out = {}
+    for c in D.BOM:
+        for it in c["items"]:
+            if it["source"] == "print":
+                for b in str(it["batch"]).split(","):
+                    out.setdefault(int(b), []).append(f'{it["qty"]}× {it["name"]}')
+    return out
+
+
 def plates_table():
+    parts = batch_parts()
     rows = "".join(
-        f'<tr><td class="mono">{n}</td><td>{E(name)}{" ×2" if n == 8 and "×" not in name else ""}<div class="row-spec">{E(desc)}</div></td>'
+        f'<tr><td class="mono">{n}</td><td>{E(name)}{" ×2" if n == 8 and "×" not in name else ""}<div class="row-spec">{E(desc)}</div><details class="batch-parts"><summary>{len(parts.get(n, []))} parts on this plate</summary><ul>{"".join(f"<li>{E(x)}</li>" for x in parts.get(n, []))}</ul></details></td>'
         f'<td class="mono">{E(t)}</td><td class="mono">{g} g</td>'
-        f'<td><a class="sku file" href="{D.RAW}sliced/x1c_petg_hs/{f}" download>{ICON["download"]}3MF</a></td></tr>'
+        f'<td>{f'<a class="sku file" href="{D.RAW}sliced/x1c_petg_hs/{f}" download>{ICON["download"]}3MF</a>' if f else '<span class="muted">STL only</span>'}</td></tr>'
         for n, name, f, t, g, desc in D.PLATES)
     bundles = "".join(f'<a class="btn btn-sm" href="{D.RAW}{p}" download>{ICON["download"]}{E(name)} <span class="muted">{E(size)}</span></a>'
                       for name, p, size, _ in D.BUNDLES)
@@ -306,7 +318,7 @@ def viewer_page(dest):
         h = h.replace('src="./viewer.js"', f'src="{pre}viewer/viewer.js"')
         h = h.replace("<title>3D viewer — Dardexy</title>", f"<title>Dardexy — 3D model, guide &amp; BOM{'' if size == '300' else ' (200 mm bed)'}</title>")
         banner = "" if size == "300" else ('\n<div class="size-notice" role="status"><b>200 mm bed option.</b> The 3D model below is the 300 mm build. '
-                                           'The 200 mm variant is the same except for shorter X/Y and the smaller Z bed holder; its own model is not built yet.</div>')
+                                           'The 200 mm variant is the same except for shorter X/Y and the redrawn Z bed holder and arm; its own model is not built yet.</div>')
         h = h.replace("<body>", f'<body class="viewer" data-root="{pre}" data-size="{size}">\n' + header(pre, "").replace('href="#main"', 'href="#cad-viewer"') + banner)
         return h.replace("</body>", footer(pre) + "\n</body>")
 
