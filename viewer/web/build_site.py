@@ -15,6 +15,10 @@ VIEWER = HERE.parent
 ROOT = VIEWER.parent
 sys.path.insert(0, str(HERE))
 import data as D  # noqa: E402
+import variants as V  # noqa: E402
+
+BASE_DATA = {k: getattr(D, k) for k in ('REFERENCE', 'KLIPPER_CFG', 'BOM', 'GUIDE', 'PLATES', 'BUNDLES')}
+CUR = {'size': '300', 'notice': ''}   # size being rendered (set by build())
 
 E = html.escape
 NAV = [("", "3D model"), ("guide/", "Guide"), ("bom/", "BOM")]
@@ -56,16 +60,30 @@ def head(title, desc, pre):
 </head>"""
 
 
+def own(pre):
+    """Prefix to this size's page tree: the site root for 300 mm, <root>/200/ for 200 mm."""
+    return pre + ("" if CUR["size"] == "300" else CUR["size"] + "/")
+
+
+def size_switch(pre, active):
+    opts = "".join(
+        f'<a href="{pre}{"" if k == "300" else k + "/"}{active}" role="radio" aria-checked="{str(k == CUR["size"]).lower()}"'
+        f'{" aria-current=true" if k == CUR["size"] else ""} title="{lab} bed variant">{k}</a>'
+        for k, lab in V.SIZES)
+    return f'<div class="size-switch" role="radiogroup" aria-label="Bed size (mm)"><span class="size-label">Bed</span>{opts}<span class="size-unit">mm</span></div>'
+
+
 def header(pre, active):
     links = "".join(
-        f'<a href="{pre}{href}" class="nav-link"{" aria-current=page" if href == active else ""}>{E(label)}</a>'
+        f'<a href="{own(pre)}{href}" class="nav-link"{" aria-current=page" if href == active else ""}>{E(label)}</a>'
         for href, label in NAV)
     return f"""<a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="{pre}">{LOGO}<span>Dardexy</span><span class="brand-rev">{E(D.REV)}</span></a>
+    <a class="brand" href="{own(pre)}">{LOGO}<span>Dardexy</span><span class="brand-rev">{E(D.REV)}</span></a>
     <nav class="nav" aria-label="Main">{links}</nav>
     <div class="topbar-actions">
+      {size_switch(pre, active)}
       <button class="kbar-btn" type="button" data-kbar-open aria-label="Search parts and steps">{ICON['search']}<span>Search…</span><kbd>⌘K</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Theme: system"><span data-icon="system">{ICON['system']}</span><span data-icon="light">{ICON['sun']}</span><span data-icon="dark">{ICON['moon']}</span></button>
       <a class="icon-btn" href="{D.REPO}" aria-label="GitHub repository">{ICON['github']}</a>
@@ -89,9 +107,13 @@ def footer(pre):
 </div>"""
 
 
+def notice_bar():
+    return f'<div class="size-notice" role="status"><b>200 mm bed option.</b> {E(CUR["notice"].split(": ", 1)[1])}</div>' if CUR["notice"] else ""
+
+
 def page(title, desc, pre, active, body, cls=""):
-    return (head(title, desc, pre) + f'\n<body class="{cls}" data-root="{pre}">\n' + header(pre, active) +
-            f'\n<main id="main">{body}</main>\n' + footer(pre) + "\n</body>\n</html>\n")
+    return (head(title, desc, pre) + f'\n<body class="{cls}" data-root="{pre}" data-size="{CUR["size"]}">\n' + header(pre, active) +
+            notice_bar() + f'\n<main id="main">{body}</main>\n' + footer(pre) + "\n</body>\n</html>\n")
 
 
 def money(v):
@@ -109,12 +131,22 @@ def totals():
     spend = sum(i["total"] or 0 for i in buy)
     n = {s: sum(1 for i in items if i["source"] == s) for s in ("buy", "reuse", "print", "make")}
     pcs = sum(int(i["qty"]) for i in items if i["source"] == "print" and i["qty"].isdigit()) + 3  # + 3 idler spacer sets
-    h = sum(hours(p[3]) for p in D.PLATES) + hours(D.PLATES[7][3])  # batch 8 twice
-    grams = sum(p[4] for p in D.PLATES) + D.PLATES[7][4]
+    twice = next(p for p in D.PLATES if p[0] in (8, 15))  # Z bed holder plate prints twice
+    h = sum(hours(p[3]) for p in D.PLATES) + hours(twice[3])
+    grams = sum(p[4] for p in D.PLATES) + twice[4]
     return dict(spend=spend, n=n, pcs=pcs, hours=h, grams=grams)
 
 
 T = totals()
+
+
+def upto(depth):
+    """Relative path from a page `depth` folders below its size root to the site root."""
+    return "../" * (depth + (0 if CUR["size"] == "300" else 1))
+
+
+def ttl(t):
+    return t if CUR["size"] == "300" else f"{t} ({CUR['size']} mm bed)"
 SOURCE_LABEL = {"buy": "Buy", "reuse": "Reuse", "print": "Print", "make": "Cut"}
 
 
@@ -146,11 +178,23 @@ def bom_row(c, i, it):
             f'<td class="c-num mono" data-total="{it["total"] or 0}">{money(it["total"])}</td></tr>')
 
 
+def batch_parts():
+    """Plate number -> '2× Name, ...' for every printed BOM line on that plate."""
+    out = {}
+    for c in D.BOM:
+        for it in c["items"]:
+            if it["source"] == "print":
+                for b in str(it["batch"]).split(","):
+                    out.setdefault(int(b), []).append(f'{it["qty"]}× {it["name"]}')
+    return out
+
+
 def plates_table():
+    parts = batch_parts()
     rows = "".join(
-        f'<tr><td class="mono">{n}</td><td>{E(name)}{" ×2" if n == 8 and "×" not in name else ""}<div class="row-spec">{E(desc)}</div></td>'
+        f'<tr><td class="mono">{n}</td><td>{E(name)}{" ×2" if n in (8, 15) and "×" not in name else ""}<div class="row-spec">{E(desc)}</div><details class="batch-parts"><summary>{len(parts.get(n, []))} parts on this plate</summary><ul>{"".join(f"<li>{E(x)}</li>" for x in parts.get(n, []))}</ul></details></td>'
         f'<td class="mono">{E(t)}</td><td class="mono">{g} g</td>'
-        f'<td><a class="sku file" href="{D.RAW}sliced/x1c_petg_hs/{f}" download>{ICON["download"]}3MF</a></td></tr>'
+        f'<td>{f'<a class="sku file" href="{D.RAW}sliced/x1c_petg_hs/{f}" download>{ICON["download"]}3MF</a>' if f else '<a class="sku file" href="{D.BLOB}cad/slice_x1c.py">Plate definition</a>'}</td></tr>'
         for n, name, f, t, g, desc in D.PLATES)
     bundles = "".join(f'<a class="btn btn-sm" href="{D.RAW}{p}" download>{ICON["download"]}{E(name)} <span class="muted">{E(size)}</span></a>'
                       for name, p, size, _ in D.BUNDLES)
@@ -161,7 +205,7 @@ def plates_table():
 
 
 def bom():
-    pre = "../"
+    pre = upto(1)
     secs, nav = [], []
     for c in D.BOM:
         rows = "".join(bom_row(c, i, it) for i, it in enumerate(c["items"]))
@@ -207,7 +251,7 @@ def bom():
     <div class="empty" data-bom-empty hidden>No items match.</div>
   </div>
 </div>"""
-    return page("BOM — Dardexy", "Dardexy bill of materials: every part with quantities.", pre, "bom/", body, "bom")
+    return page(ttl("BOM — Dardexy"), "Dardexy bill of materials: every part with quantities.", pre, "bom/", body, "bom")
 
 
 # --------------------------------------------------------------------------- guide
@@ -221,7 +265,7 @@ def klipper_block():
 
 
 def guide():
-    pre = "../"
+    pre = upto(1)
     side, secs = [], []
     total = sum(len(p["steps"]) for p in D.GUIDE)
     for n, p in enumerate(D.GUIDE, 1):
@@ -254,25 +298,35 @@ def guide():
   <aside class="side"><nav class="side-nav guide-nav" aria-label="Phases">{''.join(side)}</nav></aside>
   <div class="guide-main">{''.join(secs)}</div>
 </div>"""
-    return page("Guide — Dardexy", "Dardexy step-by-step assembly guide.", pre, "guide/", body, "guide")
+    return page(ttl("Guide — Dardexy"), "Dardexy step-by-step assembly guide.", pre, "guide/", body, "guide")
 
 
 # --------------------------------------------------------------------------- 3D viewer (root page)
 def viewer_page(dest):
-    """Turn the CAD viewer (built by build.py into dest/viewer) into the site's landing page."""
+    """Turn the CAD viewer (built by build.py into dest/viewer) into the site's landing page (300 mm)
+    and a 200 mm twin at dest/200/ that shows the same model with a note."""
     src = dest / "viewer" / "index.html"
     v = src.read_text(encoding="utf-8")
     if 'id="cad-viewer"' not in v:  # already moved by an earlier run
         return
-    v = v.replace('<link rel="stylesheet" href="./viewer.css">',
-                  f'<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">\n{THEME_BOOT}\n'
-                  '<link rel="stylesheet" href="assets/site.css">\n<link rel="stylesheet" href="viewer/viewer.css">\n'
-                  '<script type="module" src="assets/site.js"></script>')
-    v = v.replace('src="./viewer.js"', 'src="viewer/viewer.js"')
-    v = v.replace("<title>3D viewer — Dardexy</title>", "<title>Dardexy — 3D model, guide & BOM</title>")
-    v = v.replace("<body>", '<body class="viewer" data-root="./">\n' + header("./", "").replace('href="#main"', 'href="#cad-viewer"'))
-    v = v.replace("</body>", footer("./") + "\n</body>")
-    (dest / "index.html").write_text(v, encoding="utf-8")
+
+    def compose(pre, size):
+        CUR["size"], CUR["notice"] = size, ""
+        h = v.replace('<link rel="stylesheet" href="./viewer.css">',
+                      f'<link rel="icon" href="{pre}assets/favicon.svg" type="image/svg+xml">\n{THEME_BOOT}\n'
+                      f'<link rel="stylesheet" href="{pre}assets/site.css">\n<link rel="stylesheet" href="{pre}viewer/viewer.css">\n'
+                      f'<script type="module" src="{pre}assets/site.js"></script>')
+        h = h.replace('src="./viewer.js"', f'src="{pre}viewer/viewer.js"')
+        h = h.replace("<title>3D viewer — Dardexy</title>", f"<title>Dardexy — 3D model, guide &amp; BOM{'' if size == '300' else ' (200 mm bed)'}</title>")
+        banner = "" if size == "300" else ('\n<div class="size-notice" role="status"><b>200 mm bed option.</b> The 3D model below is the 300 mm build. '
+                                           'The 200 mm variant is the same except for shorter X/Y and the redrawn Z bed holder and arm; its own model is not built yet.</div>')
+        h = h.replace("<body>", f'<body class="viewer" data-root="{pre}" data-size="{size}">\n' + header(pre, "").replace('href="#main"', 'href="#cad-viewer"') + banner)
+        return h.replace("</body>", footer(pre) + "\n</body>")
+
+    (dest / "index.html").write_text(compose("./", "300"), encoding="utf-8")
+    (dest / "200").mkdir(exist_ok=True)
+    (dest / "200" / "index.html").write_text(compose("../", "200"), encoding="utf-8")
+    CUR["size"] = "300"
     # old /viewer/ links land on the root page
     src.write_text('<!doctype html><meta charset="utf-8"><title>Dardexy</title>'
                    '<script>location.replace("../"+location.hash)</script><meta http-equiv="refresh" content="0; url=../">',
@@ -298,13 +352,17 @@ def search_index():
     return idx
 
 
+def use_size(key):
+    """Point the data module and totals at one bed-size variant."""
+    global T
+    ref, cfg, bom_, guide_, plates, bundles, notice = V.apply(key, type("Base", (), BASE_DATA))
+    D.REFERENCE, D.KLIPPER_CFG, D.BOM, D.GUIDE, D.PLATES, D.BUNDLES = ref, cfg, bom_, guide_, plates, bundles
+    CUR["size"], CUR["notice"] = key, notice
+    T = totals()
+
+
 def build(dest: Path):
     dest.mkdir(parents=True, exist_ok=True)
-    pages = {"bom/index.html": bom(), "guide/index.html": guide()}
-    for rel, txt in pages.items():
-        p = dest / rel
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(txt, encoding="utf-8")
     assets = dest / "assets"
     (assets / "fonts").mkdir(parents=True, exist_ok=True)
     g = VIEWER / "node_modules" / "geist" / "dist" / "fonts"
@@ -312,17 +370,28 @@ def build(dest: Path):
     shutil.copyfile(g / "geist-mono" / "GeistMono-Variable.woff2", assets / "fonts" / "GeistMono-Variable.woff2")
     shutil.copyfile(HERE / "site.css", assets / "site.css")
     shutil.copyfile(HERE / "favicon.svg", assets / "favicon.svg")
-    (assets / "search.json").write_text(json.dumps(search_index(), ensure_ascii=False), encoding="utf-8")
-    (dest / "guide" / "dardexy_reference.cfg").write_text(D.KLIPPER_CFG, encoding="utf-8")
+    for key, _ in V.SIZES:
+        use_size(key)
+        base = dest if key == "300" else dest / key
+        for rel, txt in {"bom/index.html": bom(), "guide/index.html": guide()}.items():
+            p = base / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(txt, encoding="utf-8")
+        (assets / ("search.json" if key == "300" else f"search-{key}.json")).write_text(
+            json.dumps(search_index(), ensure_ascii=False), encoding="utf-8")
+        (base / "guide" / "dardexy_reference.cfg").write_text(D.KLIPPER_CFG, encoding="utf-8")
+        print(f"site {key} mm: spend {T['spend']} EGP, {T['pcs']} printed pcs, {T['hours']:.1f} h, {T['grams']} g")
+        if key == "300":
+            (dest / "files").mkdir(exist_ok=True)
+            (dest / "files" / "dardexy_reference.cfg").write_text(D.KLIPPER_CFG, encoding="utf-8")
+    use_size("300")
     for old in ("specs", "files"):  # retired pages
         (dest / old).mkdir(exist_ok=True)
         to = "../guide/#klipper" if old == "specs" else "../bom/#printed"
         (dest / old / "index.html").write_text(f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={to}">', encoding="utf-8")
-    (dest / "files" / "dardexy_reference.cfg").write_text(D.KLIPPER_CFG, encoding="utf-8")
     (dest / ".nojekyll").write_text("")
     if (dest / "viewer" / "index.html").exists():
         viewer_page(dest)
-    print(f"site: 3 pages, spend {T['spend']} EGP, {T['pcs']} printed pcs, {T['hours']:.1f} h, {T['grams']} g")
 
 
 if __name__ == "__main__":

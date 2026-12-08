@@ -2,6 +2,9 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.body.dataset.root || './';
+const size = document.body.dataset.size || '300';      // 300 | 200 bed variant
+const sfx = size === '300' ? '' : '-' + size;           // per-size progress keys
+const home = root + (size === '300' ? '' : size + '/');  // root of this size's pages
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } }
@@ -56,7 +59,7 @@ for (const b of $$('[data-copy-target]')) b.addEventListener('click', () => copy
 const kbar = $('[data-kbar]'), kin = $('[data-kbar-input]'), klist = $('[data-kbar-list]');
 let index = null, results = [], sel = 0, lastFocus = null;
 async function loadIndex() {
-  if (!index) index = await fetch(root + 'assets/search.json').then(r => r.json()).catch(() => []);
+  if (!index) index = await fetch(root + 'assets/search' + sfx + '.json').then(r => r.json()).catch(() => []);
   return index;
 }
 function score(item, words) {
@@ -79,7 +82,7 @@ function render() {
   results.forEach((r, n) => {
     const li = document.createElement('li');
     const a = document.createElement('a');
-    a.href = root + r.h; a.id = 'kr' + n; a.setAttribute('role', 'option');
+    a.href = home + r.h; a.id = 'kr' + n; a.setAttribute('role', 'option');
     a.innerHTML = '<b></b><small></small><em></em>';
     a.querySelector('b').textContent = r.t;
     a.querySelector('small').textContent = r.d || '';
@@ -131,7 +134,7 @@ function spy(sections, links) {
 
 // ------------------------------------------------------------------ BOM
 if (document.body.classList.contains('bom')) {
-  const have = new Set(store.get('dx-have', []));
+  const have = new Set(store.get('dx-have' + sfx, []));
   const rows = $$('tr[data-row]');
   const q = $('[data-bom-q]'), storeF = $('[data-store-f]'), hideHave = $('[data-hide-have]'), hideEnc = $('[data-hide-enc]');
   hideEnc.checked = store.get('dx-hide-enc', false);
@@ -163,7 +166,7 @@ if (document.body.classList.contains('bom')) {
   };
   rows.forEach(r => $('input[data-have]', r).addEventListener('change', e => {
     e.target.checked ? have.add(r.dataset.row) : have.delete(r.dataset.row);
-    store.set('dx-have', [...have]); sync();
+    store.set('dx-have' + sfx, [...have]); sync();
   }));
   q.addEventListener('input', filter); storeF.addEventListener('change', filter); hideHave.addEventListener('change', filter);
   hideEnc.addEventListener('change', () => { store.set('dx-hide-enc', hideEnc.checked); filter(); });
@@ -184,7 +187,7 @@ if (document.body.classList.contains('bom')) {
         c[5].textContent.replace('—', ''), c[6].textContent.replace('—', ''), have.has(r.dataset.row) ? 'yes' : '']);
     }
     const blob = new Blob(['﻿' + lines.map(l => l.map(v => esc(String(v).trim())).join(',')).join('\n')], { type: 'text/csv' });
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'dardexy-bom.csv' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `dardexy-bom-${size}mm.csv` });
     a.click(); URL.revokeObjectURL(a.href); toast('BOM exported');
   });
   sync();
@@ -193,7 +196,7 @@ if (document.body.classList.contains('bom')) {
 
 // ------------------------------------------------------------------ guide
 if (document.body.classList.contains('guide')) {
-  const done = new Set(store.get('dx-done', []));
+  const done = new Set(store.get('dx-done' + sfx, []));
   const steps = $$('[data-step]');
   const sync = () => {
     for (const s of steps) { const on = done.has(s.dataset.step); s.classList.toggle('done', on); $('input', s).checked = on; }
@@ -208,11 +211,11 @@ if (document.body.classList.contains('guide')) {
   };
   steps.forEach(s => $('input', s).addEventListener('change', e => {
     e.target.checked ? done.add(s.dataset.step) : done.delete(s.dataset.step);
-    store.set('dx-done', [...done]); sync();
+    store.set('dx-done' + sfx, [...done]); sync();
   }));
   $('[data-guide-reset]').addEventListener('click', () => {
     if (!confirm('Clear all guide progress?')) return;
-    done.clear(); store.set('dx-done', []); sync();
+    done.clear(); store.set('dx-done' + sfx, []); sync();
   });
   sync();
   spy($$('[data-phase]'), $$('.guide-nav a'));
