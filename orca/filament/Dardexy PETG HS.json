@@ -86,7 +86,7 @@
     "0"
   ],
   "pressure_advance": [
-    "0.06"
+    "0.65"
   ],
   "filament_retraction_length": [
     "nil"
@@ -105,5 +105,5 @@
     "Dardexy PETG HS"
   ],
   "version": "1.9.0.0",
-  "notes": "ALL temps/flow/fan are GUESSES for Patron PETG HS. Tune flow, max volumetric speed, then PA via Klipper (enable_pressure_advance off: Klipper owns PA). Use a silicone sock on the Volcano block."
+  "notes": "ALL temps/flow/fan are GUESSES for Patron PETG HS. Tune flow, max volumetric speed, then PA via Klipper (printer.cfg 0.65, Bowden) (enable_pressure_advance off: Klipper owns PA). Use a silicone sock on the Volcano block."
 }

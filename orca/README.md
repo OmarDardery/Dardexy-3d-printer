@@ -6,5 +6,5 @@ Import: Orca > File > Import > Import Configs, select every JSON in `machine/`, 
 
 - Start gcode is `START_PRINT BED_TEMP=… EXTRUDER_TEMP=…`, end is `END_PRINT`, pause is `PAUSE`, filament change is `M600`. These macros live in `klipper/macros.cfg`; use `klipper/printer.cfg` (300) or `klipper/printer_200.cfg` (200).
 - "Exclude objects" and gcode labels are enabled, so the adaptive mesh and `PURGE_LINE` see the parts.
-- Pressure advance is left to Klipper (`printer.cfg`, currently 0.06, a guess for direct drive).
-- Every value marked GUESS in each file's `notes` is untested: filament temps/flow/fan, speeds/accels, retraction, printable height.
+- Pressure advance is left to Klipper (`printer.cfg`, currently 0.65, carried over from the Bowden build).
+- Every value marked GUESS in each file's `notes` is untested: filament temps/flow/fan, speeds/accels, retraction (3.5 mm Bowden), printable height.

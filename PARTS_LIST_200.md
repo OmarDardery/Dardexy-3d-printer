@@ -32,7 +32,7 @@ Slicer plates (X1C, PETG-HS): batches 15 and 16 in `cad/slice_x1c.py` replace ba
 | Uprights (4×) | 400 | 400 |
 | X beam 2020 (1×) | 420 | **320** |
 | MGN12 X rail (1×) | 375 | **275** |
-| MGN12 Y rails (2×) | 350 | **250** (both Y rails fit on one 500 mm rail) |
+| MGN12 Y rails (2×) | 350 | **250** (a 500 mm rail can't give 2 × 250 after the cut-off disc kerf, so keep the 3 × 500 mm rails of the 300 list: X 275 + 225 spare, 250 + 250 spare, 250 + 250 spare) |
 | Belt per loop | 1.90 m | **1.50 m** (path 1.383 m + grabbers + trim) |
 | Z rods / lead screws | 446 / ≈ 392 | unchanged |
 
