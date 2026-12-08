@@ -13,6 +13,8 @@ Select the variant with `DARDEXY_VARIANT=200` (CAD scripts and sim).
 
 The arm leaves 10.5 mm between the bed screw and the neck: use **low-profile knobs / wing nuts up to Ø20 mm** under the pad.
 
+Slicer plates (X1C, PETG-HS): batches 15 and 16 in `cad/slice_x1c.py` replace batches 8 and 11 for this variant. They are **not sliced yet**: run `python3 cad/slice_extras_x1c.py 15 16` on a machine with Bambu Studio.
+
 ## Bed
 | Qty | Item |
 |---|---|
