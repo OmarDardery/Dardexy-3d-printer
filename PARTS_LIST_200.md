@@ -36,6 +36,18 @@ Slicer plates (X1C, PETG-HS): batches 15 and 16 in `cad/slice_x1c.py` replace ba
 | Belt per loop | 1.90 m | **1.50 m** (path 1.383 m + grabbers + trim) |
 | Z rods / lead screws | 446 / ≈ 392 | unchanged |
 
+## Quantity changes in the 300 list
+| Item | 300 | 200 |
+|---|---|---|
+| MGN12 rail 500 mm (3 in both) | cut 375 + 350 + 350 | cut 275 + 250 + 250, one per rail |
+| Rail holes: M3×8 + M3 T-nut | 43 | **31** (M3×8 total 61, M3 T-nuts 33: the 300 packs are plenty) |
+| GT2 belt | 3.8 m used | **3.0 m** used; 5 m still fine |
+| M3×40 | 4 (E34M1 core) | **8** (core 4 + bed screws 4); check the pack holds ≥ 8, else buy 2 packs |
+| Bed M4 screws | 4× M4×40 reused with the bed | replaced by the 4× M3×40 above |
+| Acrylic | 1220 × 2440 sheet | same sheet (the 5 panels nest in a smaller area) |
+| Bowden PTFE | ≈ 450 mm | measure; 400..450 mm |
+| Extruder | CR-10S dual-gear Bowden, reused | same |
+
 ## Enclosure acrylic (DXFs in [`dxf/enclosure_200/`](dxf/enclosure_200/))
 Sides 396 × 590, rear 378 × 590, door 377 × 588, lid 384 × 396 (300: 496 × 590, 478 × 590, 477 × 588, 484 × 496).
 
@@ -43,5 +55,5 @@ Sides 396 × 590, rear 378 × 590, door 377 × 588, lid 384 × 396 (300: 496 × 
 Use [`klipper/printer_200.cfg`](klipper/printer_200.cfg) with the same `macros.cfg`: X −6.25..205, Y 0..194.5, Z unchanged, mesh 10,10 .. 174,176, bed centre 100,100.
 Gantry reach from the sim: nozzle X ±105.25, Y −117.89..76.21 (210.5 × 194.1 mm), so about 200 × 194 mm of printable area; the M12 probe reaches X ≤ 176.8, Y ≤ 179.4 in bed coordinates.
 
-## Not checked
-No Z-axis clearance simulation exists for the 200 arm. By hand: the pad stays 3.5 mm clear of the top screw holder (u ≤ 45) and 4.5 mm clear of the top rod clamp (u ≤ 44). Verify when assembling.
+## Z clearance
+`DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): the arm pad clears the top screw holder by 3.5 mm and the top rod clamp by 4.5 mm (300 build: 3.0 / 4.0 mm). Passes.

@@ -19,7 +19,7 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
 | 5 | Toolhead: E34M1 Front (basic), Top (no endstop), Rear Inlet (single 5015), Dual Horns, belt grabber (2); own **hotend mount**, **probe mount**, **Bowden cap** (1 each) | none | 4h 58m | 90 g |
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
-| 7 | Rear split-loom arm (1), nozzle brush base (1) + holder (1) | none | 2h 10m | 50 g |
+| 7 | Rear split-loom arm (1); nozzle brush base (1) + holder (1) are **not used on Rev 20.6**: delete them from the plate in Bambu Studio (BUILD_KIT step 10) | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |
 | 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 56m | 146 g |
 | 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 27m | 128 g |
@@ -138,6 +138,8 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | Hotend: CR-10 heatsink + push-fit coupler, bimetal heatbreak, Volcano block, 0.4 CHT Volcano nozzle, 50 W 24 V heater, metal-cased NTC 100K, **silicone sock** | Klipper `sensor_type: Generic 3950` |
 | M12 inductive probe | `x_offset: -28.5`, `y_offset: -14.66` |
 | 4010 fan (heatsink), 5015 blower (part cooling) | |
+| **CR-10S dual-gear Bowden extruder** (with its NEMA17 motor, 1.75 mm) | Mounted outside the enclosure at the back (BUILD_KIT enclosure step 5), on any bracket you like: there is no printed mount in this repo. Klipper `[extruder]` is already set up for it (`rotation_distance 22.96`, `max_extrude_only_distance 100`, `pressure_advance 0.65`, motor `run_current 0.65`): re-calibrate E-steps and PA |
+| **PTFE tube**, 4 mm OD / 2 mm ID, ≈ 450 mm (the `BOWDEN=450` default in `klipper/macros.cfg`) + the extruder's own PC4 fitting | The toolhead end is clamped by the printed Bowden cap (4.0 mm OD tube, no fitting); the tube passes the rear panel through the 12 mm PC4 grommet. Measure extruder outlet → grommet → cap with a slack loop and set `BOWDEN=` to that length (same length for the 200 mm build ± 50 mm) |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
 | Bed 310 × 310 + 4× M4 screws, springs, knobs | check the 240 mm hole spacing |
 | HyperCube 2020 frame | Rev 20.6, all from the original kit (5 cuts). Top (Y through the corners): 2× 440 Y + **2× 440 cut to 420** X between. Bottom (X through the corners): **2× 500 cut to 460** X + 2× 400 Y between. 4× 400 uprights. **1× 500 cut to 420 → X beam**; 1× 500 spare. Frame 460 × 440 × 440. **No aluminium to buy.** |
