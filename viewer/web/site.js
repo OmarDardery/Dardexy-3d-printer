@@ -14,9 +14,6 @@ function toast(msg) {
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600);
 }
 
-// old viewer deep links (#motors, #tensioners, …) now live under /viewer/
-if (document.body.classList.contains('home') && /^#(motors|tensioners|tool|gantry)$/.test(location.hash)) location.replace('viewer/' + location.hash);
-
 // ------------------------------------------------------------------ theme
 const MODES = ['system', 'light', 'dark'];
 function applyMode(mode) {
@@ -136,7 +133,8 @@ function spy(sections, links) {
 if (document.body.classList.contains('bom')) {
   const have = new Set(store.get('dx-have', []));
   const rows = $$('tr[data-row]');
-  const q = $('[data-bom-q]'), storeF = $('[data-store-f]'), hideHave = $('[data-hide-have]');
+  const q = $('[data-bom-q]'), storeF = $('[data-store-f]'), hideHave = $('[data-hide-have]'), hideEnc = $('[data-hide-enc]');
+  hideEnc.checked = store.get('dx-hide-enc', false);
   let src = '';
   const sync = () => {
     for (const r of rows) {
@@ -154,7 +152,7 @@ if (document.body.classList.contains('bom')) {
     for (const r of rows) {
       const text = r.textContent.toLowerCase();
       const ok = (!src || r.dataset.src === src) && (!storeF.value || r.dataset.store === storeF.value) &&
-        (!hideHave.checked || !have.has(r.dataset.row)) && words.every(w => text.includes(w));
+        (!hideHave.checked || !have.has(r.dataset.row)) && (!hideEnc.checked || r.dataset.tag !== 'enc') && words.every(w => text.includes(w));
       r.hidden = !ok;
       if (ok) { shown++; spend += +$('[data-total]', r).dataset.total; }
     }
@@ -167,6 +165,7 @@ if (document.body.classList.contains('bom')) {
     store.set('dx-have', [...have]); sync();
   }));
   q.addEventListener('input', filter); storeF.addEventListener('change', filter); hideHave.addEventListener('change', filter);
+  hideEnc.addEventListener('change', () => { store.set('dx-hide-enc', hideEnc.checked); filter(); });
   $$('[data-src-f]').forEach(b => b.addEventListener('click', () => {
     src = b.dataset.srcF;
     $$('[data-src-f]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -174,13 +173,14 @@ if (document.body.classList.contains('bom')) {
   }));
   $('[data-csv]').addEventListener('click', () => {
     const esc = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-    const lines = [['Section', 'Qty', 'Item', 'Spec', 'Note', 'Type', 'Store', 'SKU', 'Unit EGP', 'Total EGP', 'Have']];
+    const lines = [['Section', 'Qty', 'Buy', 'Item', 'Spec / used in', 'Note', 'Type', 'Source', 'SKU / file', 'Unit EGP', 'Total EGP', 'Have']];
     for (const r of rows.filter(r => !r.hidden)) {
-      const c = r.cells;
-      lines.push([r.closest('[data-sec]').querySelector('h2').textContent, c[1].textContent, $('b', c[2]).textContent,
-        $('.row-spec', c[2])?.textContent || '', $('.row-note', c[2])?.textContent || '', c[3].textContent,
-        r.dataset.store, $('.sku', c[4])?.textContent || '', c[5].textContent.replace('—', ''), c[6].textContent.replace('—', ''),
-        have.has(r.dataset.row) ? 'yes' : '']);
+      const c = r.cells, buy = $('.buy', c[1]), sku = $('.sku', c[4]);
+      lines.push([r.closest('[data-sec]').querySelector('h2').textContent, c[1].firstChild.textContent,
+        buy ? buy.textContent.replace(/^buy /, '') : '', $('b', c[2]).textContent,
+        $$('.row-spec', c[2]).map(e => e.textContent).join(' · '), $('.row-note', c[2])?.textContent || '', c[3].textContent,
+        r.dataset.store || c[4].firstChild.textContent, sku ? (sku.href || sku.textContent) : '',
+        c[5].textContent.replace('—', ''), c[6].textContent.replace('—', ''), have.has(r.dataset.row) ? 'yes' : '']);
     }
     const blob = new Blob(['﻿' + lines.map(l => l.map(v => esc(String(v).trim())).join(',')).join('\n')], { type: 'text/csv' });
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'dardexy-bom.csv' });
