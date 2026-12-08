@@ -20,7 +20,7 @@ REFERENCE = [
     ("Z", "Rod–screw–rod per side · rods 4× 426 mm · screws 2× 372 mm"),
     ("Bed", "310 × 310, 240 × 240 holes, centred 17.8 mm forward"),
     ("Toolhead", "E34M1 remix · CR-10 + Volcano · 5015 · M12 probe · 178.1 g"),
-    ("Klipper limits", "X −6.25 … 305 · Y 0 … 294.5 · Z 305"),
+    ("Klipper limits", "X −6.25 … 305 · Y 0 … 294.5 · Z 285"),
     ("Probe offset", "x −28.5 · y −14.66"),
     ("Printing", "PETG-HS · 0.20 mm · 4 walls · 40 % gyroid · 245 °C / 70 °C"),
     ("Print time", "≈ 73.9 h · ≈ 1.74 kg · 14 plates (batch 8 ×2)"),
@@ -272,7 +272,7 @@ GUIDE = [
         {"title": "Power", "body": "Mount the board flat on the rear 2020s. Keep the PSU outside or under the printer."},
     ]},
     {"id": "klipper", "title": "Klipper & tuning", "time": "2 h", "summary": "Config, homing, PID, probe offset and the bed mesh.", "steps": [
-        {"title": "Load the reference config", "body": "Start from the <a href=\"#klipper-config\">reference config</a> (below): X −6.25 … 305, Y 0 … 294.5, Z max 305 (<code>probe:z_virtual_endstop</code> + <code>[safe_z_home]</code> at <code>178.5, 164.66</code>), probe offset (−28.5, −14.66), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
+        {"title": "Load the reference config", "body": "Start from the <a href=\"#klipper-config\">reference config</a> (below): X −6.25 … 305, Y 0 … 294.5, Z max 285 (<code>probe:z_virtual_endstop</code> + <code>[safe_z_home]</code> at <code>178.5, 164.66</code>), probe offset (−28.5, −14.66), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
         {"title": "Sensorless homing", "body": "Tune StallGuard on X and Y so each axis stops cleanly on its printed stop (the X stop blocks and Y bumpers). <code>homing_retract_dist: 0</code>."},
         {"title": "Hotend", "body": "<code>sensor_type: Generic 3950</code>, then <code>PID_CALIBRATE HEATER=extruder TARGET=250</code>. Start PETG-HS at 18–20 mm³/s and raise it after a flow test."},
         {"title": "Probe and mesh", "body": "<code>PROBE_CALIBRATE</code>, then a 5 × 5 mesh (10,10 → 274,276). The probe can't reach the right ≈ 23 mm or rear ≈ 21 mm, so the mesh extrapolates there."},

@@ -10,6 +10,7 @@ import copy
 BASE = dict(
     key="300", label="300 mm", fx=460, fy=440, bed=310, hole=240, vx=300, vy=294,
     rail_x=375, rail_y=350, belt_path=1782.6, belt_m=1.90,
+    zt=286, zmax=285, up=400, rod=426, screw=372, pan_h=570,
     xmax=305.0, ymax=294.5, mesh_x=274, mesh_y=276, home_x=178.5, home_y=164.66,
 )
 
@@ -22,6 +23,7 @@ V200.update(
     vx=BASE["vx"] - _dx, vy=200,   # print area 200 x 200 (sim/variants.json)
     rail_x=BASE["rail_x"] - _dx, rail_y=BASE["rail_y"] - _dy,
     belt_path=round(BASE["belt_path"] - 2 * (_dx + _dy), 1), belt_m=1.50,
+    zt=206, zmax=205, up=320, rod=346, screw=292, pan_h=490,
     xmax=BASE["xmax"] - _dx, ymax=BASE["ymax"] - _dy,
     mesh_x=BASE["mesh_x"] - _dx, mesh_y=BASE["mesh_y"] - _dy,
 )
@@ -42,31 +44,36 @@ def rules(v):
     top_x, bot_y = v["fx"] - 40, v["fy"] - 40
     r = [
         # key numbers + frame
-        ("460 × 440 × 440 mm", f"{v['fx']} × {v['fy']} × 440 mm"),
-        ("300 × 294 × 306 mm", f"{v['vx']} × {v['vy']} × 306 mm"),
+        ("460 × 440 × 420 mm", f"{v['fx']} × {v['fy']} × {v['up'] + 20} mm"),
+        ("300 × 294 × 286 mm", f"{v['vx']} × {v['vy']} × {v['zt']} mm"),
+        ("rods 4× 426 mm · screws 2× 372 mm", f"rods 4× {v['rod']} mm · screws 2× {v['screw']} mm"),
+        ("Rods: <b>4× 426 mm</b>", f"Rods: <b>4× {v['rod']} mm</b>"),
+        ("<b>2× ≈ 372 mm</b>", f"<b>2× ≈ {v['screw']} mm</b>"),
         ("X 375 mm · Y 2× 350 mm at Y −160 … +190", f"X {v['rail_x']} mm · Y 2× {v['rail_y']} mm at Y −160 … +{v['rail_y'] - 160}"),
         ("310 × 310, 240 × 240 holes", f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} holes"),
         (", centred 17.8 mm forward", ", centring to be confirmed"),
         ("expected 240 × 240 on a 310 bed", f"expected {v['hole']} × {v['hole']} on a {v['bed']} bed"),
-        ("X −6.25 … 305 · Y 0 … 294.5 · Z 305", f"X −6.25 … {n(v['xmax'])} · Y 0 … {n(v['ymax'])} · Z 305"),
-        ("X −6.25 … 305, Y 0 … 294.5, Z max 305", f"X −6.25 … {n(v['xmax'])}, Y 0 … {n(v['ymax'])}, Z max 305"),
+        ("X −6.25 … 305 · Y 0 … 294.5 · Z 285", f"X −6.25 … {n(v['xmax'])} · Y 0 … {n(v['ymax'])} · Z {v['zmax']}"),
+        ("X −6.25 … 305, Y 0 … 294.5, Z max 285", f"X −6.25 … {n(v['xmax'])}, Y 0 … {n(v['ymax'])}, Z max {v['zmax']}"),
         ("178.5, 164.66</code>", f"{n(v['home_x'])}, {n(v['home_y'])}</code>"),
         ("(10,10 → 274,276)", f"(10,10 → {v['mesh_x']},{v['mesh_y']})"),
         # belts
         ("1782.6 mm", f"{n(v['belt_path'])} mm"),
         ("1.90 m", f"{v['belt_m']:.2f} m"),
         # frame cut list (guide)
-        ("Cut 2× 440 → <b>420 mm</b> (top X), 2× 500 → <b>460 mm</b> (bottom X) and 1× 500 → <b>420 mm</b> (X beam); one 500 stays spare.",
-         f"Cut 2× 440 → <b>{top_x} mm</b> (top X), 2× 500 → <b>{v['fx']} mm</b> (bottom X), 2× 400 → <b>{bot_y} mm</b> (bottom Y), "
-         f"2× 440 → <b>{v['fy']} mm</b> (top Y) and 1× 500 → <b>{top_x} mm</b> (X beam); one 500 stays spare."),
-        ("2020: 500 ×3, 440 ×2", "2020: 500 ×3, 440 ×4, 400 ×2"),
+        ("Cut 2× 440 → <b>420 mm</b> (top X), 2× 500 → <b>420 mm</b> (bottom X) and 1× 500 → <b>420 mm</b> (X beam); one 500 stays spare.",
+         f"Cut one piece per member from the kit (13 cuts, one 500 stays spare): top Y 2× <b>{v['fy']} mm</b>, top X 2× <b>{top_x} mm</b>, "
+         f"bottom X 2× <b>{top_x} mm</b>, bottom Y 2× <b>{bot_y} mm</b>, uprights 4× <b>{v['up']} mm</b> and the X beam <b>{top_x} mm</b>."),
+        ("2020: 500 ×3, 440 ×2", "2020: 500 ×3, 440 ×4, 400 ×6"),
+        ("2020: 400 ×4", f"2020: {v['up']} ×4"),
+        ("The 4× 400 uprights run full height", f"The 4× {v['up']} uprights run full height"),
+        ("(frame 420 tall)", f"(frame {v['up'] + 20} tall)"),
         ("The two <b>440 Y members run through the corners</b>; the two 420 X members fit between them. Outside: 460 × 440.",
          f"The two <b>{v['fy']} Y members run through the corners</b>; the two {top_x} X members fit between them. Outside: {v['fx']} × {v['fy']}."),
         ("2020: 440 ×2", f"2020: {v['fy']} ×2"),
+        ("The two <b>420 X members</b> and the two 400 Y members fit between the uprights (stand the uprights on the floor first). Same 460 × 440 outside.",
+         f"The two <b>{top_x} X members</b> and the two {bot_y} Y members fit between the uprights (stand the uprights on the floor first). Same {v['fx']} × {v['fy']} outside."),
         ("2020: 420 ×2", f"2020: {top_x} ×2"),
-        ("The two <b>460 X members run through the corners</b>; the two 400 Y members fit between them. Same 460 × 440 outside.",
-         f"The two <b>{v['fx']} X members run through the corners</b>; the two {bot_y} Y members fit between them. Same {v['fx']} × {v['fy']} outside."),
-        ("2020: 460 ×2", f"2020: {v['fx']} ×2"),
         ("2020: 400 ×2", f"2020: {bot_y} ×2"),
         # rails
         ("Cut 500 → 375 (1×, 15 holes) and 500 → 350 (2×, 14 holes)",
@@ -85,7 +92,7 @@ def rules(v):
         ("Batch 11 feet", "Batch 16 feet"),
         ("Batch 8 ×2", "Batch 15 ×2"),
         # enclosure
-        ("484 × 496 × 593 mm", f"{v['fx'] + 24} × {v['fy'] + 56} × 593 mm"),
+        ("484 × 496 × 573 mm", f"{v['fx'] + 24} × {v['fy'] + 56} × {v['pan_h'] + 3 + 0} mm"),
         # nozzle brush warning refers to the 300 bed offset
         (" (−1.25 on a 310 mm bed)", ""),
         ("460 mm frame", f"{v['fx']} mm frame"),
@@ -123,7 +130,8 @@ def item_overrides(v):
     return {
         "2020, top Y (through corners)": dict(spec=f"{v['fy']} mm", source="make", note="Cut from 440"),
         "2020, top X": dict(spec=f"{top_x} mm", note="Cut from 440"),
-        "2020, bottom X (through corners)": dict(spec=f"{v['fx']} mm"),
+        "2020, bottom X (between uprights)": dict(spec=f"{top_x} mm", note="Cut from 400" if v["key"] == "200" else "Cut from 500"),
+        "2020, uprights": dict(spec=f"{v['up']} mm", note="Cut from 400" if v["up"] != 400 else ""),
         "2020, bottom Y": dict(spec=f"{bot_y} mm", source="make", note="Cut from 400"),
         "2020, X beam": dict(spec=f"{top_x} mm"),
         "MGN12 linear rail": dict(spec=f"1× {v['rail_x']} + 2× {v['rail_y']} mm"),
@@ -168,8 +176,8 @@ def apply(key, data):
         raise SystemExit("BOM overrides matched nothing: " + ", ".join(sorted(set(ov) - seen)))
     # acrylic panels shrink; DXFs for this size are not published yet
     dx, dy = BASE["fx"] - v["fx"], BASE["fy"] - v["fy"]
-    panel = {"left side": (496 - dy, 590), "right side": (496 - dy, 590), "rear": (478 - dx, 590),
-             "door": (477 - dx, 588), "lid": (484 - dx, 496 - dy)}
+    panel = {"left side": (496 - dy, v["pan_h"]), "right side": (496 - dy, v["pan_h"]), "rear": (478 - dx, v["pan_h"]),
+             "door": (477 - dx, v["pan_h"] - 2), "lid": (484 - dx, 496 - dy)}
     for c in bom:
         for it in c["items"]:
             if it["name"].startswith("Acrylic panel, "):
