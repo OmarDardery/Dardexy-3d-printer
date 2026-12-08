@@ -27,7 +27,11 @@ import math
 import os
 import manifold3d as m3
 import numpy as np
+import sys
 import trimesh
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import variants as _variants
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "stl", "z_axis")
@@ -35,12 +39,13 @@ SEG = 72
 
 # ---- layout (mm)
 AXIS_U = 30.0          # rod / screw axis, inward from the frame's inner face
-ROD_DY = 120.0         # rod to screw (240 mm rod spacing = bed hole spacing)
-BED_HOLE = 240.0
+_V = _variants.active()
+BED_HOLE = _V["bed_hole_spacing_mm"]   # 240 (300 mm bed) / 209 (200 mm bed, MK2b 214 mm plate)
+ROD_DY = BED_HOLE / 2.0           # rod to screw (rod spacing = bed hole spacing)
 Y_BED_CENTER = -17.8   # bed Y -167.8 .. 132.2 (Rev 20.1, 440 mm outer Y): front edge at the nozzle's front reach (README)
 NOZZLE_Z = -30.5       # nozzle tip, gantry frame (Rev 19.1: E34M1, horns placed by their screw holes; Rev 18 was -44)
 ARM_RISE = 13.5        # bed-arm pad above the holder's z = 0 (Rev 20.4: fixed Rev 19.1 sign error; +1.5 mm above Rev 19's 12.0 so top clearance stays 3.15 mm)
-X_INNER = 210.0
+X_INNER = (_variants.BASE["frame_x_out"] - _V["dx"] - 40.0) / 2.0   # 210 / 160 (frame inner half-width)
 Z_TOP_UNDERSIDE = -39.85
 UPRIGHT_L = 400.0      # Rev 20: uprights 400 mm, fitted between the top and bottom 2020s
 H_FRAME = UPRIGHT_L    # underside of the top side 2020 to the top of the bottom side 2020
@@ -188,14 +193,22 @@ def bed_arm():
     u_hole = X_INNER - BED_HOLE / 2                                       # 90
     r = ARM_RISE
     u0, u_root, pad_t = ARM_BLOCK_U[1], 68.0, 10.0
-    pts = [[u0, -63.0], [u_root, -63.0], [u_root, -34.0], [57.0, -23.0], [57.0, r - pad_t - 2.0],
-           [59.0, r - pad_t], [u_hole + 12, r - pad_t], [u_hole + 12, r], [48.0, r], [48.0, -27.0], [u0, -34.0]]
+    if _V is _variants.VARIANTS["200"]:
+        # 200 variant: the bed screw lands at u = 55.5, right over the bolt block, so the pad cantilevers outward
+        # (toward the frame) from a neck that stands at u 66..78. Knob / wing nut under the pad: max Ø20 mm
+        # (10.5 mm from the screw to the neck), low-profile knobs only.
+        u_root, u_neck0, u_neck1, u_pad0 = 70.0, 66.0, 78.0, u_hole - 7.0
+        pts = [[u0, -63.0], [u_neck1, -63.0], [u_neck1, r], [u_pad0, r], [u_pad0, r - pad_t], [u_neck0, r - pad_t],
+               [u_neck0, -34.0], [u0, -34.0]]
+    else:
+        pts = [[u0, -63.0], [u_root, -63.0], [u_root, -34.0], [57.0, -23.0], [57.0, r - pad_t - 2.0],
+               [59.0, r - pad_t], [u_hole + 12, r - pad_t], [u_hole + 12, r], [48.0, r], [48.0, -27.0], [u0, -34.0]]
     m = m3.Manifold.extrude(m3.CrossSection([pts]), 2 * ARM_Y).rotate([90, 0, 0]).translate([0, ARM_Y, 0])
     for z in ARM_BOLT_Z:
         m -= ucyl(u0 - 1, u0 + 8.5, 0, z, M5)
         cb = ucyl(u0 + 7.5, u_root + 2.0, 0, z, 9.5)                     # 7.5 mm flange -> M5x20 tip at u=42.5 (2.0 mm clear)
         m -= m3.Manifold.batch_hull([cb, box(u0 + 7.5, u_root + 2.0, 5.5, 5.6, z - 1.2, z + 1.2)])  # 45-deg roof (+y -> +z print)
-    m -= zcyl(u_hole, 0, r - pad_t - 1, r + 1, 4.5)                       # M4 bed screw
+    m -= zcyl(u_hole, 0, r - pad_t - 1, r + 1, 3.6 if BED_HOLE < 220 else 4.5)   # M3 (200 mm bed, Ø3.2 holes) / M4 bed screw
     return m
 
 
@@ -244,9 +257,11 @@ def world_right(name, m):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for name, (fn, rot) in PRINT.items():
+        if _variants.name() != "300" and name not in ("z_bed_holder", "z_bed_arm"):
+            continue   # every other part prints identically in the 200 variant (stl/z_axis/*.stl)
         t = drop(tm(fn().rotate(rot)))
         assert t.is_watertight and t.is_volume and len(t.split()) == 1, name
-        t.export(os.path.join(OUT, name + ".stl"))
+        t.export(os.path.join(OUT, name + _variants.suffix() + ".stl"))
         print(f"{name:20s} {t.extents.round(1)} mm  {t.volume / 1000:6.2f} cm3")
     z_bot_top = Z_TOP_UNDERSIDE - H_FRAME
     holder_at_z0 = NOZZLE_Z - BED_ABOVE_ARM - ARM_RISE              # bed holder z = 0 with the bed at the nozzle

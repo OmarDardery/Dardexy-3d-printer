@@ -38,7 +38,8 @@ from mercury_toolhead import (
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM_DIR = os.path.join(ROOT, "sim")
-IMG_DIR = os.path.join(ROOT, "docs", "img")
+import variants as _variants
+IMG_DIR = os.path.join(ROOT, "docs", "img") if _variants.name() == "300" else os.path.join(ROOT, "docs", "img", "variant_" + _variants.name())
 ZEROG_DIR = os.path.join(ROOT, "stl", "zerog_m1_1")
 CONTACT_TOL = 0.5   # mm^3 threshold for flush-mating bolted faces
 
@@ -517,7 +518,7 @@ def check_sensorless_contact_order(P, parts, hw, xjoints, toolhead_solid, X_YRAI
     for sgn in (-1, 1):
         obst = union([xj[sgn], stop[sgn]])
         x_hit = None
-        for x in np.arange(130.0, 205.0, 0.25):
+        for x in np.arange(P.X_STOP_NOZZLE_X - 26.25, P.X_STOP_NOZZLE_X + 48.75, 0.25):   # 130..205 on the 300 mm build
             if float((toolhead_solid.translate([float(sgn * x), 0, 0]) ^ obst).volume()) > 0.01:
                 x_hit = float(x)
                 break
@@ -641,7 +642,7 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints, toolhead_sol
 
     X_BEAM_LEN = X_IN                                  # 420
     X_RAIL_LEN = P.X_RAIL_LEN                          # 375
-    Y_RAIL_LEN = 350.0
+    Y_RAIL_LEN = 350.0 - _variants.active()["dy"]
     Y_RAIL_Y0, Y_RAIL_Y1 = P.Y_RAIL_Y0, P.Y_RAIL_Y1
 
     DY_BEAM_FROM_YCAR = 4.050
@@ -1100,7 +1101,9 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
 
 def main():
     os.makedirs(SIM_DIR, exist_ok=True)
-    P, installed, printed, build_info = build_all()
+    import tempfile
+    # non-default variants must not overwrite the committed 300 mm toolhead STLs
+    P, installed, printed, build_info = build_all(None if _variants.name() == "300" else tempfile.mkdtemp(prefix="toolhead_"))
     hw = build_toolhead_hardware(P)
     xjoints = load_real_stock_xjoints()
     envelope = toolhead_envelope(installed, hw)
@@ -1136,7 +1139,7 @@ def main():
                                and min(gantry_res["rear_corner_diagonal_margin_vs_real_frame_mm"].values()) >= 1.0
                                and gantry_res["belt_3d_clearance_vs_real_mounts"]["belt_3d_clear_ok"]
                                and gantry_res["xjoint_to_front_tower_gap_at_y_min_mm"] >= 1.0)
-    with open(os.path.join(SIM_DIR, "report.json"), "w") as f:
+    with open(os.path.join(SIM_DIR, "report%s.json" % _variants.suffix()), "w") as f:
         json.dump(report, f, indent=2)
 
     render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts, contact_order)

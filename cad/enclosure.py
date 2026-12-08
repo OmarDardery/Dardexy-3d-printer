@@ -33,17 +33,21 @@ Panels (dxf/enclosure/*.dxf, 3 mm clear acrylic, all holes cut by the laser shop
 import os
 import manifold3d as m3
 import numpy as np
+import sys
 import trimesh
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import variants as _variants
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "stl", "enclosure")
-DXF_OUT = os.path.join(ROOT, "dxf", "enclosure")
+DXF_OUT = os.path.join(ROOT, "dxf", "enclosure" + _variants.suffix())
 SEG = 64
 
 # ---- frame & skin (world mm)
 PT = 3.0
-FX = 230.0                             # half the frame's outer X (Rev 20.6: 460 mm outer X)
-FY = 220.0                             # half the frame's outer Y (Rev 20.1: 400 mm Y members + corner joints)
+FX = 230.0 - _variants.active()["dx"] / 2.0                             # half the frame's outer X (Rev 20.6: 460 mm outer X)
+FY = 220.0 - _variants.active()["dy"] / 2.0                             # half the frame's outer Y (Rev 20.1: 400 mm Y members + corner joints)
 Z_FTOP, Z_FBOT = -19.85, -459.85       # 400 mm uprights between the top and bottom 2020s
 X_IN, X_OUT = FX + 9.0, FX + 12.0      # 239.0, 242.0
 Y_DOOR_IN, Y_DOOR_OUT = -FY - 14.0, -FY - 17.0
@@ -547,7 +551,8 @@ if __name__ == "__main__":
     for name, (fn, rot, qty) in PRINT.items():
         t = drop(tm(fn().rotate(rot)))
         assert t.is_watertight and t.is_volume and len(t.split()) == 1, name
-        t.export(os.path.join(OUT, name + ".stl"))
+        if _variants.name() == "300":   # the printed enclosure parts are identical in every variant
+            t.export(os.path.join(OUT, name + ".stl"))
         print(f"{name:20s} x{qty:<2d} {t.extents.round(1)} mm  {t.volume / 1000:6.2f} cm3")
     for name, (w, h, holes, slots) in panels().items():
         write_dxf(os.path.join(DXF_OUT, f"panel_{name}.dxf"), w, h, holes, slots)

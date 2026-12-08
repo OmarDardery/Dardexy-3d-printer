@@ -1,0 +1,187 @@
+{
+  "300": {
+    "label": "300 mm bed (Rev 20.6)",
+    "dx": 0.0,
+    "dy": 0.0,
+    "bed_plate_mm": [
+      310,
+      310
+    ],
+    "bed_hole_spacing_mm": 240.0,
+    "print_area_mm": [
+      300,
+      300
+    ],
+    "bed_holder_stl": "stl/z_axis/z_bed_holder.stl",
+    "bed_arm_stl": "stl/z_axis/z_bed_arm.stl",
+    "klipper_cfg": "klipper/printer.cfg",
+    "frame_outer_mm": [
+      460.0,
+      440.0,
+      440.0
+    ],
+    "x_inner_mm": 210.0,
+    "z_rod_half_spacing_mm": 120.0,
+    "extrusion_2020_cuts_mm": {
+      "top_Y_through_corners": 440.0,
+      "top_X_between": 420.0,
+      "bottom_X_through_corners": 460.0,
+      "bottom_Y_between": 400.0,
+      "uprights": 400.0,
+      "x_beam": 420.0
+    },
+    "mgn12_rail_cuts_mm": {
+      "x_rail": 375.0,
+      "y_rail_each": 350.0
+    },
+    "z_rod_cut_mm": 446.0,
+    "z_leadscrew_cut_mm": 392.0,
+    "belt_path_m": 1.783,
+    "belt_cut_per_loop_m": 1.9,
+    "klipper": {
+      "x_position": [
+        -6.25,
+        305.0
+      ],
+      "y_position": [
+        0.0,
+        294.5
+      ],
+      "z_position": [
+        -2.0,
+        305.0
+      ],
+      "mesh_min": [
+        10,
+        10
+      ],
+      "mesh_max": [
+        274,
+        276
+      ],
+      "bed_center": [
+        150,
+        150
+      ]
+    },
+    "changed_stls": [],
+    "enclosure_panels_mm": {
+      "side_left": [
+        496,
+        590
+      ],
+      "side_right": [
+        496,
+        590
+      ],
+      "rear": [
+        478,
+        590
+      ],
+      "door": [
+        477,
+        588
+      ],
+      "lid": [
+        484,
+        496
+      ]
+    },
+    "enclosure_dxf_dir": "dxf/enclosure",
+    "sim_report": "sim/report.json"
+  },
+  "200": {
+    "label": "200 mm bed (214 mm MK2b-style plate, 209 mm holes)",
+    "dx": 100.0,
+    "dy": 100.0,
+    "bed_plate_mm": [
+      214,
+      214
+    ],
+    "bed_hole_spacing_mm": 209.0,
+    "print_area_mm": [
+      200,
+      200
+    ],
+    "bed_holder_stl": "stl/z_axis/z_bed_holder_200.stl",
+    "bed_arm_stl": "stl/z_axis/z_bed_arm_200.stl",
+    "klipper_cfg": "klipper/printer_200.cfg",
+    "frame_outer_mm": [
+      360.0,
+      340.0,
+      440.0
+    ],
+    "x_inner_mm": 160.0,
+    "z_rod_half_spacing_mm": 104.5,
+    "extrusion_2020_cuts_mm": {
+      "top_Y_through_corners": 340.0,
+      "top_X_between": 320.0,
+      "bottom_X_through_corners": 360.0,
+      "bottom_Y_between": 300.0,
+      "uprights": 400.0,
+      "x_beam": 320.0
+    },
+    "mgn12_rail_cuts_mm": {
+      "x_rail": 275.0,
+      "y_rail_each": 250.0
+    },
+    "z_rod_cut_mm": 446.0,
+    "z_leadscrew_cut_mm": 392.0,
+    "belt_path_m": 1.383,
+    "belt_cut_per_loop_m": 1.5,
+    "klipper": {
+      "x_position": [
+        -6.25,
+        205.0
+      ],
+      "y_position": [
+        0.0,
+        194.5
+      ],
+      "z_position": [
+        -2.0,
+        305.0
+      ],
+      "mesh_min": [
+        10,
+        10
+      ],
+      "mesh_max": [
+        174,
+        176
+      ],
+      "bed_center": [
+        100,
+        100
+      ]
+    },
+    "changed_stls": [
+      "stl/z_axis/z_bed_holder_200.stl",
+      "stl/z_axis/z_bed_arm_200.stl"
+    ],
+    "enclosure_panels_mm": {
+      "side_left": [
+        396,
+        590
+      ],
+      "side_right": [
+        396,
+        590
+      ],
+      "rear": [
+        378,
+        590
+      ],
+      "door": [
+        377,
+        588
+      ],
+      "lid": [
+        384,
+        396
+      ]
+    },
+    "enclosure_dxf_dir": "dxf/enclosure_200",
+    "sim_report": "sim/report_200.json"
+  }
+}

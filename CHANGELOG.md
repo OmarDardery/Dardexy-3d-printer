@@ -2,6 +2,12 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## 200 mm bed variant (additive, Rev 20.6 stays the default)
+- **One variant table** (`cad/variants.py`, export `sim/variants.json`; select with `DARDEXY_VARIANT=200`): bed 214 × 214 mm (MK2b-style, 209 mm holes), frame `460 × 440 → 360 × 340`, X rail `375 → 275`, Y rails `350 → 250`, belt `1.90 → 1.50 m` per loop, uprights and Z unchanged.
+- **Only two printed STLs change** (`cad/z_axis.py`): `z_bed_holder_200.stl` (rod spacing `240 → 209`) and `z_bed_arm_200.stl` (bed screw at `u = 55.5`, pad on a cantilever). `cad/variant_check.py` asserts every other toolhead, Z and frame part is identical; enclosure STLs are too, only the 5 DXFs scale (`dxf/enclosure_200/`).
+- **Sim audit at 200** (`sim/report_200.json`): `ALL CLEAR: True`, `0/25` gantry poses, nozzle reach `210.5 × 194.1 mm`. Fixed the X-contact scan start in `check_sensorless_contact_order` (was hard-coded to 130 mm). The 300 sim is unchanged but was not re-run.
+- **Klipper:** `klipper/printer_200.cfg`; `macros.cfg` takes the bed centre from a new `_BED` macro (150,150 in `printer.cfg`, so 300 behaviour is unchanged). See [PARTS_LIST_200.md](PARTS_LIST_200.md).
+
 ## Rev 20.6 — 460 × 440 × 440 frame (X sized to 310 mm bed, zero Batch 1–6 reprints)
 - **Frame & X rail (`cad/mercury_toolhead.py`, `cad/mercury_simulate.py`):** narrowed X by `20 mm` (`480 → 460 mm` outer, `440 → 420 mm` internal; still 0 aluminium bought, 5 cuts from HyperCube 300 V2 stock with `1× 500` spare: top `2× 440 Y + 2× 420 X (440−20)`, bottom `2× 460 X (500−40) + 2× 400 Y`, `4× 400` uprights, `420` X beam `(500−80)`), and shortened the X MGN12H rail (`400 → 375 mm`, 15 holes; total rail `M3×8` screws/T-nuts `44 → 43`).
 - **Batch 1–6 reuse & X travel:** shifted `x_stop_block_left/right` `10 mm` inward on the X beam (`X ±180.45..192.0`, `3.5 mm` from the X-joints, `8.55 / 8.53 mm` X rail remaining at contact) without changing the printed block shape (`2.80 cm³`), so **Batches 1–6 need zero reprints**. Nozzle reach is `X −155.25..+155.27` (`310.52 × 294.1 mm`, covering the full `310 mm` bed plate), M12 probe reach `X −183.75..+126.77` (`mesh_max: 274, 276`), Klipper `stepper_x` `−6.25..305.0`, and belt path `1822.6 → 1782.6 mm` (cut `1.90 m` per loop). Left-side nozzle brush (Batch 7) is noted as legacy `480 mm` frame only.
