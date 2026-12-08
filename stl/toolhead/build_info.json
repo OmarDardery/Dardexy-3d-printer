@@ -216,9 +216,9 @@
       ]
     },
     "toolhead_probe_mount": {
-      "volume_cm3": 6.22,
+      "volume_cm3": 6.07,
       "watertight": true,
-      "genus": 4,
+      "genus": 3,
       "bounds_installed_min": [
         -41.0,
         -59.8,

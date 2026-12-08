@@ -387,6 +387,7 @@ def build_probe_mount(P: ToolheadParams):
     tear = m3.Manifold.batch_hull([zcyl(px, py, rz0 - 1.0, rz1 + 1.0, P.PROBE_BORE_D),            # roof toward -X (up in print)
                                    box(px - rb * 1.414 - 0.01, px - rb * 1.414, py - 0.01, py + 0.01, rz0 - 1.0, rz1 + 1.0)])
     cuts = [tear,
+            box(px, xi + 1.0, py - 4.0, py + 4.0, rz0 - 1.0, rz1 + 1.0),                           # open +X C-clamp slot
             xcyl(y, z, P.PROBE_CLAMP_X_OUT - 1.0, px, P.M3_CLEAR_D),
             hex_prism_x(y, z, n0, px, P.M3_NUT_PRESS_AF)]                                        # nut, from the bore
     for zz in P.ABL_HOLE_Z:

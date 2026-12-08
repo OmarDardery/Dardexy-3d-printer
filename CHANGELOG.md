@@ -2,6 +2,24 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Rev 20.4 — pre-build audit fixes
+- **M12 probe mount (`cad/mercury_toolhead.py`):** opened the `+X` C-clamp slot (8 mm wide) so it leaves genuine 1.78 mm lips instead of a 0.30 mm closed skin on the build-plate face; still 0 mm² supports (`cad/printcheck.py`). Mass 177.6 g, CoM (−7.74, −24.47, 17.15).
+- **Z axis (`cad/z_axis.py`):**
+  - Fixed `ARM_RISE` sign error (`10.5 → 13.5 mm`), restoring 3.15 mm clearance between the LM8LUU housings and top `z_rod_holder` at `Z = 0`.
+  - Opened `z_bed_arm` Ø9.5 mm bolt counterbores out to `u = 95 mm` so both M5×20 bolts and hex keys pass freely instead of hitting solid arm material.
+  - Widened `z_rod_holder` clamp block (`41 → 44 mm`, pinch at `u = 38.5`) with a `+y` counterbore so `M3×20` screws fully engage the nut traps.
+  - Added 0.2 mm sacrificial bridge diaphragms to `z_screw_top_holder` and `frame_foot`.
+  - Mount the TR8×8 brass nuts upward from below (`M3×16`, nuts on top) so screw tips never collide with the coupler; Z travel ≈ **306 mm** (`position_max: 305`).
+- **Enclosure (`cad/enclosure.py`):**
+  - Widened `enc_standoff_side` / `enc_standoff_rear` M3 nut slots past `x = -3.3 mm` (were cut only to `-1.0`), unified `zn = length - 5.0` for `M3×10`, and added 0.2 mm sacrificial M5 counterbore bridges.
+  - Fixed `enc_gusset_side` (`M5×8` counterbore at `3.6 mm`, `M3×10` hex pocket depth `5.3 mm` + 0.2 mm bridge), `enc_gusset_rear` (side-entry M3 nut slots near the panel end for `M3×10`), and `enc_gusset_front` (`5.5 mm`, no counterbore, `M5×10`).
+  - Set `enc_magnet_catch` depth to `8.8 mm` (`M5×8` + 0.2 mm bridge) so `M3×8` + steel M5 washer + nut on the door clears the magnet.
+- **Docs, BOM, viewer & bundles:**
+  - Fixed Y-rail measurement guide (`60 mm` from front / `30 mm` from rear on the `440 mm` top Y members, was `40 / 10 mm`).
+  - Fixed BOM screw pack shortages (`M3×8` 7 → 8 packs, `M3×16` 2 → 3 packs, `M3` washers 2 → 4 packs for X-joint carriages & Z motors) and updated enclosure `M5×8` / `M5×10` / `M3×8` counts.
+  - Fixed 3D viewer frame foot positions (`±220 mm` in Y instead of `±240 mm`) and Bed Z slider max (`305 mm`).
+  - Re-sliced batches 5 and 9–14, regenerated outdated renders (`toolhead_rev19_render.png`, `toolhead_check_dims.png`, `enclosure.png`, `mercury_print_orientations.png`), and rebuilt `dist/hypercube_300v2_mercury_one1_stls.zip` alongside `dist/hypercube_300v2_x1c_petg_hs_sliced.zip`.
+
 ## Rev 20.3 — M12 probe mount redesign
 - **Closer to the nozzle:** the probe moves from (−35.0, −14.86) to **(−28.5, −14.66)**, tight against the E34M1 Front's front-left corner: 0.5 mm off the Front's wall, 2.5 mm off the 4010, 3.5 mm off the Dual Horns, and just in front of the hotend mount's side-screw hex-key path (hotend service unchanged). A full sweep of every position around the toolhead found this to be the closest the Front and side screws allow (behind the nozzle is blocked by the belts and beam; in front of the 4010 blocks its intake).
 - **Stiffer:** the long arm is gone. A plate on the same 2 ABL holes carries a **24 mm C-clamp** (was a 12 mm pinched ring at the probe's top) **low down at Z −18..+6, 10.5 mm above the probe tip** (was 53.5 mm), between the Dual Horns and the side screws' key paths; the mount's top drops from Z 43 to 19. The lower ABL screw head sits in a pocket in the web. The bore opens toward the Front; one **radial M3×8** from outside (nut pressed into a pocket at the bore) pushes the probe onto the clamp's lips. Prints on its inner face, no supports.

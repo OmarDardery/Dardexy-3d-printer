@@ -7,11 +7,11 @@ bed's 240 x 240 mounting-hole spacing), screw in the middle. All on the inner fa
 
 Printed parts (one side; x2 for both sides):
   z_rod_holder      x4  rod clamp (2 top + 2 bottom, all the same way up: the bottom ones' clamp blocks hang
-                        below the bottom 2020), 2x M5x10 + T-nut, 1x M3x20 + nut pinch
+                        below the bottom 2020), 2x M5x10 + T-nut, 2x M3x20 + nut pinch
   z_motor_mount     x1  Rev 20: shelf at the underside of the bottom 2020, NEMA17 hangs below the frame (shaft up),
                         2x M5x10 + T-nut, 4x M3x12 into the motor
   z_screw_top_holder x1 608ZZ pocket for the lead screw's top end, 2x M5x10 + T-nut
-  z_bed_holder      x1  2x LM8LUU (pinch-clamped, 2x M3x20 + nut each) + TR8x8 brass nut (4x M3x16 + nut)
+  z_bed_holder      x1  2x LM8LUU (pinch-clamped, 2x M3x20 + nut each) + TR8x8 brass nut (4x M3x16 upward, nuts on top)
   z_bed_arm         x2  bolts to the holder beside each bearing (2x M5x20 + nut), carries one bed corner:
                         M4x40 down through the bed, spring, knob under the arm (no bed frame)
   frame_foot        x4  (whole frame) L-foot under each bottom corner, 2x M5x12 + T-nut, 65 mm high (Rev 20:
@@ -39,8 +39,7 @@ ROD_DY = 120.0         # rod to screw (240 mm rod spacing = bed hole spacing)
 BED_HOLE = 240.0
 Y_BED_CENTER = -17.8   # bed Y -167.8 .. 132.2 (Rev 20.1, 440 mm outer Y): front edge at the nozzle's front reach (README)
 NOZZLE_Z = -30.5       # nozzle tip, gantry frame (Rev 19.1: E34M1, horns placed by their screw holes; Rev 18 was -44)
-ARM_RISE = 10.5        # bed-arm pad above the holder's z = 0 (Rev 19.1: the nozzle sits 13.5 mm higher than Rev 18, so the
-                       # holder keeps its Rev 18 travel and the arms lift the bed instead)
+ARM_RISE = 13.5        # bed-arm pad above the holder's z = 0 (Rev 20.4: fixed Rev 19.1 sign error; +1.5 mm above Rev 19's 12.0 so top clearance stays 3.15 mm)
 X_INNER = 220.0
 Z_TOP_UNDERSIDE = -39.85
 UPRIGHT_L = 400.0      # Rev 20: uprights 400 mm, fitted between the top and bottom 2020s
@@ -102,13 +101,14 @@ def frame_screws(m, ys, z=10.0, u1=7.0):
 # --------------------------------------------------------------------------- parts
 def rod_holder():
     """Top orientation: z 0..20 against the 2020, clamp block below (z -32 .. -6.5)."""
-    m = box(0, 6, -18, 18, -32, 20) + box(0, 41, -11, 11, -32, CLEAR_Z)
+    m = box(0, 6, -18, 18, -32, 20) + box(0, 44, -11, 11, -32, CLEAR_Z)
     m = frame_screws(m, (-11, 11))
     m -= zcyl(AXIS_U, 0, -33, 0, ROD_D + 0.15)
-    m -= box(AXIS_U, 42, -0.75, 0.75, -33, CLEAR_Z + 1)            # clamp slot
+    m -= box(AXIS_U, 45, -0.75, 0.75, -33, CLEAR_Z + 1)            # clamp slot
     for z in (-25.0, -13.5):
-        m -= ycyl(37.0, -12, 12, z, M3)                             # pinch screw
-        m -= yhex(37.0, -12, -8.6, z, M3_NUT_AF)                    # nut trap (-y side)
+        m -= ycyl(38.5, -12, 12, z, M3)                             # pinch screw
+        m -= ycyl(38.5, 6.5, 12, z, 6.2)                            # M3x20 head counterbore (+y side)
+        m -= yhex(38.5, -12, -8.6, z, M3_NUT_AF)                    # nut trap (-y side)
     return m
 
 
@@ -116,7 +116,7 @@ def screw_top_holder():
     m = box(0, 6, -18, 18, -20, 20) + box(0, 30, -15, 15, -20, CLEAR_Z) + zcyl(AXIS_U, 0, -20, CLEAR_Z, 30)
     m = frame_screws(m, (-11, 11))
     m -= zcyl(AXIS_U, 0, -21, -20 + B608_T + 0.2, B608_D + 0.1)   # 608ZZ pocket, open downward
-    m -= zcyl(AXIS_U, 0, -14, 0, 10.0)                             # screw end clearance
+    m -= zcyl(AXIS_U, 0, -20 + B608_T + 0.4, 0, 10.0)               # 0.2 mm sacrificial bridge + screw end clearance
     return m
 
 
@@ -191,7 +191,7 @@ def bed_arm():
     m += tri_u(ARM_BLOCK_U[1] + 5.9, 72.0, -ARM_Y, ARM_Y, -12.0, -50.0)        # diagonal brace in the window
     for z in ARM_BOLT_Z:
         m -= ucyl(ARM_BLOCK_U[1] - 1, ARM_BLOCK_U[1] + 7, 0, z, M5)
-        m -= ucyl(ARM_BLOCK_U[1] + 6, 72.0, 0, z, 9.0)                      # head / driver access
+        m -= ucyl(ARM_BLOCK_U[1] + 6, 95.0, 0, z, 9.5)                      # head / driver access
     m -= zcyl(u_hole, 0, r - 15, r + 1, 4.5)                                # M4 bed screw
     return m
 
@@ -203,8 +203,8 @@ def frame_foot():
     m = box(0, arm, 0, w, 0, h) + box(0, w, 0, arm, 0, h)
     m += m3.Manifold.extrude(m3.CrossSection([[[w - 0.01, w - 0.01], [w + 14, w - 0.01], [w - 0.01, w + 14]]]), h)  # inner fillet
     for (u, y) in ((34.0, 10.0), (10.0, 34.0)):
-        m -= zcyl(u, y, -1, h + 1, M5)
-        m -= zcyl(u, y, -1, h - 7.0, 9.5)                                   # head counterbore (from below)
+        m -= zcyl(u, y, h - 6.8, h + 1, M5)
+        m -= zcyl(u, y, -1, h - 7.0, 9.5)                                   # head counterbore (from below) + 0.2 mm bridge
     m -= zcyl(-6, -6, -1, h + 1, 30)                                         # rounded outer corner
     return m
 
@@ -247,7 +247,8 @@ if __name__ == "__main__":
         print(f"{name:20s} {t.extents.round(1)} mm  {t.volume / 1000:6.2f} cm3")
     z_bot_top = Z_TOP_UNDERSIDE - H_FRAME
     holder_at_z0 = NOZZLE_Z - BED_ABOVE_ARM - ARM_RISE              # bed holder z = 0 with the bed at the nozzle
-    holder_lowest = z_bot_top + COUPLER_TOP + 1.0 + NUT_FLANGE + 63.0   # nut flange 1 mm over the coupler; tab at z -63
+    nut_head = 3.0                                                  # M3x16 SHCS heads below the brass flange (inserted upward)
+    holder_lowest = z_bot_top + COUPLER_TOP + 1.0 + NUT_FLANGE + nut_head + 63.0   # screw heads 1 mm over the coupler; tab at z -63
     rod_l = H_FRAME - 6.5 + 52.0          # top clamp block top (z -6.5 under the top 2020) .. bottom block bottom (z -52)
     screw_l = (H_FRAME - 14.0) - (COUPLER_TOP - 12.0)   # 6 mm into the top 608 .. 12 mm into the coupler
     motor_bottom = MOTOR_SHELF[0] - NEMA_L

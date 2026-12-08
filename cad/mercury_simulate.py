@@ -944,7 +944,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         ax.view_init(elev=elev, azim=azim)
         ax.set_title(title, fontsize=10.5, fontweight="bold")
         ax.set_xlabel("X"); ax.set_ylabel("Y"); ax.set_zlabel("Z")
-    plt.suptitle("Toolhead Rev 19 — E34M1 (grey) + own CR-10 hotend mount (blue), M12 probe mount (red), Bowden cap (green)",
+    plt.suptitle("Toolhead Rev 20.4 — E34M1 (grey) + own CR-10 hotend mount (blue), M12 probe mount (red), Bowden cap (green)",
                  fontsize=13, fontweight="bold")
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_toolhead_views.png"), dpi=150)
@@ -976,7 +976,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
     # 3. Print orientations (own parts + frame bumper)
     fig = plt.figure(figsize=(16, 5.2), facecolor="white")
     plate_items = [("Hotend mount\n(upright, bottom down)", printed["toolhead_hotend_mount"], COLORS["toolhead_hotend_mount"]),
-                   ("M12 probe mount\n(as installed)", printed["toolhead_probe_mount"], COLORS["toolhead_probe_mount"]),
+                   ("M12 probe mount\n(inner face down)", printed["toolhead_probe_mount"], COLORS["toolhead_probe_mount"]),
                    ("Bowden cap\n(plate down)", printed["toolhead_bowden_cap"], COLORS["toolhead_bowden_cap"]),
                    ("Y bumper L/R\n(flat)", printed["y_homing_bumper_left"], "#ec4899")]
     for idx, (title, M, col) in enumerate(plate_items, 1):
@@ -1089,7 +1089,7 @@ def render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, rout
         ax.set_title(f"{'+' if sgn > 0 else '-'}X stop at X={xs}: {', '.join(c['first_parts'])} on the stop block "
                      f"(Z=38 bumper solid, Z=28 carriage dashed)", fontsize=9.5, fontweight="bold")
         ax.legend(fontsize=6.5, loc="lower left", ncol=2)
-    plt.suptitle("Rev 19 verification — hotend / horns / probe, real-STL contact order", fontsize=13.5, fontweight="bold")
+    plt.suptitle("Rev 20.4 verification — hotend / horns / probe, real-STL contact order", fontsize=13.5, fontweight="bold")
     plt.tight_layout()
     plt.savefig(os.path.join(IMG_DIR, "mercury_verification.png"), dpi=150)
     plt.close(fig)
@@ -1112,7 +1112,7 @@ def main():
     mass = mass_and_com(installed, hw)
 
     report = {
-        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame — toolhead Rev 19: E34M1 (EVA 3 for "
+        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame — toolhead Rev 20.4: E34M1 (EVA 3 for "
                         "Mercury One.1, CC BY-NC-SA 4.0) Front/Top/Rear Inlet/Dual Horns + own CR-10 hotend mount, "
                         "M12 probe mount and Bowden cap",
         "step_verification": {"source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
@@ -1138,7 +1138,7 @@ def main():
 
     render_all(P, installed, printed, hw, xjoints, gantry_res, frame_parts, route_both_belts, contact_order)
 
-    print("\n=== REV 20.1 FULL VERIFICATION SUMMARY ===")
+    print("\n=== REV 20.4 FULL VERIFICATION SUMMARY ===")
     print(f"Toolhead collisions (screws, nuts, inserts): {len(th_collisions)} / {pairs_checked} pairs")
     for c in th_collisions: print("  COLLISION:", c)
     print(f"E34M1 internal contacts (not counted)    : {len(vendor_contacts)}")

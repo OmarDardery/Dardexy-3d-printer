@@ -1,6 +1,6 @@
 # HyperCube 300 V2 → ZeroG Mercury One.1 Linear-Rail Conversion
 
-Converts a **HyperCube 300 V2** (Rev 20.1 frame: 440 × 400 mm internal / 480 × 440 × 440 mm outer, Y through the top corners, X through the bottom corners, 400 mm uprights) from rods to a **ZeroG Mercury One.1 CoreXY** gantry:
+Converts a **HyperCube 300 V2** (Rev 20.4 frame: 440 × 400 mm internal / 480 × 440 × 440 mm outer, Y through the top corners, X through the bottom corners, 400 mm uprights) from rods to a **ZeroG Mercury One.1 CoreXY** gantry:
 - 3× MGN12H rails and the stock ZeroG printed towers and X-joints.
 - Sensorless X/Y homing with auto-squaring hard stops.
 - The **E34M1** toolhead (EVA 3 for Mercury One.1), remixed for hardware sold in Egypt, with this repo's own mounts for the existing **CR-10 heatsink + bimetal + Volcano** hotend (4010 on its face) and an M12 probe; single 5015, Bowden.
@@ -10,15 +10,15 @@ Converts a **HyperCube 300 V2** (Rev 20.1 frame: 440 × 400 mm internal / 480 ×
 |---|---|
 | [PARTS_LIST.md](PARTS_LIST.md) | Everything to print (14 sliced X1C plates, part orientations and supports) and to buy (priced Cairo list) |
 | [BUILD_KIT.md](BUILD_KIT.md) | Assembly: gantry, toolhead, Z axis, enclosure |
-| [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 20.1) |
+| [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 20.4) |
 
 **[Build site: 3D model, guide, BOM](https://omardardery.github.io/Dardexy-3d-printer/)** · [Guide](https://omardardery.github.io/Dardexy-3d-printer/guide/) · [BOM](https://omardardery.github.io/Dardexy-3d-printer/bom/) · [Exploded motor mounts](https://omardardery.github.io/Dardexy-3d-printer/#motors) · [Exploded front tensioners](https://omardardery.github.io/Dardexy-3d-printer/#tensioners)
 
-The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). The **Printer** tab shows the whole Rev 20.1 machine: frame, both Z sides (real printed STLs, motors below the frame), 65 mm feet and the 310 mm bed on its arms, with a **Bed Z** slider (0–310 mm). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
+The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). The **Printer** tab shows the whole Rev 20.4 machine: frame, both Z sides (real printed STLs, motors below the frame), 65 mm feet and the 310 mm bed on its arms, with a **Bed Z** slider (0–305 mm). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 
-## Toolhead (Rev 19.1)
+## Toolhead (Rev 20.4)
 
 ![toolhead renders](docs/img/toolhead_rev19_render.png)
 
@@ -31,13 +31,13 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 | Rear Inlet (single 5015) | E34M1 | 5015 blower |
 | Dual Horns (stock bottom) | E34M1, insert hole remixed | Part-cooling outlets; 1× M3×8 from the Rear Inlet |
 | **Hotend mount** | own | CR-10 heatsink seat (2× M3×16), 4010 on its face (4× M3×16), 4 side inserts for the Front's M3×8 side screws. Goes **up into the Front from below** before the horns |
-| **Probe mount** | own | Rev 20.3: plate on the Front's ABL holes (2× M3×8) with a 24 mm C-clamp low down (10.5 mm above the probe tip), tight against the Front's front-left corner, one radial M3×8 + nut; probe at X −28.5, Y −14.66 from the nozzle |
+| **Probe mount** | own | Rev 20.4: plate on the Front's ABL holes (2× M3×8) with an open 24 mm C-clamp low down (10.5 mm above the probe tip), tight against the Front's front-left corner, one radial M3×8 + nut; probe at X −28.5, Y −14.66 from the nozzle |
 | **Bowden cap** | own | Split boss that clamps the PTFE tube (M3×12 + nut, no PC4 fitting) on the Front's deck inserts (4× M3×8) |
 
 Check dimensions for assembly: [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png) (A: nozzle 0.96 mm below the horns; B: probe 2.0 mm above the nozzle). Sections: [`docs/img/mercury_toolhead_sections.png`](docs/img/mercury_toolhead_sections.png).
 
-- **Mass and balance:** moving mass is about 177.7 g (Rev 18: 189.8 g). CoM is (−7.75, −24.49, 17.13) mm from the X-rail.
-- **Clearances:** heater block to horns 4.23 mm, mount to Front 0.15 mm, probe to horns 6.87 mm.
+- **Mass and balance:** moving mass is about 177.6 g (Rev 18: 189.8 g). CoM is (−7.74, −24.47, 17.15) mm from the X-rail.
+- **Clearances:** heater block to horns 4.23 mm, mount to Front 0.15 mm, probe to horns 3.55 mm (probe mount to horns 1.10 mm).
 - **Material:** everything prints in **PETG-HS**; fit the silicone sock and do the heat check in BUILD_KIT 7a. If the horns droop, reprint them in ASA.
 - **Printing:** E34M1 parts in their published orientation; plate 5 needs no supports.
 
@@ -47,7 +47,7 @@ Frame coordinates: (0, 0) is the centre of the 440 × 400 mm internal frame, and
 
 | Parameter | Value | Notes |
 |---|---|---|
-| Frame (Rev 20.1) | 2020, top: **2× 440 Y running through the corners** + 2× 440 X between; bottom: **2× 480 X running through** + 2× 400 Y between; **4× 400 mm** uprights; outer 480 × 440 × 440 | Z motors hang below the frame on 65 mm feet: **Z travel ≈ 312 mm** |
+| Frame (Rev 20.4) | 2020, top: **2× 440 Y running through the corners** + 2× 440 X between; bottom: **2× 480 X running through** + 2× 400 Y between; **4× 400 mm** uprights; outer 480 × 440 × 440 | Z motors hang below the frame on 65 mm feet: **Z travel ≈ 306 mm** |
 | X beam | 2020, **440 mm** (not 430: the X-joint T-nuts need full engagement) | Bottom face 19.85 mm above the frame top |
 | Rails | 1× 400 mm X, 2× 350 mm Y (MGN12H) | Y rails at Y **−160..+190** (Rev 19: 4.5 mm forward so the Rear Inlet clears the rear stepper mounts) |
 | Belt plane | Y −20.89, belt A at Z +5, belt B at Z +15 | GT2, 6 teeth per end clamped |
@@ -71,7 +71,7 @@ The probe can't reach the right ≈ 13 mm or the rear ≈ 21 mm of the bed, so `
 
 ## Klipper reference config
 
-> Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges. The values below are for bed option B (Rev 20.1 frame).
+> Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges. The values below are for bed option B (Rev 20.4 frame).
 
 ```ini
 [stepper_x]
@@ -87,7 +87,7 @@ position_max: 294.5
 homing_retract_dist: 0
 
 [stepper_z]
-position_max: 310            # Rev 20.1: ~312 mm of bed travel (cad/z_axis.py)
+position_max: 305            # Rev 20.4: ~306 mm of bed travel (cad/z_axis.py)
 
 [probe]
 x_offset: -28.5

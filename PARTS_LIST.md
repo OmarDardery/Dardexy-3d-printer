@@ -1,4 +1,4 @@
-# Parts List — HyperCube 300 V2 → ZeroG Mercury One.1 (Toolhead Rev 19.1: E34M1, Egypt remix)
+# Parts List — HyperCube 300 V2 → ZeroG Mercury One.1 (Rev 20.4: E34M1, Egypt remix)
 
 The single list of everything to print and buy: gantry, toolhead, Z axis and enclosure. Prices are in EGP (Cairo, Dec 2026). Assembly: [BUILD_KIT.md](BUILD_KIT.md).
 
@@ -17,18 +17,18 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | 2 | Stepper mount bottom L/R + top L/R (4) | none | 3h 58m | 83 g |
 | 3 | Front tower L/R, Flux-insert version (2), front tension plate (2) | none, brim | 2h 06m | 50 g |
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
-| 5 | Toolhead: E34M1 Front (basic), Top (no endstop), Rear Inlet (single 5015), Dual Horns, belt grabber (2); own **hotend mount**, **probe mount**, **Bowden cap** (1 each) | none | 4h 52m | 88 g |
+| 5 | Toolhead: E34M1 Front (basic), Top (no endstop), Rear Inlet (single 5015), Dual Horns, belt grabber (2); own **hotend mount**, **probe mount**, **Bowden cap** (1 each) | none | 4h 57m | 89 g |
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
 | 7 | Rear split-loom arm (1), nozzle brush base (1) + holder (1) | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |
-| 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 44m | 140 g |
-| 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 13m | 123 g |
-| 11 | Frame foot (4, 65 mm tall), Z bed arm (4) | none | 14h 12m | 338 g |
-| 12 | Enclosure side gusset (8), front gusset (2) | none | 9h 08m | 241 g |
-| 13 | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 21m | 258 g |
-| 14 | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1) | none | 4h 42m | 108 g |
+| 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 56m | 146 g |
+| 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 27m | 128 g |
+| 11 | Frame foot (4, 65 mm tall), Z bed arm (4) | none | 14h 16m | 339 g |
+| 12 | Enclosure side gusset (8), front gusset (2) | none | 9h 11m | 243 g |
+| 13 | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 10m | 256 g |
+| 14 | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1) | none | 4h 37m | 108 g |
 
-**Total ≈ 75.3 h and ≈ 1.77 kg PETG-HS** (batch 8 counted twice), so buy **2 kg PETG-HS**.
+**Total ≈ 75.7 h and ≈ 1.78 kg PETG-HS** (batch 8 counted twice), so buy **2 kg PETG-HS**.
 
 **Material:**
 - All parts are PETG-HS. The E34M1 Dual Horns sit 4.2 mm from the heater block and PETG softens at about 80 °C: fit the silicone sock and do the BUILD_KIT 7a heat check. If the horns droop, reprint them in ASA.
@@ -43,7 +43,7 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 | File | Qty | Volume | Print orientation | Supports (`cad/printcheck.py`) |
 |---|:---:|---:|---|---|
 | `toolhead_hotend_mount.stl` | 1 | 19.0 cm³ | Upright, bottom on the bed | None (3.5 mm bridge over the 4010 exhaust) |
-| `toolhead_probe_mount.stl` | 1 | 4.1 cm³ | As installed, flat bottom on the bed | None |
+| `toolhead_probe_mount.stl` | 1 | 6.1 cm³ | Inner face on the bed, +X C-clamp slot down | None |
 | `toolhead_bowden_cap.stl` | 1 | 5.2 cm³ | Plate on the bed (pinch slot vertical, nut pocket horizontal) | None |
 | `y_homing_bumper_left/right.stl` | 1 + 1 | 9.2 cm³ | Inboard side face on the bed | None |
 | `x_stop_block_left/right.stl` | 1 + 1 | 2.8 cm³ | Outer face on the bed, slot key up | None |
@@ -83,25 +83,25 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 
 | Qty | Item | SKU | Unit | Total | Used for |
 |---:|---|---|---:|---:|---|
-| 50 | M3 spring T-nut | 27186 | 5 | 250 | rails, cable arm, brush (48) |
-| 124 | M5 spring T-nut | B03D71 | 5 | 620 | gantry 22 (incl. X stop blocks 2), Z 32, enclosure 70 |
+| 50 | M3 spring T-nut | 27186 | 5 | 250 | rails, cable arm, optional brush (48) |
+| 124 | M5 spring T-nut | B03D71 | 5 | 620 | gantry 18 (incl. X stop blocks 2), Z 32, enclosure 70, spare 4 |
 | 40 | M3 knurled insert 4.25 OD × 4 | 25583 | 4 | 160 | X-joints 6, front towers 2, toolhead 25 (E34M1 Front 14, Horns 1, hotend mount 10), spare 7 |
 | 2 packs | M5×60 SHCS (cut 12× 30 mm idler pins) | 24956 | 28 | 56 | idler pins |
 | 1 pack | M5×50 SHCS | 24973 | 27 | 27 | stepper towers |
 | 2 packs | M5×20 SHCS | 23588 | 16 | 32 | tension towers, Z bed arms |
 | 2 packs | M5×12 SHCS | 24721 | 12 | 24 | X-joints, frame feet |
-| 11 packs | M5×10 SHCS | 24482 | 12 | 132 | Y bumpers, Z holders, enclosure |
-| 1 pack | M5×8 SHCS | 24164 | 12 | 12 | tension plates, X stop blocks |
-| 7 packs | M3×8 SHCS | 25340 | 12 | 84 | rails, X-joints, toolhead (20) |
-| 3 packs | M3×12 SHCS | 25683 | 12 | 36 | brush, Bowden-cap pinch, Z motors, enclosure handles |
+| 6 packs | M5×10 SHCS | 24482 | 12 | 72 | Y bumpers 2, Z holders 24, enclosure 28 (54 needed) |
+| 5 packs | M5×8 SHCS | 24164 | 12 | 60 | tension plates 4, X stop blocks 2, enclosure 42 (48 needed) |
+| 8 packs | M3×8 SHCS | 25340 | 12 | 96 | rails 44, X-joints 8 (+ washers), toolhead 20, cable arm 2, door catches 2, optional brush 2 (78 needed) |
+| 2 packs | M3×12 SHCS | 25683 | 12 | 24 | Z motors 8, enclosure handles 4, optional brush 2, Bowden-cap pinch 1 (15 needed) |
 | 4 packs | M3×20 SHCS | 25151 | 14 | 56 | stepper towers, 5015, Z pinch/bearing |
 | 1 pack | M3×30 SHCS | 24966 | 18 | 18 | X-joint tops |
 | 1 pack | M3×40 SHCS | 25236 | 25 | 25 | E34M1 core (4) |
-| 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 5, Z 32, enclosure 85 |
-| 2 packs | M3 flat washer | 25386 | 3 | 6 | |
-| 1 | Mini wire brush set (brass one → nozzle brush) | 26721 | 35 | 35 | |
+| 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead + brush 6, Z 32, enclosure 85 (123 needed) |
+| 4 packs | M3 flat washer | 25386 | 3 | 12 | toolhead + brush 13, X-joint M3×8 washers 8–16, optional Z motors 8 |
+| 1 | Mini wire brush set (optional — 300 mm bed only; skip with 310 mm bed) | 26721 | 35 | 35 | |
 
-**Flux total ≈ 7,112 EGP**
+**Flux total ≈ 7,107 EGP**
 
 ### Other stores
 
@@ -110,18 +110,18 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 5 m | GT2 6 mm open belt, **rubber** (not PU/steel) | 3duino.com, 45/m | 225 |
 | 40 | M5 washer 5.4 × 10 × **0.9 mm** (idler shims) | Uge-One B4-8-M5 | ≈ 23 |
 | 4 | LM8LUU long linear bearing | Uge-One M11-2-LM8LUU-LONG | 400 |
-| 2 packs | M3×16 SHCS (22 needed: tension towers 2, brush holder 2, heatsink 2, 4010 fan 4, Z brass nuts 8, lid corners 4) | Ampere / LampaTronics counter | — |
-| 74 | M3×10 button head (enclosure, outside) | counter | — |
+| 3 packs | M3×16 SHCS (22 needed; 20 without optional brush: tension towers 2, brush holder 2, heatsink 2, 4010 fan 4, Z brass nuts 8, lid corners 4) | Ampere / LampaTronics counter | — |
+| 72 | M3×10 button head (enclosure, outside — door magnet strikes use M3×8) | counter | — |
 | 3 | M3×50 SHCS (hinge pins) | counter | — |
 | 8 | M5 hex nut (Z arms) | counter / Flux | — |
 | 2 | 10 × 3 mm neodymium magnet (enclosure door) | Ampere / Uge-One counter | — |
 | 2 | Steel M5 flat washer (door catch) | counter | — |
 | 2 kg | PETG-HS | any | — |
 
-**Grand total ≈ 7,762 EGP** + acrylic + counter items + filament.
+**Grand total ≈ 7,755 EGP** + acrylic + counter items + filament.
 
 ### Check at the counter
-- **M5×60:** needs **≥ 30 mm of smooth, unthreaded shank**.
+- **M5×60:** needs **≥ 30 mm of smooth, unthreaded shank** and confirm the pack quantity gives **≥ 12 bolts total** (1 pin per bolt).
   - Reject fully threaded bolts.
   - Prefer 8.8 grade; 12.9 is very hard to cut.
   - Every pin must let an F695 slide on without forcing.
@@ -140,11 +140,11 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 4010 fan (heatsink), 5015 blower (part cooling) | |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
 | Bed 310 × 310 + 4× M4 screws, springs, knobs | check the 240 mm hole spacing |
-| HyperCube 2020 frame | Rev 20.1, all from the original kit. Top (Y through the corners): 2× 440 Y + 2× 440 X between. Bottom (X through the corners): **2× 500 cut to 480** X + 2× 400 Y between. 4× 400 uprights. **1× 500 cut to 440 → X beam**; 1× 500 spare. Frame 480 × 440 × 440. **No aluminium to buy.** |
+| HyperCube 2020 frame | Rev 20.4, all from the original kit. Top (Y through the corners): 2× 440 Y + 2× 440 X between. Bottom (X through the corners): **2× 500 cut to 480** X + 2× 400 Y between. 4× 400 uprights. **1× 500 cut to 440 → X beam**; 1× 500 spare. Frame 480 × 440 × 440. **No aluminium to buy.** |
 
 Not reused: the old belts (2× 1,778 mm is too short).
 
-## 5. Toolhead hardware (Rev 19.1)
+## 5. Toolhead hardware (Rev 20.4)
 
 E34M1's own joints follow its assembly guide, with the lengths below (all sold by Flux); the sim checks every one.
 
@@ -170,12 +170,12 @@ Z-axis and enclosure hardware is listed per part in [BUILD_KIT](BUILD_KIT.md) se
 
 | Screw | Used | Where |
 |---|---:|---|
-| M3×8 | 76 | Rails 44 (every hole), X-joint bottoms 8, cable arm 2, toolhead 20 (Top 4, probe plate 2, probe clamp 1, Bowden cap 4, mount sides 4, belt grabbers 4, horns 1), brush base 2 |
-| M3×12 | 3 | Brush clamp 2, Bowden-cap pinch 1 |
-| M3×16 | 10 | Tension towers 2, brush holder 2, heatsink 2, 4010 fan 4 |
+| M3×8 | 76 | Rails 44 (every hole), X-joint bottoms 8 (+ 1–2 M3 washers each), cable arm 2, toolhead 20 (Top 4, probe plate 2, probe clamp 1, Bowden cap 4, mount sides 4, belt grabbers 4, horns 1), brush base 2 (optional) |
+| M3×12 | 3 | Brush clamp 2 (optional), Bowden-cap pinch 1 |
+| M3×16 | 10 | Tension towers 2, brush holder 2 (optional), heatsink 2, 4010 fan 4 |
 | M3×20 | 7 | Stepper towers 6, 5015 1 |
 | M3×40 | 4 | E34M1 core |
 | M3×30 | 6 | X-joint tops |
 | M5×8 / ×10 / ×12 / ×20 / ×50 | 6 / 2 / 4 / 2 / 4 | Tension plates + X stop blocks / Y bumpers / X-joints / tension towers / stepper towers |
-| M3 T-nut / M5 T-nut | 48 / 18 | |
-| M3 nut / M3 washer | 6 / 13 | Toolhead: probe clamp 1, cap pinch 1, 5015 washer 1; brush 4 |
+| M3 T-nut / M5 T-nut | 48 / 18 | Brush uses 2 of the 48 M3 T-nuts (optional) |
+| M3 nut / M3 washer | 6 / 21–29 | Nuts: probe clamp 1, cap pinch 1, optional brush 4. Washers: 5015 1, X-joint bottoms 8–16, optional brush 4 (+ 8 optional on Z motors) |

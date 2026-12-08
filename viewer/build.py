@@ -109,7 +109,7 @@ def front_tensioner(side, meshes):
     """Position stock front tensioner meshes from the upstream Mercury 235 STEP datums.
 
     Local origin is the center of the side extrusion at its front top edge:
-    (±230, -FRAME_Y_OUT/2, -19.85) mm = (±230, -240, -19.85). Front F695 idler pin sits at local (0, 38) -> world (±230, -202).
+    (±230, -FRAME_Y_OUT/2, -19.85) mm = (±230, -220, -19.85). Front F695 idler pin sits at local (0, 38) -> world (±230, -182).
     """
     sign = -1 if side == "Left" else 1
     stock = REPO / "stl" / "zerog_m1_1"
@@ -168,10 +168,10 @@ def stepper_mount(side, meshes):
     """Position the actual stock ZeroG rear stepper mounts (bottom + top STLs), NEMA17 motor,
     20T motor pulley, and front/rear F695 idler stacks from exact Mercury 235 STEP datums.
 
-    Local origin is the outer rear corner at front tower face & frame top: (±240, FRAME_Y_OUT/2 - 25, -19.85) = (±240, +215, -19.85).
-      - Motor shaft:        local (∓30, 33) -> world (±210, +248)
-      - Front single idler: local (∓10, 24) -> world (±230, +239)
-      - Rear double idler:  local (∓10, 51) -> world (±230, +266)
+    Local origin is the outer rear corner at front tower face & frame top: (±240, FRAME_Y_OUT/2 - 25, -19.85) = (±240, +195, -19.85).
+      - Motor shaft:        local (∓30, 33) -> world (±210, +228)
+      - Front single idler: local (∓10, 24) -> world (±230, +219)
+      - Rear double idler:  local (∓10, 51) -> world (±230, +246)
     """
     sign = -1 if side == "Left" else 1
     stock = REPO / "stl" / "zerog_m1_1"
@@ -310,7 +310,7 @@ def printer_parts(meshes):
         for sy in (-1.0, 1.0):
             f = foot.copy()
             f.apply_transform(np.diag([-sx, -sy, 1.0, 1.0]))
-            f.apply_translation([sx * 240.0, sy * 240.0, zb - 20.0 - Z.FOOT_H])
+            f.apply_translation([sx * 240.0, sy * (ToolheadParams.FRAME_Y_OUT / 2.0), zb - 20.0 - Z.FOOT_H])
             if sx * sy < 0:
                 f.invert()
             groups["PZFeet"].append(f)
@@ -326,7 +326,7 @@ def printer_parts(meshes):
         meshes[key] = pack(mesh)
         out.append({"mesh": key, "material": material[key], "pos": centre.tolist(),
                     "moving": key in ("PZCarriage", "PZCarHw", "PZBed")})
-    info = {"parts": out, "z_max": 310.0, "frame_h": Z.H_FRAME + 40.0, "foot_h": Z.FOOT_H,
+    info = {"parts": out, "z_max": 305.0, "frame_h": Z.H_FRAME + 40.0, "foot_h": Z.FOOT_H,
             "z_top_underside": zt, "bed_center_y": yc}
     return info
 

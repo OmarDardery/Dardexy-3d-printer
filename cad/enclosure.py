@@ -13,16 +13,16 @@ Outer size: 504 (X) x 496 (Y) x 593 (Z, incl. lid) mm; 65 mm feet below (Z motor
 
 Printed parts (PETG):
   enc_gusset_side    x8   9 mm corner gusset at every side-face frame joint (stiffens the frame + holds the
-                          panel). 4x M5x10 + T-nut (2 in the vertical, 2 in the rail), 2x M3x10 button + nut
-  enc_gusset_rear    x4   36 mm version for the rear joints (base plate + posts + rib). Same hardware
-  enc_gusset_front   x2   5 mm, bottom front joints (no panel; the top front joints carry the tension plates). 4x M5x10 + T-nut
-  enc_standoff_side  x8   9 mm: middle of the verticals + rail centres -> side panel. 1x M5x10 + T-nut, 2x M3x10 + nut
-  enc_standoff_rear  x4   36 mm: same on the rear. Same hardware
+                          panel). 4x M5x8 + T-nut (2 in the vertical, 2 in the rail), 2x M3x10 button + nut
+  enc_gusset_rear    x4   36 mm version for the rear joints (base plate + posts + rib). 4x M5x10 + T-nut, 2x M3x10 button + nut
+  enc_gusset_front   x2   5.5 mm, bottom front joints (no panel; the top front joints carry the tension plates). 4x M5x10 + T-nut
+  enc_standoff_side  x8   9 mm: middle of the verticals + rail centres -> side panel. 1x M5x8 + T-nut, 2x M3x10 + nut
+  enc_standoff_rear  x4   36 mm: same on the rear. 1x M5x10 + T-nut, 2x M3x10 + nut
   enc_corner_bracket x4   joins side + rear panels above the frame (rear corners). 2x M3x10 + nut
   enc_lid_corner     x4   under the lid, drops inside the walls (front ones are the door stop). 1x M3x16 + nut
   enc_hinge_side     x3   leaf on the left side panel (2 knuckles). 2x M3x10 + nut; pin M3x50 + nut
   enc_hinge_door     x3   leaf on the door (middle knuckle). 2x M3x10 + nut
-  enc_magnet_catch   x2   front-right vertical, 10x3 magnet; 1x M5x10 + T-nut. Door side: M3x10 + steel M5 washer + nut
+  enc_magnet_catch   x2   front-right vertical, 10x3 magnet; 1x M5x8 + T-nut. Door side: M3x8 + steel M5 washer + nut
   enc_handle         x2   door + lid. 2x M3x12 from inside into captive nuts
   enc_pc4_grommet    x1   rear panel, PTFE/PC4 tube pass-through. 2x M3x10 + nut
   enc_cable_grommet  x1   rear panel, cable slot. 2x M3x10 + nut
@@ -106,14 +106,13 @@ def standoff(length):
     w, l = STANDOFF_W / 2, STANDOFF_L / 2
     m = box(-w, w, -l, l, 0, length)
     m += box(-3.0, 3.0, -l + 4, l - 4, -1.6, 0)                       # slot key (centres it on the slot)
-    m -= zcyl(0, 0, -2, length + 1, M5)
-    head_z = min(5.0, length - 5.2) if length < 12 else 5.0
+    head_z = 3.6 if length < 12 else 5.0
+    m -= zcyl(0, 0, -2, head_z - 0.2, M5)                              # 0.2 mm sacrificial bridge diaphragm
     m -= zcyl(0, 0, head_z, length + 1, M5_HEAD)                       # M5 head pocket, open to the panel side
     for y in (-M3_PITCH, M3_PITCH):
-        m -= zcyl(0, y, length - 9 if length > 10 else -2, length + 1, M3)
-        zn = length - 5.0 if length > 10 else 2.6
-        m -= box(-1.0, w + 1, y - M3_AF / 2, y + M3_AF / 2, zn - M3_NT / 2, zn + M3_NT / 2)   # side nut slot
-        m -= xhex(-1.0, -1.0 + 0.01, y, zn, M3_AF)
+        m -= zcyl(0, y, length - 9 if length > 10 else 0.5, length + 1, M3)
+        zn = length - 5.0
+        m -= box(-3.3, w + 1, y - M3_AF / 2, y + M3_AF / 2, zn - M3_NT / 2, zn + M3_NT / 2)   # side nut slot
     return m
 
 
@@ -134,7 +133,7 @@ def frame_gusset(depth, panel=True):
     """Corner gusset on the OUTER face of a 2020 frame joint. Local: frame corner at (0, 0), the vertical
     occupies a in [-20, 0] (running along -b), the rail b in [-20, 0] (running along -a); z = 0 on the frame
     face, z = depth toward the panel. 4x M5 (2 per arm) tie vertical and rail together; with a panel, 2x M3
-    through the gusset web (nuts in hex pockets at the back, reached from inside the frame)."""
+    through the gusset web (side: hex pockets from inside the frame; rear: side-entry nut slots near the panel)."""
     L, e = GUSSET_L, -0.3
     hull = m3.CrossSection([ccw([[e, e], [e, -L], [-20, -L], [-L, -20], [-L, e]])])
     t_base = depth if depth <= 12 else 6.0
@@ -151,11 +150,17 @@ def frame_gusset(depth, panel=True):
     for k in GUSSET_M5:
         for a_, b_ in ((-10.0, k), (k, -10.0)):
             m -= zcyl(a_, b_, -1, depth + 1, M5)
-            m -= zcyl(a_, b_, min(4.0, t_base - 1.0) if depth <= 12 else t_base, depth + 1, M5_HEAD)
+            if panel:
+                m -= zcyl(a_, b_, 3.6 if depth <= 12 else t_base, depth + 1, M5_HEAD)
     if panel:
         for a_, b_ in GUSSET_M3:
-            m -= zcyl(a_, b_, -1, depth + 1, M3)
-            m -= zhex(a_, b_, -1, M3_NT, M3_AF)
+            if depth > 12:
+                m -= zcyl(a_, b_, depth - 9.0, depth + 1, M3)
+                zn = depth - 5.0
+                m -= box(-3.3, 8.0, -M3_AF / 2, M3_AF / 2, zn - M3_NT / 2, zn + M3_NT / 2).rotate([0, 0, -135]).translate([a_, b_, 0])
+            else:
+                m -= zcyl(a_, b_, 5.5, depth + 1, M3)                 # 0.2 mm sacrificial bridge over hex pocket
+                m -= zhex(a_, b_, -1, 5.3, M3_AF)
     return m
 
 
@@ -168,7 +173,7 @@ def gusset_rear():
 
 
 def gusset_front():
-    return frame_gusset(5.0, panel=False)
+    return frame_gusset(5.5, panel=False)
 
 
 def _gusset_frame(origin, ea, eb, ez):
@@ -267,7 +272,7 @@ def _hinge_door_holes_rel():
     return (-240.0 - PIVOT[0], -226.0 - PIVOT[0])     # world X -240, -226
 
 
-CATCH_D = -FY - (Y_DOOR_IN + 3.4)                   # 10.6: stops at the washer + nut stack on the door
+CATCH_D = -FY - (Y_DOOR_IN + 5.2)                   # 8.8: M3x8 + steel washer + nut sticks 5.0 mm inside door (0.2 mm clear)
 
 
 def magnet_catch():
@@ -275,8 +280,8 @@ def magnet_catch():
     d = CATCH_D
     m = box(-8, 8, -20, 20, 0, d)
     m += box(-3.0, 3.0, -16, 16, -1.6, 0)
-    m -= zcyl(0, -8, -2, d + 1, M5)
-    m -= zcyl(0, -8, 5.0, d + 1, M5_HEAD)
+    m -= zcyl(0, -8, -2, 3.4, M5)                                     # 0.2 mm sacrificial bridge for M5x8
+    m -= zcyl(0, -8, 3.6, d + 1, M5_HEAD)
     m -= zcyl(0, 10, d - MAG_T, d + 1, MAG_D)
     return m
 

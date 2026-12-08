@@ -1,4 +1,4 @@
-"""Builder's check drawing (Rev 19.1): front view (XZ section at the nozzle line) of the hotend, the E34M1 Dual
+"""Builder's check drawing (Rev 20.4): front view (XZ section at the nozzle line) of the hotend, the E34M1 Dual
 Horns and the M12 probe, with the 2 dimensions to measure on the assembled toolhead.
 Writes docs/img/toolhead_check_dims.png."""
 import os, sys, json, trimesh, matplotlib
@@ -25,7 +25,7 @@ for y, col, lab in ((ny, "#64748b", f"Dual Horns (section Y = {ny})"),):
 ax.add_patch(plt.Rectangle((-x_b, z_bb), 2 * x_b, 20, fc="#94a3b8", ec="#334155", lw=1.5, label="Volcano block"))
 ax.plot([-2.5, 2.5, 0, -2.5], [z_bb, z_bb, tip, z_bb], color="#334155", lw=1.5)
 ax.add_patch(plt.Rectangle((P.PROBE_X - 6, p_tip), 12, 30, fc="#cffafe", ec="#0891b2", lw=1.5,
-                           label=f"M12 probe (behind, Y = {P.PROBE_Y})"))
+                           label=f"M12 probe (in front, Y = {P.PROBE_Y})"))
 ax.axhline(tip, color="#dc2626", ls=":", lw=1)
 hz = tip + c["nozzle_tip_below_dual_horns_mm"]
 ax.annotate("", xy=(14, tip), xytext=(14, hz), arrowprops=dict(arrowstyle="<->", color="#1d4ed8", lw=1.6))
@@ -33,10 +33,10 @@ ax.text(15.5, tip - 3.5, f"A  nozzle tip below the horns: {c['nozzle_tip_below_d
         "    (≥ 0.5; if less, the heatsink is not fully up in its pocket)", color="#1d4ed8", fontsize=9)
 ax.annotate("", xy=(P.PROBE_X + 8, tip), xytext=(P.PROBE_X + 8, p_tip), arrowprops=dict(arrowstyle="<->", color="#047857", lw=1.6))
 ax.text(P.PROBE_X - 12, tip - 6.5, f"B  probe tip above the nozzle tip: {c['probe_tip_above_nozzle_mm']:.1f} mm\n"
-        "    (set 1.5-2.0 with a feeler gauge, then tighten the pinch screw)", color="#047857", fontsize=9)
+        "    (set 1.5-2.0 with a feeler gauge, then tighten the radial clamp screw)", color="#047857", fontsize=9)
 ax.set_aspect("equal"); ax.set_xlim(-50, 45); ax.set_ylim(-42, 2); ax.grid(True, alpha=0.25)
 ax.set_xlabel("X (mm)"); ax.set_ylabel("Z (mm, toolhead frame)")
-ax.set_title("Toolhead check (Rev 19.1): front view at the nozzle line\nMeasure A and B on the assembled toolhead, cold",
+ax.set_title("Toolhead check (Rev 20.4): front view at the nozzle line\nMeasure A and B on the assembled toolhead, cold",
              fontsize=11, fontweight="bold")
 ax.legend(loc="upper left", fontsize=8)
 out = os.path.join(ROOT, "docs", "img", "toolhead_check_dims.png")
