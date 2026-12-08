@@ -2,8 +2,8 @@
 
 data.py describes the 300 mm build. A variant is a set of numbers; apply() rewrites every string of the 300 data
 with the variant's numbers (text substitution, each rule must match or the build fails) and overrides a few BOM
-items. The 200 mm numbers are PROVISIONAL until the CAD thread publishes cad/variants.py: the Z bed holder and bed arm
-STLs (stl/z_axis/z_bed_holder_200.stl, z_bed_arm_200.stl: filenames to confirm) are new; every other STL is shared.
+items. The 200 mm numbers match sim/variants.json (option B, 214 mm bed, 209 mm holes): the Z bed holder and bed arm
+STLs (stl/z_axis/z_bed_holder_200.stl, z_bed_arm_200.stl) are new; every other STL is shared.
 """
 import copy
 
@@ -15,11 +15,11 @@ BASE = dict(
 
 # 200 mm bed (214 mm MK2b-style plate, 209 mm hole spacing). Option B (chosen by omar): frame shrinks 100 mm in X and Y
 # with a redrawn bed arm. Belt path shrinks by 2 x (dX + dY).
-V200 = dict(BASE, key="200", label="200 mm", provisional=True)
+V200 = dict(BASE, key="200", label="200 mm")
 _dx, _dy = 100, 100
 V200.update(
     fx=BASE["fx"] - _dx, fy=BASE["fy"] - _dy, bed=214, hole=209,
-    vx=BASE["vx"] - _dx, vy=BASE["vy"] - _dy,
+    vx=BASE["vx"] - _dx, vy=200,   # print area 200 x 200 (sim/variants.json)
     rail_x=BASE["rail_x"] - _dx, rail_y=BASE["rail_y"] - _dy,
     belt_path=round(BASE["belt_path"] - 2 * (_dx + _dy), 1), belt_m=1.50,
     xmax=BASE["xmax"] - _dx, ymax=BASE["ymax"] - _dy,
@@ -85,16 +85,16 @@ def rules(v):
         ("460 mm frame", f"{v['fx']} mm frame"),
         # klipper reference config
         ("position_max: 305.0          # 1.27 mm shy of the +X stop (frame X +156.27)",
-         f"position_max: {v['xmax']:.1f}          # PROVISIONAL: stay ~1 mm shy of your measured +X stop"),
+         f"position_max: {v['xmax']:.1f}          # stay ~1 mm shy of your measured +X stop"),
         ("position_endstop: 294.5      # +Y stop (frame Y_nozzle +126.71)",
-         f"position_endstop: {v['ymax']}      # PROVISIONAL: measure your +Y stop"),
+         f"position_endstop: {v['ymax']}      # measure your +Y stop"),
         ("position_max: 294.5", f"position_max: {v['ymax']}"),
         ("# -X stop (frame X -156.25) is 6.25 mm left of bed X 0", "# -X stop is 6.25 mm left of bed X 0 (measure to confirm)"),
         ("home_xy_position: 178.5, 164.66", f"home_xy_position: {n(v['home_x'])}, {n(v['home_y'])}"),
         ("mesh_max: 274, 276           # probe reach: bed X <= 276.8, Y <= 279.4",
          f"mesh_max: {v['mesh_x']}, {v['mesh_y']}           # probe reach: bed X <= {v['xmax'] - 28.5:g}, Y <= {v['ymax'] - 14.66:g}"),
         ("# Dardexy reference config (Rev 20.6), bed option B (shifted 17.8 mm forward)",
-         "# Dardexy reference config (Rev 20.6), 200 mm bed option. PROVISIONAL numbers: verify every limit on the machine."),
+         "# Dardexy reference config (Rev 20.6), 200 mm bed option, numbers from sim/variants.json. Verify every limit on the machine."),
     ]
     return r
 
@@ -167,10 +167,10 @@ def apply(key, data):
         for it in c["items"]:
             if it["name"].startswith("Acrylic panel, "):
                 w, h = panel[it["name"].split(", ", 1)[1]]
-                it.update(spec=f"{w} × {h} mm, 3 mm clear", file="", note="Cut-file for this size not published yet")
+                it.update(spec=f"{w} × {h} mm, 3 mm clear", file=it["file"].replace("dxf/enclosure/", "dxf/enclosure_200/"))
     plates = [p if p[0] != 11 else (11, "Feet & bed arms (200 mm)", "", p[3], p[4], "Feet ×4 shared; print the 4 redrawn bed arms from stl/z_axis/z_bed_arm_200.stl (no sliced plate yet)") for p in plates]
     plates = [p if p[0] != 8 else (8, "Z bed holder ×2 (200 mm)", "", p[3], p[4], "Print twice from stl/z_axis/z_bed_holder_200.stl (no sliced plate yet)") for p in plates]
     bundles = [(n_, p, s, d + " · 300 mm set; swap in z_bed_holder_200.stl") for n_, p, s, d in bundles]
-    notice = ("200 mm option: Numbers are provisional until the 200 mm CAD variant is final. "
+    notice = ("200 mm option: 214 mm plate, 209 mm holes, frame 360 × 340 mm. "
               "Only the Z bed holder and bed arm STLs differ; every other printed part is shared with the 300 mm build.")
     return ref, cfg, bom, guide, plates, bundles, notice
