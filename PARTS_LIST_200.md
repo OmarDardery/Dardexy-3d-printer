@@ -7,7 +7,7 @@ Select the variant with `DARDEXY_VARIANT=200` (CAD scripts and sim).
 ## Printed parts
 | Change | Part |
 |---|---|
-| **New** (replaces `z_bed_holder.stl`, print 1×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): rods 209 mm apart instead of 240 (spine 232 → 209 mm + housings) |
+| **New** (replaces `z_bed_holder.stl`, print 1×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): rods 209 mm apart instead of 240 |
 | **New** (replaces `z_bed_arm.stl`, print 4×) | [`stl/z_axis/z_bed_arm_200.stl`](stl/z_axis/z_bed_arm_200.stl): the bed screw is at u = 55.5 (was 90), so the pad cantilevers outward from a neck at u 66..78 |
 | Unchanged | all other STLs: toolhead, X-joints, stops, bumpers, Z parts, 13 enclosure parts (`python3 cad/variant_check.py` proves it) |
 
