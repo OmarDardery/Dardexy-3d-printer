@@ -92,7 +92,7 @@ position_min: -2.0           # allows PROBE_CALIBRATE / TESTZ
 position_max: 285            # Rev 21: ~286 mm of bed travel (cad/z_axis.py)
 
 [safe_z_home]
-home_xy_position: 178.5, 164.66  # puts the M12 probe (-28.5, -14.66) at the bed centre (150, 150)
+home_xy_position: 178.5, 164.66  # puts the M12 probe (-28.5, -14.66) at the bed centre (150, 150); klipper/printer.cfg does the same move in its _HOME_Z macro
 speed: 100
 z_hop: 10
 z_hop_speed: 10

@@ -1118,7 +1118,7 @@ def main():
     mass = mass_and_com(installed, hw)
 
     report = {
-        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame — toolhead Rev 20.6: E34M1 (EVA 3 for "
+        "architecture": "ZeroG Mercury One.1 (3x MGN12H) on HyperCube 300 V2 frame — toolhead Rev 20.5 (frame Rev 20.6): E34M1 (EVA 3 for "
                         "Mercury One.1, CC BY-NC-SA 4.0) Front/Top/Rear Inlet/Dual Horns + own CR-10 hotend mount, "
                         "M12 probe mount and Bowden cap",
         "step_verification": {"source": "ZeroGDesign/docs (gh-pages) docs/assets/stl/m1_1/mercury_235_assembly.step",
