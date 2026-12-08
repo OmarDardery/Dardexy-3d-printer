@@ -1,6 +1,6 @@
 # Parts list — 200 mm bed variant (diff against [PARTS_LIST.md](PARTS_LIST.md))
 
-Everything in the 300 list stays, except the lines below. Z axis (uprights, Z rods, lead screws, motors, feet) is unchanged.
+Everything in the 300 list stays, except the lines below. Z axis: motors and feet are unchanged; the uprights, Z rods and lead screws are shorter (Z travel ≈ 206 mm).
 Numbers come from [`cad/variants.py`](cad/variants.py) / [`sim/variants.json`](sim/variants.json); the sim audit is [`sim/report_200.json`](sim/report_200.json) (`all_clear: true`).
 Select the variant with `DARDEXY_VARIANT=200` (CAD scripts and sim).
 
@@ -27,14 +27,14 @@ Slicer plates (X1C, PETG-HS): batches 15 and 16 in `cad/slice_x1c.py` replace ba
 | Frame outer X × Y | 460 × 440 | **360 × 340** (internal 320 × 300) |
 | Top 2020, Y through the corners (2×) | 440 | **340** |
 | Top 2020, X between (2×) | 420 | **320** |
-| Bottom 2020, X through the corners (2×) | 460 | **360** |
+| Bottom 2020, X between the uprights (2×) | 420 | **320** |
 | Bottom 2020, Y between (2×) | 400 | **300** |
-| Uprights (4×) | 400 | 400 |
+| Uprights (4×, full height) | 400 | **320** (kit 400s cut by 80) |
 | X beam 2020 (1×) | 420 | **320** |
 | MGN12 X rail (1×) | 375 | **275** |
 | MGN12 Y rails (2×) | 350 | **250** (a 500 mm rail can't give 2 × 250 after the cut-off disc kerf, so keep the 3 × 500 mm rails of the 300 list: X 275 + 225 spare, 250 + 250 spare, 250 + 250 spare) |
 | Belt per loop | 1.90 m | **1.50 m** (path 1.383 m + grabbers + trim) |
-| Z rods / lead screws | 446 / ≈ 392 | unchanged |
+| Z rods / lead screws | 426 / ≈ 372 | **346 / ≈ 292** |
 
 ## Quantity changes in the 300 list
 | Item | 300 | 200 |
@@ -49,7 +49,7 @@ Slicer plates (X1C, PETG-HS): batches 15 and 16 in `cad/slice_x1c.py` replace ba
 | Extruder | CR-10S dual-gear Bowden, reused | same |
 
 ## Enclosure acrylic (DXFs in [`dxf/enclosure_200/`](dxf/enclosure_200/))
-Sides 396 × 590, rear 378 × 590, door 377 × 588, lid 384 × 396 (300: 496 × 590, 478 × 590, 477 × 588, 484 × 496).
+Sides 396 × 490, rear 378 × 490, door 377 × 488, lid 384 × 396 (300: 496 × 570, 478 × 570, 477 × 568, 484 × 496).
 
 ## Klipper
 Use [`klipper/printer_200.cfg`](klipper/printer_200.cfg) with the same `macros.cfg`: X −6.25..205, Y 0..194.5, Z unchanged, mesh 10,10 .. 174,176, bed centre 100,100.

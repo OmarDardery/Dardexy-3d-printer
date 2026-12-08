@@ -10,7 +10,7 @@ Toolhead (Rev 20.5): **E34M1** (EVA 3 for Mercury One.1 by Jonathan Harper, CC B
 
 ## 1. Before you start
 - Print the batches in order ([PARTS_LIST §1](PARTS_LIST.md#1-print-bambu-x1c-petg-hs-textured-pei)); each holds the parts for the next stage.
-- **Frame (Rev 20.6):** 460 × 440 × 440 outside (420 × 400 internal; X sized so the nozzle spans the 310 mm bed plate), all from the original kit (4× 500, 4× 440, 6× 400 — 5 cuts, one 500 spare, no aluminium bought). **Top layer (Mercury):** 2× **440 Y members run through the corners** (kit 440s), 2× **420 X members** between them (2× kit 440s cut by 20). **Bottom layer:** 2× **460 X members run through the corners** (2× 500s cut by 40), 2× **400 Y members** between them (kit 400s). **Uprights:** 4× **400** (kit 400s) between the top Y members and the bottom X members. **X beam:** 420 (1× 500 cut by 80). One 500 is spare. Re-tap the cut ends if your joints screw into the profile ends; top-rear corners **must** use tapped-end blind joints (no internal corner L-brackets, since the Y bumpers reach `Y +199.85`). With the Z motors hanging below the frame, Z travel is ≈ 306 mm. Square the frame (equal diagonals) before fitting anything.
+- **Frame (Rev 20.6):** 460 × 440 × 420 outside (420 × 400 internal; X sized so the nozzle spans the 310 mm bed plate), all from the original kit (4× 500, 4× 440, 6× 400 — 5 cuts, one 500 spare, no aluminium bought). **Top layer (Mercury):** 2× **440 Y members run through the corners** (kit 440s), 2× **420 X members** between them (2× kit 440s cut by 20). **Bottom layer:** 2× **420 X members** (2× 500s cut by 80) and 2× **400 Y members** (kit 400s), both fitted between the uprights. **Uprights:** 4× **400** (kit 400s) run full height from the floor to the underside of the top Y members. **X beam:** 420 (1× 500 cut by 80). One 500 is spare. Re-tap the cut ends if your joints screw into the profile ends; top-rear corners **must** use tapped-end blind joints (no internal corner L-brackets, since the Y bumpers reach `Y +199.85`). With the Z motors hanging below the frame, Z travel is ≈ 286 mm. Square the frame (equal diagonals) before fitting anything.
 - **Material:** everything prints in **PETG-HS**. With the Volcano block clocked facing forward, the Dual Horns sit `9.98 mm` away bare (`7.98 mm` with a 2 mm silicone sock); still **fit the silicone sock** and run the 7a heat check. If the horns' outlets droop, reprint the Dual Horns in ASA.
 
 ---
@@ -85,7 +85,7 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 ### Build notes (Z axis)
 1. **Measure first:** the 240 mm bed-hole spacing comes from seller listings for the common 310 × 310 bed, so check yours with calipers. `BED_HOLE` in `cad/z_axis.py` changes the bearing spacing.
 2. **No bed frame:** the bed bolts straight to the 4 arms. Each M4×40 goes down through a bed corner hole, through a spring, through the 10 mm arm pad (hole at X ±120, clears Ø60 mm thumbwheels flush underneath), and a knob under the pad sets the level. The checks assume the bed top sits 13 mm above the pads (3 mm plate + 10 mm compressed spring). If yours sits higher, set `BED_ABOVE_ARM` to match; more height only adds clearance. Check that your bed's holes are M4 (the arm hole is 4.5 mm).
-3. **Cut lengths:** for `H` = 400 mm (the vertical distance from the underside of the top side 2020 to the top of the bottom side 2020, with motors and bottom rod clamps hanging below the frame): **rods 446 mm** (from the bottom of the lower clamp block, 52 mm under the bottom 2020's top, to the top of the upper one) and **lead screws ≈ 392 mm** (12 mm into the coupler, 6 mm into the 608). Poke out the 0.2 mm sacrificial bridge layers in `z_screw_top_holder` and `frame_foot`. Z travel ≈ 306 mm (`position_max: 305`).
+3. **Cut lengths:** for `H` = 380 mm (the vertical distance from the underside of the top side 2020 to the top of the bottom side 2020, with motors and bottom rod clamps hanging below the frame): **rods 426 mm** (from the bottom of the lower clamp block, 52 mm under the bottom 2020's top, to the top of the upper one) and **lead screws ≈ 372 mm** (12 mm into the coupler, 6 mm into the 608). Poke out the 0.2 mm sacrificial bridge layers in `z_screw_top_holder` and `frame_foot`. Z travel ≈ 286 mm (`position_max: 285`).
 4. **Order:**
    - Fit the frame feet first (the motor and bottom rod clamps hang below the frame; needs a ≥ 65 mm long 4 mm hex key), then the bottom rod holders (clamp block down, below the 2020) and the motor mount, then the motor from below (4× M3×12 down through the shelf; add a washer if your NEMA17 taps are ≤ 4.5 mm deep).
    - Fit the bed holder on the rods, and bolt the brass nut under the tab with 4× **M3×16 upward from below** (nuts on top of the tab, so screw shanks do not hit the coupler).
@@ -99,7 +99,7 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 
 3 mm clear acrylic all round, a full-height door hinged on the left with magnetic catches, a lift-off lid, and an open bottom (the Z motors hang below the bottom 2020s). Made for PETG/PLA: passive, no heater or filter; leave the door ajar for PLA in hot weather. Picture and panel drawings: `docs/img/enclosure.png`.
 
-**Size:** 484 × 496 × 593 mm (W × D × H, lid included), plus the 65 mm feet. The panels stand off the frame to clear the Mercury parts. The clearances were measured from the gantry model:
+**Size:** 484 × 496 × 573 mm (W × D × H, lid included), plus the 65 mm feet. The panels stand off the frame to clear the Mercury parts. The clearances were measured from the gantry model:
 
 | Panel | Inner face | Closest part | Gap |
 |---|---|---|---|
@@ -116,10 +116,10 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 
 | File | Size (mm) | Holes |
 |---|---|---|
-| `panel_side_left.dxf` | 496 × 590 | 24 (includes the hinges) |
-| `panel_side_right.dxf` | 496 × 590 | 18 |
-| `panel_rear.dxf` | 478 × 590 | 25 + cable slot |
-| `panel_door.dxf` | 477 × 588 | 10 |
+| `panel_side_left.dxf` | 496 × 570 | 24 (includes the hinges) |
+| `panel_side_right.dxf` | 496 × 570 | 18 |
+| `panel_rear.dxf` | 478 × 570 | 25 + cable slot |
+| `panel_door.dxf` | 477 × 568 | 10 |
 | `panel_lid.dxf` | 484 × 496 | 6 |
 
 Prints: batches 12–14 in [PARTS_LIST](PARTS_LIST.md) (STLs in `stl/enclosure/`).
@@ -156,16 +156,16 @@ Numbers from [`cad/variants.py`](cad/variants.py) and [`sim/report_200.json`](si
 
 | Step | 300 mm | 200 mm |
 |---|---|---|
-| Frame outside (§ 1) | 460 × 440 × 440 | **360 × 340 × 440** (320 × 300 internal): top Y 2× 340, top X 2× 320, bottom X 2× 360, bottom Y 2× 300, uprights 4× 400, X beam 320 |
+| Frame outside (§ 1) | 460 × 440 × 420 | **360 × 340 × 340** (320 × 300 internal): top Y 2× 340, top X 2× 320, bottom X 2× 320, bottom Y 2× 300, uprights 4× **320** (kit 400s cut by 80), X beam 320 |
 | Cut rails (step 1) | 375 (15 holes) + 2× 350 (14 holes) | **275 (11 holes) + 2× 250 (10 holes)**, from three 500 mm rails (275 + 250 does not fit one rail) |
 | Y rail position (step 8) | frame Y −160..+190 | **frame Y −110..+140**: still 60 mm from the front end and 30 mm from the rear end of each (now 340 mm) Y member |
 | X stop block outer end (step 8) | frame X ±192 | **±142**; the carriage hits it at nozzle X ±106.25 (300: ±156.25), same 1.0 mm and 3.5 mm margins |
 | Y bumpers / stepper-tower front face | Y +199.85 / +195 | **Y +149.85 / +145** (everything at the rear moves 50 mm forward; the Y-plus stop contact is at beam Y 111.35) |
 | Belt (step 9) | 1.90 m per loop | **1.50 m** per loop (path 1.383 m); both loops use 3.0 m of the 5 m |
-| Z rods / lead screws (Z section) | 446 / ≈ 392 | unchanged; Z travel ≈ 306 mm |
+| Z rods / lead screws (Z section) | 426 / ≈ 372 | **346 / ≈ 292**; Z travel ≈ 206 mm (`position_max: 205`) |
 | Printed Z parts | `z_bed_holder` ×2, `z_bed_arm` ×4 | **`z_bed_holder_200` ×2, `z_bed_arm_200` ×4** (plates 15 and 16 replace 8 and 11) |
 | Bed | 310 × 310 plate, M4 × 40 screws, 240 mm holes | 214 × 214 plate, **M3 × 40 screws**, 209 mm holes, knobs up to Ø 20 mm |
-| Acrylic | `dxf/enclosure/` | `dxf/enclosure_200/` (sides 396 × 590, rear 378 × 590, door 377 × 588, lid 384 × 396) |
+| Acrylic | `dxf/enclosure/` | `dxf/enclosure_200/` (sides 396 × 490, rear 378 × 490, door 377 × 488, lid 384 × 396) |
 | Klipper | `printer.cfg` | `printer_200.cfg`: X −6.25..205, Y 0..194.5, bed centre 100,100, mesh 10,10 .. 174,176 |
 
 Printable area is about 200 × 194 mm (nozzle Y reach −117.89..+76.21 against a 214 mm plate). The Z arm clearance is checked by `cad/z_clearance.py`: with the bed at the nozzle, the 200 arm clears the top rod clamp by 4.5 mm and the lead-screw top holder by 3.5 mm (300 build: 4.0 and 3.0 mm).

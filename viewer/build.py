@@ -331,7 +331,7 @@ def printer_parts(meshes):
         meshes[key] = pack(mesh)
         out.append({"mesh": key, "material": material[key], "pos": centre.tolist(),
                     "moving": key in ("PZCarriage", "PZCarHw", "PZBed")})
-    info = {"parts": out, "z_max": 305.0, "frame_h": Z.H_FRAME + 40.0, "foot_h": Z.FOOT_H,
+    info = {"parts": out, "z_max": float(Z.H_FRAME) - 95.0, "frame_h": Z.H_FRAME + 40.0, "foot_h": Z.FOOT_H,
             "z_top_underside": zt, "bed_center_y": yc}
     return info
 

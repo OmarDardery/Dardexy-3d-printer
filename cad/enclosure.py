@@ -2,14 +2,14 @@
 lift-off lid, open bottom (the Z motors hang below the bottom 2020s).
 
 World coordinates = the gantry model (README): frame 460 x 440 outer (Rev 20.6: 420 mm X / 400 mm Y internal, 400 mm
-uprights between the top and bottom 2020s), 2020 tops at Z = -19.85, bottom at Z = -459.85. Measured protrusions of the Mercury parts (cad/mercury_simulate.py loaders):
+full-height uprights), 2020 tops at Z = -19.85, bottom at Z = -439.85 (300) / -359.85 (200). Measured protrusions of the Mercury parts (cad/mercury_simulate.py loaders):
   X-joints reach X = +-233.5 (Z -6.8..26.9)          -> side panels' inner faces at X = +-239 (5.5 mm clear)
   rear stepper mounts reach Y = 252 (Z up to 25.6),
   XY motors sit on top (Y 207..249, Z 25.65..~74)    -> rear panel's inner face at Y = 256 (4 mm clear)
   front tension plates reach Y = -224 (Z -71.6..-9.6) -> door's inner face at Y = -234 (10 mm clear)
   V6 top at Z = 45 (+ PC4 collet), motors ~74        -> lid underside at Z = +130.15 (150 mm above the frame)
 
-Outer size: 484 (X) x 496 (Y) x 593 (Z, incl. lid) mm; 65 mm feet below (Z motors hang under the frame).
+Outer size: 484 (X) x 496 (Y) x 573 (Z, incl. lid) mm; 65 mm feet below (Z motors hang under the frame).
 
 Printed parts (PETG):
   enc_gusset_side    x8   9 mm corner gusset at every side-face frame joint (stiffens the frame + holds the
@@ -28,7 +28,7 @@ Printed parts (PETG):
   enc_cable_grommet  x1   rear panel, cable slot. 2x M3x10 + nut
 
 Panels (dxf/enclosure/*.dxf, 3 mm clear acrylic, all holes cut by the laser shop):
-  side_left / side_right 496 x 590, rear 478 x 590, door 477 x 588, lid 484 x 496.
+  side_left / side_right 496 x 570, rear 478 x 570, door 477 x 568, lid 484 x 496.
 """
 import os
 import manifold3d as m3
@@ -48,7 +48,8 @@ SEG = 64
 PT = 3.0
 FX = 230.0 - _variants.active()["dx"] / 2.0                             # half the frame's outer X (Rev 20.6: 460 mm outer X)
 FY = 220.0 - _variants.active()["dy"] / 2.0                             # half the frame's outer Y (Rev 20.1: 400 mm Y members + corner joints)
-Z_FTOP, Z_FBOT = -19.85, -459.85       # 400 mm uprights between the top and bottom 2020s
+Z_FTOP = -19.85
+Z_FBOT = -39.85 - _variants.active()["upright_mm"]   # full-height uprights (400 / 320 mm) run to the underside of the bottom 2020
 X_IN, X_OUT = FX + 9.0, FX + 12.0      # 239.0, 242.0
 Y_DOOR_IN, Y_DOOR_OUT = -FY - 14.0, -FY - 17.0
 Y_REAR_IN, Y_REAR_OUT = FY + 36.0, FY + 39.0
@@ -433,7 +434,7 @@ def panels():
     corner seen from OUTSIDE the enclosure."""
     P = {}
     zb = Z_FBOT
-    H = Z_LID - Z_FBOT                     # 590
+    H = Z_LID - Z_FBOT                     # 570 (300) / 490 (200)
     # side panels: seen from outside. Right side: u = Y + 237 (front at left). Left side: u = 259 - Y.
     side_w = Y_REAR_OUT - Y_DOOR_OUT       # 496
     for name, sx in (("side_left", -1), ("side_right", 1)):
@@ -485,7 +486,7 @@ def panels():
     P["rear"] = (rw, H, holes, [(u_of(0.0), -370.0 - zb, SLOT_W, SLOT_H, 6.0)])
     # door: seen from the front, u = X + 238.5
     dz0 = Z_FBOT + 1.0
-    dw, dh = 2 * (X_IN - DOOR_GAP), (Z_LID - 1.0) - dz0     # 477 x 588
+    dw, dh = 2 * (X_IN - DOOR_GAP), (Z_LID - 1.0) - dz0     # 477 x 568
     u_of = lambda X: X + (X_IN - DOOR_GAP)
     holes = []
     for zc in Z_HINGE:
