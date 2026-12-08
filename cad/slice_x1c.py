@@ -196,6 +196,11 @@ PLATES = [
            ["stl/enclosure/enc_standoff_side.stl"] * 8 + ["stl/enclosure/enc_corner_bracket.stl"] * 4
            + ["stl/enclosure/enc_lid_corner.stl"] * 4 + ["stl/enclosure/enc_magnet_catch.stl"] * 2
            + ["stl/enclosure/enc_pc4_grommet.stl", "stl/enclosure/enc_cable_grommet.stl"]),
+    # 200 mm bed variant (PARTS_LIST_200.md): print these INSTEAD of batch 8 and batch 11
+    _plate(15, "z_bed_holder_200", "200 mm variant: Z Bed Holder - PRINT THIS PLATE TWICE, instead of Batch 8 (0 Sup, 4mm Brim)",
+           "nosup_brim", ["stl/z_axis/z_bed_holder_200.stl"]),
+    _plate(16, "feet_bed_arms_200", "200 mm variant: Frame Feet x4 + Bed Arms x4, instead of Batch 11 (0 Sup, 0 Brim)",
+           "nosup_nobrim", ["stl/z_axis/frame_foot.stl"] * 4 + ["stl/z_axis/z_bed_arm_200.stl"] * 4),
 ]
 
 
