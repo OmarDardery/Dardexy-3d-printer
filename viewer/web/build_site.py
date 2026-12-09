@@ -21,7 +21,7 @@ BASE_DATA = {k: getattr(D, k) for k in ('REFERENCE', 'KLIPPER_CFG', 'BOM', 'GUID
 CUR = {'size': '300', 'notice': ''}   # size being rendered (set by build())
 
 E = html.escape
-NAV = [("", "3D model"), ("guide/", "Guide"), ("bom/", "BOM")]
+NAV = [("start/", "Start here"), ("", "3D model"), ("guide/", "Guide"), ("bom/", "BOM")]
 
 ICON = {
     "github": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>',
@@ -301,6 +301,60 @@ def guide():
     return page(ttl("Guide — Dardexy"), "Dardexy step-by-step assembly guide.", pre, "guide/", body, "guide")
 
 
+# --------------------------------------------------------------------------- start here
+def start():
+    pre = upto(1)
+    o = own(pre)
+    v = V.VARIANTS[CUR["size"]]
+    phases = "".join(
+        f'<li><a href="{o}guide/#{p["id"]}"><b>{E(p["title"])}</b>{" <span class=\"badge b-opt\">Optional</span>" if p.get("optional") else ""}'
+        f'<span class="muted">{E(p["summary"])}</span></a><span class="mono muted">≈ {E(p["time"])}</span></li>'
+        for p in D.GUIDE)
+    tools = "".join(f"<li>{E(t)}</li>" for t in D.TOOLS)
+    other = "200" if CUR["size"] == "300" else "300"
+    other_href = f'{pre}{"" if other == "300" else "200/"}start/'
+    cfg = "klipper/printer.cfg" if CUR["size"] == "300" else "klipper/printer_200.cfg"
+    body = f"""
+<div class="page-head wrap">
+  <h1>Build a Dardexy</h1>
+  <p class="lede">A CoreXY printer on ZeroG Mercury One.1 linear rails with a Bowden extruder, sensorless homing and Klipper.
+  Everything is in this repo: STLs, a priced parts list, a step-by-step guide and printer config. This page is the 5-minute overview.</p>
+  <div class="kpis">
+    <div class="kpi"><span>Bed variant</span><b class="mono">{v["bed"]} <small>mm bed</small></b></div>
+    <div class="kpi"><span>Print volume</span><b class="mono">{v["vx"]}×{v["vy"]}×{v["zt"]}</b></div>
+    <div class="kpi"><span>To buy</span><b class="mono">≈ {T['spend']:,} <small>EGP</small></b></div>
+    <div class="kpi"><span>Printed parts</span><b class="mono">{T['pcs']} <small>pcs · {T['hours']:.0f} h · {T['grams'] / 1000:.1f} kg</small></b></div>
+  </div>
+</div>
+<div class="wrap start-grid">
+  <section class="start-card"><h2>What is proven and what is not</h2>
+    <ul class="start-list">
+      <li><b>Build this:</b> the E34M1 toolhead (Jonathan Harper's design, remixed insert holes) with this repo's hotend mount, probe mount and Bowden cap. It is the toolhead in the guide, BOM and 3D model.</li>
+      <li><b>Experimental, do not print yet:</b> the own 5-part toolhead in <a href="{D.TREE}docs">docs/toolhead_own.md</a> and its draft pull requests. It is not on the BOM, not validated on a printer and will replace the E34M1 only after a successful print test.</li>
+      <li><b>Verified in simulation only:</b> collisions, screw lengths and belt length come from the CAD sim in the repo. Nothing here has been built end to end yet, so treat acceptance tests in the guide as required.</li>
+    </ul></section>
+  <section class="start-card"><h2>Pick your size</h2>
+    <p>The <b>300 mm</b> build is the reference. The <b>200 mm</b> option uses a 214 mm bed and a frame 100 mm smaller in X and Y; only the Z bed holder and bed arm STLs differ.
+    You are reading the <b>{v["label"]}</b> pages. <a href="{other_href}">Switch to {other} mm</a>.</p>
+  </section>
+  <section class="start-card"><h2>Do it in this order</h2>
+    <ol class="start-steps">
+      <li><b>Check the BOM and order parts</b> — <a href="{o}bom/">open the BOM</a>, tick what you already own, filter by store, export CSV.</li>
+      <li><b>Print the plates</b> — {len(D.PLATES)} plates in PETG-HS on a Bambu X1C profile; start with plate 1 (alignment tools). Slice with your own profile, see <a href="{D.TREE}orca">orca/</a>.</li>
+      <li><b>Build</b> — follow the <a href="{o}guide/">guide</a> phase by phase; progress is saved in your browser.</li>
+      <li><b>Configure Klipper</b> — copy <a href="{D.BLOB}{cfg}">{cfg}</a>, <a href="{D.BLOB}klipper/macros.cfg">macros.cfg</a> and <a href="{D.BLOB}klipper/clean_nozzle.cfg">clean_nozzle.cfg</a>, then follow the Klipper &amp; tuning phase.</li>
+      <li><b>Run the acceptance tests</b> — last guide phase, before real prints.</li>
+    </ol></section>
+  <section class="start-card"><h2>Guide phases</h2><ol class="start-phases">{phases}</ol></section>
+  <section class="start-card"><h2>Tools you need</h2><ul class="start-tools">{tools}</ul>
+    <p class="muted">Plus a printer that can print PETG (the first plates build the rest) and a soldering iron for heat-set inserts.</p></section>
+  <section class="start-card"><h2>Look around</h2>
+    <p><a class="btn btn-sm" href="{o}">3D model</a> <a class="btn btn-sm" href="{o}bom/">BOM</a> <a class="btn btn-sm" href="{o}guide/">Guide</a> <a class="btn btn-sm" href="{D.REPO}">Source</a></p>
+    <p class="muted">Questions or mistakes: open an issue on GitHub. Press ⌘K / Ctrl+K to search parts and steps.</p></section>
+</div>"""
+    return page(ttl("Start here — Dardexy"), "Dardexy overview: what to buy, print and build, and in what order.", pre, "start/", body, "start")
+
+
 # --------------------------------------------------------------------------- 3D viewer (root page)
 def viewer_page(dest):
     """Turn the CAD viewer (built by build.py into dest/viewer) into the site's landing page (300 mm)
@@ -373,7 +427,7 @@ def build(dest: Path):
     for key, _ in V.SIZES:
         use_size(key)
         base = dest if key == "300" else dest / key
-        for rel, txt in {"bom/index.html": bom(), "guide/index.html": guide()}.items():
+        for rel, txt in {"bom/index.html": bom(), "guide/index.html": guide(), "start/index.html": start()}.items():
             p = base / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(txt, encoding="utf-8")
