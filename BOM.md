@@ -1,0 +1,104 @@
+# Bill of materials (single list)
+
+Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIST.md](PARTS_LIST.md), [PARTS_LIST_200.md](PARTS_LIST_200.md), [BUILD_KIT.md](BUILD_KIT.md). Toolhead = E34M1 + 3 own parts (first build). Prices EGP, Cairo, Dec 2026. **MISSING** = not in any earlier list.
+
+## Frame
+
+| Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
+|---|---:|---:|---|---|---|---:|---|
+| 2020 profile 500 mm | 4 | 4 | HyperCube kit: 1x X beam, 2x bottom X (cut to 420), 1 spare | reuse | HyperCube kit |  | 200 mm: beam/bottom X cut to 320 |
+| 2020 profile 440 mm | 4 | 4 | 2x top Y (uncut), 2x top X (cut to 420) | reuse | HyperCube kit |  | 200 mm: Y 340, X 320 |
+| 2020 profile 400 mm | 6 | 6 | 4x uprights, 2x bottom Y | reuse | HyperCube kit |  | 200 mm: uprights cut to 320, bottom Y 300 |
+| 2020 corner joints + screws | 1 set | 1 set | kit set; top-rear corners must be tapped-end blind joints | reuse | HyperCube kit |  |  |
+
+## Motion
+
+| Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
+|---|---:|---:|---|---|---|---:|---|
+| MGN12 rail 500 mm | 3 | 3 | cut 1x375 + 2x350 (200 mm: 275 + 2x250) | buy | Flux Electronix 26319 | 1950 |  |
+| MGN12H block (long) | 3 | 3 |  | buy | Flux Electronix B02D14 | 1650 |  |
+| F695ZZ flanged bearing 5x13x4 | 22 | 22 | 20 + 2 spare | buy | Al Hutaib (omar buying; Flux had none) |  | Flux SKU B02D36 was out of stock |
+| GT2 idler 20T, 6 mm, 5 mm bore | 2 | 2 | confirm 20 teeth + internal bearing | buy | Flux Electronix B01D32S1 | 70 | listing says teeth: 0 |
+| GT2 belt 6 mm rubber | 5 m | 5 m | 2 loops x 1.90 m (200 mm: 2 x 1.50 m); not PU/steel core | buy | 3duino.com | 225 |  |
+| M5 washer 5.4x10x0.9 mm | 40 | 40 | idler shims, 32 used | buy | Uge-One B4-8-M5 | ~23 | BOUGHT |
+| NEMA17 + 20T GT2 pulley 5 mm bore (A/B) | 2 | 2 | CoreXY | reuse | HyperCube |  |  |
+
+## Z axis
+
+| Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
+|---|---:|---:|---|---|---|---:|---|
+| 8 mm rod | 4 | 4 | min 426 mm (200 mm: 346) | reuse (else buy) | Flux Electronix 22926 (2x 1 m) | 570 if bought | HyperCube rods; confirm length |
+| TR8x8 lead screw (pitch 8) | 2 | 2 | min 372 mm (200 mm: 292) | reuse (else buy) | Flux Electronix 24562 (1.5 m) | 375 if bought |  |
+| LM8LUU linear bearing | 4 | 4 |  | reuse (else buy) | Uge-One M11-2-LM8LUU-LONG | 400 if bought |  |
+| TR8x8 brass nut, pitch 8 | 2 | 2 |  | reuse (else buy) | Flux Electronix B02D67S1 | 60 if bought | not pitch-2 nuts |
+| 608ZZ bearing | 2 | 2 | lead-screw top | buy | Flux Electronix B02D60S1 | 30 |  |
+| Coupler 5x8 mm | 2 | 2 |  | reuse (else buy) | Flux Electronix B03D33 | 100 if bought |  |
+| NEMA17 (Z) | 2 | 2 | max 48 mm long, wired in parallel on one driver | reuse | HyperCube |  | new: Flux 22942, 500 EGP each |
+
+## Fasteners
+
+| Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
+|---|---:|---:|---|---|---|---:|---|
+| M3x8 SHCS | 75 | 61 | rails 43, X-joints 8, toolhead 20, door catches 2 (+2 brush, optional) | buy | Flux Electronix 25340 (8 packs of 12) | 96 |  |
+| M3x12 SHCS | 13 | 13 | Z motors 8, handles 4, Bowden cap pinch 1 | buy | Flux Electronix 25683 (2 packs) | 24 |  |
+| M3x16 SHCS | 20 | 20 | Z brass nuts 8, 4010 4, lid corners 4, heatsink 2, tension towers 2 | buy | Ampere / LampaTronics counter |  | pack size unconfirmed; need 20 |
+| M3x20 SHCS | 31 | 31 | Z pinch 24, stepper towers 6, 5015 1 | buy | Flux Electronix 25151 (4 packs) | 56 |  |
+| M3x30 SHCS | 6 | 6 | X-joint tops | buy | Flux Electronix 24966 | 18 |  |
+| M3x40 SHCS | 4 | 8 | E34M1 core 4 (200 mm: +4 bed screws) | buy | Flux Electronix 25236 | 25 | 200 mm needs 2 packs if pack <8 |
+| M3x50 SHCS | 3 | 3 | hinge pins | buy | counter |  |  |
+| M3x10 button head | 72 | 72 | enclosure panels (door magnet strikes use M3x8) | buy | counter |  |  |
+| M3 hex nut | 123 | 123 | enclosure 85, Z 32, gantry/toolhead 6 | buy | Flux Electronix 24566 (15 packs) | 75 |  |
+| M3 flat washer | 21 | 21 | toolhead, X-joint bottoms 8-16, optional Z motors 8 | buy | Flux Electronix 25386 (4 packs) | 12 | 21-37 depending on options |
+| M3 spring T-nut | 43 | 31 | rails (+2 brush optional) | buy | Flux Electronix 27186 (50) | 250 |  |
+| M3 insert 4.25 OD x 4 | 33 | 33 | X-joints 6, front towers 2, toolhead 25 (buy 40) | buy | Flux Electronix 25583 | 160 | own 5-part toolhead needs different count |
+| M5x8 SHCS | 48 | 48 | enclosure 42, tension plates 4, X stops 2 | buy | Flux Electronix 24164 (5 packs) | 60 |  |
+| M5x10 SHCS | 55 | 55 | enclosure 28, Z 24, Y bumpers 2, cable arm 1 | buy | Flux Electronix 24482 (6 packs) | 72 |  |
+| M5x12 SHCS | 13 | 13 | feet 8, X-joints 4, cable arm 1 | buy | Flux Electronix 24721 (2 packs) | 24 |  |
+| M5x20 SHCS | 10 | 10 | Z arms 8, tension towers 2 | buy | Flux Electronix 23588 (2 packs) | 32 |  |
+| M5x50 SHCS | 4 | 4 | stepper towers | buy | Flux Electronix 24973 | 27 |  |
+| M5x60 SHCS | 12 | 12 | cut to 30 mm idler pins; need >=30 mm smooth shank | buy | Flux Electronix 24956 (2 packs) | 56 | check at counter |
+| M5 spring T-nut | 122 | 122 | enclosure 70, Z 32, gantry 20 (buy 124) | buy | Flux Electronix B03D71 | 620 |  |
+| M5 hex nut | 8 | 8 | Z bed arms | buy | counter / Flux |  | no SKU |
+| M5 steel washer | 2 | 2 | door catch | buy | counter |  |  |
+| M4x40 + spring + knob | 4 | - | bed levelling, reuse with bed | reuse | bed kit |  |  |
+| M3x40 + spring + knob (200 mm bed) | - | 4 | knobs up to 20 mm dia | buy | counter |  |  |
+
+## Toolhead
+
+| Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
+|---|---:|---:|---|---|---|---:|---|
+| CR-10 heatsink + coupler, bimetal heatbreak, Volcano block + 0.4 CHT nozzle, silicone sock | 1 | 1 |  | reuse | stock |  |  |
+| Heater cartridge 50 W 24 V | 1 | 1 |  | reuse | stock |  |  |
+| NTC 100K thermistor, metal-cased | 1 | 1 | Generic 3950 | reuse | stock |  |  |
+| M12 inductive probe | 1 | 1 | check voltage vs SKR probe port | reuse | stock |  |  |
+| 4010 fan (heatsink) | 1 | 1 | 24 V? | reuse | stock |  | confirm voltage |
+| 5015 blower | 1 | 1 | 24 V? | reuse | stock |  | confirm voltage |
+| CR-10S dual-gear Bowden extruder + NEMA17 | 1 | 1 | outside enclosure, rear; no printed mount in repo | reuse | stock |  | needs a bracket |
+| PTFE tube 4 mm OD / 2 mm ID | ~450 mm | 400-450 mm | + extruder PC4 fitting | reuse | stock |  |  |
+
+## Electronics
+
+| Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
+|---|---:|---:|---|---|---|---:|---|
+| Mainboard BTT SKR Mini E3 V3 | 1 | 1 | 24 V, TMC2209 UART, DIAG X/Y | reuse (confirm) | stock |  |  |
+| PSU 24 V | 1 | 1 | wattage not documented | reuse (confirm) | stock |  | external, not in enclosure |
+| Heated bed 310x310 24 V (200 mm: 214 MK2b 24 V) | 1 | 1 | 300: 240x240 M4 holes; 200: 209x209 M3 holes | reuse / buy | stock |  |  |
+| Bed MOSFET/SSR module | ? | ? | a 310 mm bed likely exceeds the board's bed output (PC9) | MISSING |  |  | confirm bed current |
+| Mains cord, switch/inlet, fuse, wire, ferrules, sleeving, zip ties | 1 set | 1 set |  | MISSING |  |  | not documented anywhere |
+| USB cable board to host | 1 | 1 | host = NixOS homeserver | MISSING |  |  |  |
+
+## Misc
+
+| Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
+|---|---:|---:|---|---|---|---:|---|
+| Neodymium magnet 10x3 mm | 2 | 2 | door | buy | Ampere / Uge-One |  | enclosure optional |
+| PETG-HS filament | 2 kg | 2 kg | 1.74 kg used | buy | any |  |  |
+| Acrylic 3 mm clear 1220x2440 + laser cutting | 1 | 1 | 5 DXF panels in dxf/enclosure(_200) | buy | laser shop |  | enclosure optional |
+| Mini wire brush | 0 | 0 | optional, legacy 480 mm frame only | skip | Flux Electronix 26721 |  |  |
+
+## Print
+
+| Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
+|---|---:|---:|---|---|---|---:|---|
+| 14 print batches (73.9 h, 1.74 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
+
