@@ -102,3 +102,12 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 |---|---:|---:|---|---|---|---:|---|
 | 14 print batches (73.9 h, 1.74 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
 
+## Totals (EGP, priced items only)
+
+| | 300 mm | 200 mm | Why |
+|---|---:|---:|---|
+| Flux | 7,107 | 7,108 | M3x8: 61 needed = 6 packs (-24); M3x40: 8 needed = 2 packs (+25); everything else identical (same 3 rails, 5 m belt, 2 m rod, 1.5 m screw, same M5/T-nut counts) |
+| Other stores (belt 225, shims ~23, LM8LUU 400) | 648 | 648 | same |
+| Grand total | 7,755 | 7,756 | the 200 mm build is nearly the same price because the same stock is cut shorter |
+| Not priced (200 mm only) | | | 214 MK2b 24 V bed, 4 springs + knobs (replace the reused 310 bed kit) |
+| Not priced (both) | | | M3x16, M3x10 button, M3x50, M5 nuts, M5 steel washers, magnets, acrylic, filament, electronics marked MISSING |
