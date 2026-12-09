@@ -322,7 +322,7 @@ def start():
   <div class="kpis">
     <div class="kpi"><span>Bed variant</span><b class="mono">{v["bed"]} <small>mm bed</small></b></div>
     <div class="kpi"><span>Print volume</span><b class="mono">{v["vx"]}×{v["vy"]}×{v["zt"]}</b></div>
-    <div class="kpi"><span>To buy</span><b class="mono">≈ {T['spend']:,} <small>EGP</small></b></div>
+    <div class="kpi"><span>To buy</span><b class="mono">≈ {T['spend']:,} <small>EGP{" + bed, springs, knobs (not priced)" if CUR["size"] != "300" else ""}</small></b></div>
     <div class="kpi"><span>Printed parts</span><b class="mono">{T['pcs']} <small>pcs · {T['hours']:.0f} h · {T['grams'] / 1000:.1f} kg</small></b></div>
   </div>
 </div>
