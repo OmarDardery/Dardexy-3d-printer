@@ -1,6 +1,6 @@
 """Own 5-piece toolhead, rev 2 (replaces the E34M1 Front / Top / Rear Inlet / Bowden cap; Dual Horns copied).
 
-Rev 2: 5015 blower lies flat UNDER the X beam and feeds the horns through a plenum (no tall Rear Inlet);
+Rev 2b: 5015 stays at the REAR on the stock Rear Inlet (omar chose this after the flat under-beam blower cooled the part 20-35 % below stock);
 heater / thermistor / 4010 / probe leads run in closed tunnels in the shroud and leave at the top beside the PTFE;
 plate has a rear heatsink vent.
 
@@ -71,9 +71,6 @@ def check_single(M, name):
 
 
 # ----------------------------------------------------------------------------------------------- helpers (rev 2)
-BL_X, BL_Y, BL_Z = (-41.15, 9.85), (-6.0, 44.0), (-24.5, -9.5)     # 5015 lying flat under the beam, inlet up, outlet toward -Y
-OUT_X, OUT_Z = (-8.5, 8.5), (-22.5, -10.5)                          # its 17 x 12 outlet window (on the -Y face)
-PLENUM_Y = (-14.0, -6.0)
 W_IN, W_WALL = 4.0, 1.4                                             # lead tunnels: 4 x 4 mm clear, 1.4 mm walls
 
 
@@ -96,7 +93,7 @@ def tube(points, open_start=False, open_end=True, w=W_IN, wall=W_WALL):
 
 # ----------------------------------------------------------------------------------------------- 1. plate
 def build_plate():
-    deck = box(-22.0, 22.0, -20.2, 13.5, 33.0, 43.0)                       # on the carriage; sides = X-stop contact
+    deck = box(-22.0, 22.0, -20.2, 16.6, 33.0, 43.0)                       # on the carriage; sides = X-stop contact
     front = box(-22.0, 22.0, PLATE_Y0, -13.5, Z_BOT, 43.0)                 # clear of the beam (Y -10) by 3.5 mm
     M = union([deck, front]) - _grow(load_e34m1("e34m1_belt_grabbers"), FIT)   # grabber notches
     cuts = []
@@ -106,7 +103,7 @@ def build_plate():
         cuts += insert_y(sx * P.HS_BOLT_X, P.hs_bolt_z, PLATE_Y0, +1)       # heatsink bolts (M3x16, from the fan side)
         for z in (2.0, 27.5):                                              # shroud tabs (M3x8 along +Y)
             cuts += insert_y(sx * 18.0, z, PLATE_Y0, +1)
-        cuts += insert_z(sx * 15.5, -16.5, Z_BOT, +1, tip=3.0)             # duct: M3x12 up through the horns' posts
+        cuts += insert_y(sx * 18.0, 36.0, 16.6, -1, tip=22.0)               # duct: M3x30 from the Rear Inlet's rear face
     for z in (3.0, 8.0, 13.0):                                             # rear heatsink vent: 3 slots 18 x 3.5 through the plate
         cuts.append(box(-9.0, 9.0, PLATE_Y0 - 0.5, -13.4, z, z + 3.5))
     return check_single(M - union(cuts), "plate")
@@ -182,31 +179,9 @@ def build_cover():
 
 # ----------------------------------------------------------------------------------------------- 5. duct
 def build_duct():
-    """Dual Horns (cut at Y -14) + plenum + blower seat. The 5015 lies flat under the beam (Z -24.5 .. -9.5), inlet up,
-    its outlet window butts the plenum's rear end; the plenum widens to all four horn channels."""
-    horns = load_e34m1("e34m1_dual_horns") ^ box(-40, 40, -50, PLENUM_Y[0], -40, 5)
-    y0, y1 = PLENUM_Y
-    # manifold: the blower's jet hits the horns' solid centre wall (X +-8.4) and splits left / right to the four channels
-    outer = box(-32.5, 32.5, y0 - 0.1, y1, -25.9, -8.3)
-    inner = union([box(-30.9, 30.9, y0 - 0.2, y1 - 1.6, -24.3, -9.9),
-                   box(OUT_X[0], OUT_X[1], y1 - 2.0, y1 + 1.0, OUT_Z[0], OUT_Z[1])])
-    x0, x1 = BL_X; by0, by1 = BL_Y; bz0 = BL_Z[0]
-    rim = box(x0, x1, by0, by1, bz0 - 1.6, bz0) - box(x0 + 4.0, x1 - 4.0, by0 + 4.0, by1 - 4.0, bz0 - 2.0, bz0 + 0.5)
-    lips = union([box(x0 - 1.6, x0, by0, by1 + 1.6, bz0 - 1.6, bz0 + 7.0), box(x1, x1 + 1.6, by0, by1 + 1.6, bz0 - 1.6, bz0 + 7.0),
-                  box(x0 - 1.6, x1 + 1.6, by1, by1 + 1.6, bz0 - 1.6, bz0 + 7.0)])
-    link = box(-10.1, 10.1, y1 - 3.0, by0, bz0 - 1.6, -24.0)
-    plug = box(-9.4, 9.4, y0 - 1.6, y0 + 0.1, -25.9, -8.3)     # closes the horns' open centre so ALL the air goes into the channels
-    # baffles: the inner channels (X 9.5 .. 24.5) take too much of the flow and leave the horns early; closing their inboard
-    # 9.5 mm pushes more air into the outer channels that feed the front hooks (CFD, flux per Y plane)
-    baffles = [sb(sx * 9.4, sx * 19.0, y0 - 0.1, y0 + 1.5, -24.6, -12.9) for sx in (-1, 1)]
-    M = union([horns, outer, rim, lips, link, plug] + baffles)
-    cuts = [inner - union(baffles), box(-6.0, 6.0, by1, by1 + 2.0, bz0, bz0 + 6.0)]                                  # rear notch for the blower lead
-    for x in (x0 + 8.0, x1 - 8.0):                                                                  # zip-tie slots through the rim
-        for y in (by0 + 12.0, by1 - 12.0):
-            cuts.append(box(x - 1.5, x + 1.5, y - 0.8, y + 0.8, bz0 - 2.0, bz0 + 0.5))
-    for sx in (-1, 1):                                                                              # M3x12 from below through the posts
-        cuts += [zcyl(sx * 15.5, -16.5, -12.0, -1.0, P.M3_CLEAR_D), zcyl(sx * 15.5, -16.5, -12.0, -7.8, 6.4)]
-    return check_single(M - union(cuts), "duct")
+    """Stock E34M1 Dual Horns + Rear Inlet merged (one print): the 5015 stands on the Rear Inlet at the rear as in the
+    E34M1; 2x M3x30 from the inlet's rear face into the plate deck (the Top's screw holes)."""
+    return union([load_e34m1("e34m1_dual_horns"), load_e34m1("e34m1_rear_inlet")])
 
 
 def build_all():

@@ -1,6 +1,6 @@
 {
  "own_plate": {
-  "vol_cm3": 36.62,
+  "vol_cm3": 37.66,
   "watertight": true,
   "installed_bounds": [
    [
@@ -10,13 +10,13 @@
    ],
    [
     22.0,
-    13.5,
+    16.6,
     43.0
    ]
   ],
   "print_extents": [
    44.2,
-   42.1,
+   45.2,
    44.0
   ]
  },
@@ -84,24 +84,24 @@
   ]
  },
  "own_duct": {
-  "vol_cm3": 9.91,
-  "watertight": false,
+  "vol_cm3": 23.83,
+  "watertight": true,
   "installed_bounds": [
    [
-    -42.75,
+    -33.57,
     -42.49,
     -29.54
    ],
    [
     33.36,
-    45.6,
-    -1.47
+    39.11,
+    43.03
    ]
   ],
   "print_extents": [
-   76.1,
-   88.1,
-   28.1
+   66.9,
+   81.6,
+   72.6
   ]
  }
 }

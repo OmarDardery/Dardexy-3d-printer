@@ -1,16 +1,16 @@
-# Own 5-part toolhead, rev 2 (draft, not printed yet)
+# Own 5-part toolhead, rev 2b (draft, not printed yet)
 
 Replaces the E34M1 Front / Top / Rear Inlet / Bowden cap. Generator: `cad/toolhead_own.py`, checks: `cad/toolhead_own_check.py` (overlaps) and `cad/toolhead_own_gantry.py` (X-stop contact, rear stepper gap), STLs in `stl/toolhead_own/` (`*_installed.stl` = installed frame, the others are print orientation).
 
-Rev 2 changes: the 5015 lies flat **under the X beam** (Z -24.5 .. -9.5, inlet up, outlet toward -Y) and feeds the horns through a plenum; heater / thermistor / 4010 / probe leads run in **closed tunnels** in the shroud and leave at the top beside the PTFE tube; the plate has a rear heatsink vent and the shroud exhausts at the rear half of the fins.
+Rev 2b changes vs the first draft: heater / thermistor / 4010 / probe leads run in **closed tunnels** in the shroud and leave at the top beside the PTFE tube; the plate has a rear heatsink vent and the shroud exhausts at the rear half of the fins; the 5015 stays at the **rear** on the stock Rear Inlet (a flat blower under the beam was tried and cooled the part 20 to 35 % below stock, see below).
 
 | # | Part | Notes |
 |---|---|---|
-| 1 | `own_plate` | MGN12H deck (4x M3x8, 20 x 20), front plate for the CR-10 heatsink (2x M3x16 into inserts), notches for the stock E34M1 belt grabbers, X-stop faces at X ±22 as before, 3 rear vent slots, 2 inserts on the bottom for the duct |
+| 1 | `own_plate` | MGN12H deck (4x M3x8, 20 x 20), front plate for the CR-10 heatsink (2x M3x16 into inserts), notches for the stock E34M1 belt grabbers, X-stop faces at X ±22 as before, 3 rear vent slots, 2 rear inserts for the duct |
 | 2 | `own_shroud` | heatsink cradle, 4010 face + funnel, rear-half exhaust windows, left rib for the probe mount, two closed lead tunnels (right: heater, thermistor, 4010; left: probe) |
 | 3 | `own_cover` | roof cover with the PTFE clamp boss (replaces the Bowden cap) |
 | 4 | `own_probe_mount` | unchanged probe mount, screws into the shroud's left rib |
-| 5 | `own_duct` | E34M1 Dual Horns (cut at Y -14) + manifold plenum + 5015 seat under the beam; 2x M3x12 up through the horns' posts into the plate |
+| 5 | `own_duct` | E34M1 Dual Horns + Rear Inlet merged into one print; the 5015 stands on the inlet at the rear as in the E34M1; 2x M3x30 from the inlet's rear face into the plate |
 
 Reused unchanged: E34M1 belt grabbers (print `stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`).
 Nozzle (X0, Y-34.64) and probe (-28.5, -49.3) keep their stock positions, so the Klipper offsets (probe -28.5 / -14.66) and the bed reach do not change.
@@ -21,26 +21,27 @@ Nozzle (X0, Y-34.64) and probe (-28.5, -49.3) keep their stock positions, so the
 ## Checks done
 - Part-vs-part and part-vs-hardware (heatsink, Volcano block, 4010, 5015, probe body, carriage, rail, beam, belts, grabbers, PTFE): 0 mm3 overlap.
 - X-stop (real stock X-joints and our stop blocks, `toolhead_own_gantry.py`): first contact at nozzle X ±156.5, only the plate touches, nothing else within 1 mm of further travel. Klipper probe and nozzle offsets unchanged (nozzle X0 / Y-34.64, probe -28.5 / -49.3 untouched).
-- Rear reach: the blower reaches Y +45.6 (stock inlet 39.1, so about 6.5 mm less rear travel); at the +Y soft limit the gap to the rear stepper bodies is at least 5 mm at both X ends.
-- CFD (OpenFOAM kOmegaSST, 0.74 M cells, 1000 its, same assumed fans and heatsink as `cfd_toolhead/airflow_report.md`, about ±10 %, no heat transfer; the fans are fixed-flow, so real plenum losses would lower the blower's flow further):
+- Rear reach: unchanged from the first draft and the stock E34M1 (envelope Y -59.8 .. +39.1); at the +Y soft limit the gap to the rear stepper bodies is at least 5 mm at both X ends.
+- CFD (OpenFOAM kOmegaSST, 0.74 M cells, 1000 its, same assumed fans (1.4 / 1.5 L/s) and heatsink as `cfd_toolhead/airflow_report.md`, about ±10 %, no heat transfer):
 
-| Metric (m/s) | Rev 2 (shipped) | Rev 2 first try | Rev 1 | Main | Stock E34M1 |
-|---|---|---|---|---|---|
-| Bed r 1-5 mm | 4.06 | 3.78 | 6.56 | 6.77 | 5.19 |
-| Bed r 5-10 mm | 4.41 | 3.66 | 6.42 | 6.18 | 5.37 |
-| Front side | 5.45 | 5.09 | 6.22 | 5.68 | 6.32 |
-| Back side | 3.08 | 2.28 | 5.98 | 6.26 | 3.96 |
-| Left side | 4.75 | 4.31 | 7.33 | 7.05 | 4.86 |
-| Right side | 4.09 | 3.13 | 6.29 | 6.28 | 6.18 |
-| Air between fins | 5.99 | 5.98 | 4.35 | 6.23 | 4.31 |
-| Heatsink 3 mm shell | 4.48 | 4.46 | 4.43 | 5.95 | 2.73 |
-| Heater block 2 mm shell | 1.33 | 1.74 | 4.09 | 4.34 | 3.07 |
+| Metric (m/s) | Rev 2b (this) | Main (old) | Stock E34M1 | Flat blower under beam (tried, dropped) |
+|---|---|---|---|---|
+| Bed r 1-5 mm | 6.75 | 6.77 | 5.19 | 4.06 |
+| Bed r 5-10 mm | 6.55 | 6.18 | 5.37 | 4.41 |
+| Front side | 7.17 | 5.68 | 6.32 | 5.45 |
+| Back side | 5.67 | 6.26 | 3.96 | 3.08 |
+| Left side | 7.27 | 7.05 | 4.86 | 4.75 |
+| Right side | 6.30 | 6.28 | 6.18 | 4.09 |
+| Air between fins | 6.09 | 6.23 | 4.31 | 5.99 |
+| Heatsink 3 mm shell | 4.41 | 5.95 | 2.73 | 4.48 |
+| Heater block 2 mm shell | 4.02 | 4.34 | 3.07 | 1.33 |
 
-**Result: heatsink cooling matches the old toolhead (fin air 5.99 vs 6.23) and beats stock, but part cooling is still 20 to 35 % below stock** (bed 4.1 vs 5.2 m/s; right side 4.1 vs 6.2) and the heater block gets less air. Cause found with a flux-per-plane check: all 1.4 L/s reach the horns, but the two inner channels take too much and the air leaves the hooks early. The shipped duct has baffles that close the inboard 9.5 mm of the inner channels, which balanced left / right and lifted every part-cooling number by 7 to 35 % (rev 2 first try -> shipped). More tuning would need a longer diffuser or vanes, or a redesigned hook; a rear-mounted blower (rev 1) reaches 6.6 m/s.
+**Result: at or above stock everywhere and within 10 % of the old toolhead on every metric except the heatsink shell (4.41 vs 5.95).** The under-beam blower variant (8 mm plenum feeding the horns' cut face, baffled inner channels) is kept in the git history (PR 13, commits before this one) but is not used.
 
 ## Not done / risks
 - Not printed, not sliced (no Docker daemon in the cloud session). Not test-fitted. Belt-grabber retention is by the plate notch only (0.3 mm fit).
 - Carriage screws M3x8: confirm the MGN12H thread depth.
 - The leads' first 5 mm after the Volcano block and the probe's 3 mm into its hood are the only unenclosed stretches.
-- The 5015's inlet faces the beam with about 9.5 mm gap; the underside faces the bed 5 mm away (use a single-inlet 5015 or accept reduced flow from that side). The blower seat holds it with 4 zip ties; the exact 5015 outlet position was taken from the old reference model.
+- The 5015 mounts as on the stock E34M1 Rear Inlet (the merged duct overlaps the reference blower by 0.6 mm3, the E34M1's own contact).
+- M3x30 duct screws are not a stocked length yet (22 mm through the inlet + 4.6 mm insert).
 - No fillets or chamfers yet; the design is still blocky.
