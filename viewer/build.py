@@ -356,6 +356,11 @@ def build(destination):
     hardware["FanRotor"] = ycyl(0, fan_z, fan_y - 9, fan_y - 1, 14, 48) + box(
         -19, 19, fan_y - 2, fan_y - 1, fan_z - 1.3, fan_z + 1.3
     )
+    import toolhead_own as _own   # rev 2: the 5015 lies flat under the beam (Z -24.5 .. -9.5), outlet toward -Y
+    _bx, _by, _bz = _own.BL_X, _own.BL_Y, _own.BL_Z
+    hardware["Blower_5015"] = (box(_bx[0], _bx[1], _by[0], _by[1], _bz[0], _bz[1])
+                               - zcyl(_bx[0] + 25.0, _by[0] + 25.0, _bz[1] - 3.0, _bz[1] + 1.0, 38.0, 64)
+                               - box(_own.OUT_X[0] - 0.01, _own.OUT_X[1] + 0.01, _by[0] - 1.0, _by[0] + 0.5, _own.OUT_Z[0], _own.OUT_Z[1]))
     hardware["Inserts"] = union([hardware[k] for k in ("Inserts_fan", "Inserts_heatsink", "Inserts_side")])
     hardware["Screws"] = union([hardware[k] for k in ("SHCS_side", "SHCS_fan", "SHCS_heatsink_M3x16", "SHCS_ABL_M3x8",
                                                       "SHCS_probe_clamp_M3x8", "SHCS_cap_M3x8", "SHCS_cap_pinch_M3x12")])

@@ -1,6 +1,6 @@
 {
  "own_plate": {
-  "vol_cm3": 40.42,
+  "vol_cm3": 36.62,
   "watertight": true,
   "installed_bounds": [
    [
@@ -10,54 +10,54 @@
    ],
    [
     22.0,
-    16.6,
+    13.5,
     43.0
    ]
   ],
   "print_extents": [
    44.2,
-   45.2,
+   42.1,
    44.0
   ]
  },
  "own_shroud": {
-  "vol_cm3": 9.56,
+  "vol_cm3": 19.69,
   "watertight": true,
   "installed_bounds": [
    [
-    -22.0,
-    -48.15,
-    -8.0
+    -31.9,
+    -58.6,
+    -18.4
    ],
    [
-    22.0,
+    27.0,
     -28.64,
-    38.5
+    61.4
    ]
   ],
   "print_extents": [
-   44.0,
-   46.5,
-   19.5
+   58.9,
+   79.8,
+   30.0
   ]
  },
  "own_cover": {
-  "vol_cm3": 2.95,
+  "vol_cm3": 2.24,
   "watertight": true,
   "installed_bounds": [
    [
-    -14.0,
+    -11.4,
     -41.9,
     29.0
    ],
    [
-    22.0,
+    11.4,
     -29.1,
     44.0
    ]
   ],
   "print_extents": [
-   36.0,
+   22.8,
    12.8,
    15.0
   ]
@@ -84,24 +84,24 @@
   ]
  },
  "own_duct": {
-  "vol_cm3": 23.83,
-  "watertight": true,
+  "vol_cm3": 9.6,
+  "watertight": false,
   "installed_bounds": [
    [
-    -33.57,
+    -42.75,
     -42.49,
     -29.54
    ],
    [
     33.36,
-    39.11,
-    43.03
+    45.6,
+    -1.47
    ]
   ],
   "print_extents": [
-   66.9,
-   81.6,
-   72.6
+   76.1,
+   88.1,
+   28.1
   ]
  }
 }
