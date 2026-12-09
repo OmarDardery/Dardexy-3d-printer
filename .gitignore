@@ -3,3 +3,7 @@ sim/scene_*/
 viewer/node_modules/
 viewer/site/
 print_now/
+sliced/
+dist/*sliced*.zip
+*.gcode
+*.gcode.3mf

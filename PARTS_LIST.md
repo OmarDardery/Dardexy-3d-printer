@@ -5,11 +5,9 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 ## 1. Print (Bambu X1C, PETG-HS, Textured PEI)
 
 **How to print:**
-- Open each `.gcode.3mf` from [`dist/hypercube_300v2_x1c_petg_hs_sliced.zip`](dist/hypercube_300v2_x1c_petg_hs_sliced.zip) (or [`sliced/x1c_petg_hs/`](sliced/x1c_petg_hs/)) in Bambu Studio or Handy.
-- Map the filament slot to your PETG-HS spool and send it.
+- Slice the STLs of each batch ([`stl/`](stl/), or [`dist/hypercube_300v2_mercury_one1_stls.zip`](dist/hypercube_300v2_mercury_one1_stls.zip)) with the profiles in [`orca/`](orca/) and your PETG-HS spool.
 - Print the batches in order: each one holds the parts for the next build stage.
 
-All plates are checked: gcode checksums, every part matches the repo STLs, and everything is inside the bed.
 
 | Batch | Parts (qty) | Supports | Time | Filament |
 |---|---|---|---|---|
@@ -34,7 +32,7 @@ All plates are checked: gcode checksums, every part matches the repo STLs, and e
 - All parts are PETG-HS. With the Volcano block clocked facing forward, the E34M1 Dual Horns sit 10.0 mm away bare (8.0 mm with a 2 mm silicone sock); still fit the silicone sock and do the BUILD_KIT 7a heat check. If the horns droop, reprint them in ASA.
 - **E34M1 parts** (batch 5) are the author's published STLs in their print orientation (`stl/toolhead/e34m1/print/`), with the Front's and Dual Horns' insert holes re-bored to Ø3.95 for Flux's 4.25 OD inserts. Don't swap in the original Front/Horns: their Ø4.7 holes need 5 mm Voron inserts. E34M1 is © 2023 Jonathan Harper, CC BY-NC-SA 4.0 ([LICENSE](stl/toolhead/e34m1/LICENSE), [source](https://github.com/jon-harper/E34M1)); the remix and our 3 mounts are shared under the same licence.
 
-**Settings** (already in the sliced files): 0.20 mm layers, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40 % infill.
+**Settings** (use these in your slicer): 0.20 mm layers, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40 % infill.
 
 **Batch 4 spacers:** it holds all three idler spacer sizes. Keep the set that matches your 20T idler's height: 1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm.
 

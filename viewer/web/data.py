@@ -226,7 +226,7 @@ TOOLS = ["Hex keys 1.5–4 mm", "Soldering iron (inserts)", "Saw + file (2020)",
 # each step: title, body (HTML), optional tip / warn, parts list
 GUIDE = [
     {"id": "prepare", "title": "Prepare", "time": "1 week", "summary": "Print the plates, buy the parts and check the critical ones at the counter.", "steps": [
-        {"title": "Print the batches in order", "body": "Open each <code>.gcode.3mf</code> in Bambu Studio, map the slot to your PETG-HS spool and print. Every batch holds the parts for the next stage, so you can start building while the rest prints.", "parts": ["Batches 1–11", "2 kg PETG-HS"], "tip": "Batch 8 (Z bed holder) prints twice. Batches 12–14 are only for the enclosure."},
+        {"title": "Print the batches in order", "body": "Slice each batch's STLs for your printer with your own PETG-HS profile (see <code>orca/</code>) and print. Every batch holds the parts for the next stage, so you can start building while the rest prints.", "parts": ["Batches 1–11", "2 kg PETG-HS"], "tip": "Batch 8 (Z bed holder) prints twice. Batches 12–14 are only for the enclosure."},
         {"title": "Buy the hardware", "body": "Almost everything comes from Flux Electronix in one order (≈ 7,107 EGP, free shipping over 5,000). The belt, shim washers and LM8LUU bearings come from 3duino and Uge-One.", "parts": ["BOM: Motion", "BOM: Fasteners"]},
         {"title": "Check at the counter", "body": "<ul><li><b>M5×60</b>: ≥ 30 mm smooth shank, not fully threaded; 8.8 grade (12.9 is very hard to cut); confirm the pack gives <b>≥ 12 bolts total</b> (1 pin per bolt).</li><li><b>20T idler</b>: confirm 20 teeth and an internal bearing.</li><li><b>Shim washers</b>: 0.9–1.0 mm thick.</li><li><b>Belt</b>: rubber GT2, not the PU steel-core belt.</li></ul>", "warn": "Flux's M5 washers (25384) are 1.25 mm and won't fit the idler pockets."},
     ]},
@@ -294,24 +294,23 @@ GUIDE = [
 
 # --------------------------------------------------------------------------- files
 PLATES = [
-    (1, "Alignment tools", "batch1_tools_petg_hs.gcode.3mf", "39m", 12, "Rail tool ×2, pulley tools, front tower tool"),
-    (2, "Rear stepper mounts", "batch2_rear_corners_petg_hs.gcode.3mf", "3h 58m", 83, "Bottom L/R + top L/R"),
-    (3, "Front towers", "batch3_front_corners_petg_hs.gcode.3mf", "2h 06m", 50, "Towers L/R + tension plates"),
-    (4, "X-joints", "batch4_xjoints_petg_hs.gcode.3mf", "3h 04m", 59, "Bottom / top L/R, spacers"),
-    (5, "Toolhead", "batch5_toolhead_petg_hs.gcode.3mf", "4h 58m", 90, "E34M1 remix + 3 own mounts"),
-    (6, "Stops", "batch6_stops_petg_hs.gcode.3mf", "1h 00m", 21, "Y bumpers, X stop blocks"),
-    (7, "Extras", "batch7_extras_petg_hs.gcode.3mf", "2h 10m", 50, "Split-loom arm, nozzle brush"),
-    (8, "Z bed holder ×2", "batch8_z_bed_holder_petg_hs.gcode.3mf", "4h 05m", 99, "Print twice"),
-    (9, "Z bottom", "batch9_z_bottom_petg_hs.gcode.3mf", "5h 56m", 146, "Rod holders ×4, motor mounts ×2"),
-    (10, "Z top", "batch10_z_top_petg_hs.gcode.3mf", "5h 27m", 128, "Rod holders ×4, screw top holders ×2"),
-    (11, "Feet & bed arms", "batch11_feet_bed_arms_petg_hs.gcode.3mf", "13h 07m", 311, "Feet ×4 (65 mm), bed arms ×4"),
-    (12, "Enclosure A", "batch12_enclosure_a_petg_hs.gcode.3mf", "8h 51m", 233, "Side + front gussets"),
-    (13, "Enclosure B", "batch13_enclosure_b_petg_hs.gcode.3mf", "10h 02m", 252, "Rear gussets, hinges, handles"),
-    (14, "Enclosure C", "batch14_enclosure_c_petg_hs.gcode.3mf", "4h 29m", 105, "Standoffs, brackets, catches"),
+    (1, "Alignment tools", "", "39m", 12, "Rail tool ×2, pulley tools, front tower tool"),
+    (2, "Rear stepper mounts", "", "3h 58m", 83, "Bottom L/R + top L/R"),
+    (3, "Front towers", "", "2h 06m", 50, "Towers L/R + tension plates"),
+    (4, "X-joints", "", "3h 04m", 59, "Bottom / top L/R, spacers"),
+    (5, "Toolhead", "", "4h 58m", 90, "E34M1 remix + 3 own mounts"),
+    (6, "Stops", "", "1h 00m", 21, "Y bumpers, X stop blocks"),
+    (7, "Extras", "", "2h 10m", 50, "Split-loom arm, nozzle brush"),
+    (8, "Z bed holder ×2", "", "4h 05m", 99, "Print twice"),
+    (9, "Z bottom", "", "5h 56m", 146, "Rod holders ×4, motor mounts ×2"),
+    (10, "Z top", "", "5h 27m", 128, "Rod holders ×4, screw top holders ×2"),
+    (11, "Feet & bed arms", "", "13h 07m", 311, "Feet ×4 (65 mm), bed arms ×4"),
+    (12, "Enclosure A", "", "8h 51m", 233, "Side + front gussets"),
+    (13, "Enclosure B", "", "10h 02m", 252, "Rear gussets, hinges, handles"),
+    (14, "Enclosure C", "", "4h 29m", 105, "Standoffs, brackets, catches"),
 ]
 
 BUNDLES = [
-    ("All sliced plates", "dist/hypercube_300v2_x1c_petg_hs_sliced.zip", "75 MB", "14 × .gcode.3mf for Bambu X1C, PETG-HS"),
     ("All STLs", "dist/hypercube_300v2_mercury_one1_stls.zip", "8.5 MB", "Print-oriented STLs + acrylic DXFs"),
 ]
 

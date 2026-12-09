@@ -1,6 +1,6 @@
 # Build Kit — Assembly
 
-What to print and buy (sliced plates, priced shopping list, fastener counts): [PARTS_LIST.md](PARTS_LIST.md).
+What to print and buy (print batches, priced shopping list, fastener counts): [PARTS_LIST.md](PARTS_LIST.md).
 
 **Building the 200 mm variant?** This guide describes the 300 mm build; read [§ 200 mm build](#200-mm-build-changes-to-this-guide) at the end for every number that changes.
 
