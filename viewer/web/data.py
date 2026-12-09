@@ -47,7 +47,7 @@ position_min: -2.0           # probe Z-offset calibration
 position_max: 285            # ~286 mm of bed travel
 
 [safe_z_home]
-home_xy_position: 178.5, 164.66   # centres M12 probe (-28.5, -14.66) at X 150, Y 150
+home_xy_position: 178.5, 164.66   # centres M12 probe (-28.5, -14.66) at X 150, Y 150; klipper/printer.cfg does the same move in its _HOME_Z macro
 speed: 100
 z_hop: 10
 z_hop_speed: 10
