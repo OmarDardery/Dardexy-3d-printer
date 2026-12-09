@@ -95,7 +95,7 @@ def header(pre, active):
 
 def footer(pre):
     return f"""<footer class="footer">
-  <div class="footer-legal">E34M1 © 2023 Jonathan Harper, CC BY-NC-SA 4.0 (remix and own mounts under the same licence) · ZeroG Mercury One.1 by ZeroG Design · <a href="{D.REPO}">Source</a> · <a href="{D.BLOB}CHANGELOG.md">Changelog</a></div>
+  <div class="footer-legal">Toolhead belt grabbers and duct derive from E34M1 © 2023 Jonathan Harper, CC BY-NC-SA 4.0 (own parts under the same licence) · ZeroG Mercury One.1 by ZeroG Design · <a href="{D.REPO}">Source</a> · <a href="{D.BLOB}CHANGELOG.md">Changelog</a></div>
 </footer>
 <div class="kbar" data-kbar hidden>
   <div class="kbar-backdrop" data-kbar-close></div>
@@ -327,11 +327,11 @@ def start():
   </div>
 </div>
 <div class="wrap start-grid">
-  <section class="start-card"><h2>What is proven and what is not</h2>
+  <section class="start-card"><h2>Status: what is verified</h2>
     <ul class="start-list">
-      <li><b>Build this:</b> the E34M1 toolhead (Jonathan Harper's design, remixed insert holes) with this repo's hotend mount, probe mount and Bowden cap. It is the toolhead in the guide, BOM and 3D model.</li>
-      <li><b>Experimental, do not print yet:</b> the own 5-part toolhead in <a href="{D.TREE}docs">docs/toolhead_own.md</a> and its draft pull requests. It is not on the BOM, not validated on a printer and will replace the E34M1 only after a successful print test.</li>
-      <li><b>Verified in simulation only:</b> collisions, screw lengths and belt length come from the CAD sim in the repo. Nothing here has been built end to end yet, so treat acceptance tests in the guide as required.</li>
+      <li><b>Toolhead:</b> the own 5-part toolhead (carrier plate, heatsink shroud, cover, probe mount, fan duct) is the build toolhead in the guide, BOM and 3D model. Details and CFD results are in <a href="{D.BLOB}docs/toolhead_own.md">docs/toolhead_own.md</a>. It reuses the E34M1 belt grabbers and fan duct shapes (Jonathan Harper, CC BY-NC-SA 4.0).</li>
+      <li><b>Not yet test-printed:</b> the toolhead has been checked in CAD and airflow simulation, not on a real printer. Expect a fit iteration on the first print; the acceptance tests in the guide cover it.</li>
+      <li><b>Verified in simulation:</b> collisions, screw lengths and belt length come from the CAD sim in the repo.</li>
     </ul></section>
   <section class="start-card"><h2>Pick your size</h2>
     <p>The <b>300 mm</b> build is the reference. The <b>200 mm</b> option uses a 214 mm bed and a frame 100 mm smaller in X and Y; only the Z bed holder and bed arm STLs differ.

@@ -22,9 +22,7 @@ X_OUT_HALF = ToolheadParams.FRAME_X_OUT / 2.0     # 230 (Rev 20.6: 460 mm outer 
 X_YRAIL = X_OUT_HALF - 10.0                       # 220: Y-rail / side 2020 centre line
 
 CUSTOM = {
-    "HotendMount": "toolhead_hotend_mount",
     "ProbeMount": "toolhead_probe_mount",
-    "BowdenCap": "toolhead_bowden_cap",
     "StopL": "y_homing_bumper_left",
     "StopR": "y_homing_bumper_right",
     "XStopL": "x_stop_block_left",      # installed in gantry coordinates already
@@ -347,7 +345,10 @@ def build(destination):
             mesh.apply_translation([-X_YRAIL if name == "StopL" else X_YRAIL, 0, -19.85])
         meshes[name] = pack(mesh)
 
-    for name in E34M1_PARTS:   # E34M1 (Jonathan Harper, CC BY-NC-SA 4.0), placed
+    for name, stem in (("OwnPlate", "own_plate"), ("OwnShroud", "own_shroud"), ("OwnCover", "own_cover"),
+                       ("OwnDuct", "own_duct")):   # own 5-part toolhead (docs/toolhead_own.md); the duct derives from the E34M1
+        meshes[name] = pack(trimesh.load_mesh(REPO / "stl" / "toolhead_own" / f"{stem}_installed.stl"))
+    for name in ("e34m1_belt_grabbers",):   # stock E34M1 belt grabbers (Jonathan Harper, CC BY-NC-SA 4.0), placed
         meshes[name] = pack(trimesh.load_mesh(Path(E34M1_DIR) / "installed" / f"{name}.stl"))
 
     fan_y, fan_z = params.FRONT_Y0, params.FAN_Z_CTR
