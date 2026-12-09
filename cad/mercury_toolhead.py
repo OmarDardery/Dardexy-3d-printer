@@ -443,7 +443,17 @@ def build_bowden_cap(P: ToolheadParams):
     boss = zcyl(nx, ny, z0, ztop, P.CAP_BOSS_D)
     ears = box(nx - 6.0, nx + 6.0, sy - 3.5, ny, z0, ztop)
     web = box(-3.0, 3.0, ny + 4.2, max(ys) + 4.0, z1 - 0.01, z1 + 3.0)
-    M = union([plate, ears_cable, boss, ears, web])
+    # Rev 20.6: open-top wire channels replace the bare ears (heater + thermistor + 4010 leads on +X, probe on -X):
+    # 4 mm floor on the deck, 6.1 x 5 mm clear (X 14.7..20.8, Z 47..52), Y -39.5 .. -18.4 (walls from -35 so the pinch screw driver stays clear; just short of the Top), so the
+    # harness leaves the deck straight onto the Top's flush face toward the rear loom arm.
+    chan_y0, chan_y1 = -39.5, -18.4
+    chans = []
+    for s in (-1, 1):
+        chans += [box(*sorted([s * 17.9, s * 22.0]), chan_y0, chan_y1, z0, z1),                 # floor
+                  box(*sorted([s * 20.8, s * 22.0]), chan_y0 + 4.5, chan_y1, z1 - 0.01, z1 + 5.0),   # outer wall
+                  box(*sorted([s * 13.5, s * 14.7]), chan_y0 + 5.5, chan_y1, z1 - 0.01, z1 + 5.0),  # inner wall
+                  box(*sorted([s * 13.5, s * 17.9]), chan_y0 + 3.0, chan_y1, z0, z1)]          # floor widening (clear of the deck screws)
+    M = union([plate, ears_cable, boss, ears, web] + chans)
     cuts = [zcyl(nx, ny, z0 - 1.0, z1 + 0.01, P.PTFE_D),
             zcyl(nx, ny, z1, ztop + 1.0, P.PTFE_CLAMP_D),
             box(nx - 0.75, nx + 0.75, sy - 5.0, ny, z1 + 0.4, ztop + 1.0),                 # pinch slot
@@ -455,6 +465,8 @@ def build_bowden_cap(P: ToolheadParams):
     for s in (-1, 1):
         cuts.append(box(*sorted([s * 18.2, s * 22.5]), -38.0, -34.0, z0 - 0.5, z0 + 1.8))   # side-entry zip-tie tunnel (4 mm bridge)
         cuts.append(box(*sorted([s * 18.2, s * 20.2]), -38.0, -34.0, z0 - 0.5, z1 + 1.0))   # inner zip-tie rise slot
+        cuts.append(box(*sorted([s * 18.2, s * 22.5]), -25.0, -21.0, z0 - 0.5, z0 + 1.8))   # 2nd tie tunnel (rear of the channel)
+        cuts.append(box(*sorted([s * 18.2, s * 20.2]), -25.0, -21.0, z0 - 0.5, z1 + 1.0))   # 2nd tie rise slot
     return M - union(cuts)
 
 
