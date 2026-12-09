@@ -138,6 +138,8 @@ def item_overrides(v):
         "Z bed arm": dict(file="stl/z_axis/z_bed_arm_200.stl", used="Z · redrawn 200 mm arm", batch=16),
         "Frame foot, 65 mm": dict(batch=16),
         "Z bed holder": dict(file="stl/z_axis/z_bed_holder_200.stl", used="Z · 200 mm holder, plate printed twice", batch=15),
+        "M3×8 SHCS": dict(qty="56", buy="5 packs", total=60, used="Rails 31 · X-joints 8 · toolhead 15 · door catches 2"),
+        "M3×40 SHCS": dict(qty="4", buy="1 pack", unit=25, total=25, used="200 mm bed screws 4", note=""),
         "Heated bed": dict(spec=f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} M4 holes"),
     }
 
