@@ -1,0 +1,107 @@
+{
+ "own_plate": {
+  "vol_cm3": 40.42,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -22.0,
+    -28.64,
+    -1.2
+   ],
+   [
+    22.0,
+    16.6,
+    43.0
+   ]
+  ],
+  "print_extents": [
+   44.2,
+   45.2,
+   44.0
+  ]
+ },
+ "own_shroud": {
+  "vol_cm3": 9.56,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -22.0,
+    -48.15,
+    -8.0
+   ],
+   [
+    22.0,
+    -28.64,
+    38.5
+   ]
+  ],
+  "print_extents": [
+   44.0,
+   46.5,
+   19.5
+  ]
+ },
+ "own_cover": {
+  "vol_cm3": 2.95,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -14.0,
+    -41.9,
+    29.0
+   ],
+   [
+    22.0,
+    -29.1,
+    44.0
+   ]
+  ],
+  "print_extents": [
+   36.0,
+   12.8,
+   15.0
+  ]
+ },
+ "own_probe_mount": {
+  "vol_cm3": 6.07,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -41.0,
+    -59.8,
+    -18.0
+   ],
+   [
+    -22.05,
+    -28.9,
+    19.0
+   ]
+  ],
+  "print_extents": [
+   37.0,
+   30.9,
+   19.0
+  ]
+ },
+ "own_duct": {
+  "vol_cm3": 23.83,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -33.57,
+    -42.49,
+    -29.54
+   ],
+   [
+    33.36,
+    39.11,
+    43.03
+   ]
+  ],
+  "print_extents": [
+   66.9,
+   81.6,
+   72.6
+  ]
+ }
+}
