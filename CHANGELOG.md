@@ -2,6 +2,9 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Toolhead wire channels (Bowden cap only)
+- **Bowden cap:** the two bare deck-edge ears are now open-top wire channels (X 14.7..20.8 clear, 6.1 mm wide, 5 mm deep walls, Y -39.5 .. -18.4, ending at the Top's flush face). +X carries the heater cartridge, thermistor and 4010 leads, -X the probe lead; each has 2 tie tunnels + rise slots (front and rear). Walls start at Y -35 so the pinch screw driver stays clear. Sim: ALL CLEAR (0/406, 0/18 blocked, 0/25 gantry poses), mass 179.2 g. Only `toolhead_bowden_cap.stl` changes (reprint just that part). The Top's own tunnels (about 3.6 mm round, X ±18) stay zip-tie only.
+
 ## Rev 21 — full-height uprights, shorter Z (both sizes)
 - **Frame:** the 4 uprights now run from the floor to the underside of the top 2020s; the bottom X and Y members fit between them (no members run through the bottom corners). 300: uprights 400 (kit 400s, uncut), bottom X 460 → **420** (2× 500 cut by 80), outer height 440 → **420**. 200: uprights **320** (kit 400s cut by 80), bottom X 360 → **320**, outer height 340. Still no aluminium to buy. The bottom joints and the top (Y through) are otherwise unchanged; same joint count.
 - **Z travel:** 300 `306 → 286 mm` (H 400 → 380; rods `446 → 426`, lead screws `≈ 392 → ≈ 372`, `position_max 305 → 285`). 200 `306 → 206 mm` to match its X / Y (H = 300; rods 346, screws ≈ 292, `position_max 205`).
