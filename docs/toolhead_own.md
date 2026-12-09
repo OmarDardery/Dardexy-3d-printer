@@ -22,21 +22,21 @@ Nozzle (X0, Y-34.64) and probe (-28.5, -49.3) keep their stock positions, so the
 - Part-vs-part and part-vs-hardware (heatsink, Volcano block, 4010, 5015, probe body, carriage, rail, beam, belts, grabbers, PTFE): 0 mm3 overlap.
 - X-stop (real stock X-joints and our stop blocks, `toolhead_own_gantry.py`): first contact at nozzle X ±156.5, only the plate touches, nothing else within 1 mm of further travel. Klipper probe and nozzle offsets unchanged (nozzle X0 / Y-34.64, probe -28.5 / -49.3 untouched).
 - Rear reach: the blower reaches Y +45.6 (stock inlet 39.1, so about 6.5 mm less rear travel); at the +Y soft limit the gap to the rear stepper bodies is at least 5 mm at both X ends.
-- CFD (OpenFOAM kOmegaSST, 0.74 M cells, 1000 its, same assumed fans and heatsink as `cfd_toolhead/airflow_report.md`, about ±10 %, no heat transfer):
+- CFD (OpenFOAM kOmegaSST, 0.74 M cells, 1000 its, same assumed fans and heatsink as `cfd_toolhead/airflow_report.md`, about ±10 %, no heat transfer; the fans are fixed-flow, so real plenum losses would lower the blower's flow further):
 
-| Metric (m/s) | Rev 2 | Rev 1 | Main | Stock E34M1 |
-|---|---|---|---|---|
-| Bed r 1-5 mm | 3.78 | 6.56 | 6.77 | 5.19 |
-| Bed r 5-10 mm | 3.66 | 6.42 | 6.18 | 5.37 |
-| Front side | 5.09 | 6.22 | 5.68 | 6.32 |
-| Back side | 2.28 | 5.98 | 6.26 | 3.96 |
-| Left side | 4.31 | 7.33 | 7.05 | 4.86 |
-| Right side | 3.13 | 6.29 | 6.28 | 6.18 |
-| Air between fins | 5.98 | 4.35 | 6.23 | 4.31 |
-| Heatsink 3 mm shell | 4.46 | 4.43 | 5.95 | 2.73 |
-| Heater block 2 mm shell | 1.74 | 4.09 | 4.34 | 3.07 |
+| Metric (m/s) | Rev 2 (shipped) | Rev 2 first try | Rev 1 | Main | Stock E34M1 |
+|---|---|---|---|---|---|
+| Bed r 1-5 mm | 4.06 | 3.78 | 6.56 | 6.77 | 5.19 |
+| Bed r 5-10 mm | 4.41 | 3.66 | 6.42 | 6.18 | 5.37 |
+| Front side | 5.45 | 5.09 | 6.22 | 5.68 | 6.32 |
+| Back side | 3.08 | 2.28 | 5.98 | 6.26 | 3.96 |
+| Left side | 4.75 | 4.31 | 7.33 | 7.05 | 4.86 |
+| Right side | 4.09 | 3.13 | 6.29 | 6.28 | 6.18 |
+| Air between fins | 5.99 | 5.98 | 4.35 | 6.23 | 4.31 |
+| Heatsink 3 mm shell | 4.48 | 4.46 | 4.43 | 5.95 | 2.73 |
+| Heater block 2 mm shell | 1.33 | 1.74 | 4.09 | 4.34 | 3.07 |
 
-**Result: heatsink cooling is now at the old toolhead's level (fin air 5.98 vs 6.23), but part cooling is below stock** (bed 3.8 vs 5.2 m/s, back and right sides 40 % under). The flat-blower plenum is only 8 mm deep and the horns' channels start at the cut face; about half of the blower air does not reach the hooks. Two earlier variants: with an open centre the blower jet bypassed the channels (bed 7.0 m/s but front side 2.5 m/s); the plugged variant above is the shipped geometry. Needs another duct round (longer diffuser or guide vanes) before printing the duct.
+**Result: heatsink cooling matches the old toolhead (fin air 5.99 vs 6.23) and beats stock, but part cooling is still 20 to 35 % below stock** (bed 4.1 vs 5.2 m/s; right side 4.1 vs 6.2) and the heater block gets less air. Cause found with a flux-per-plane check: all 1.4 L/s reach the horns, but the two inner channels take too much and the air leaves the hooks early. The shipped duct has baffles that close the inboard 9.5 mm of the inner channels, which balanced left / right and lifted every part-cooling number by 7 to 35 % (rev 2 first try -> shipped). More tuning would need a longer diffuser or vanes, or a redesigned hook; a rear-mounted blower (rev 1) reaches 6.6 m/s.
 
 ## Not done / risks
 - Not printed, not sliced (no Docker daemon in the cloud session). Not test-fitted. Belt-grabber retention is by the plate notch only (0.3 mm fit).

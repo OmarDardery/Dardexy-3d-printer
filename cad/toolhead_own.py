@@ -196,8 +196,11 @@ def build_duct():
                   box(x0 - 1.6, x1 + 1.6, by1, by1 + 1.6, bz0 - 1.6, bz0 + 7.0)])
     link = box(-10.1, 10.1, y1 - 3.0, by0, bz0 - 1.6, -24.0)
     plug = box(-9.4, 9.4, y0 - 1.6, y0 + 0.1, -25.9, -8.3)     # closes the horns' open centre so ALL the air goes into the channels
-    M = union([horns, outer, rim, lips, link, plug])
-    cuts = [inner, box(-6.0, 6.0, by1, by1 + 2.0, bz0, bz0 + 6.0)]                                  # rear notch for the blower lead
+    # baffles: the inner channels (X 9.5 .. 24.5) take too much of the flow and leave the horns early; closing their inboard
+    # 9.5 mm pushes more air into the outer channels that feed the front hooks (CFD, flux per Y plane)
+    baffles = [sb(sx * 9.4, sx * 19.0, y0 - 0.1, y0 + 1.5, -24.6, -12.9) for sx in (-1, 1)]
+    M = union([horns, outer, rim, lips, link, plug] + baffles)
+    cuts = [inner - union(baffles), box(-6.0, 6.0, by1, by1 + 2.0, bz0, bz0 + 6.0)]                                  # rear notch for the blower lead
     for x in (x0 + 8.0, x1 - 8.0):                                                                  # zip-tie slots through the rim
         for y in (by0 + 12.0, by1 - 12.0):
             cuts.append(box(x - 1.5, x + 1.5, y - 0.8, y + 0.8, bz0 - 2.0, bz0 + 0.5))
