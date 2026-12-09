@@ -83,7 +83,8 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | Mainboard BTT SKR Mini E3 V3 | 1 | 1 | 24 V, TMC2209 UART, DIAG X/Y | reuse (confirm) | stock |  |  |
 | PSU 24 V | 1 | 1 | wattage not documented | reuse (confirm) | stock |  | external, not in enclosure |
 | Heated bed 310x310 24 V (200 mm: 214 MK2b 24 V) | 1 | 1 | 300: 240x240 M4 holes; 200: 209x209 M3 holes | reuse / buy | stock |  |  |
-| Bed MOSFET/SSR module | ? | ? | a 310 mm bed likely exceeds the board's bed output (PC9) | MISSING |  |  | confirm bed current |
+| External bed MOSFET module 25 A | 1 | 1 | 12-50 V, 70x45x29 mm; board bed output (PC9) drives its input, PSU feeds the bed through it | buy | Flux Electronix B04D09 | 200 | in stock 9 Dec 2026; confirm bed current < 25 A |
+| Heavy wire 14 AWG (PSU to MOSFET to bed), red + black | ~2 m each | ~2 m each | bed leads carry the full bed current | buy | counter |  |  |
 | Mains cord, switch/inlet, fuse, wire, ferrules, sleeving, zip ties | 1 set | 1 set |  | MISSING |  |  | not documented anywhere |
 | USB cable board to host | 1 | 1 | host = NixOS homeserver | MISSING |  |  |  |
 
@@ -106,8 +107,14 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 
 | | 300 mm | 200 mm | Why |
 |---|---:|---:|---|
-| Flux | 7,107 | 7,108 | M3x8: 61 needed = 6 packs (-24); M3x40: 8 needed = 2 packs (+25); everything else identical (same 3 rails, 5 m belt, 2 m rod, 1.5 m screw, same M5/T-nut counts) |
+| Flux | 7,307 | 7,308 | M3x8: 61 needed = 6 packs (-24); M3x40: 8 needed = 2 packs (+25); MOSFET +200 in both; everything else identical (same 3 rails, 5 m belt, 2 m rod, 1.5 m screw, same M5/T-nut counts) |
 | Other stores (belt 225, shims ~23, LM8LUU 400) | 648 | 648 | same |
-| Grand total | 7,755 | 7,756 | the 200 mm build is nearly the same price because the same stock is cut shorter |
+| Grand total | 7,955 | 7,956 | the 200 mm build is nearly the same price because the same stock is cut shorter |
 | Not priced (200 mm only) | | | 214 MK2b 24 V bed, 4 springs + knobs (replace the reused 310 bed kit) |
 | Not priced (both) | | | M3x16, M3x10 button, M3x50, M5 nuts, M5 steel washers, magnets, acrylic, filament, electronics marked MISSING |
+
+## Bed MOSFET wiring and Klipper
+
+- Wire PSU 24 V (+/-) to the module's power input, and the module's output to the bed; connect the module's signal input to the SKR Mini E3 V3 bed output (heater_pin PC9). The board then only carries the signal.
+- Klipper `[heater_bed]` is unchanged (`heater_pin: PC9`, watermark control). Check the module's input polarity and the board's bed output type before powering; set the bed's wattage against the 25 A limit.
+- Fuse the PSU feed; keep the bed leads short and fully crimped or ferruled.

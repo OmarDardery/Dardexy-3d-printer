@@ -51,7 +51,8 @@ Toolhead,PTFE tube 4 mm OD / 2 mm ID,~450 mm,400-450 mm,+ extruder PC4 fitting,r
 Electronics,Mainboard BTT SKR Mini E3 V3,1,1,"24 V, TMC2209 UART, DIAG X/Y",reuse (confirm),stock,,
 Electronics,PSU 24 V,1,1,wattage not documented,reuse (confirm),stock,,"external, not in enclosure"
 Electronics,Heated bed 310x310 24 V (200 mm: 214 MK2b 24 V),1,1,300: 240x240 M4 holes; 200: 209x209 M3 holes,reuse / buy,stock,,
-Electronics,Bed MOSFET/SSR module,?,?,a 310 mm bed likely exceeds the board's bed output (PC9),MISSING,,,confirm bed current
+Electronics,External bed MOSFET module 25 A,1,1,"12-50 V, 70x45x29 mm; board bed output (PC9) drives its input, PSU feeds the bed through it",buy,Flux Electronix B04D09,200,in stock 9 Dec 2026; confirm bed current < 25 A
+Electronics,"Heavy wire 14 AWG (PSU to MOSFET to bed), red + black",~2 m each,~2 m each,bed leads carry the full bed current,buy,counter,,
 Electronics,"Mains cord, switch/inlet, fuse, wire, ferrules, sleeving, zip ties",1 set,1 set,,MISSING,,,not documented anywhere
 Electronics,USB cable board to host,1,1,host = NixOS homeserver,MISSING,,,
 Misc,Neodymium magnet 10x3 mm,2,2,door,buy,Ampere / Uge-One,,enclosure optional
