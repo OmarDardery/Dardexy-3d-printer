@@ -8,7 +8,7 @@ Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 ×
 
 | Doc | Use it for |
 |---|---|
-| [PARTS_LIST.md](PARTS_LIST.md) | Everything to print (14 sliced X1C plates, part orientations and supports) and to buy (priced Cairo list) |
+| [PARTS_LIST.md](PARTS_LIST.md) | Everything to print (14 print batches, part orientations and supports) and to buy (priced Cairo list) |
 | [BUILD_KIT.md](BUILD_KIT.md) | Assembly: gantry, toolhead, Z axis, enclosure |
 | [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 20.6) |
 
@@ -121,10 +121,9 @@ A smaller build (214 mm MK2b-style bed, 360 × 340 frame) shares every printed p
 | [`stl/toolhead/e34m1/`](stl/toolhead/e34m1/) | E34M1 parts used (CC BY-NC-SA 4.0, © 2023 Jonathan Harper): `print/` unchanged, `installed/` placed, `placement.json`, `LICENSE` |
 | [`stl/zerog_m1_1/`](stl/zerog_m1_1/) | Stock ZeroG Mercury One.1 parts (front towers and X-joint bottoms in Flux-insert versions) |
 | [`stl/z_axis/`](stl/z_axis/), [`stl/enclosure/`](stl/enclosure/), [`dxf/enclosure/`](dxf/enclosure/) | Z axis, enclosure prints, laser-cut panels |
-| [`sliced/x1c_petg_hs/`](sliced/x1c_petg_hs/) | 14 sliced X1C plates (also zipped in [`dist/`](dist/)) |
 | `cad/mercury_toolhead.py` / `cad/mercury_simulate.py` | Toolhead CAD / full verification (collisions, fastener access and screw lengths, insertion sweeps, stop contact order, gantry and belt sweeps) |
 | `cad/z_axis.py`, `cad/enclosure.py`, `cad/nozzle_brush.py`, `cad/prep_flux_hardware.py` | Z axis, enclosure, brush, Flux-insert X-joints and shims |
-| `cad/slice_x1c.py`, `cad/slice_extras_x1c.py`, `cad/printcheck.py` | Plate layout and slicing, overhang/support check |
+| `cad/printcheck.py` | Overhang/support check |
 | `cad/e34m1_import.py` | Copies and places the E34M1 parts from a clone of the E34M1 repo |
 | `cad/render_toolhead.py`, `cad/toolhead_check_dims.py` | Toolhead renders (from the viewer, via Playwright) and the assembly check drawing |
 

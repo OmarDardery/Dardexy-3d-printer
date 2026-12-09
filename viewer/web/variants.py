@@ -183,8 +183,8 @@ def apply(key, data):
             if it["name"].startswith("Acrylic panel, "):
                 w, h = panel[it["name"].split(", ", 1)[1]]
                 it.update(spec=f"{w} × {h} mm, 3 mm clear", file=it["file"].replace("dxf/enclosure/", "dxf/enclosure_200/"))
-    # 200 mm plates 15/16 replace 8/11. Not sliced yet (needs Bambu Studio): link the plate definitions, times are the 300 mm estimates.
-    pend = " · slicing pending, plate defined in cad/slice_x1c.py (time and filament are the 300 mm plate's)"
+    # 200 mm plates 15/16 replace 8/11. Times are the 300 mm estimates.
+    pend = " · time and filament are the 300 mm plate's"
     swap = {8: (15, "Z bed holder ×2 (200 mm)", "Replaces batch 8 · print twice" + pend),
             11: (16, "Feet & bed arms (200 mm)", "Replaces batch 11 · feet ×4 + redrawn bed arms ×4" + pend)}
     plates = [p for p in plates if p[0] not in swap] + [(swap[p[0]][0], swap[p[0]][1], "", p[3], p[4], swap[p[0]][2]) for p in data.PLATES if p[0] in swap]

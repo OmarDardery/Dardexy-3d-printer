@@ -194,13 +194,13 @@ def plates_table():
     rows = "".join(
         f'<tr><td class="mono">{n}</td><td>{E(name)}{" ×2" if n in (8, 15) and "×" not in name else ""}<div class="row-spec">{E(desc)}</div><details class="batch-parts"><summary>{len(parts.get(n, []))} parts on this plate</summary><ul>{"".join(f"<li>{E(x)}</li>" for x in parts.get(n, []))}</ul></details></td>'
         f'<td class="mono">{E(t)}</td><td class="mono">{g} g</td>'
-        f'<td>{f'<a class="sku file" href="{D.RAW}sliced/x1c_petg_hs/{f}" download>{ICON["download"]}3MF</a>' if f else '<a class="sku file" href="{D.BLOB}cad/slice_x1c.py">Plate definition</a>'}</td></tr>'
+        '</tr>'
         for n, name, f, t, g, desc in D.PLATES)
     bundles = "".join(f'<a class="btn btn-sm" href="{D.RAW}{p}" download>{ICON["download"]}{E(name)} <span class="muted">{E(size)}</span></a>'
                       for name, p, size, _ in D.BUNDLES)
     return f"""<details class="plates-box"><summary>Print plates · Bambu X1C, PETG-HS, no supports · {len(D.PLATES)} plates · {T['hours']:.0f} h · {T['grams'] / 1000:.2f} kg</summary>
   <div class="bundle-row">{bundles}</div>
-  <div class="table-wrap"><table class="plain-table"><thead><tr><th>#</th><th>Plate</th><th>Time</th><th>Filament</th><th></th></tr></thead><tbody>{rows}</tbody></table></div>
+  <div class="table-wrap"><table class="plain-table"><thead><tr><th>#</th><th>Plate</th><th>Time</th><th>Filament</th></tr></thead><tbody>{rows}</tbody></table></div>
 </details>"""
 
 

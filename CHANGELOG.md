@@ -2,6 +2,9 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Sliced files removed
+- Removed `sliced/`, the sliced-plates zip in `dist/`, its preview image and `cad/slice_x1c.py` / `cad/slice_extras_x1c.py`; history was scrubbed too. Slice the STLs with `orca/` profiles. Older entries below mention these files as history.
+
 ## Toolhead wire channels (Bowden cap only)
 - **Bowden cap:** the two bare deck-edge ears are now open-top wire channels (X 14.7..20.8 clear, 6.1 mm wide, 5 mm deep walls, Y -39.5 .. -18.4, ending at the Top's flush face). +X carries the heater cartridge, thermistor and 4010 leads, -X the probe lead; each has 2 tie tunnels + rise slots (front and rear). Walls start at Y -35 so the pinch screw driver stays clear. Sim: ALL CLEAR (0/406, 0/18 blocked, 0/25 gantry poses), mass 179.2 g. Only `toolhead_bowden_cap.stl` changes (reprint just that part). The Top's own tunnels (about 3.6 mm round, X ±18) stay zip-tie only.
 
