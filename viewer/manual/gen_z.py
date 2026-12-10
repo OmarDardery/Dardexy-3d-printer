@@ -166,7 +166,7 @@ def side_block(s):
         z0, z1 = ZB - 52.0, ZT - 6.5
         cyl(f"{P}_rod{k}", V(rx, ry, (z0 + z1) / 2), [[8, -(z1 - z0) / 2, (z1 - z0) / 2]], 0, [dict(scene=sc, order=2 + k, type="in", frm=V(0, 0, 140))], cls="metal")
     # --- bed holder
-    sc = scene(f"Z7.{P}", f"Bed holder, {nm}", "Slide the holder onto the two rods with an LM8LUU in each pocket (2 × M3×20 + nut pinch per bearing). The middle saddle carries the 2020 bed rail. The TR8x8 brass nut goes "
+    sc = scene(f"Z7.{P}", f"Bed holder, {nm}", "Slide the holder onto the two rods with an LM8LUU in each pocket (2 × M3×20 + nut pinch per bearing). The two yokes carry the 2020 bed rail. The TR8x8 brass nut goes "
                "<b>under</b> the tab with 4 × M3×16 inserted <b>upward from below</b> and nuts on top, so screw tips never reach the coupler.",
                camp(0, 0, 0, [-s * 240, -280, 40]), L2W(s, 30, 0, -45, ZC), "Holder slides freely on both rods.")
     stl(f"{P}_bh", "bed_holder", s, (0, 0), ZC, [dict(scene=sc, order=0, type="in", frm=V(-s * 0, 0, 0))])
@@ -187,13 +187,21 @@ def side_block(s):
         nut(f"{P}_bh_m316n{q}", s, (uu, yy, -57.0), (0, 0, -1), ZC, sc, 9 + q)
     # --- bed rail
     sc = scene(f"Z8.{P}", f"Bed rail, {nm}", f"Cut the 2020 bed rail to {Z.RAIL_L:.0f} mm and drill 2 × Ø4.5 mm through both walls, {Z.ROD_DY:.0f} mm either side of the centre, for the bed screws. "
-               "Sit the rail on the holder's saddle and bolt it with 2 × M5×12 from the inboard side into 2 T-nuts in the rail's side slot.",
-               camp(Z.RAIL_U1 + 6, 0, 0, [s * 160, -220, 80]), L2W(s, Z.BED_HOLE_U, 0, -20, ZC), "Rail flat on the saddle, flange tight against it.")
+               "Drop 8 spring T-nuts into the rail's two side slots, sit the rail on the ribs of both yokes (y = ±70), and clamp it from both sides: "
+               "each yoke takes 4 × M5×12, 2 through its outer wall and 2 through its inner wall.",
+               camp(Z.RAIL_U1 + 6, 0, 0, [s * 160, -260, 120]), L2W(s, Z.BED_HOLE_U, 0, -20, ZC), "Rail on all four ribs, both walls tight.")
     stl(f"{P}_rail", "bed_rail", s, (0, 0), ZC, [dict(scene=sc, order=0, type="in", frm=V(0, 0, 80))])
     zr = Z.RAIL_TOP - Z.RAIL_W / 2
-    for q, yy in enumerate((-Z.RAIL_BOLT_Y, Z.RAIL_BOLT_Y)):
-        tnut(f"{P}_rail_tn{q}", s, (Z.RAIL_U1 - 3.0, yy, zr), (1, 0, 0), ZC, sc, 1)
-        screw(f"{P}_rail_m5{q}", s, (Z.RAIL_U1 + 3.0, yy, zr), (-1, 0, 0), ZC, "M5×12", sc, 2 + q)
+    wo0 = Z.RAIL_U0 - Z.WALL_T
+    q = 0
+    for yk, sy in enumerate((-1, 1)):
+        for dyb in (-Z.RAIL_BOLT_Y, Z.RAIL_BOLT_Y):
+            yy = sy * Z.YOKE_Y + dyb
+            tnut(f"{P}_rail_tni{q}", s, (Z.RAIL_U1 - 3.0, yy, zr), (1, 0, 0), ZC, sc, 1)           # inner slot
+            tnut(f"{P}_rail_tno{q}", s, (Z.RAIL_U0 + 3.0, yy, zr), (-1, 0, 0), ZC, sc, 1)          # outer slot
+            screw(f"{P}_rail_m5i{q}", s, (Z.RAIL_U1 + 3.0, yy, zr), (-1, 0, 0), ZC, "M5×12", sc, 2 + q)
+            screw(f"{P}_rail_m5o{q}", s, (wo0 + 3.0, yy, zr), (1, 0, 0), ZC, "M5×12", sc, 2 + q)
+            q += 1
     # --- top holders
     for k, dy in enumerate((-Z.ROD_DY, Z.ROD_DY)):
         sc = scene(f"Z9.{P}{k+1}", f"Top rod holder, {nm}, {'front' if dy < 0 else 'rear'}", "Fit the top rod holder with its clamp block hanging below the top 2020: 2 × M5×10 + T-nut, then the rod pinch (2 × M3×20 + nut). "

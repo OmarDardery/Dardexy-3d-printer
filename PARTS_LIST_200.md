@@ -8,7 +8,7 @@ Select the variant with `DARDEXY_VARIANT=200` (CAD scripts and sim).
 | Change | Part |
 |---|---|
 | **New** (replaces `z_bed_holder.stl`, print 1×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): rods 209 mm apart instead of 240 |
-| **New** (not printed) | 2× 2020 bed rail, **240 mm** (was 270), both from the spare 500; the saddle in `z_bed_holder_200` sits at u = 50.5, so the bed screw is 5 mm from the rail's outer edge (use springs up to Ø9 mm). Reference model: `stl/z_axis/z_bed_rail_200.stl` |
+| **New** (not printed) | 2× 2020 bed rail, **240 mm** (was 270), both from the spare 500; the yokes in `z_bed_holder_200` sit at u = 50.5, so the bed screw is 5 mm from the rail's outer edge (use springs up to Ø9 mm). Reference model: `stl/z_axis/z_bed_rail_200.stl` |
 | Unchanged | all other STLs: toolhead, X-joints, stops, bumpers, Z parts, 13 enclosure parts (`python3 cad/variant_check.py` proves it) |
 
 Under the rail there is nothing near the bed screw, so any knob or wing nut fits.

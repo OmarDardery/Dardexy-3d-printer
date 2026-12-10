@@ -18,7 +18,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 5 | Toolhead (rev 3): plate, shroud, probe mount, duct (own, `stl/toolhead_own/`) + 2 E34M1 belt grabbers (`stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`) | duct only | ≈ 5 h (not confirmed by a slice) | ≈ 90 g | 
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
 | 7 | Rear split-loom arm (1). The legacy nozzle brush STLs are no longer in `stl/` (not usable on Rev 20.6); the time and filament shown still include them, so the real figure is lower | none | 2h 10m | 50 g |
-| 8 | Z bed holder (1) — **print twice** | none, brim | ≈ 3h 30m ×2 (est.) | ≈ 85 g ×2 |
+| 8 | Z bed holder (1) — **print twice** | none, brim | ≈ 5h 10m ×2 (est.) | ≈ 126 g ×2 |
 | 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 56m | 146 g |
 | 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 27m | 128 g |
 | 11 | Frame foot (4, 65 mm tall) | none | ≈ 11h 07m (est.) | ≈ 264 g |
@@ -91,12 +91,12 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | Qty | Item | SKU | Unit | Total | Used for |
 |---:|---|---|---:|---:|---|
 | 50 | M3 spring T-nut | 27186 | 5 | 250 | rails 43 (50 per pack) |
-| 128 | M5 spring T-nut | B03D71 | 5 | 640 | gantry 20 (incl. X stop blocks 2, cable arm 2), Z 36, enclosure 70, spare 2 |
+| 140 | M5 spring T-nut | B03D71 | 5 | 700 | gantry 20 (incl. X stop blocks 2, cable arm 2), Z 48, enclosure 70, spare 2 |
 | 30 | M3 knurled insert 4.25 OD × 4 | 25583 | 4 | 120 | X-joints 6, front towers 2, own toolhead 18, buy 30 for spares |
 | 2 packs | M5×60 SHCS (cut 12× 30 mm idler pins) | 24956 | 28 | 56 | idler pins |
 | 1 pack | M5×50 SHCS | 24973 | 27 | 27 | stepper towers |
 | 1 pack | M5×20 SHCS | 23588 | 16 | 16 | tension towers 2 |
-| 2 packs | M5×12 SHCS | 24721 | 12 | 24 | X-joints 4, frame feet 8, cable arm 1, Z bed rails 4 (17 needed) |
+| 3 packs | M5×12 SHCS | 24721 | 12 | 36 | X-joints 4, frame feet 8, cable arm 1, Z bed rails 16 (29 needed) |
 | 6 packs | M5×10 SHCS | 24482 | 12 | 72 | Y bumpers 2, cable arm 1, Z holders 24, enclosure 28 (55 needed) |
 | 5 packs | M5×8 SHCS | 24164 | 12 | 60 | tension plates 4, X stop blocks 2, enclosure 42 (48 needed) |
 | 6 packs | M3×8 SHCS | 25340 | 12 | 72 | rails 43, X-joints 8 (+ washers), own toolhead 15, door catches 2 (68 needed; 200 mm: 5 packs) |

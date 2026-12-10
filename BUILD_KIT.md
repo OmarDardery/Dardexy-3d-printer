@@ -68,8 +68,8 @@ Per side, in one line along Y on the inner face of the left/right 2020s: **8 mm 
 | `z_rod_holder` (top and bottom, all the same way up: the bottom ones' clamp blocks hang **below** the bottom 2020) | 4 | 8 | 2× M5×10 + T-nut, 2× M3×20 + nut (pinch, +y counterbored) |
 | `z_motor_mount` (shelf flush with the underside of the bottom 2020; the motor hangs **below the frame**, shaft up) | 1 | 2 | 2× M5×10 + T-nut, 4× M3×12 into the motor |
 | `z_screw_top_holder` (608ZZ pocket, opens downward) | 1 | 2 | 2× M5×10 + T-nut (poke out the 0.2 mm print bridge) |
-| `z_bed_holder` (2× LM8LUU + brass nut; slim spine with a saddle at the middle that carries the bed rail) | 1 | 2 | 4× M3×20 + nut (bearing pinch), 4× M3×16 + nut (brass nut, upward from below) |
-| **2020 bed rail**, 270 mm (200 build: 240), not printed: one per side, along Y under the bed holes; drill 2× Ø4.5 mm through both walls, 120 mm either side of the centre (104.5 mm on the 200 build) | 1 | 2 | 2× M5×12 + T-nut from the inboard side into the rail's side slot (through the holder's flange); 2× (M4×40 + spring + knob) from the bed |
+| `z_bed_holder` (2× LM8LUU + brass nut; spine + two U-yokes at y = ±70 that clamp the bed rail on both faces) | 1 | 2 | 4× M3×20 + nut (bearing pinch), 4× M3×16 + nut (brass nut, upward from below) |
+| **2020 bed rail**, 270 mm (200 build: 240), not printed: one per side, along Y under the bed holes; drill 2× Ø4.5 mm through both walls, 120 mm either side of the centre (104.5 mm on the 200 build) | 1 | 2 | 8× M5×12 + T-nut: 4 per yoke, 2 through the yoke's outer wall and 2 through its inner wall into the rail's two side slots; 2× (M4×40 + spring + knob) from the bed |
 | `frame_foot` (**65 mm** tall L-foot: the motors hang 55 mm below the frame) | — | 4 | 2× M5×12 + T-nut (58 mm deep counterbore from below; poke out the 0.2 mm print bridge; needs a ≥ 65 mm long 4 mm hex key) |
 
 Prints: batches 8–11 in [PARTS_LIST](PARTS_LIST.md) (print batch 8 twice).
@@ -85,7 +85,7 @@ Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-stor
 4. **Order:**
    - Fit the frame feet first (the motor and bottom rod clamps hang below the frame; needs a ≥ 65 mm long 4 mm hex key), then the bottom rod holders (clamp block down, below the 2020) and the motor mount, then the motor from below (4× M3×12 down through the shelf; add a washer if your NEMA17 taps are ≤ 4.5 mm deep).
    - Fit the bed holder on the rods, and bolt the brass nut under the tab with 4× **M3×16 upward from below** (nuts on top of the tab, so screw shanks do not hit the coupler).
-   - Drill the rails, sit each one on its holder's saddle and bolt it with 2× M5×12 from the inboard side into 2 T-nuts in the rail's side slot (slide the T-nuts in from the rail end first), then set the bed on the rails with springs and knobs.
+   - Drill the rails, drop 8 spring T-nuts into each rail's side slots, sit the rail on the ribs of the holder's two yokes and clamp it with 8× M5×12 (4 per yoke, from both sides), then set the bed on the rails with springs and knobs.
    - Fit the top rod holders and the 608 holder last.
    - Line everything up with the rods, then tighten the pinch screws.
 5. **Keeping both sides level (one driver):** with both motors unpowered, turn each lead screw by hand until the bed is level side to side, then power on. Re-check after any crash.

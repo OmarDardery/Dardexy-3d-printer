@@ -54,11 +54,11 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | M3 insert 4.25 OD x 4 | 22 | 22 | X-joints 6, front towers 2, own toolhead 14 (plate 8: heatsink 2, shroud tabs 4, duct 2; shroud 6: 4010 4, probe 2); buy 30 | buy | Flux Electronix 25583 | 120 |  |
 | M5x8 SHCS | 48 | 48 | enclosure 42, tension plates 4, X stops 2 | buy | Flux Electronix 24164 (5 packs) | 60 |  |
 | M5x10 SHCS | 55 | 55 | enclosure 28, Z 24, Y bumpers 2, cable arm 1 | buy | Flux Electronix 24482 (6 packs) | 72 |  |
-| M5x12 SHCS | 17 | 17 | feet 8, X-joints 4, cable arm 1, Z bed rails 4 | buy | Flux Electronix 24721 (2 packs) | 24 |  |
+| M5x12 SHCS | 29 | 29 | feet 8, X-joints 4, cable arm 1, Z bed rails 16 | buy | Flux Electronix 24721 (3 packs) | 36 |  |
 | M5x20 SHCS | 2 | 2 | tension towers 2 | buy | Flux Electronix 23588 (1 pack) | 16 |  |
 | M5x50 SHCS | 4 | 4 | stepper towers | buy | Flux Electronix 24973 | 27 |  |
 | M5x60 SHCS | 12 | 12 | cut to 30 mm idler pins; need >=30 mm smooth shank | buy | Flux Electronix 24956 (2 packs) | 56 | check at counter |
-| M5 spring T-nut | 126 | 126 | enclosure 70, Z 36, gantry 20 (buy 128) | buy | Flux Electronix B03D71 | 640 |  |
+| M5 spring T-nut | 138 | 138 | enclosure 70, Z 48, gantry 20 (buy 140) | buy | Flux Electronix B03D71 | 700 |  |
 | M5 steel washer | 2 | 2 | door catch | buy | counter |  |  |
 | M4x40 + spring + knob | 4 | - | bed levelling, reuse with bed | reuse | bed kit |  |  |
 | M3x40 + spring + knob (200 mm bed) | - | 4 | knobs up to 20 mm dia | buy | counter |  |  |
