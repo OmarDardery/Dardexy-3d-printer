@@ -12,7 +12,7 @@
 <body>
 <main id="cad-viewer">
   <header class="hc-header">
-    <h1>3D model</h1>
+    <div><h1>3D model</h1><p class="hc-sub">Interactive CAD of the printer. Switch views, explode the assembly, move the nozzle and play the CoreXY path.</p></div>
     <div class="viz-row" role="group" aria-label="Assembly view">
       <button type="button" class="btn" data-scene="tool" aria-pressed="false">Toolhead</button>
       <button type="button" class="btn" data-scene="gantry" aria-pressed="true">Printer</button>
@@ -20,6 +20,8 @@
       <button type="button" class="btn" data-scene="tensioners" aria-pressed="false">Tensioners</button>
     </div>
   </header>
+  <div class="hc-body">
+  <div class="hc-left">
   <div class="hc-stage" aria-label="Interactive three-dimensional assembly">
     <canvas aria-label="Three-dimensional CAD model"></canvas>
     <div class="hc-stage-label" aria-live="polite"></div>
@@ -27,6 +29,7 @@
   </div>
   <div class="hc-understage text-small text-muted">
     <span>Drag: orbit · Shift-drag: pan · Scroll: zoom</span>
+  </div>
   </div>
   <div class="hc-controls">
     <label class="form-label" data-tool>Part
@@ -96,6 +99,7 @@
     <label class="form-label" data-gantry hidden>CoreXY sim
       <button type="button" class="btn" data-control="play" aria-pressed="false" style="display:block;width:100%;margin-top:4px">Play path</button>
     </label>
+  </div>
   </div>
   <footer class="hc-understage text-small text-muted">
     <span data-note></span>
