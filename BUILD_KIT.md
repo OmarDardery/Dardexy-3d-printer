@@ -68,24 +68,24 @@ Per side, in one line along Y on the inner face of the left/right 2020s: **8 mm 
 | `z_rod_holder` (top and bottom, all the same way up: the bottom ones' clamp blocks hang **below** the bottom 2020) | 4 | 8 | 2× M5×10 + T-nut, 2× M3×20 + nut (pinch, +y counterbored) |
 | `z_motor_mount` (shelf flush with the underside of the bottom 2020; the motor hangs **below the frame**, shaft up) | 1 | 2 | 2× M5×10 + T-nut, 4× M3×12 into the motor |
 | `z_screw_top_holder` (608ZZ pocket, opens downward) | 1 | 2 | 2× M5×10 + T-nut (poke out the 0.2 mm print bridge) |
-| `z_bed_holder` (2× LM8LUU + brass nut) | 1 | 2 | 4× M3×20 + nut (bearing pinch), 4× M3×16 + nut (brass nut, upward from below) |
-| `z_bed_arm` (bolts beside each bearing, carries one bed corner; 10 mm pad clears Ø60 mm leveling knobs) | 2 | 4 | 2× M5×20 + M5 nut into the holder (nut in the side slot, 2 mm tip clearance); 1× M4×40 + spring + knob from the bed |
+| `z_bed_holder` (2× LM8LUU + brass nut; slim spine with a saddle at the middle that carries the bed rail) | 1 | 2 | 4× M3×20 + nut (bearing pinch), 4× M3×16 + nut (brass nut, upward from below) |
+| **2020 bed rail**, 270 mm (200 build: 240), not printed: one per side, along Y under the bed holes; drill 2× Ø4.5 mm through both walls, 120 mm either side of the centre (104.5 mm on the 200 build) | 1 | 2 | 2× M5×12 + T-nut from the inboard side into the rail's side slot (through the holder's flange); 2× (M4×40 + spring + knob) from the bed |
 | `frame_foot` (**65 mm** tall L-foot: the motors hang 55 mm below the frame) | — | 4 | 2× M5×12 + T-nut (58 mm deep counterbore from below; poke out the 0.2 mm print bridge; needs a ≥ 65 mm long 4 mm hex key) |
 
 Prints: batches 8–11 in [PARTS_LIST](PARTS_LIST.md) (print batch 8 twice).
 
-**Checked:** no part needs supports. With the bed at its highest point (nozzle on the bed), the bed holder and arms clear the top holders by 3.15 mm (`ARM_RISE = 13.5`). Everything at the top that sticks inward past the 2020 stays below Z −46.35; the toolhead never goes lower than −30.5.
+**Checked:** no part needs supports. With the bed at its highest point (nozzle on the bed), the bed holder and rails clear the top holders by about 3 mm (`python3 cad/z_clearance.py`; `ARM_RISE = 13.5` is the rail top). Everything at the top that sticks inward past the 2020 stays below Z −46.35; the toolhead never goes lower than −30.5.
 
-Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-store). Reused: your 2 Z NEMA17s (anything up to 48 mm long fits above the floor on the 65 mm feet) and your bed's 4× M4 screws, springs and knobs (no bed frame needed).
+Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-store). Reused: your 2 Z NEMA17s (anything up to 48 mm long fits above the floor on the 65 mm feet) and your bed's 4× M4 screws, springs and knobs. The two 270 mm bed rails need the spare 500 plus **one more 2020 stick** (cut 270 from each; the leftovers are spare).
 
 ### Build notes (Z axis)
 1. **Measure first:** the 240 mm bed-hole spacing comes from seller listings for the common 310 × 310 bed, so check yours with calipers. `BED_HOLE` in `cad/z_axis.py` changes the bearing spacing.
-2. **No bed frame:** the bed bolts straight to the 4 arms. Each M4×40 goes down through a bed corner hole, through a spring, through the 10 mm arm pad (hole at X ±120, clears Ø60 mm thumbwheels flush underneath), and a knob under the pad sets the level. The checks assume the bed top sits 13 mm above the pads (3 mm plate + 10 mm compressed spring). If yours sits higher, set `BED_ABOVE_ARM` to match; more height only adds clearance. Check that your bed's holes are M4 (the arm hole is 4.5 mm).
+2. **Aluminium bed rails (no printed arms):** the bed bolts straight to the 2 rails (one 2020 per side, along Y at X ±120). Each M4×40 goes down through a bed corner hole, through a spring, through the rail (drill 4× Ø4.5 mm through both the top and bottom wall, at X ±120, Y ±120 from the bed centre) and a knob under the rail sets the level (Ø60 mm knobs clear). The checks assume the bed top sits 13 mm above the rail top (3 mm plate + 10 mm compressed spring). If yours sits higher, set `BED_ABOVE_ARM` to match; more height only adds clearance. Check that your bed's holes are M4 (the rail hole is 4.5 mm). Cut the rails from 2020 and deburr; no tapping needed.
 3. **Cut lengths:** for `H` = 380 mm (the vertical distance from the underside of the top side 2020 to the top of the bottom side 2020, with motors and bottom rod clamps hanging below the frame): **rods 426 mm** (from the bottom of the lower clamp block, 52 mm under the bottom 2020's top, to the top of the upper one) and **lead screws ≈ 372 mm** (12 mm into the coupler, 6 mm into the 608). Poke out the 0.2 mm sacrificial bridge layers in `z_screw_top_holder` and `frame_foot`. Z travel ≈ 286 mm (`position_max: 285`).
 4. **Order:**
    - Fit the frame feet first (the motor and bottom rod clamps hang below the frame; needs a ≥ 65 mm long 4 mm hex key), then the bottom rod holders (clamp block down, below the 2020) and the motor mount, then the motor from below (4× M3×12 down through the shelf; add a washer if your NEMA17 taps are ≤ 4.5 mm deep).
    - Fit the bed holder on the rods, and bolt the brass nut under the tab with 4× **M3×16 upward from below** (nuts on top of the tab, so screw shanks do not hit the coupler).
-   - Bolt the 2 arms to the holder (M5×20, nuts dropped into the side slots), then set the bed on the 4 arms with springs and knobs.
+   - Drill the rails, sit each one on its holder's saddle and bolt it with 2× M5×12 from the inboard side into 2 T-nuts in the rail's side slot (slide the T-nuts in from the rail end first), then set the bed on the rails with springs and knobs.
    - Fit the top rod holders and the 608 holder last.
    - Line everything up with the rods, then tighten the pinch screws.
 5. **Keeping both sides level (one driver):** with both motors unpowered, turn each lead screw by hand until the bed is level side to side, then power on. Re-check after any crash.
@@ -169,7 +169,8 @@ Numbers from [`cad/variants.py`](cad/variants.py) and [`sim/report_200.json`](si
 | Y bumpers / stepper-tower front face | Y +199.85 / +195 | **Y +149.85 / +145** (everything at the rear moves 50 mm forward; the Y-plus stop contact is at beam Y 111.35) |
 | Belt (step 9) | 1.90 m per loop | **1.50 m** per loop (path 1.383 m); both loops use 3.0 m of the 5 m |
 | Z rods / lead screws (Z section) | 426 / ≈ 372 | **346 / ≈ 292**; Z travel ≈ 206 mm (`position_max: 205`) |
-| Printed Z parts | `z_bed_holder` ×2, `z_bed_arm` ×4 | **`z_bed_holder_200` ×2, `z_bed_arm_200` ×4** (plates 15 and 16 replace 8 and 11) |
+| Printed Z parts | `z_bed_holder` ×2 | **`z_bed_holder_200` ×2** (plates 15 and 16 replace 8 and 11) |
+| Z bed rails (2020) | 2× 270 mm | **2× 240 mm**, both from the spare 500 |
 | Bed | 310 × 310 plate, M4 × 40 screws, 240 mm holes | 214 × 214 plate, **M3 × 40 screws**, 209 mm holes, knobs up to Ø 20 mm |
 | Acrylic | `dxf/enclosure/` | `dxf/enclosure_200/` (sides 396 × 490, rear 378 × 490, door 377 × 488, lid 384 × 396) |
 | Klipper | `printer.cfg` | `printer_200.cfg`: X −6.25..205, Y 0..194.5, bed centre 100,100, mesh 10,10 .. 174,176 |

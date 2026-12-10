@@ -11,9 +11,11 @@ Printed parts (one side; x2 for both sides):
   z_motor_mount     x1  Rev 20: shelf at the underside of the bottom 2020, NEMA17 hangs below the frame (shaft up),
                         2x M5x10 + T-nut, 4x M3x12 into the motor
   z_screw_top_holder x1 608ZZ pocket for the lead screw's top end, 2x M5x10 + T-nut
-  z_bed_holder      x1  2x LM8LUU (pinch-clamped, 2x M3x20 + nut each) + TR8x8 brass nut (4x M3x16 upward, nuts on top)
-  z_bed_arm         x2  bolts to the holder beside each bearing (2x M5x20 + nut), carries one bed corner:
-                        M4x40 down through the bed, spring, knob under the arm (no bed frame)
+  z_bed_holder      x1  2x LM8LUU (pinch-clamped, 2x M3x20 + nut each) + TR8x8 brass nut (4x M3x16 upward, nuts on top);
+                        slim spine + a saddle at y = 0 that carries the bed rail (2x M5x12 + T-nut into its inner face)
+  z_bed_rail        x1  2020 aluminium, 270 mm (200 build: 239), along Y under the bed's M4 holes (not printed);
+                        drill 2x 4.5 mm through both walls at the bed holes: M4x40 down through the bed, spring, rail,
+                        knob under the rail (no arms)
   frame_foot        x4  (whole frame) L-foot under each bottom corner, 2x M5x12 + T-nut, 65 mm high (Rev 20:
                         the Z motors and bottom rod clamps hang below the frame)
 
@@ -147,26 +149,37 @@ def motor_mount():
     return m
 
 
-ARM_BLOCK_U = (41.0, 55.0)   # arm mount block on the bed holder, beside each bearing
-ARM_Y = 7.0                  # bed arm half-thickness (14 mm, printed lying on its side)
-M5_NUT_AF, M5_NUT_T = 8.1, 4.2
-ARM_BOLT_Z = (-56.0, -42.0)  # 2x M5x20 arm -> holder (stacked, nuts in side slots)
+RAIL_W = 20.0                # 2020 bed rail: one per side, along Y under the bed's M4 holes
+RAIL_TOP = ARM_RISE          # rail top = the old arm pad top (bed 13 mm above it: 3 mm plate + 10 mm spring)
+RAIL_Z = (RAIL_TOP - RAIL_W, RAIL_TOP)
+BED_HOLE_U = X_INNER - BED_HOLE / 2.0                       # bed screw, inward from the frame: 90 (300) / 55.5 (200)
+RAIL_U0 = max(BED_HOLE_U - RAIL_W / 2.0, 50.5)              # rail outer face: 80 (300), 50.5 (200: hole 5 mm from the edge)
+RAIL_U1 = RAIL_U0 + RAIL_W
+RAIL_L = 2 * (ROD_DY + 15.0)                                # 270 (300) / 239 (200): bed holes 15 mm from each end
+SADDLE_Y = 14.0              # half width of the saddle that carries the rail at its middle
+FLANGE_T = 6.0               # flange on the rail's inner face (u RAIL_U1 .. +6), 2x M5x12 into the rail's side slot
+RAIL_BOLT_Y = 6.0            # bolts at y = +-6 (12 mm apart), z = rail mid height
 
 
 def bed_holder():
-    """z = 0 is ARM_RISE under the top of the bed arms' pads (the bed sits BED_ABOVE_ARM above the pads on springs).
-    Bed arms (bed_arm) bolt to the block beside each bearing."""
+    """z = 0 is ARM_RISE under the rail top (the bed sits BED_ABOVE_ARM above the rail top on springs).
+    Slim version of the Rev 20 holder: spine + 2x LM8LUU housings + TR8 nut tab, and a saddle at y = 0 that carries the
+    2020 bed rail (rail sits on the saddle, 2x M5x12 through the inner flange into the rail's side slot).
+    The arms and their blocks are gone: the bed bolts straight into the rail."""
     zb, zh = -63.0, -63.0 + LM8LUU_L     # bottom, housing top (-18)
     yh = ROD_DY + LM8LUU_D / 2 + 4.0     # spine half-length (housing ends)
-    ua, ub = ARM_BLOCK_U
-    m = box(19.0, 46.0, -yh, yh, zb, zb + 6)                               # spine housing-to-housing (print face)
+    m = box(22.0, 46.0, -yh, yh, zb, zb + 5)                               # spine housing-to-housing (print face)
     m += box(15.0, 45.0, -16, 16, zb, zb + 6)                              # nut tab
-    m += box(40.0, 46.0, -yh, yh, zb, -35)                                 # stiffening rib
+    m += box(41.0, 46.0, -yh, yh, zb, -47)                                 # stiffening rib
     for s in (-1, 1):
         y = s * ROD_DY
         m += zcyl(AXIS_U, y, zb, zh, LM8LUU_D + 8)                          # bearing housing
         m += box(13.5, AXIS_U, y - 7, y + 7, zb, zh)                        # pinch ears
-        m += box(AXIS_U, ub, y - 14, y + 14, zb, -35)                       # arm mount block
+    # saddle at the middle: web under the rail (print face), block the rail sits on, flange on the rail's inner face
+    m += box(45.0, RAIL_U1 + FLANGE_T, -SADDLE_Y, SADDLE_Y, zb, zb + 5)
+    for y0 in (-SADDLE_Y, SADDLE_Y - 4.0):                                  # two 4 mm ribs carry the rail (no solid block)
+        m += box(RAIL_U0, RAIL_U1, y0, y0 + 4.0, zb, RAIL_Z[0])
+    m += box(RAIL_U1, RAIL_U1 + FLANGE_T, -SADDLE_Y, SADDLE_Y, zb, RAIL_Z[0] + 16.5)
     for s in (-1, 1):
         y = s * ROD_DY
         m -= zcyl(AXIS_U, y, zb - 1, zh + 1, LM8LUU_D + 0.15)
@@ -174,9 +187,10 @@ def bed_holder():
         for z in (zb + 12, zh - 12):
             m -= ycyl(18.0, y - 8, y + 8, z, M3)
             m -= yhex(18.0, y - 8, y - 4.6, z, M3_NUT_AF)
-        for z in ARM_BOLT_Z:                                                # M5x20 from the arm, nut in a side slot
-            m -= ucyl(ua - 0.5, ub + 1, y, z, M5)
-            m -= box(46.0, 46.0 + M5_NUT_T, y - 15, y + M5_NUT_AF / 2, z - M5_NUT_AF / 2, z + M5_NUT_AF / 2)
+    zr = RAIL_TOP - RAIL_W / 2
+    for y in (-RAIL_BOLT_Y, RAIL_BOLT_Y):                                   # M5x12 from the inboard side into the T-nuts
+        m -= ucyl(RAIL_U1 - 1, RAIL_U1 + FLANGE_T + 1, y, zr, M5)
+        m -= ucyl(RAIL_U1 + 3.0, RAIL_U1 + FLANGE_T + 1, y, zr, 9.5)        # head recess, 3 mm of flange left
     m -= zcyl(AXIS_U, 0, zb - 1, zb + 7, NUT_HOLE_D)                       # TR8 nut body
     for k in range(4):
         a = math.radians(45 + 90 * k)
@@ -184,31 +198,12 @@ def bed_holder():
     return m
 
 
-def bed_arm():
-    """Carries one bed corner: bolts flat against the holder's block (u = 55), M4 bed screw at u = BED_HOLE_U.
-    Profile in (u, z), 14 mm thick; clears standard Ø40-60 mm bed knobs flush under the 10 mm pad and prints flat
-    with 0 mm² supports via a 45-deg counterbore roof.
-    Rev 20.6: X_INNER 220 -> 210 puts the bed screw at u = 90, so the upper neck steps inward (u 48..57) above the
-    bolt block to keep 33 mm between the neck and the screw (clears Ø60 mm knobs) without touching the rod holder."""
-    u_hole = X_INNER - BED_HOLE / 2                                       # 90
-    r = ARM_RISE
-    u0, u_root, pad_t = ARM_BLOCK_U[1], 68.0, 10.0
-    if _V is _variants.VARIANTS["200"]:
-        # 200 variant: the bed screw lands at u = 55.5, right over the bolt block, so the pad cantilevers outward
-        # (toward the frame) from a neck that stands at u 66..78. Knob / wing nut under the pad: max Ø20 mm
-        # (10.5 mm from the screw to the neck), low-profile knobs only.
-        u_root, u_neck0, u_neck1, u_pad0 = 70.0, 66.0, 78.0, u_hole - 7.0
-        pts = [[u0, -63.0], [u_neck1, -63.0], [u_neck1, r], [u_pad0, r], [u_pad0, r - pad_t], [u_neck0, r - pad_t],
-               [u_neck0, -34.0], [u0, -34.0]]
-    else:
-        pts = [[u0, -63.0], [u_root, -63.0], [u_root, -34.0], [57.0, -23.0], [57.0, r - pad_t - 2.0],
-               [59.0, r - pad_t], [u_hole + 12, r - pad_t], [u_hole + 12, r], [48.0, r], [48.0, -27.0], [u0, -34.0]]
-    m = m3.Manifold.extrude(m3.CrossSection([pts]), 2 * ARM_Y).rotate([90, 0, 0]).translate([0, ARM_Y, 0])
-    for z in ARM_BOLT_Z:
-        m -= ucyl(u0 - 1, u0 + 8.5, 0, z, M5)
-        cb = ucyl(u0 + 7.5, u_root + 2.0, 0, z, 9.5)                     # 7.5 mm flange -> M5x20 tip at u=42.5 (2.0 mm clear)
-        m -= m3.Manifold.batch_hull([cb, box(u0 + 7.5, u_root + 2.0, 5.5, 5.6, z - 1.2, z + 1.2)])  # 45-deg roof (+y -> +z print)
-    m -= zcyl(u_hole, 0, r - pad_t - 1, r + 1, 3.6 if BED_HOLE < 220 else 4.5)   # M3 (200 mm bed, Ø3.2 holes) / M4 bed screw
+def bed_rail():
+    """The 2020 bed rail (cut from your stock, not printed): RAIL_L long, with the 4.5 mm bed-screw hole drilled through
+    both walls at each end (the M4 goes down through the bed, a spring, the rail and into a knob underneath)."""
+    m = box(RAIL_U0, RAIL_U1, -RAIL_L / 2, RAIL_L / 2, RAIL_Z[0], RAIL_Z[1])
+    for s in (-1, 1):
+        m -= zcyl(BED_HOLE_U, s * ROD_DY, RAIL_Z[0] - 1, RAIL_Z[1] + 1, 4.5)
     return m
 
 
@@ -241,7 +236,6 @@ PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
     "z_screw_top_holder": (screw_top_holder, [0, 0, 0]),  # bearing pocket opens onto the bed
     "z_motor_mount": (motor_mount, [0, 0, 0]),            # Rev 20: shelf on the bed, gussets point up
     "z_bed_holder": (bed_holder, [0, 0, 42]),             # spine down; 42 deg so it fits the X1C plate
-    "z_bed_arm": (bed_arm, [90, 0, 0]),                   # lying on its side
     "frame_foot": (frame_foot, [0, 0, 0]),
 }
 
@@ -249,7 +243,7 @@ PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
 def world_right(name, m):
     """Installed pose on the right side (X = 210 - u), print-Z for the bed at the nozzle (Z = 0 print height)."""
     mir = m.scale([-1, 1, 1]).translate([X_INNER, Y_BED_CENTER, 0])
-    if name in ("z_bed_holder", "z_bed_arm"):
+    if name in ("z_bed_holder", "z_bed_rail"):
         return mir.translate([0, 0, NOZZLE_Z - BED_ABOVE_ARM - ARM_RISE])
     return mir.translate([0, 0, Z_TOP_UNDERSIDE])
 
@@ -257,12 +251,17 @@ def world_right(name, m):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for name, (fn, rot) in PRINT.items():
-        if _variants.name() != "300" and name not in ("z_bed_holder", "z_bed_arm"):
+        if _variants.name() != "300" and name not in ("z_bed_holder",):
             continue   # every other part prints identically in the 200 variant (stl/z_axis/*.stl)
         t = drop(tm(fn().rotate(rot)))
         assert t.is_watertight and t.is_volume and len(t.split()) == 1, name
         t.export(os.path.join(OUT, name + _variants.suffix() + ".stl"))
         print(f"{name:20s} {t.extents.round(1)} mm  {t.volume / 1000:6.2f} cm3")
+    rail = tm(bed_rail())
+    assert rail.is_watertight, "bed rail"
+    rail.apply_translation(-rail.bounds[0])
+    rail.export(os.path.join(OUT, "z_bed_rail" + _variants.suffix() + ".stl"))
+    print(f"z_bed_rail (aluminium, do not print) {rail.extents.round(1)} mm")
     z_bot_top = Z_TOP_UNDERSIDE - H_FRAME
     holder_at_z0 = NOZZLE_Z - BED_ABOVE_ARM - ARM_RISE              # bed holder z = 0 with the bed at the nozzle
     nut_head = 3.0                                                  # M3x16 SHCS heads below the brass flange (inserted upward)

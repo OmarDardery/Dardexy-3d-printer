@@ -8,10 +8,10 @@ Select the variant with `DARDEXY_VARIANT=200` (CAD scripts and sim).
 | Change | Part |
 |---|---|
 | **New** (replaces `z_bed_holder.stl`, print 1×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): rods 209 mm apart instead of 240 |
-| **New** (replaces `z_bed_arm.stl`, print 4×) | [`stl/z_axis/z_bed_arm_200.stl`](stl/z_axis/z_bed_arm_200.stl): the bed screw is at u = 55.5 (was 90), so the pad cantilevers outward from a neck at u 66..78 |
+| **New** (not printed) | 2× 2020 bed rail, **240 mm** (was 270), both from the spare 500; the saddle in `z_bed_holder_200` sits at u = 50.5, so the bed screw is 5 mm from the rail's outer edge (use springs up to Ø9 mm). Reference model: `stl/z_axis/z_bed_rail_200.stl` |
 | Unchanged | all other STLs: toolhead, X-joints, stops, bumpers, Z parts, 13 enclosure parts (`python3 cad/variant_check.py` proves it) |
 
-The arm leaves 10.5 mm between the bed screw and the neck: use **low-profile knobs / wing nuts up to Ø20 mm** under the pad.
+Under the rail there is nothing near the bed screw, so any knob or wing nut fits.
 
 ## Bed
 | Qty | Item |
@@ -54,4 +54,4 @@ Use [`klipper/printer_200.cfg`](klipper/printer_200.cfg) with the same `macros.c
 Gantry reach from the sim: nozzle X ±105.25, Y −117.89..76.21 (210.5 × 194.1 mm), so about 200 × 194 mm of printable area; the M12 probe reaches X ≤ 176.8, Y ≤ 179.4 in bed coordinates.
 
 ## Z clearance
-`DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): the arm pad clears the top screw holder by 3.5 mm and the top rod clamp by 4.5 mm (300 build: 3.0 / 4.0 mm). Passes.
+`DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): the bed rail clears the top screw holder by 5.5 mm and the top rod clamp by 6.5 mm, and the holder clears the clamp by 3.2 mm (300 build: rail 35 mm, holder 3.2 mm). Passes.
