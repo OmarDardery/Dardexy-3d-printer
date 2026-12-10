@@ -1,0 +1,17 @@
+:root{--bg:#f4f6f9;--fg:#1c2530;--mut:#5d6b7c;--acc:#2f6fb1;--card:#fffffff0;--line:#d6dde6}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--fg:#e6ebf2;--mut:#9aa7b8;--acc:#6aa7e6;--card:#18202bf0;--line:#2a3544}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%}
+#toc{position:fixed;left:0;top:0;bottom:0;width:270px;overflow:auto;background:var(--card);border-right:1px solid var(--line);padding:14px 10px;z-index:2}
+#toc h1{font-size:14px;margin:0 0 10px;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}
+#toc h3{margin:14px 0 4px;font-size:13px}#toc ol{list-style:none;margin:0;padding:0}
+#toc a{display:block;color:var(--mut);text-decoration:none;padding:3px 8px;border-left:2px solid transparent;font-size:12.5px}
+#toc a span{font-variant-numeric:tabular-nums;opacity:.6;margin-right:4px}
+#toc li.on a{color:var(--fg);border-left-color:var(--acc);background:#2f6fb114;font-weight:600}
+#card{position:fixed;right:24px;bottom:24px;width:min(380px,calc(100vw - 320px));background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;z-index:2;backdrop-filter:blur(6px)}
+#card small{color:var(--mut)}#card h2{margin:2px 0 6px;font-size:18px}#card p{margin:6px 0}.fast{font-variant-numeric:tabular-nums}.chk{color:var(--acc)}
+#barwrap{position:fixed;top:0;left:270px;right:0;height:3px;z-index:3}#bar{height:100%;background:var(--acc);width:0}
+#scenes{position:relative;pointer-events:none}
+@media(max-width:760px){#toc{position:fixed;bottom:0;top:auto;width:100%;height:84px;border-right:0;border-top:1px solid var(--line)}#toc .part:not(:has(.on)){display:none}#card{left:12px;right:12px;width:auto;bottom:96px}#barwrap{left:0}}
+#wip{position:fixed;top:3px;left:270px;right:0;z-index:3;background:#f5b94233;color:var(--fg);border-bottom:1px solid #f5b94288;padding:5px 14px;font-size:13px;text-align:center;backdrop-filter:blur(6px)}
+@media(max-width:760px){#wip{left:0;font-size:12px}}

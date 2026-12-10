@@ -7,3 +7,4 @@ sliced/
 dist/*sliced*.zip
 *.gcode
 *.gcode.3mf
+viewer/manual/_assets/

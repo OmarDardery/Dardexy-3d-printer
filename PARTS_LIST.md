@@ -122,6 +122,8 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 8 | M5 hex nut (Z arms) | counter / Flux | — |
 | 2 | 10 × 3 mm neodymium magnet (enclosure door) | Ampere / Uge-One counter | — |
 | 2 | Steel M5 flat washer (door catch) | counter | — |
+| 14 | 2020 L corner bracket (frame joints: 8 bottom, 4 top uprights, 2 top-front X/Y) | counter / Flux | — |
+| 28 + 2 | M5×8 SHCS (2 per bracket) + M5×30 SHCS (2 top-rear tapped-end joints); 28 M5 T-nuts are in addition to the 124 above | counter / Flux | — |
 | 2 kg | PETG-HS | any | — |
 
 **Grand total ≈ 7,866 EGP** + acrylic + counter items + filament.
