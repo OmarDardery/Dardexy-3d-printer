@@ -23,11 +23,21 @@
 .hc-stage canvas:active { cursor: grabbing; }
 .hc-stage-label { position: absolute; left: 14px; top: 10px; color: var(--muted-foreground); font-size: .88rem; pointer-events: none; }
 .hc-status { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 12px; pointer-events: none; }
-.hc-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); align-items: start; gap: 10px 16px; }
+.hc-sub { margin-top: 8px; max-width: 60ch; color: var(--muted-foreground); font-size: 15px; line-height: 1.5; }
+.hc-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
+.hc-left { display: grid; gap: 10px; min-width: 0; }
+.hc-controls { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2, var(--background)); }
+@media (max-width: 900px) { .hc-body { grid-template-columns: 1fr; } .hc-controls { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); padding: 14px; } }
+.viz-row { padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2, transparent); gap: 2px; }
+#cad-viewer .viz-row button { border-color: transparent; background: none; min-height: 34px; color: var(--muted-foreground); font-weight: 500; }
+#cad-viewer .viz-row button[aria-pressed="true"] { background: var(--accent, var(--foreground)); color: var(--on-accent, #fff); }
+@media (max-width: 640px) { .viz-row { width: 100%; } .viz-row button { flex: 1 1 45%; } }
+.form-label { font-size: 13px; font-weight: 500; color: var(--foreground); }
 #cad-viewer button, #cad-viewer select { min-height: 38px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--background); color: var(--foreground); font: inherit; }
 #cad-viewer button { cursor: pointer; font-size: 14px; border-radius: 8px; }
 #cad-viewer button[aria-pressed="true"] { background: var(--foreground); border-color: var(--foreground); color: var(--background); }
 .form-label { min-width: 0; }
+#cad-viewer select { width: 100%; }
 .form-label select, .form-label input { display: block; width: 100%; margin: 4px 0 0; }
 .form-label input { min-height: 30px; accent-color: var(--blue); }
 output { margin-inline-start: .25em; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }

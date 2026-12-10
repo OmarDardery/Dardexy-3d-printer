@@ -1,4 +1,4 @@
-"""Build the Dardexy static site (3D model at the root, guide, BOM) into SITE_DIR.
+"""Build the Dardexy static site (home, guide, BOM, 3D model at /viewer/) into SITE_DIR.
 
 Usage: python3 web/build_site.py site
 The CAD viewer itself is built by build.py into SITE_DIR/viewer.
@@ -21,7 +21,9 @@ BASE_DATA = {k: getattr(D, k) for k in ('REFERENCE', 'KLIPPER_CFG', 'BOM', 'GUID
 CUR = {'size': '300', 'notice': ''}   # size being rendered (set by build())
 
 E = html.escape
-NAV = [("start/", "Start here"), ("", "3D model"), ("guide/", "Guide"), ("bom/", "BOM")]
+NAV = [("", "Home"), ("guide/", "Guide"), ("bom/", "BOM"), ("viewer/", "3D model")]
+# The 3D assembly manual (viewer/manual) is built separately; link it only when its sources exist.
+MANUAL = (VIEWER / "manual" / "build_manual.py").exists()
 
 ICON = {
     "github": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>',
@@ -77,6 +79,9 @@ def header(pre, active):
     links = "".join(
         f'<a href="{own(pre)}{href}" class="nav-link"{" aria-current=page" if href == active else ""}>{E(label)}</a>'
         for href, label in NAV)
+    if MANUAL:
+        cur = ' aria-current=page' if active == "manual/" else ""
+        links += f'<a href="{pre}manual/" class="nav-link"{cur}>Manual</a>'
     return f"""<a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <div class="topbar-inner">
@@ -94,8 +99,11 @@ def header(pre, active):
 
 
 def footer(pre):
+    o = own(pre)
+    man = f'<a href="{pre}manual/">Manual</a> · ' if MANUAL else ""
     return f"""<footer class="footer">
-  <div class="footer-legal">Toolhead belt grabbers and duct derive from E34M1 © 2023 Jonathan Harper, CC BY-NC-SA 4.0 (own parts under the same licence) · ZeroG Mercury One.1 by ZeroG Design · <a href="{D.REPO}">Source</a> · <a href="{D.BLOB}CHANGELOG.md">Changelog</a></div>
+  <div class="footer-legal"><p><b>Dardexy</b> {E(D.REV)} · open-source CoreXY printer · <a href="{o}guide/">Guide</a> · <a href="{o}bom/">BOM</a> · <a href="{o}viewer/">3D model</a> · {man}<a href="{D.REPO}">Source</a> · <a href="{D.BLOB}CHANGELOG.md">Changelog</a></p>
+  <p class="muted">Toolhead belt grabbers and duct derive from E34M1 © 2023 Jonathan Harper, CC BY-NC-SA 4.0 (own parts under the same licence). ZeroG Mercury One.1 by ZeroG Design.</p></div>
 </footer>
 <div class="kbar" data-kbar hidden>
   <div class="kbar-backdrop" data-kbar-close></div>
@@ -171,8 +179,7 @@ def bom_row(c, i, it):
     return (f'<tr data-row="{rid}" data-src="{it["source"]}" data-store="{E(it["store"])}" data-tag="{it["tag"]}">'
             f'<td class="c-check"><label class="cb"><input type="checkbox" data-have="{rid}" aria-label="Have {E(it["name"])}"><span>{ICON["check"]}</span></label></td>'
             f'<td class="c-qty mono">{E(it["qty"])}{buy}</td>'
-            f'<td class="c-item"><b>{E(it["name"])}</b>{enc}{spec}{used}{note}</td>'
-            f'<td class="c-src"><span class="badge b-{it["source"]}">{SOURCE_LABEL[it["source"]]}</span></td>'
+            f'<td class="c-item"><span class="badge b-{it["source"]}">{SOURCE_LABEL[it["source"]]}</span><b>{E(it["name"])}</b>{enc}{spec}{used}{note}</td>'
             f'<td class="c-store">{store}{sku}</td></tr>')
 
 
@@ -212,7 +219,7 @@ def bom():
         secs.append(f"""<section class="bom-sec" id="{c['id']}" data-sec>
   <div class="bom-sec-head"><h2>{E(c['title'])}</h2><span class="mono muted">{len(c['items'])} lines</span></div>
   {extra}<div class="table-wrap"><table class="bom-table">
-    <thead><tr><th class="c-check"><span class="sr">Have</span></th><th class="c-qty">Qty</th><th>Item</th><th>Type</th><th>Source</th></tr></thead>
+    <thead><tr><th class="c-check"><span class="sr">Have</span></th><th class="c-qty">Qty</th><th>Item</th><th>Source / store</th></tr></thead>
     <tbody>{rows}</tbody></table></div>
 </section>""")
         nav.append(f'<a href="#{c["id"]}">{E(c["title"])}<span class="count">{len(c["items"])}</span></a>')
@@ -222,6 +229,7 @@ def bom():
     body = f"""
 <div class="page-head wrap">
   <h1>Bill of materials</h1>
+  <p class="lede">Every part of the {CUR["size"]} mm build. Tick what you already own, filter by store, then export the rest as CSV.</p>
   <div class="kpis">
     <div class="kpi"><span>Buy lines</span><b class="mono">{T['n']['buy']}</b></div>
     <div class="kpi"><span>Reuse / cut</span><b class="mono">{T['n']['reuse'] + T['n']['make']}</b></div>
@@ -230,9 +238,9 @@ def bom():
   </div>
 </div>
 <div class="wrap bom-layout">
-  <aside class="side"><nav class="side-nav" aria-label="BOM sections">{''.join(nav)}</nav>
-    <div class="side-card"><h4>Tools</h4><ul>{tools}</ul></div></aside>
+  <aside class="side"><nav class="side-nav" aria-label="BOM sections">{''.join(nav)}</nav></aside>
   <div class="bom-main">
+    <details class="ref bom-tools"><summary>Tools you need ({len(D.TOOLS)})</summary><ul>{tools}</ul></details>
     <div class="toolbar" role="search">
       <label class="search">{ICON['search']}<input type="search" placeholder="Filter items, SKUs…" data-bom-q aria-label="Filter BOM"></label>
       <div class="seg" role="group" aria-label="Type">
@@ -278,110 +286,118 @@ def guide():
   {f'<div class="chips">{parts}</div>' if parts else ''}{tip}{warn}</div></li>""")
         opt = '<span class="badge b-opt">Optional</span>' if p.get("optional") else ""
         extra = klipper_block() if p["id"] == "klipper" else ""
+        if n < len(D.GUIDE):
+            q = D.GUIDE[n]
+            nxt = f'<a class="next-phase" href="#{q["id"]}"><span>Next phase</span><b>{n + 1:02d} {E(q["title"])} →</b></a>'
+        else:
+            nxt = f'<a class="next-phase" href="{own(pre)}"><span>All done</span><b>Back to home →</b></a>'
         secs.append(f"""<section class="phase" id="{p['id']}" data-phase="{p['id']}">
   <div class="phase-head"><span class="phase-big mono">{n:02d}</span><div><h2>{E(p['title'])} {opt}</h2>
   <div class="phase-meta mono">≈ {E(p['time'])} · <span data-phase-count="{p['id']}">0/{len(p['steps'])}</span> done</div></div></div>
-  <ol class="steps">{''.join(steps)}</ol>{extra}</section>""")
+  <ol class="steps">{''.join(steps)}</ol>{extra}{nxt}</section>""")
         side.append(f'<a href="#{p["id"]}" data-side="{p["id"]}"><span class="ring" style="--p:0" data-ring="{p["id"]}"></span>'
                     f'<span class="mono">{n:02d}</span><span>{E(p["title"])}</span></a>')
     ref = "".join(f'<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>' for k, v in D.REFERENCE)
     body = f"""
 <div class="page-head wrap">
   <h1>Build guide</h1>
+  <p class="lede">{len(D.GUIDE)} phases, {total} steps. Tick steps as you go: progress is saved in this browser.</p>
   <div class="guide-progress"><div class="bar big"><i data-guide-bar></i></div><span class="mono" data-guide-count>0 / {total}</span><button class="btn btn-sm btn-ghost" type="button" data-guide-reset>Reset</button></div>
-  <details class="ref" open><summary>Key numbers</summary><dl class="ref-grid">{ref}</dl></details>
+  <details class="ref"><summary>Key numbers for this build</summary><dl class="ref-grid">{ref}</dl></details>
 </div>
 <div class="wrap guide-layout">
   <aside class="side"><nav class="side-nav guide-nav" aria-label="Phases">{''.join(side)}</nav></aside>
   <div class="guide-main">{''.join(secs)}</div>
-</div>"""
+</div>
+<a class="guide-chip" href="#" data-guide-chip><span data-guide-chip-count>0 / {total}</span><span>Continue →</span></a>"""
     return page(ttl("Guide — Dardexy"), "Dardexy step-by-step assembly guide.", pre, "guide/", body, "guide")
 
 
-# --------------------------------------------------------------------------- start here
-def start():
-    pre = upto(1)
+# --------------------------------------------------------------------------- home (landing page)
+def home():
+    pre = upto(0)
     o = own(pre)
     v = V.VARIANTS[CUR["size"]]
-    phases = "".join(
-        f'<li><a href="{o}guide/#{p["id"]}"><b>{E(p["title"])}</b>{" <span class=\"badge b-opt\">Optional</span>" if p.get("optional") else ""}'
-        f'<span class="muted">{E(p["summary"])}</span></a><span class="mono muted">≈ {E(p["time"])}</span></li>'
-        for p in D.GUIDE)
-    tools = "".join(f"<li>{E(t)}</li>" for t in D.TOOLS)
     other = "200" if CUR["size"] == "300" else "300"
-    other_href = f'{pre}{"" if other == "300" else "200/"}start/'
+    other_href = f'{pre}{"" if other == "300" else "200/"}'
     cfg = "klipper/printer.cfg" if CUR["size"] == "300" else "klipper/printer_200.cfg"
+    phases = "".join(
+        f'<li><a href="{o}guide/#{p["id"]}"><span class="num">{n:02d}</span><span><b>{E(p["title"])}</b>{" <span class=\"badge b-opt\">Optional</span>" if p.get("optional") else ""}'
+        f'<span class="muted">{E(p["summary"])}</span></span><span class="t">≈ {E(p["time"])}</span></a></li>'
+        for n, p in enumerate(D.GUIDE, 1))
+    tools = "".join(f"<li>{E(t)}</li>" for t in D.TOOLS)
+    path = [
+        ("Buy", f"Open the BOM, tick what you already own, filter by store and export the list as CSV.", f"{o}bom/", "Open the BOM"),
+        ("Print", f"{len(D.PLATES)} plates in PETG-HS (Bambu X1C profile), about {T['hours']:.0f} h and {T['grams'] / 1000:.1f} kg. Start with plate 1, the alignment tools.", f"{o}bom/#printed", "See the plates"),
+        ("Build", f"{len(D.GUIDE)} phases from frame to enclosure, with checkable steps. Progress is saved in your browser.", f"{o}guide/", "Start the guide"),
+        ("Tune", f"Copy the Klipper config, run PROBE_CALIBRATE and the acceptance tests before real prints.", f"{o}guide/#klipper", "Klipper &amp; tuning"),
+    ]
+    cards = "".join(f'<a class="path-card" href="{h}"><span class="path-n">{i}</span><h3>{t}</h3><p>{d}</p><span class="go">{g} {ICON["arrow"]}</span></a>'
+                    for i, (t, d, h, g) in enumerate(path, 1))
     body = f"""
-<div class="page-head wrap">
-  <h1>Build a Dardexy</h1>
-  <p class="lede">A CoreXY printer on ZeroG Mercury One.1 linear rails with a Bowden extruder, sensorless homing and Klipper.
-  Everything is in this repo: STLs, a parts list with store links, a step-by-step guide and printer config. This page is the 5-minute overview.</p>
-  <div class="kpis">
-    <div class="kpi"><span>Bed variant</span><b class="mono">{v["bed"]} <small>mm bed</small></b></div>
-    <div class="kpi"><span>Print volume</span><b class="mono">{v["vx"]}×{v["vy"]}×{v["zt"]}</b></div>
-    <div class="kpi"><span>Buy lines</span><b class="mono">{T['n']['buy']}</b></div>
-    <div class="kpi"><span>Printed parts</span><b class="mono">{T['pcs']} <small>pcs · {T['hours']:.0f} h · {T['grams'] / 1000:.1f} kg</small></b></div>
+<section class="wrap hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Open-source CoreXY · {E(D.REV)} · {v["bed"]} mm bed</span>
+    <h1>Build a Dardexy</h1>
+    <p class="lede">A CoreXY printer on ZeroG Mercury One.1 linear rails with a Bowden extruder, sensorless homing and Klipper. STLs, a parts list with store links, a step-by-step guide and the printer config are all in one repo.</p>
+    <div class="hero-cta"><a class="btn btn-primary" href="{o}guide/">Start building {ICON["arrow"]}</a><a class="btn" href="{o}viewer/">Explore the 3D model</a><a class="btn btn-ghost" href="{o}bom/">Parts list</a></div>
+    <div class="hero-meta"><span>Reading the <b>{v["label"]}</b> pages.</span><a href="{other_href}" style="color:var(--accent);text-decoration:underline">Switch to {other} mm</a></div>
   </div>
-</div>
-<div class="wrap start-grid">
-  <section class="start-card"><h2>Status: what is verified</h2>
-    <ul class="start-list">
-      <li><b>Toolhead:</b> the own 5-part toolhead (carrier plate, heatsink shroud, cover, probe mount, fan duct) is the build toolhead in the guide, BOM and 3D model. Details and CFD results are in <a href="{D.BLOB}docs/toolhead_own.md">docs/toolhead_own.md</a>. It reuses the E34M1 belt grabbers and fan duct shapes (Jonathan Harper, CC BY-NC-SA 4.0).</li>
-      <li><b>Not yet test-printed:</b> the toolhead has been checked in CAD and airflow simulation, not on a real printer. Expect a fit iteration on the first print; the acceptance tests in the guide cover it.</li>
-      <li><b>Verified in simulation:</b> collisions, screw lengths and belt length come from the CAD sim in the repo.</li>
-    </ul></section>
-  <section class="start-card"><h2>Pick your size</h2>
-    <p>The <b>300 mm</b> build is the reference. The <b>200 mm</b> option uses a 214 mm bed and a frame 100 mm smaller in X and Y; only the Z bed holder and bed arm STLs differ.
-    You are reading the <b>{v["label"]}</b> pages. <a href="{other_href}">Switch to {other} mm</a>.</p>
-  </section>
-  <section class="start-card"><h2>Do it in this order</h2>
-    <ol class="start-steps">
-      <li><b>Check the BOM and order parts</b> — <a href="{o}bom/">open the BOM</a>, tick what you already own, filter by store, export CSV.</li>
-      <li><b>Print the plates</b> — {len(D.PLATES)} plates in PETG-HS on a Bambu X1C profile; start with plate 1 (alignment tools). Slice with your own profile, see <a href="{D.TREE}orca">orca/</a>.</li>
-      <li><b>Build</b> — follow the <a href="{o}guide/">guide</a> phase by phase; progress is saved in your browser.</li>
-      <li><b>Configure Klipper</b> — copy <a href="{D.BLOB}{cfg}">{cfg}</a>, <a href="{D.BLOB}klipper/macros.cfg">macros.cfg</a> and <a href="{D.BLOB}klipper/clean_nozzle.cfg">clean_nozzle.cfg</a>, then follow the Klipper &amp; tuning phase.</li>
-      <li><b>Run the acceptance tests</b> — last guide phase, before real prints.</li>
-    </ol></section>
-  <section class="start-card"><h2>Guide phases</h2><ol class="start-phases">{phases}</ol></section>
-  <section class="start-card"><h2>Tools you need</h2><ul class="start-tools">{tools}</ul>
-    <p class="muted">Plus a printer that can print PETG (the first plates build the rest) and a soldering iron for heat-set inserts.</p></section>
-  <section class="start-card"><h2>Look around</h2>
-    <p><a class="btn btn-sm" href="{o}">3D model</a> <a class="btn btn-sm" href="{o}bom/">BOM</a> <a class="btn btn-sm" href="{o}guide/">Guide</a> <a class="btn btn-sm" href="{D.REPO}">Source</a></p>
-    <p class="muted">Questions or mistakes: open an issue on GitHub. Press ⌘K / Ctrl+K to search parts and steps.</p></section>
-</div>"""
-    return page(ttl("Start here — Dardexy"), "Dardexy overview: what to buy, print and build, and in what order.", pre, "start/", body, "start")
+  <a class="hero-art" href="{o}viewer/" aria-label="Open the interactive 3D model"><picture><source data-theme-src srcset="{pre}assets/hero-dark.webp" media="(prefers-color-scheme: dark)"><img src="{pre}assets/hero-light.webp" width="1200" height="1020" alt="Render of the Dardexy printer frame, gantry and toolhead"></picture><span>Open interactive model {ICON["arrow"]}</span></a>
+</section>
+<div class="wrap"><div class="kpis compact">
+  <div class="kpi"><span>Bed</span><b class="mono">{v["bed"]} <small>mm</small></b></div>
+  <div class="kpi"><span>Print volume</span><b class="mono">{v["vx"]}×{v["vy"]}×{v["zt"]}</b></div>
+  <div class="kpi"><span>Buy lines</span><b class="mono">{T['n']['buy']}</b></div>
+  <div class="kpi"><span>Printed parts</span><b class="mono">{T['pcs']} <small>pcs · {T['hours']:.0f} h · {T['grams'] / 1000:.1f} kg</small></b></div>
+</div></div>
+<div class="wrap"><div class="banner" role="note"><details><summary><b>Not yet test-printed.</b> The toolhead is verified in CAD and airflow simulation only; expect a fit iteration on the first print.</summary>
+  <ul>
+    <li><b>Toolhead:</b> the own 5-part toolhead (carrier plate, heatsink shroud, cover, probe mount, fan duct) is the build toolhead in the guide, BOM and 3D model. Details and CFD results are in <a href="{D.BLOB}docs/toolhead_own.md">docs/toolhead_own.md</a>. It reuses the E34M1 belt grabbers and fan duct shapes (Jonathan Harper, CC BY-NC-SA 4.0).</li>
+    <li><b>Acceptance tests:</b> the last guide phase covers the fit check before real prints.</li>
+    <li><b>Verified in simulation:</b> collisions, screw lengths and belt length come from the CAD sim in the repo.</li>
+  </ul></details></div></div>
+<section class="wrap home-sec"><h2>How the build goes</h2><p class="sub">Four stages, in this order. Each one links to the page that does the work.</p><div class="path">{cards}</div></section>
+<section class="wrap home-sec two-col">
+  <div class="panel"><h3>Guide phases</h3><ol class="timeline">{phases}</ol></div>
+  <div style="display:grid;gap:20px">
+    <div class="panel"><h3>Tools you need</h3><ul class="tools-list">{tools}</ul><p class="muted" style="font-size:14px">Plus a printer that can print PETG (the first plates build the rest) and a soldering iron for heat-set inserts.</p></div>
+    <div class="panel"><h3>Which size?</h3><p style="color:var(--fg-2);font-size:15px">The <b>300 mm</b> build is the reference. The <b>200 mm</b> option uses a 214 mm bed and a frame 100 mm smaller in X and Y; only the Z bed holder and bed arm STLs differ.</p>
+    <p style="font-size:14px"><a style="color:var(--accent);text-decoration:underline" href="{other_href}">Switch to {other} mm</a> · <a style="color:var(--accent);text-decoration:underline" href="{D.BLOB}{cfg}">{cfg}</a></p></div>
+    <div class="panel"><h3>Questions or mistakes?</h3><p style="color:var(--fg-2);font-size:15px">Open an issue on <a style="color:var(--accent);text-decoration:underline" href="{D.REPO}">GitHub</a>. Press ⌘K / Ctrl+K to search parts and steps.</p></div>
+  </div>
+</section>"""
+    return page(ttl("Dardexy — build a CoreXY printer"), "Dardexy: build a CoreXY 3D printer. Parts list, print plates, step-by-step guide, Klipper config and an interactive 3D model.", pre, "", body, "home")
 
 
 # --------------------------------------------------------------------------- 3D viewer (root page)
 def viewer_page(dest):
-    """Turn the CAD viewer (built by build.py into dest/viewer) into the site's landing page (300 mm)
-    and a 200 mm twin at dest/200/ that shows the same model with a note."""
+    """Turn the CAD viewer (built by build.py into dest/viewer) into the site's 3D model page (/viewer/)
+    and a 200 mm twin at dest/200/viewer/ that shows the same model with a note."""
     src = dest / "viewer" / "index.html"
     v = src.read_text(encoding="utf-8")
-    if 'id="cad-viewer"' not in v:  # already moved by an earlier run
+    if 'data-root=' in v:  # already composed by an earlier run
         return
 
-    def compose(pre, size):
+    def compose(pre, size, vdir):
         CUR["size"], CUR["notice"] = size, ""
         h = v.replace('<link rel="stylesheet" href="./viewer.css">',
                       f'<link rel="icon" href="{pre}assets/favicon.svg" type="image/svg+xml">\n{THEME_BOOT}\n'
-                      f'<link rel="stylesheet" href="{pre}assets/site.css">\n<link rel="stylesheet" href="{pre}viewer/viewer.css">\n'
+                      f'<link rel="stylesheet" href="{pre}assets/site.css">\n<link rel="stylesheet" href="{vdir}viewer.css">\n'
                       f'<script type="module" src="{pre}assets/site.js"></script>')
-        h = h.replace('src="./viewer.js"', f'src="{pre}viewer/viewer.js"')
-        h = h.replace("<title>3D viewer — Dardexy</title>", f"<title>Dardexy — 3D model, guide &amp; BOM{'' if size == '300' else ' (200 mm bed)'}</title>")
+        h = h.replace('src="./viewer.js"', f'src="{vdir}viewer.js"')
+        h = h.replace("<title>3D viewer — Dardexy</title>", f"<title>3D model — Dardexy{'' if size == '300' else ' (200 mm bed)'}</title>")
         banner = "" if size == "300" else ('\n<div class="size-notice" role="status"><b>200 mm bed option.</b> The 3D model below is the 300 mm build. '
                                            'The 200 mm variant is the same except for shorter X/Y and the redrawn Z bed holder and arm; its own model is not built yet.</div>')
-        h = h.replace("<body>", f'<body class="viewer" data-root="{pre}" data-size="{size}">\n' + header(pre, "").replace('href="#main"', 'href="#cad-viewer"') + banner)
+        h = h.replace("<body>", f'<body class="viewer" data-root="{pre}" data-size="{size}">\n' + header(pre, "viewer/").replace('href="#main"', 'href="#cad-viewer"') + banner)
         return h.replace("</body>", footer(pre) + "\n</body>")
 
-    (dest / "index.html").write_text(compose("./", "300"), encoding="utf-8")
-    (dest / "200").mkdir(exist_ok=True)
-    (dest / "200" / "index.html").write_text(compose("../", "200"), encoding="utf-8")
+    twin = compose("../../", "200", "../../viewer/")
+    main = compose("../", "300", "./")
     CUR["size"] = "300"
-    # old /viewer/ links land on the root page
-    src.write_text('<!doctype html><meta charset="utf-8"><title>Dardexy</title>'
-                   '<script>location.replace("../"+location.hash)</script><meta http-equiv="refresh" content="0; url=../">',
-                   encoding="utf-8")
+    (dest / "200" / "viewer").mkdir(parents=True, exist_ok=True)
+    (dest / "200" / "viewer" / "index.html").write_text(twin, encoding="utf-8")
+    src.write_text(main, encoding="utf-8")
 
 
 # --------------------------------------------------------------------------- search index
@@ -421,10 +437,13 @@ def build(dest: Path):
     shutil.copyfile(g / "geist-mono" / "GeistMono-Variable.woff2", assets / "fonts" / "GeistMono-Variable.woff2")
     shutil.copyfile(HERE / "site.css", assets / "site.css")
     shutil.copyfile(HERE / "favicon.svg", assets / "favicon.svg")
+    for hero in ("hero-light.webp", "hero-dark.webp"):
+        shutil.copyfile(HERE / hero, assets / hero)
     for key, _ in V.SIZES:
         use_size(key)
         base = dest if key == "300" else dest / key
-        for rel, txt in {"bom/index.html": bom(), "guide/index.html": guide(), "start/index.html": start()}.items():
+        for rel, txt in {"index.html": home(), "bom/index.html": bom(), "guide/index.html": guide(),
+                    "start/index.html": '<!doctype html><meta charset="utf-8"><title>Dardexy</title><meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../">'}.items():
             p = base / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(txt, encoding="utf-8")

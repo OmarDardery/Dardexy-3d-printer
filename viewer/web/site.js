@@ -38,6 +38,7 @@ $('[data-theme-toggle]')?.addEventListener('click', () => {
 
 // ------------------------------------------------------------------ mobile menu
 const menu = $('[data-menu]'), nav = $('.nav');
+nav?.addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('open'); menu?.setAttribute('aria-expanded', 'false'); } });
 menu?.addEventListener('click', () => {
   const open = nav.classList.toggle('open');
   menu.setAttribute('aria-expanded', String(open));
@@ -179,11 +180,11 @@ if (document.body.classList.contains('bom')) {
     const esc = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
     const lines = [['Section', 'Qty', 'Buy', 'Item', 'Spec / used in', 'Note', 'Type', 'Source', 'SKU / file', 'Have']];
     for (const r of rows.filter(r => !r.hidden)) {
-      const c = r.cells, buy = $('.buy', c[1]), sku = $('.sku', c[4]);
+      const c = r.cells, buy = $('.buy', c[1]), sku = $('.sku', c[3]);
       lines.push([r.closest('[data-sec]').querySelector('h2').textContent, c[1].firstChild.textContent,
         buy ? buy.textContent.replace(/^buy /, '') : '', $('b', c[2]).textContent,
-        $$('.row-spec', c[2]).map(e => e.textContent).join(' · '), $('.row-note', c[2])?.textContent || '', c[3].textContent,
-        r.dataset.store || c[4].firstChild.textContent, sku ? (sku.href || sku.textContent) : '',
+        $$('.row-spec', c[2]).map(e => e.textContent).join(' · '), $('.row-note', c[2])?.textContent || '', $('.badge', c[2]).textContent,
+        r.dataset.store || c[3].firstChild.textContent, sku ? (sku.href || sku.textContent) : '',
         have.has(r.dataset.row) ? 'yes' : '']);
     }
     const blob = new Blob(['﻿' + lines.map(l => l.map(v => esc(String(v).trim())).join(',')).join('\n')], { type: 'text/csv' });
@@ -203,6 +204,13 @@ if (document.body.classList.contains('guide')) {
     const n = steps.filter(s => done.has(s.dataset.step)).length;
     $('[data-guide-count]').textContent = `${n} / ${steps.length}`;
     $('[data-guide-bar]').style.width = (100 * n / steps.length) + '%';
+    const chip = $('[data-guide-chip]');
+    if (chip) {
+      const next = steps.find(s => !done.has(s.dataset.step));
+      $('[data-guide-chip-count]').textContent = `${n} / ${steps.length}`;
+      chip.href = next ? '#' + next.dataset.step : '#';
+      chip.lastElementChild.textContent = next ? 'Continue →' : 'All done';
+    }
     for (const p of $$('[data-phase]')) {
       const ps = $$('[data-step]', p), d = ps.filter(s => done.has(s.dataset.step)).length;
       $(`[data-phase-count="${p.dataset.phase}"]`).textContent = `${d}/${ps.length}`;
