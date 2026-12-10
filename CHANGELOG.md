@@ -2,6 +2,9 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Simplified gantry (draft, alternative to Mercury)
+- New `cad/gantry_simple.py`, `docs/gantry_simple.md`, `stl/gantry_simple/` (+ `_200`), `sim/gantry_simple_report*.json`: motors on the front corners inside the frame outline, 7 printed parts instead of 16, 12 F695ZZ + the 2 toothed idlers instead of 20 + 2, belt length constant to 0.000 mm over 25 poses. Costs about 5 mm of X and 3 mm of Y travel; X beam cut to 397 mm. Not printed or test-fitted; Mercury files and the build kit are unchanged.
+
 ## Sliced files removed
 - Removed `sliced/`, the sliced-plates zip in `dist/`, its preview image and `cad/slice_x1c.py` / `cad/slice_extras_x1c.py`; history was scrubbed too. Slice the STLs with `orca/` profiles. Older entries below mention these files as history.
 

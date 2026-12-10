@@ -1,0 +1,81 @@
+{
+ "variant": "300",
+ "frame_outer_mm": [
+  460.0,
+  440.0
+ ],
+ "layout_mm": {
+  "long_run_abs_x": 214.5,
+  "motor_x": 206.334,
+  "motor_A_y": -198.0,
+  "motor_B_y": -183.934,
+  "front_idler_x": 221.69,
+  "front_idler_B_y": -183.11,
+  "front_idler_A_y": -197.176,
+  "rear_idler_y": 211.5,
+  "gantry_low_stack_x": 206.334,
+  "gantry_high_stack_x": 207.31,
+  "x_beam_cut_length": 397.0
+ },
+ "belt_length_A_mm": [
+  1661.46,
+  1661.46
+ ],
+ "belt_length_B_mm": [
+  1633.33,
+  1633.33
+ ],
+ "belt_length_variation_mm": {
+  "A": 0.0,
+  "B": 0.0
+ },
+ "max_run_deviation_from_axis_deg": 0.0,
+ "poses": 25,
+ "gantry_end_overlaps": [],
+ "gantry_end_min_gap_at_front_limit_mm": 0.8,
+ "x_stop_block_vs_gantry_end_mm3": {
+  "L": 0.0,
+  "R": 0.0
+ },
+ "y_bumper_first_contact_beam_Y_mm": 161.4,
+ "y_bumper_expected_beam_Y_mm": 161.35,
+ "toolhead_clearance_mm": 0.5,
+ "travel_limits": {
+  "X_nozzle": [
+   -150.25,
+   154.52
+  ],
+  "Y_beam": [
+   -130.5,
+   160.85
+  ],
+  "x_travel_mm": 304.77,
+  "y_travel_mm": 291.35,
+  "mercury_x_travel_mm": 310.52,
+  "mercury_y_travel_mm": 294.1,
+  "nozzle_Y_reach_mm": [
+   -165.14,
+   126.21
+  ]
+ },
+ "all_four_corners_ok_at_limits": true,
+ "rear_gap_to_frame_and_posts_mm": 6.65,
+ "belt_3d_overlaps": [],
+ "bearings_F695ZZ": 12,
+ "stacks": {
+  "gantry_high_F695": 2,
+  "gantry_low": 2,
+  "gantry_low_is_toothed_20T": true,
+  "front_corner_F695": 2,
+  "rear_F695": 2
+ },
+ "printed_volume_cm3": {
+  "gantry_end_left": 15.4,
+  "gantry_end_right": 15.4,
+  "corner_front_left": 34.3,
+  "corner_front_right": 35.2,
+  "rear_idler_left": 7.5,
+  "rear_idler_right": 6.1,
+  "idler_sleeve_10mm": 0.3
+ }
+}
