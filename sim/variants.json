@@ -13,7 +13,7 @@
       300
     ],
     "bed_holder_stl": "stl/z_axis/z_bed_holder.stl",
-    "bed_arm_stl": "stl/z_axis/z_bed_arm.stl",
+    "bed_rail_stl": "stl/z_axis/z_bed_rail.stl",
     "klipper_cfg": "klipper/printer.cfg",
     "upright_mm": 400.0,
     "frame_outer_mm": [
@@ -106,7 +106,7 @@
       200
     ],
     "bed_holder_stl": "stl/z_axis/z_bed_holder_200.stl",
-    "bed_arm_stl": "stl/z_axis/z_bed_arm_200.stl",
+    "bed_rail_stl": "stl/z_axis/z_bed_rail_200.stl",
     "klipper_cfg": "klipper/printer_200.cfg",
     "upright_mm": 320.0,
     "frame_outer_mm": [
@@ -160,8 +160,7 @@
       ]
     },
     "changed_stls": [
-      "stl/z_axis/z_bed_holder_200.stl",
-      "stl/z_axis/z_bed_arm_200.stl"
+      "stl/z_axis/z_bed_holder_200.stl"
     ],
     "enclosure_panels_mm": {
       "side_left": [

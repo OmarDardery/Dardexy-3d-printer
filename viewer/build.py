@@ -292,16 +292,16 @@ def printer_parts(meshes):
             groups["PZPrinted"].append(side(tm(Z.rod_holder().translate([0, dy, zt])), s))            # top, block down
             groups["PZPrinted"].append(side(tm(Z.rod_holder().translate([0, dy, zb - 20.0])), s))     # bottom, block below
             groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, dy, zb - 52.0, zt - 6.5, Z.ROD_D, 24)), s))
-            groups["PZCarriage"].append(side(tm(Z.bed_arm().translate([0, dy, zc])), s))
             u_hole = Z.X_INNER - Z.BED_HOLE / 2
             pad = zc + Z.ARM_RISE
             hw = (Z.zcyl(u_hole, dy, pad, pad + 10.0, 9.0, 16)                      # spring
-                  + Z.zcyl(u_hole, dy, pad - 28.0, pad + 13.0, 4.0, 12)            # M4x40
-                  + Z.zcyl(u_hole, dy, pad - 18.0, pad - 10.0, 40.0, 24))          # thumbwheel under 10 mm pad
+                  + Z.zcyl(u_hole, dy, pad - 27.0, pad + 13.0, 4.0, 12)            # M4x40
+                  + Z.zcyl(u_hole, dy, pad - 30.0, pad - 20.0, 40.0, 24))          # thumbwheel under the 20 mm rail
             groups["PZCarHw"].append(side(tm(hw.translate([0, 0, 0])), s))
         groups["PZPrinted"].append(side(tm(Z.screw_top_holder().translate([0, 0, zt])), s))
         groups["PZPrinted"].append(side(tm(Z.motor_mount().translate([0, 0, zb])), s))
         groups["PZCarriage"].append(side(tm(Z.bed_holder().translate([0, 0, zc])), s))
+        groups["PZMetal"].append(side(tm(Z.bed_rail().translate([0, 0, zc])), s))      # 2020 bed rail
         groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, 0, zb + Z.COUPLER_TOP - 12.0, zt - 14.0, 8.0, 24)
                                          + Z.zcyl(Z.AXIS_U, 0, zb - 19.0, zb + Z.COUPLER_TOP, 19.0, 32)), s))
         nema = Z.box(Z.AXIS_U - 21.15, Z.AXIS_U + 21.15, -21.15, 21.15, zb + Z.MOTOR_SHELF[0] - Z.NEMA_L, zb + Z.MOTOR_SHELF[0] - 0.05)
