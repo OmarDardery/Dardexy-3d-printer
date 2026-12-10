@@ -12,11 +12,11 @@
   ],
   "printable_area": [
     "0x0",
-    "214x0",
-    "214x214",
-    "0x214"
+    "205x0",
+    "205x194",
+    "0x194"
   ],
-  "printable_height": "300",
+  "printable_height": "280",
   "bed_exclude_area": [],
   "gcode_flavor": "klipper",
   "machine_max_acceleration_extruding": [
@@ -110,5 +110,5 @@
   "default_print_profile": "Dardexy 0.20mm Standard",
   "printer_settings_id": "Dardexy 200 0.4 nozzle",
   "version": "1.9.0.0",
-  "notes": "GUESS values: printable_height, retraction (3.5 mm matches END_PRINT/PAUSE retract), clearances. Bowden. Klipper limits mirror printer.cfg."
+  "notes": "Print area and height are clipped to the Klipper travel (printer.cfg: Y max 294.5, Z max 285; 200 mm: X 205, Y 194.5). GUESS values: retraction (3.5 mm matches END_PRINT/PAUSE retract), clearances. Bowden. Klipper limits mirror printer.cfg."
 }
