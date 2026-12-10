@@ -38,9 +38,9 @@ The arm leaves 10.5 mm between the bed screw and the neck: use **low-profile kno
 | Item | 300 | 200 |
 |---|---|---|
 | MGN12 rail 500 mm (3 in both) | cut 375 + 350 + 350 | cut 275 + 250 + 250, one per rail |
-| Rail holes: M3×8 + M3 T-nut | 43 | **31** (M3×8 total 61, M3 T-nuts 33: the 300 packs are plenty) |
+| Rail holes: M3×8 + M3 T-nut | 43 | **31** (M3×8 total 56, M3 T-nuts 33: the 300 packs are plenty) |
 | GT2 belt | 3.8 m used | **3.0 m** used; 5 m still fine |
-| M3×40 | 4 (E34M1 core) | **8** (core 4 + bed screws 4); check the pack holds ≥ 8, else buy 2 packs |
+| M3×40 | 0 | **4** bed screws; 1 pack (Flux 25236) |
 | Bed M4 screws | 4× M4×40 reused with the bed | replaced by the 4× M3×40 above |
 | Acrylic | 1220 × 2440 sheet | same sheet (the 5 panels nest in a smaller area) |
 | Bowden PTFE | ≈ 450 mm | measure; 400..450 mm |

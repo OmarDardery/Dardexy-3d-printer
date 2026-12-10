@@ -270,6 +270,13 @@ GUIDE = [
         {"title": "Toolhead wiring", "body": "Leave the heater-cartridge and thermistor leads long enough for the full X and Y travel, thread them through the closed right-hand tunnel in the shroud together with the 4010 wire (heater, thermistor, 4010 exit at X +16.3, beside the PTFE; the probe lead uses the left tunnel), before fitting the cover, then back to the rear split-loom arm (batch 7), mounted with <b>1× M5×10</b> (rear tab) + <b>1× M5×12</b> (top tab) + <b>2× M5 T-nuts</b> offset ~30–50 mm from the top-rear <code>enc_standoff_rear</code>. Leave a service loop so nothing pulls on the heater or thermistor.", "parts": ["Batch 7"]},
         {"title": "Power", "body": "Mount the board flat on the rear 2020s. Keep the PSU outside or under the printer."},
     ]},
+    {"id": "powerup", "title": "Before first power-up", "time": "1 h", "summary": "Fresh Klipper deploy, probe voltage divider, bed resistance and PROBE_CALIBRATE.", "steps": [
+        {"title": "Fresh Klipper deploy", "body": "On the homeserver run <code>sudo ./klipper-deploy.sh --fresh --restart</code> (drops the old HyperCube SAVE_CONFIG block, kept in <code>deploy-backups/</code>). A fresh config has no <code>z_offset</code>: add a temporary <code>z_offset: 1.0</code> under <code>[probe]</code> and delete it after PROBE_CALIBRATE."},
+        {"title": "Probe voltage divider", "body": "The M12 probe runs from 24 V but <code>PC14</code> is 3.3 V logic. Measure the signal wire to GND idle and triggered. If it can exceed 3.3 V, add a divider (24 V: about 68 kΩ in series plus 10 kΩ to GND gives 3.1 V) or use the probe-port supply, and drop the <code>^</code> pull-up if the divider sets the level. Confirm with <code>QUERY_PROBE</code> before homing.", "warn": "Never connect a 24 V signal straight to PC14."},
+        {"title": "Measure the bed resistance", "body": "Cold, leads disconnected: power = 576 / R. It must stay under the 25 A MOSFET and the PSU (300 mm: LRS-600-24; 200 mm: LRS-350-24). If the 300 mm bed is above 500 W, upgrade the PSU and MOSFET first. Check the MOSFET input polarity, fuse the PSU feed, and confirm all fans are 24 V."},
+        {"title": "Dry checks", "body": "Motor directions for X, Y and Z (flip <code>dir_pin</code> <code>!</code> if wrong), equal belt tension, thermistors at room temperature, probe triggers and releases, a hand on the PSU switch for the first homing."},
+        {"title": "Home and PROBE_CALIBRATE", "body": "Tune <code>driver_SGTHRS</code> on X and Y, home Z, run <code>PROBE_CALIBRATE</code> (tip 1.5–2.0 mm above the nozzle beforehand), <code>SAVE_CONFIG</code>, delete the temporary <code>z_offset</code>, then PID for the extruder and bed and a bed mesh."},
+    ]},
     {"id": "klipper", "title": "Klipper & tuning", "time": "2 h", "summary": "Config, homing, PID, probe offset and the bed mesh.", "steps": [
         {"title": "Load the reference config", "body": "Start from the <a href=\"#klipper-config\">reference config</a> (below): X −6.25 … 305, Y 0 … 294.5, Z max 285 (<code>probe:z_virtual_endstop</code> + <code>[safe_z_home]</code> at <code>178.5, 164.66</code>), probe offset (−28.5, −14.66), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
         {"title": "Sensorless homing", "body": "Tune StallGuard on X and Y so each axis stops cleanly on its printed stop (the X stop blocks and Y bumpers). <code>homing_retract_dist: 0</code>."},
@@ -299,7 +306,7 @@ PLATES = [
     (4, "X-joints", "", "3h 04m", 59, "Bottom / top L/R, spacers"),
     (5, "Toolhead", "", "4h 58m", 90, "Own toolhead (plate, shroud, cover, probe mount, duct), belt grabbers"),
     (6, "Stops", "", "1h 00m", 21, "Y bumpers, X stop blocks"),
-    (7, "Extras", "", "2h 10m", 50, "Split-loom arm, nozzle brush"),
+    (7, "Extras", "", "2h 10m", 50, "Split-loom arm"),
     (8, "Z bed holder ×2", "", "4h 05m", 99, "Print twice"),
     (9, "Z bottom", "", "5h 56m", 146, "Rod holders ×4, motor mounts ×2"),
     (10, "Z top", "", "5h 27m", 128, "Rod holders ×4, screw top holders ×2"),
