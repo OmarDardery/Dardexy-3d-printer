@@ -1,0 +1,149 @@
+import * as T from 'three';
+
+// Scroll-driven 3D assembly manual. Every pose is a pure function of (scene index, local progress),
+// so scrolling backwards plays the assembly in reverse.
+const ease = t => t * t * (3 - 2 * t);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const data = JSON.parse(document.getElementById('manual-data').textContent);
+const { parts, scenes, objects } = data;
+const idx = Object.fromEntries(scenes.map((s, i) => [s.id, i]));
+
+const canvas = document.getElementById('c');
+const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(32, 1, 5, 8000);
+camera.up.set(0, 0, 1);
+scene.add(new T.HemisphereLight(0xffffff, 0x6b7b8f, 1.9));
+const key = new T.DirectionalLight(0xffffff, 2.2); key.position.set(400, -600, 900); scene.add(key);
+const fill = new T.DirectionalLight(0xffffff, .7); fill.position.set(-500, 500, 200); scene.add(fill);
+const floor = new T.GridHelper(2400, 24, 0x94a3b8, 0xcbd5e1);
+floor.rotation.x = Math.PI / 2; floor.material.transparent = true; floor.material.opacity = .45; scene.add(floor);
+
+const mat = (c, extra = {}) => new T.MeshStandardMaterial({ color: c, roughness: .5, metalness: .25, transparent: true, ...extra });
+const M = { alu: mat(0xdde3ea, { metalness: .15, roughness: .45 }), dim: mat(0xa3acb8, { metalness: .15 }),
+  steel: mat(0x39424e, { metalness: .8, roughness: .35 }), bracket: mat(0x4a5565, { metalness: .5 }),
+  tnut: mat(0xc9a227, { metalness: .7, roughness: .35 }), off: mat(0xd4707a, { metalness: .5 }), sock: mat(0x111418) };
+
+// 2020 T-slot profile (centred, extruded along local z)
+function profileShape() {
+  const side = [[-3.1, -10], [-3.1, -8.2], [-5.5, -8.2], [-5.5, -5.8], [-3, -3.8], [3, -3.8], [5.5, -5.8], [5.5, -8.2], [3.1, -8.2], [3.1, -10]];
+  const pts = [];
+  for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+    for (const [x, y] of side) pts.push(new T.Vector2(x * c - y * s, x * s + y * c));
+  }
+  const sh = new T.Shape(pts);
+  const hole = new T.Path(); hole.absarc(0, 0, 2.1, 0, Math.PI * 2, true); sh.holes.push(hole);
+  return sh;
+}
+const shape = profileShape();
+const profileGeo = len => { const g = new T.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false, curveSegments: 10 }); g.translate(0, 0, -len / 2); return g; };
+
+function screwParts(spec) {
+  const m = /M(\d)×(\d+)/.exec(spec) || [0, 5, 8], d = +m[1], L = +m[2];
+  const head = new T.CylinderGeometry(d * .85, d * .85, d, 28).rotateX(Math.PI / 2).translate(0, 0, d / 2);
+  const shank = new T.CylinderGeometry(d / 2, d / 2, L, 20).rotateX(Math.PI / 2).translate(0, 0, -L / 2);
+  const sock = new T.CylinderGeometry(d * .4, d * .4, .3, 6).rotateX(Math.PI / 2).translate(0, 0, d + .1);
+  return [[head, M.steel], [shank, M.steel], [sock, M.sock]];
+}
+function bracketGroup() {
+  const g = new T.Group(), t = 3, a = 20;
+  const p1 = new T.Mesh(new T.BoxGeometry(a, a, t), M.bracket); p1.position.set(0, a / 2, t / 2);
+  const p2 = new T.Mesh(new T.BoxGeometry(a, t, a), M.bracket); p2.position.set(0, t / 2, a / 2);
+  const gus = new T.Mesh(new T.BoxGeometry(2, 14, 14), M.bracket); gus.position.set(0, t + 7, t + 7);
+  g.add(p1, p2, gus);
+  return g;
+}
+
+const sceneObjs = objects.map(o => {
+  const node = new T.Group();
+  if (o.kind === 'profile') node.add(new T.Mesh(profileGeo(o.length), o.cut ? M.off : (o.dim ? M.dim : M.alu)));
+  else if (o.kind === 'bracket') node.add(bracketGroup());
+  else if (o.kind === 'tnut') node.add(new T.Mesh(new T.BoxGeometry(11, 6.2, 2.4), M.tnut));
+  else for (const [g, m] of screwParts(o.spec)) node.add(new T.Mesh(g, m));
+  const wrap = new T.Group();
+  wrap.add(node);
+  const [x, y, z] = o.R;
+  wrap.matrix.makeBasis(new T.Vector3(...x), new T.Vector3(...y), new T.Vector3(...z)).setPosition(...o.pos);
+  wrap.matrixAutoUpdate = false;
+  wrap.visible = false;
+  scene.add(wrap);
+  const meshes = [];
+  node.traverse(n => { if (n.isMesh) { n.material = n.material.clone(); meshes.push(n); } });
+  return { o, wrap, node, base: wrap.matrix.clone(), meshes };
+});
+
+// each scene: the distinct `order` values of its acts become consecutive time slots
+const slots = scenes.map(() => new Map());
+for (const o of objects) for (const a of o.acts) slots[idx[a.scene]].set(a.order, 0);
+slots.forEach(m => { const ks = [...m.keys()].sort((a, b) => a - b); ks.forEach((k, i) => m.set(k, [.1 + .8 * i / ks.length, .1 + .8 * (i + 1) / ks.length])); });
+const actProgress = (a, si, lp) => {
+  const s = idx[a.scene];
+  if (s < si) return 1; if (s > si) return 0;
+  const [t0, t1] = slots[s].get(a.order);
+  return clamp((lp - t0) / (t1 - t0));
+};
+const tv = new T.Vector3(), tp = new T.Vector3(), tz = new T.Vector3(), off = new T.Vector3();
+function pose(so, si, lp) {
+  const o = so.o; let visible = false, alpha = 1, spin = 0, lenScale = 1, lenShift = 0, outDone = false;
+  off.set(0, 0, 0);
+  for (const a of o.acts) {
+    const k = actProgress(a, si, lp), e = ease(k);
+    if (a.type === 'in') { if (k > 0) visible = true; alpha *= Math.min(1, k * 4); if (a.frm) off.addScaledVector(tv.set(...a.frm), 1 - e); if (a.spin) spin += a.spin * (1 - e) * Math.PI * 2; }
+    else if (a.type === 'move') off.addScaledVector(tv.set(...a.frm), 1 - e);
+    else if (a.type === 'out') { if (k >= 1) outDone = true; alpha *= 1 - k; off.addScaledVector(tv.set(...a.to), e); }
+    else if (a.type === 'len') { const l = a.l0 + (a.l1 - a.l0) * e; lenScale = l / o.length; lenShift = (l - a.l0) / 2; }
+  }
+  so.wrap.visible = visible && !outDone;
+  if (!so.wrap.visible) return;
+  tp.setFromMatrixPosition(so.base);
+  if (lenShift) tp.addScaledVector(tz.setFromMatrixColumn(so.base, 2), lenShift);
+  so.wrap.matrix.copy(so.base).setPosition(tp.add(off));
+  so.node.rotation.z = spin;
+  so.node.scale.set(1, 1, lenScale);
+  for (const m of so.meshes) m.material.opacity = alpha;
+}
+
+const stage = document.getElementById('scenes');
+const toc = document.getElementById('toc');
+const card = document.getElementById('card');
+const sections = scenes.map((s, i) => {
+  const n = slots[i].size, el = document.createElement('section');
+  el.style.height = Math.max(110, 70 + n * 18) + 'vh'; el.id = s.id; stage.append(el); return el;
+});
+const byPart = {};
+for (const p of parts) { const d = document.createElement('div'); d.className = 'part'; d.innerHTML = `<h3>${p.title}</h3><ol></ol>`; toc.append(d); byPart[p.id] = d.querySelector('ol'); }
+const tocItems = scenes.map((s, i) => {
+  const li = document.createElement('li'); li.innerHTML = `<a href="#${s.id}"><span>${s.id}</span> ${s.title}</a>`;
+  li.querySelector('a').onclick = e => { e.preventDefault(); scrollTo({ top: sections[i].offsetTop - innerHeight * .35 + 2, behavior: 'smooth' }); };
+  byPart[s.part].append(li); return li;
+});
+
+let last = -1;
+function render() {
+  const y = scrollY + innerHeight * .35;
+  let si = 0, lp = 0;
+  for (let i = 0; i < sections.length; i++) {
+    const top = sections[i].offsetTop, h = sections[i].offsetHeight;
+    if (y >= top) { si = i; lp = clamp((y - top) / h); }
+  }
+  for (const so of sceneObjs) pose(so, si, lp);
+  const cur = scenes[si].cam, prev = (scenes[si - 1] || scenes[0]).cam, k = ease(clamp(lp / .22));
+  camera.position.set(...prev.pos).lerp(tv.set(...cur.pos), k);
+  camera.lookAt(new T.Vector3(...prev.target).lerp(tv.set(...cur.target), k));
+  if (si !== last) {
+    last = si;
+    tocItems.forEach((li, i) => li.classList.toggle('on', i === si));
+    tocItems[si].scrollIntoView({ block: 'nearest' });
+    const s = scenes[si];
+    const sc = Object.entries(s.counts).map(([k, v]) => `${v} × ${k}`).join(' · ');
+    card.innerHTML = `<small>${s.id} · ${parts.find(p => p.id === s.part).title}</small><h2>${s.title}</h2><p>${s.text}</p>` +
+      (sc ? `<p class="fast">Fasteners: ${sc}</p>` : '') + (s.check ? `<p class="chk">✔ Check: ${s.check}</p>` : '');
+  }
+  document.getElementById('bar').style.width = ((si + lp) / scenes.length * 100) + '%';
+  renderer.render(scene, camera);
+}
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); render(); }
+addEventListener('resize', resize); addEventListener('scroll', () => requestAnimationFrame(render), { passive: true });
+resize();
