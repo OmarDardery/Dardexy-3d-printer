@@ -2,6 +2,12 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Final audit and consolidation
+- **Docs:** README, BUILD_KIT, PARTS_LIST and PARTS_LIST_200 now describe the rev 2b own toolhead only (no E34M1 Front/Top/Dual Horns/Bowden cap, 18 inserts, no M3×40 on 300 mm, no belt-grabber screws, brush parts marked legacy). Fastener counts and totals now match BOM.md (Flux 7,218, grand total 7,866 EGP).
+- **Added** "Before first power-up" (fresh Klipper deploy with `--fresh`, probe voltage divider, bed resistance and PSU/MOSFET check, PROBE_CALIBRATE) to BUILD_KIT and the build site.
+- **Zip:** `dist/hypercube_300v2_mercury_one1_stls.zip` rebuilt: own toolhead STLs, stops, Z axis, enclosure, gantry, DXFs, Klipper and docs; superseded E34M1-based parts removed.
+- **Final decisions recorded:** Mercury One.1 gantry with MGN12H rails (simplified gantry rejected), Bowden, F695ZZ bearings, PSU LRS-600-24 (300 mm) / LRS-350-24 (200 mm), all fans 24 V. Still open: toolhead not printed or test-fitted, bed wattage unmeasured.
+
 ## Own 5-part toolhead (rev 2b)
 - Replaces the E34M1 Front/Top/hotend mount/Bowden cap with own `own_plate`, `own_shroud`, `own_cover`, `own_probe_mount` and `own_duct` (E34M1 Dual Horns + Rear Inlet merged); stock E34M1 belt grabbers kept. Internal lead tunnels, rear vent, 5015 at the rear. Nozzle and probe offsets unchanged. CFD part cooling at or above stock. Not yet printed; see [`docs/toolhead_own.md`](docs/toolhead_own.md). The wire-channel Bowden cap entry below is superseded.
 

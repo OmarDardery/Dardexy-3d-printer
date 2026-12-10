@@ -3,13 +3,14 @@
 Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 × 440 × 420 mm outer, Y through the top corners, 400 mm uprights running to the floor) from rods to a **ZeroG Mercury One.1 CoreXY** gantry:
 - 3× MGN12H rails and the stock ZeroG printed towers and X-joints.
 - Sensorless X/Y homing with auto-squaring hard stops.
-- The **E34M1** toolhead (EVA 3 for Mercury One.1), remixed for hardware sold in Egypt, with this repo's own mounts for the existing **CR-10 heatsink + bimetal + Volcano** hotend (4010 on its face) and an M12 probe; single 5015, Bowden.
+- An own 5-part toolhead (rev 2b, below) for the existing **CR-10 heatsink + bimetal + Volcano** hotend (4010 on the shroud), an M12 probe and a single 5015 at the rear; Bowden.
 - A new two-sided Z axis and an acrylic enclosure.
 
 | Doc | Use it for |
 |---|---|
 | [PARTS_LIST.md](PARTS_LIST.md) | Everything to print (14 print batches, part orientations and supports) and to buy (priced Cairo list) |
 | [BUILD_KIT.md](BUILD_KIT.md) | Assembly: gantry, toolhead, Z axis, enclosure |
+| [Before first power-up](BUILD_KIT.md#before-first-power-up) | Fresh Klipper deploy, probe voltage divider, bed resistance, PROBE_CALIBRATE |
 | [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 20.6) |
 
 **[Build site: 3D model, guide, BOM](https://omardardery.github.io/Dardexy-3d-printer/)** · [Guide](https://omardardery.github.io/Dardexy-3d-printer/guide/) · [BOM](https://omardardery.github.io/Dardexy-3d-printer/bom/) · [Exploded motor mounts](https://omardardery.github.io/Dardexy-3d-printer/#motors) · [Exploded front tensioners](https://omardardery.github.io/Dardexy-3d-printer/#tensioners)
@@ -20,7 +21,7 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 
 ## Toolhead (own design, rev 2b)
 
-Own 5-part toolhead replacing the E34M1 one; report with checks and CFD: [`docs/toolhead_own.md`](docs/toolhead_own.md), generator `cad/toolhead_own.py`, STLs `stl/toolhead_own/`. **Not yet printed or test-fitted.** Keeps the nozzle (X0, Y −34.64) and probe (−28.5, −14.66), so the Klipper offsets are unchanged. The duct and belt grabbers come from [E34M1](https://github.com/jon-harper/E34M1) by Jonathan Harper (CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)); the own parts use the same license.
+The build toolhead (it replaces the earlier E34M1-based one); report with checks and CFD: [`docs/toolhead_own.md`](docs/toolhead_own.md), generator `cad/toolhead_own.py`, STLs `stl/toolhead_own/`. **Not yet printed or test-fitted.** Keeps the nozzle (X0, Y −34.64) and probe (−28.5, −14.66), so the Klipper offsets are unchanged. The duct and belt grabbers come from [E34M1](https://github.com/jon-harper/E34M1) by Jonathan Harper (CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)); the own parts use the same license.
 
 | Part | Role |
 |---|---|
@@ -29,7 +30,7 @@ Own 5-part toolhead replacing the E34M1 one; report with checks and CFD: [`docs/
 | `own_cover` | Roof cover (4× M3×8) with the PTFE clamp boss (pinch M3×12 + nut) |
 | `own_probe_mount` | M12 probe C-clamp (radial M3×8 + nut) on the shroud's left rib |
 | `own_duct` | E34M1 Dual Horns + Rear Inlet merged; 5015 at the rear; 2× M3×30 into the plate |
-| E34M1 belt grabbers (2) | Stock parts, 4× M3×8 |
+| E34M1 belt grabbers (2) | Stock parts, held by the plate notches (no screws) |
 
 - **Checks:** 0 mm³ interference between parts and hardware; X-stop contact only on the plate; rear stepper gap ≥ 5 mm.
 - **Part cooling (CFD, ±10 %):** bed 6.75 m/s vs 5.19 stock; heatsink fins 6.09 vs 4.31.
@@ -49,13 +50,13 @@ Frame coordinates: (0, 0) is the centre of the 420 × 400 mm internal frame, and
 | Nozzle reach | X −155.25..+155.27, Y −167.89..+126.21 (**310.5 × 294.1 mm**) | Hard stops at X ±156.25 (X stop blocks, 8.55 mm of X rail left) and Y_nozzle +126.71 |
 | Nozzle datum (toolhead frame) | X 0, Y −34.64, Z −30.5 (Volcano tip) | 10.65 mm below the frame top |
 | M12 probe offset | `x_offset: -28.5`, `y_offset: -14.66` | Probe reach X −183.75..+126.77, Y −182.55..+111.55 |
-| Part cooling | Own duct (E34M1 Dual Horns + Rear Inlet merged, single 5015) | Nozzle tip 0.96 mm below the horns |
+| Part cooling | Own duct (E34M1 Dual Horns + Rear Inlet merged, single 5015) | Nozzle tip 0.96 mm below the duct outlets |
 | Belt length change across the workspace | ±0.0039 mm | 25 poses |
-| Sim audits | **0 / 406** collision pairs · **0 / 18** blocked fasteners · **27 / 27** screw lengths (E34M1's joints included) · insertion sweeps clear (incl. hotend mount up into the Front) · X/Y stop contact order OK · **0 / 25** gantry poses | [`sim/report.json`](sim/report.json) |
+| Sim audits | **0 / 406** collision pairs · **0 / 18** blocked fasteners · **27 / 27** screw lengths · insertion sweeps clear · X/Y stop contact order OK · **0 / 25** gantry poses | Gantry audit of the earlier E34M1 toolhead ([`sim/report.json`](sim/report.json)); the own toolhead's checks are in [`docs/toolhead_own.md`](docs/toolhead_own.md) |
 
 ### Bed placement (300 × 300 bed)
 
-The nozzle sits 34.64 mm forward of the beam centre and the +Y stop moved forward with the E34M1's Rear Inlet, so Y reach is 294.1 mm:
+The nozzle sits 34.64 mm forward of the beam centre and the +Y stop sits forward (rear inlet of the duct), so Y reach is 294.1 mm:
 
 | Option | Bed corners (frame) | Nozzle coverage | Notes |
 |---|---|---|---|
@@ -112,8 +113,9 @@ A smaller build (214 mm MK2b-style bed, 360 × 340 frame) shares every printed p
 
 | Path | Contents |
 |---|---|
-| [`stl/toolhead/`](stl/toolhead/) | Own toolhead mounts, X/Y stops and brush. Print-oriented `*.stl`, plus `*_installed.stl` in assembly coordinates |
-| [`stl/toolhead/e34m1/`](stl/toolhead/e34m1/) | E34M1 parts used (CC BY-NC-SA 4.0, © 2023 Jonathan Harper): `print/` unchanged, `installed/` placed, `placement.json`, `LICENSE` |
+| [`stl/toolhead_own/`](stl/toolhead_own/) | Build toolhead (rev 2b): print-oriented `*.stl`, plus `*_installed.stl` in assembly coordinates |
+| [`stl/toolhead/`](stl/toolhead/) | X/Y stops, shims, and the superseded E34M1-based mounts (not printed in the final build) |
+| [`stl/toolhead/e34m1/`](stl/toolhead/e34m1/) | E34M1 parts (CC BY-NC-SA 4.0, © 2023 Jonathan Harper); only the belt grabber is used in the build. `LICENSE` |
 | [`stl/zerog_m1_1/`](stl/zerog_m1_1/) | Stock ZeroG Mercury One.1 parts (front towers and X-joint bottoms in Flux-insert versions) |
 | [`stl/z_axis/`](stl/z_axis/), [`stl/enclosure/`](stl/enclosure/), [`dxf/enclosure/`](dxf/enclosure/) | Z axis, enclosure prints, laser-cut panels |
 | `cad/mercury_toolhead.py` / `cad/mercury_simulate.py` | Toolhead CAD / full verification (collisions, fastener access and screw lengths, insertion sweeps, stop contact order, gantry and belt sweeps) |
