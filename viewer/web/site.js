@@ -152,17 +152,17 @@ if (document.body.classList.contains('bom')) {
   };
   const filter = () => {
     const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    let shown = 0, spend = 0;
+    let shown = 0;
     for (const r of rows) {
       const text = r.textContent.toLowerCase();
       const ok = (!src || r.dataset.src === src) && (!storeF.value || r.dataset.store === storeF.value) &&
         (!hideHave.checked || !have.has(r.dataset.row)) && (!hideEnc.checked || r.dataset.tag !== 'enc') && words.every(w => text.includes(w));
       r.hidden = !ok;
-      if (ok) { shown++; spend += +$('[data-total]', r).dataset.total; }
+      if (ok) shown++;
     }
     for (const s of $$('[data-sec]')) s.hidden = !$$('tr[data-row]', s).some(r => !r.hidden);
     $('[data-bom-empty]').hidden = shown > 0;
-    $('[data-bom-summary]').textContent = `${shown} items shown · ${spend.toLocaleString('en-US')} EGP priced`;
+    $('[data-bom-summary]').textContent = `${shown} items shown`;
   };
   rows.forEach(r => $('input[data-have]', r).addEventListener('change', e => {
     e.target.checked ? have.add(r.dataset.row) : have.delete(r.dataset.row);
@@ -177,14 +177,14 @@ if (document.body.classList.contains('bom')) {
   }));
   $('[data-csv]').addEventListener('click', () => {
     const esc = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-    const lines = [['Section', 'Qty', 'Buy', 'Item', 'Spec / used in', 'Note', 'Type', 'Source', 'SKU / file', 'Unit EGP', 'Total EGP', 'Have']];
+    const lines = [['Section', 'Qty', 'Buy', 'Item', 'Spec / used in', 'Note', 'Type', 'Source', 'SKU / file', 'Have']];
     for (const r of rows.filter(r => !r.hidden)) {
       const c = r.cells, buy = $('.buy', c[1]), sku = $('.sku', c[4]);
       lines.push([r.closest('[data-sec]').querySelector('h2').textContent, c[1].firstChild.textContent,
         buy ? buy.textContent.replace(/^buy /, '') : '', $('b', c[2]).textContent,
         $$('.row-spec', c[2]).map(e => e.textContent).join(' · '), $('.row-note', c[2])?.textContent || '', c[3].textContent,
         r.dataset.store || c[4].firstChild.textContent, sku ? (sku.href || sku.textContent) : '',
-        c[5].textContent.replace('—', ''), c[6].textContent.replace('—', ''), have.has(r.dataset.row) ? 'yes' : '']);
+        have.has(r.dataset.row) ? 'yes' : '']);
     }
     const blob = new Blob(['﻿' + lines.map(l => l.map(v => esc(String(v).trim())).join(',')).join('\n')], { type: 'text/csv' });
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `dardexy-bom-${size}mm.csv` });

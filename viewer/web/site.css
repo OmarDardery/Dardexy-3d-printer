@@ -263,8 +263,6 @@ body.kbar-open { overflow: hidden; }
   .bom-table .c-item { grid-column: 2; grid-row: 1; }
   .bom-table .c-src { grid-column: 2; grid-row: 2; }
   .bom-table .c-store { grid-column: 2; grid-row: 3; white-space: normal; }
-  .bom-table .c-num:not([data-total]) { display: none; }
-  .bom-table .c-num[data-total] { grid-column: 3; grid-row: 2; text-align: right; }
   .seg { order: 3; width: 100%; } .seg button { flex: 1; }
   .phase-head { gap: 14px; } .phase-big { font-size: 32px; }
   .step { gap: 12px; } .step-body { padding: 14px; }
