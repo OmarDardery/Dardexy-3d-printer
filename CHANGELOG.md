@@ -15,6 +15,9 @@ Current state: [README](README.md). Verification numbers for the current revisio
 - **Zip:** `dist/hypercube_300v2_mercury_one1_stls.zip` rebuilt: own toolhead STLs, stops, Z axis, enclosure, gantry, DXFs, Klipper and docs; superseded E34M1-based parts removed.
 - **Final decisions recorded:** Mercury One.1 gantry with MGN12H rails (simplified gantry rejected), Bowden, F695ZZ bearings, PSU LRS-600-24 (300 mm) / LRS-350-24 (200 mm), all fans 24 V. Still open: toolhead not printed or test-fitted, bed wattage unmeasured.
 
+## Own toolhead rev 3: simplified shroud (4 parts)
+- Lead tunnels, towers and rear plate vent removed, cover folded into the shroud (own_cover.stl deleted); zip-tie slots on the ribs. CFD not re-run. Site guide, BOM counts and the generated viewer/index.html still describe rev 2b until omar approves.
+
 ## Own 5-part toolhead (rev 2b)
 - Replaces the E34M1 Front/Top/hotend mount/Bowden cap with own `own_plate`, `own_shroud`, `own_cover`, `own_probe_mount` and `own_duct` (E34M1 Dual Horns + Rear Inlet merged); stock E34M1 belt grabbers kept. Internal lead tunnels, rear vent, 5015 at the rear. Nozzle and probe offsets unchanged. CFD part cooling at or above stock. Not yet printed; see [`docs/toolhead_own.md`](docs/toolhead_own.md). The wire-channel Bowden cap entry below is superseded.
 

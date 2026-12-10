@@ -7,7 +7,7 @@ from mercury_toolhead import from_trimesh
 
 
 def build_parts():
-    return {"plate": O.build_plate(), "shroud": O.build_shroud(), "cover": O.build_cover(),
+    return {"plate": O.build_plate(), "shroud": O.build_shroud(),
             "probe": T.build_probe_mount(P), "duct": O.build_duct()}
 
 

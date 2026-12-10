@@ -1,4 +1,8 @@
-# Own 5-part toolhead, rev 2b (draft, not printed yet)
+# Own 4-part toolhead, rev 3 (draft, not printed yet)
+
+**Rev 3 (simplification, omar's request):** the two closed lead tunnels with their towers, pillars and web are gone (leads are zip-tied through slots in the shroud ribs), the cover is folded into the shroud (PTFE clamp boss on the roof, no cover screws or inserts), and the 3 rear plate vent slots are dropped. Parts: plate, shroud, probe mount, duct (+ stock belt grabbers). Overlap check is clean. **CFD not re-run for rev 3**: the 2b numbers below are for the old shroud; removing the rear vent is the only change that can move heatsink airflow (rev 2b heatsink shell 4.41 vs stock 2.73 m/s leaves margin).
+
+The rest of this page still describes rev 2b: ignore the `own_cover` row, the tunnel section and the vent.
 
 Replaces the E34M1 Front / Top / Rear Inlet / Bowden cap. Generator: `cad/toolhead_own.py`, checks: `cad/toolhead_own_check.py` (overlaps) and `cad/toolhead_own_gantry.py` (X-stop contact, rear stepper gap), STLs in `stl/toolhead_own/` (`*_installed.stl` = installed frame, the others are print orientation).
 

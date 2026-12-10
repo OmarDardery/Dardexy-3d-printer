@@ -345,8 +345,8 @@ def build(destination):
             mesh.apply_translation([-X_YRAIL if name == "StopL" else X_YRAIL, 0, -19.85])
         meshes[name] = pack(mesh)
 
-    for name, stem in (("OwnPlate", "own_plate"), ("OwnShroud", "own_shroud"), ("OwnCover", "own_cover"),
-                       ("OwnDuct", "own_duct")):   # own 5-part toolhead (docs/toolhead_own.md); the duct derives from the E34M1
+    for name, stem in (("OwnPlate", "own_plate"), ("OwnShroud", "own_shroud"),
+                       ("OwnDuct", "own_duct")):   # own 4-part toolhead (docs/toolhead_own.md); the duct derives from the E34M1
         meshes[name] = pack(trimesh.load_mesh(REPO / "stl" / "toolhead_own" / f"{stem}_installed.stl"))
     for name in ("e34m1_belt_grabbers",):   # stock E34M1 belt grabbers (Jonathan Harper, CC BY-NC-SA 4.0), placed
         meshes[name] = pack(trimesh.load_mesh(Path(E34M1_DIR) / "installed" / f"{name}.stl"))

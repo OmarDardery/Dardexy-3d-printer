@@ -4,7 +4,7 @@ What to print and buy (print batches, priced shopping list, fastener counts): [P
 
 **Building the 200 mm variant?** This guide describes the 300 mm build; read [§ 200 mm build](#200-mm-build-changes-to-this-guide) at the end for every number that changes.
 
-Toolhead (rev 2b, own design, see [docs/toolhead_own.md](docs/toolhead_own.md)): 5 printed parts (carrier plate, heatsink shroud, cover, probe mount, fan duct) plus the 2 stock **E34M1** belt grabbers (© 2023 Jonathan Harper, CC BY-NC-SA 4.0; the duct derives from E34M1's Dual Horns and Rear Inlet). It carries your existing **CR-10 heatsink + bimetal heatbreak + Volcano block** (50 W / 24 V heater, metal-cased NTC 100K, 0.4 Volcano CHT nozzle) with the 4010 on the shroud, a single 5015 at the rear, and an **M12 probe**. Bowden extruder. Homing: sensorless X/Y. **Not yet printed or test-fitted: print plate 5 first and expect small fit changes.**
+Toolhead (rev 3, own design, see [docs/toolhead_own.md](docs/toolhead_own.md)): 4 printed parts (carrier plate, heatsink shroud with built-in PTFE clamp, probe mount, fan duct) plus the 2 stock **E34M1** belt grabbers (© 2023 Jonathan Harper, CC BY-NC-SA 4.0; the duct derives from E34M1's Dual Horns and Rear Inlet). It carries your existing **CR-10 heatsink + bimetal heatbreak + Volcano block** (50 W / 24 V heater, metal-cased NTC 100K, 0.4 Volcano CHT nozzle) with the 4010 on the shroud, a single 5015 at the rear, and an **M12 probe**. Bowden extruder. Homing: sensorless X/Y. **Not yet printed or test-fitted: print plate 5 first and expect small fit changes.**
 
 ---
 
@@ -18,29 +18,29 @@ Toolhead (rev 2b, own design, see [docs/toolhead_own.md](docs/toolhead_own.md)):
 ## 2. Gantry and toolhead
 1. **Cutting rails:** cut 500 → 375 mm (1×, 15 holes) and 500 → 350 mm (2×, 14 holes each) with a cut-off disc, keeping the carriage off the rail. Deburr, then clean with IPA. The hole pitch is 25 mm, so cutting at 375 / 350 leaves 12.5 mm end distances.
 2. **Loading carriages:** slide each MGN12H block straight from its plastic dummy rail onto the steel rail, end to end. Never let the block come off a rail without one inside it, or the balls fall out. Grease after loading. When bolting the X-joint bottoms to the Y carriages (`8× M3×8`), fit 1–2 M3 washers under each head so the screws do not bottom in 3.5 mm blind MGN12H holes.
-3. **Inserts:** all inserts are Flux's **M3 × 4.25 OD × 4 mm** (SKU 25583). 8 go in the sleeved X-joint bottoms (3 each) and front towers (1 each); the bore check is [`docs/img/flux425_bores_and_shims_proof.png`](docs/img/flux425_bores_and_shims_proof.png). The own toolhead takes **18** (plate, shroud, cover, duct; pockets are Ø3.95 for these inserts, step 6). Press each in with the iron until flush, never proud.
+3. **Inserts:** all inserts are Flux's **M3 × 4.25 OD × 4 mm** (SKU 25583). 8 go in the sleeved X-joint bottoms (3 each) and front towers (1 each); the bore check is [`docs/img/flux425_bores_and_shims_proof.png`](docs/img/flux425_bores_and_shims_proof.png). The own toolhead takes **14** (plate, shroud, duct; pockets are Ø3.95 for these inserts, step 6). Press each in with the iron until flush, never proud.
 4. **Shims:** each single idler stack is 3 washers + 2 bearings (10.7 mm in an 11.2 mm pocket); each double stack is 5 washers + 4 bearings (20.5 mm in 21.2 mm). Use the Uge-One **0.9 mm** M5 washers.
    - That leaves 0.5-0.7 mm of float, which is normal; tighten the pin so the stack can't rattle, and check that both bearings still spin freely.
    - The washers' 10 mm OD covers part of the bearing shields. If a bearing drags, swap that washer for a printed one: `stl/toolhead/m5_idler_shims_x32.stl` (1.0 mm, 8 mm OD) is still in the repo.
    - **Don't use 1.25 mm washers** (Flux 25384): 3 of them + 2 bearings is 11.75 mm, which won't fit the 11.2 mm pocket.
 5. **M12 probe:** it sits in its own mount on the shroud's left rib, 28.5 mm left of and 14.66 mm in front of the nozzle; check it has enough thread to reach 1.5-2.0 mm above the nozzle tip. Klipper offset: `x_offset: -28.5`, `y_offset: -14.66`.
 6. **Toolhead (rev 2b, own 5 parts + 2 E34M1 belt grabbers):**
-   - **Screw lengths:** plate to carriage **M3×8** ×4; heatsink to plate **M3×16** ×2 (fits 10 mm and 12 mm CR-10 heatsinks); shroud tabs **M3×8** ×4 along +Y; 4010 **M3×16** ×4; probe mount **M3×8** ×2 + radial **M3×8** with nut; cover **M3×8** ×4; PTFE pinch **M3×12** + nut; duct to plate **M3×30** ×2 (Flux 24966); 5015 **M3×20** + washer. The belt grabbers need no screws.
-   - **Inserts first (18):** plate (heatsink seats, shroud tabs, duct screws), shroud (4010 face, probe rib), cover (roof) and duct, each pressed square to its face. Nut pockets: probe clamp 1, PTFE pinch 1.
+   - **Screw lengths:** plate to carriage **M3×8** ×4; heatsink to plate **M3×16** ×2 (fits 10 mm and 12 mm CR-10 heatsinks); shroud tabs **M3×8** ×4 along +Y; 4010 **M3×16** ×4; probe mount **M3×8** ×2 + radial **M3×8** with nut; PTFE pinch **M3×12** + nut; duct to plate **M3×30** ×2 (Flux 24966); 5015 **M3×20** + washer. The belt grabbers need no screws.
+   - **Inserts first (14):** plate (heatsink seats, shroud tabs, duct screws) and shroud (4010 face, probe rib), each pressed square to its face. Nut pockets: probe clamp 1, PTFE pinch 1.
    - **Order:**
      1. Plate onto the X carriage (4× M3×8; confirm the MGN12H thread depth first). Belt grabbers into the plate's notches (0.3 mm fit; check they hold the belts).
      2. Heatsink to the plate's front with 2× M3×16; **clock the Volcano block with its heater/thermistor end facing forward (`−Y`)**; fit the silicone sock.
      3. Slide the shroud over the heatsink and fix its tabs to the plate; fit the 4010 (4× M3×16, cable top-right).
      4. 5015 on the duct, then the duct onto the rear of the plate with 2× M3×30 (clear support from the outlets first).
-     5. Thread the heater, thermistor and 4010 leads through the right closed tunnel and the probe lead through the left one **before the cover** (step 7).
+     5. Zip-tie the heater, thermistor and 4010 leads to the slots in the shroud's right rib and the probe lead to the left rib (step 7 can be done first).
      6. Probe mount onto the shroud's left rib (M3×8 along X); push the M12 up through its C-clamp, set its tip 1.5-2.0 mm above the nozzle tip with a feeler gauge, then snug the radial M3×8 gently.
-     7. Cover on the roof inserts (4× M3×8); PTFE through the clamp boss into the heatsink coupler, then tighten the pinch (M3×12 + nut) until the tube can't be pulled out by hand.
+     7. PTFE through the clamp boss on the shroud roof into the heatsink coupler, then tighten the pinch (M3×12 + nut) until the tube can't be pulled out by hand.
    - Nozzle stays at X 0, Y −34.64 and the probe offset is unchanged (`x_offset: -28.5`, `y_offset: -14.66`). X travel ±155.25 mm; the rear stepper gap is at least 5 mm.
-   - **Hotend service:** pinch off the PTFE, cut the cable ties, remove the cover and the 4010, unscrew the shroud tabs and slide the shroud off; the heatsink then unbolts from the plate (2× M3×16). Re-check the probe offset afterwards.
+   - **Hotend service:** pinch off the PTFE, cut the cable ties, remove the 4010, unscrew the shroud tabs and slide the shroud off; the heatsink then unbolts from the plate (2× M3×16). Re-check the probe offset afterwards.
 7. **Hotend & wiring:**
    - **Clocking:** turn the CR-10 heatsink so its **set screw faces front (`−Y`)**, and orient the asymmetric `20 × 11.5 × 20 mm` **Volcano heater block so the heater cartridge & thermistor end faces forward (`−Y`)** (opposite the shorter nozzle end). Rear (`+Y`) or sideways (`±X`) clocking clashes with the plate, shroud and duct.
    - The design assumes the usual 2 mm gap between heatsink and heater block (nozzle tip 54 mm below the heatsink top). If yours differs, check the nozzle-tip-to-duct gap (nominal 0.96 mm below the duct outlets, minimum 0.5 mm).
-   - **Toolhead cable path:** the heater and thermistor leave the Volcano block's front through a window into the shroud's **right closed tunnel** (4 × 4 mm, thin leads only), run under and up the right edge of the 4010 and out the top beside the PTFE (exit X +16.3). The 4010 lead joins it at the fan. The **probe lead** enters the hood over the probe's top end, runs over the fan and exits at X −19.5 on the left. Thread all leads **before** fitting the cover. From there zip-tie them back to the **rear split-loom arm** (Batch 7; bolted to the top-rear 2020 with **1× M5×10** on the 5.5 mm rear tab + **1× M5×12** on the 8 mm top tab + **2× M5 T-nuts**, placed off-center at `X ≈ ±30..50 mm` so it clears the center top-rear `enc_standoff_rear`). Leave a service loop so nothing pulls on the cartridge or the glass-bead thermistor.
+   - **Toolhead cable path (rev 3, open routing):** the heater and thermistor leave the Volcano block's front and are zip-tied through the slots in the shroud's **right rib** together with the 4010 lead; the **probe lead** is tied through the **left rib** slots. Both run up beside the PTFE. From there zip-tie them back to the **rear split-loom arm** (Batch 7; bolted to the top-rear 2020 with **1× M5×10** on the 5.5 mm rear tab + **1× M5×12** on the 8 mm top tab + **2× M5 T-nuts**, placed off-center at `X ≈ ±30..50 mm` so it clears the center top-rear `enc_standoff_rear`). Leave a service loop so nothing pulls on the cartridge or the glass-bead thermistor.
    - Klipper: `sensor_type: Generic 3950` for the NTC 100K cartridge; run `PID_CALIBRATE HEATER=extruder TARGET=250`. Start PETG-HS at about 18-20 mm³/s max volumetric speed and raise it after a flow test.
 7a. **Prototype & acceptance tests (before relying on the toolhead):**
    1. **First prototype:** print plate 5; fit the real hotend, 4010, 5015, probe, inserts and screws. Check every screw clamps tight (no bottoming, M3×8 into the MGN12H), the shroud and duct seat on the plate without forcing, the leads fit their tunnels, and the toolhead clears the beam along the full X travel.
@@ -112,7 +112,7 @@ Do these in order, with the PSU switched off until step 3 is done.
 | Sides | X ±239 | X-joints (X ±233.5) | 5.5 mm |
 | Rear | Y 256 | Rear stepper mounts and XY motors | 4 mm |
 | Door | Y −234 | Front tension plates (Y −224) | 10 mm |
-| Lid | Z +130 (150 mm above the frame) | XY motors (top ≈ +74; the cover's PTFE boss top is at about +58, leaving 72 mm for the PTFE bend) | 56 mm |
+| Lid | Z +130 (150 mm above the frame) | XY motors (top ≈ +74; the shroud's PTFE boss top is at about +58, leaving 72 mm for the PTFE bend) | 56 mm |
 
 **Frame stiffening:** every frame joint the panels cover now has a gusset corner bracket. There are 12 in all, 4 on each side face and 4 on the rear. Each one bolts into both the vertical and the rail with 2 M5 each, and also holds the panel. The 2 bottom front joints get flat brackets. The top front joints are taken by the Mercury tension plates.
 

@@ -74,14 +74,16 @@ const sceneObjs = objects.map(o => {
   if (o.kind === 'profile') node.add(new T.Mesh(profileGeo(o.length), o.cut ? M.off : (o.dim ? M.dim : M.alu)));
   else if (o.kind === 'bracket') node.add(bracketGroup());
   else if (o.kind === 'tnut') node.add(new T.Mesh(new T.BoxGeometry(11, 6.2, 2.4), M.tnut));
-  else if (o.kind === 'box') node.add(new T.Mesh(new T.BoxGeometry(...o.dims), clsMat(o.cls)));
+  else if (o.kind === 'box') node.add(new T.Mesh(new T.BoxGeometry(...o.dims), o.color ? mat(o.color, { metalness: .1 }) : clsMat(o.cls)));
+  else if (o.kind === 'tube') { const g = new T.TubeGeometry(new T.CatmullRomCurve3(o.pts.map(p => new T.Vector3(...p)), false, 'catmullrom', .2), 80, o.r || 1.6, 8, false); node.add(new T.Mesh(g, mat(o.color || 0x333333, { metalness: .05 }))); node.userData.tube = g.index.count; }
   else if (o.kind === 'cyl') for (const [d, z0, z1] of o.segs) node.add(new T.Mesh(ringGeo(d, z0, z1, o.hole, o.hex), clsMat(o.cls)));
   else if (o.kind === 'stl') { const m = new T.Mesh(new T.BufferGeometry(), clsMat(o.cls)); node.add(m); loadStl(o.file).then(g => { m.geometry = g; render(); }); }
   else for (const [g, m] of screwParts(o.spec)) node.add(new T.Mesh(g, m));
   const wrap = new T.Group();
   wrap.add(node);
   const [x, y, z] = o.R;
-  if (o.M) wrap.matrix.set(...o.M.flat());
+  if (o.kind === 'tube') wrap.matrix.identity();
+  else if (o.M) wrap.matrix.set(...o.M.flat());
   else wrap.matrix.makeBasis(new T.Vector3(...x), new T.Vector3(...y), new T.Vector3(...z)).setPosition(...o.pos);
   wrap.matrixAutoUpdate = false;
   wrap.visible = false;
@@ -103,11 +105,11 @@ const actProgress = (a, si, lp) => {
 };
 const tv = new T.Vector3(), tp = new T.Vector3(), tz = new T.Vector3(), off = new T.Vector3();
 function pose(so, si, lp) {
-  const o = so.o; let visible = false, alpha = 1, spin = 0, lenScale = 1, lenShift = 0, outDone = false;
+  const o = so.o; let draw = 1, visible = false, alpha = 1, spin = 0, lenScale = 1, lenShift = 0, outDone = false;
   off.set(0, 0, 0);
   for (const a of o.acts) {
     const k = actProgress(a, si, lp), e = ease(k);
-    if (a.type === 'in') { if (k > 0) visible = true; alpha *= Math.min(1, k * 4); if (a.frm) off.addScaledVector(tv.set(...a.frm), 1 - e); if (a.spin) spin += a.spin * (1 - e) * Math.PI * 2; }
+    if (a.type === 'in') { if (k > 0) visible = true; if (o.kind === 'tube') draw = e; alpha *= Math.min(1, k * 4); if (a.frm) off.addScaledVector(tv.set(...a.frm), 1 - e); if (a.spin) spin += a.spin * (1 - e) * Math.PI * 2; }
     else if (a.type === 'move') off.addScaledVector(tv.set(...a.frm), 1 - e);
     else if (a.type === 'shift') off.addScaledVector(tv.set(...a.to), e);
     else if (a.type === 'out') { if (k >= 1) outDone = true; alpha *= 1 - k; off.addScaledVector(tv.set(...a.to), e); }
@@ -120,7 +122,8 @@ function pose(so, si, lp) {
   so.wrap.matrix.copy(so.base).setPosition(tp.add(off));
   so.node.rotation.z = spin;
   so.node.scale.set(1, 1, lenScale);
-  for (const m of so.meshes) m.material.opacity = alpha;
+  for (const m of so.meshes) m.material.opacity = o.kind === 'tube' ? 1 : alpha;
+  if (o.kind === 'tube') so.meshes[0].geometry.setDrawRange(0, Math.floor(so.node.userData.tube * draw / 3) * 3);
 }
 
 const stage = document.getElementById('scenes');
