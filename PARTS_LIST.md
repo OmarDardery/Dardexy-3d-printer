@@ -15,7 +15,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 2 | Stepper mount bottom L/R + top L/R (4) | none | 3h 58m | 83 g |
 | 3 | Front tower L/R, Flux-insert version (2), front tension plate (2) | none, brim | 2h 06m | 50 g |
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
-| 5 | Toolhead: E34M1 Front (basic), Top (no endstop), Rear Inlet (single 5015), Dual Horns, belt grabber (2); own **hotend mount**, **probe mount**, **Bowden cap** (1 each) | none | 4h 58m | 90 g |
+| 5 | Toolhead (old E34M1-based set, superseded): E34M1 Front (basic), Top, Rear Inlet, Dual Horns, belt grabber (2); hotend mount, probe mount, Bowden cap. Final build uses `stl/toolhead_own/` (own plate, shroud, cover, probe mount, duct) plus the 2 belt grabbers | none (duct: supports) | not sliced | not yet printed |
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
 | 7 | Rear split-loom arm (1). The legacy nozzle brush STLs are no longer in `stl/` (not usable on Rev 20.6); time and filament shown include them, so the real figure is lower | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |
@@ -148,25 +148,21 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 
 Not reused: the old belts (2× 1,778 mm is too short for the 1,783 mm path + grabber ends).
 
-## 5. Toolhead hardware (Rev 20.6)
+## 5. Toolhead hardware (own design, rev 2b)
 
-E34M1's own joints follow its assembly guide, with the lengths below (all sold by Flux); the sim checks every one.
+All sold by Flux except M3×30 (not a stocked length yet). Details: [`docs/toolhead_own.md`](docs/toolhead_own.md).
 
 | Joint | Hardware |
 |---|---|
-| E34M1 Top → MGN12H | 4× M3×8 |
-| E34M1 core (Front ↔ Top ↔ Rear Inlet) | 4× **M3×40** (E34M1: M3×45; 3.2 mm in the insert) |
-| Belt grabbers → Front | 4× **M3×8** (E34M1: M3×6) |
-| Dual Horns → Rear Inlet | 1× **M3×8** into the horns' insert (E34M1: M3×6) |
-| 5015 → Rear Inlet | 1× M3×20 + washer |
-| Heatsink → hotend mount | 2× **M3×16** through the heatsink top block into 2 inserts in the seat (X ±7) |
-| Hotend mount → Front (from the sides) | 4× **M3×8** through the Front's walls into 4 inserts in the mount |
-| 4010 fan → hotend mount | 4× **M3×16** into 4 inserts in the mount face |
-| Probe mount → Front (ABL holes) | 2× M3×8 into the Front's inserts |
-| M12 probe clamp | 1× M3×8 (radial, from outside — snug gently so the clamp holds without stressing the boss) + 1 nut in the bore-side pocket |
-| Bowden cap → Front deck | 4× M3×8 into the deck inserts; PTFE pinch 1× M3×12 + 1 nut |
-| X stop block → X beam (each) | 1× **M5×8** SHCS + T-nut (head 2 mm proud, 2.2 mm from the belts) |
-| Belts | Per E34M1 (belt grabbers), cut **1.90 m** per loop (1.78 m path + grabber ends + trim) |
+| Plate → MGN12H carriage | 4× M3×8 |
+| Belt grabbers → plate | 4× M3×8 |
+| Heatsink → plate | 2× M3×16 into inserts (X ±7) |
+| Shroud → plate (tabs) | M3×8 into inserts (X ±18) |
+| 4010 fan → shroud | 4× M3×16 |
+| Cover → shroud roof | 4× M3×8; PTFE pinch 1× M3×12 + 1 nut |
+| Probe mount → shroud | 2× M3×8; probe clamp 1× M3×8 radial + 1 nut |
+| Duct → plate | 2× M3×30 from the Rear Inlet's rear face |
+| 5015 → duct | 1× M3×20 + washer |
 
 ## 6. Fastener counts — gantry + toolhead
 

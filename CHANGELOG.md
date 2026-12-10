@@ -2,6 +2,9 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Own 5-part toolhead (rev 2b)
+- Replaces the E34M1 Front/Top/hotend mount/Bowden cap with own `own_plate`, `own_shroud`, `own_cover`, `own_probe_mount` and `own_duct` (E34M1 Dual Horns + Rear Inlet merged); stock E34M1 belt grabbers kept. Internal lead tunnels, rear vent, 5015 at the rear. Nozzle and probe offsets unchanged. CFD part cooling at or above stock. Not yet printed; see [`docs/toolhead_own.md`](docs/toolhead_own.md). The wire-channel Bowden cap entry below is superseded.
+
 ## Sliced files removed
 - Removed `sliced/`, the sliced-plates zip in `dist/`, its preview image and `cad/slice_x1c.py` / `cad/slice_extras_x1c.py`; history was scrubbed too. Slice the STLs with `orca/` profiles. Older entries below mention these files as history.
 

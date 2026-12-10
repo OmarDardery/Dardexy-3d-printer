@@ -18,28 +18,23 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 
-## Toolhead (Rev 20.5)
+## Toolhead (own design, rev 2b)
 
-![toolhead renders](docs/img/toolhead_rev19_render.png)
+Own 5-part toolhead replacing the E34M1 one; report with checks and CFD: [`docs/toolhead_own.md`](docs/toolhead_own.md), generator `cad/toolhead_own.py`, STLs `stl/toolhead_own/`. **Not yet printed or test-fitted.** Keeps the nozzle (X0, Y −34.64) and probe (−28.5, −14.66), so the Klipper offsets are unchanged. The duct and belt grabbers come from [E34M1](https://github.com/jon-harper/E34M1) by Jonathan Harper (CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)); the own parts use the same license.
 
-**[E34M1](https://github.com/jon-harper/E34M1)** by Jonathan Harper (CC BY-NC-SA 4.0), remixed for hardware sold in Egypt: the Front's 14 and the Dual Horns' 1 insert holes are re-bored from Ø4.7 (5 mm Voron inserts) to Ø3.95 for Flux's M3 × 4.25 OD × 4 inserts, nothing else changed (`cad/e34m1_import.py`). Every screw is a length Flux stocks: E34M1's M3×6 become M3×8 and its M3×45 become M3×40 (3.2 mm thread engagement), all checked in the sim. Plus 3 own parts (also CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)):
+| Part | Role |
+|---|---|
+| `own_plate` | MGN12H deck (4× M3×8), front plate for the CR-10 heatsink (2× M3×16), notches for the stock E34M1 belt grabbers (belts clamp from the front), X-stop faces, rear vent slots |
+| `own_shroud` | Holds the heatsink to the plate, carries the 4010 (4× M3×16), closed lead tunnels (right: heater, thermistor, 4010; left: probe lead) |
+| `own_cover` | Roof cover (4× M3×8) with the PTFE clamp boss (pinch M3×12 + nut) |
+| `own_probe_mount` | M12 probe C-clamp (radial M3×8 + nut) on the shroud's left rib |
+| `own_duct` | E34M1 Dual Horns + Rear Inlet merged; 5015 at the rear; 2× M3×30 into the plate |
+| E34M1 belt grabbers (2) | Stock parts, 4× M3×8 |
 
-| Part | Source | Role |
-|---|---|---|
-| Front (basic) + 2 belt grabbers | E34M1, insert holes remixed | Belt clamping (4× M3×8), hotend bay, ABL side holes, deck inserts |
-| Top (sensorless, no endstop) | E34M1 | Saddle on the X MGN12H (4× M3×8); its flat sides hit the X stop blocks |
-| Rear Inlet (single 5015) | E34M1 | 5015 blower |
-| Dual Horns (stock bottom) | E34M1, insert hole remixed | Part-cooling outlets; 1× M3×8 from the Rear Inlet |
-| **Hotend mount** | own | CR-10 heatsink seat (2× M3×16, fits both 10 mm and 12 mm CR-10 heatsinks), 4010 on its face (4× M3×16), 4 side inserts for the Front's M3×8 side screws, 7.3 mm bottom-front wire-exit headroom arch under a 1.6 mm heat shield, front-right vertical cable rib with 2 zip-tie loops, and rear honeycomb exhaust. Goes **up into the Front from below** before the horns |
-| **Probe mount** | own | Rev 20.5: plate on the Front's ABL holes (2× M3×8) with an open 24 mm C-clamp low down (10.5 mm above the probe tip), tight against the Front's front-left corner, one radial M3×8 + nut; probe at X −28.5, Y −14.66 from the nozzle |
-| **Bowden cap** | own | Split boss with rear flex groove that clamps the PTFE tube (M3×12 + nut, no PC4 fitting) on the Front's deck inserts (4× M3×8), with left/right deck-edge zip-tie ears aligned with the Top's cable slots |
-
-Check dimensions for assembly: [`docs/img/toolhead_check_dims.png`](docs/img/toolhead_check_dims.png) (A: nozzle 0.96 mm below the horns; B: probe 2.0 mm above the nozzle). Sections: [`docs/img/mercury_toolhead_sections.png`](docs/img/mercury_toolhead_sections.png).
-
-- **Mass and balance:** moving mass is about 178.1 g (Rev 18: 189.8 g). CoM is (−7.67, −25.42, 17.13) mm from the X-rail.
-- **Clearances:** front-facing Volcano block to horns 9.98 mm bare (7.98 mm with 2 mm silicone sock), mount to Front 0.15 mm, probe to horns 3.55 mm (probe mount to horns 1.10 mm).
-- **Material:** everything prints in **PETG-HS**; fit the silicone sock and do the heat check in BUILD_KIT 7a. If the horns droop, reprint them in ASA.
-- **Printing:** E34M1 parts in their published orientation; plate 5 needs no supports.
+- **Checks:** 0 mm³ interference between parts and hardware; X-stop contact only on the plate; rear stepper gap ≥ 5 mm.
+- **Part cooling (CFD, ±10 %):** bed 6.75 m/s vs 5.19 stock; heatsink fins 6.09 vs 4.31.
+- **Material:** PETG-HS; duct needs supports.
+- **Open test-fit risks:** MGN12H thread depth for M3×8, M3×30 is not a stocked length yet, belt grabbers are held by the plate notch only, lead tunnels checked by geometry only.
 
 ## Key numbers
 
@@ -54,7 +49,7 @@ Frame coordinates: (0, 0) is the centre of the 420 × 400 mm internal frame, and
 | Nozzle reach | X −155.25..+155.27, Y −167.89..+126.21 (**310.5 × 294.1 mm**) | Hard stops at X ±156.25 (X stop blocks, 8.55 mm of X rail left) and Y_nozzle +126.71 |
 | Nozzle datum (toolhead frame) | X 0, Y −34.64, Z −30.5 (Volcano tip) | 10.65 mm below the frame top |
 | M12 probe offset | `x_offset: -28.5`, `y_offset: -14.66` | Probe reach X −183.75..+126.77, Y −182.55..+111.55 |
-| Part cooling | E34M1 Rear Inlet (single 5015) + Dual Horns | Nozzle tip 0.96 mm below the horns |
+| Part cooling | Own duct (E34M1 Dual Horns + Rear Inlet merged, single 5015) | Nozzle tip 0.96 mm below the horns |
 | Belt length change across the workspace | ±0.0039 mm | 25 poses |
 | Sim audits | **0 / 406** collision pairs · **0 / 18** blocked fasteners · **27 / 27** screw lengths (E34M1's joints included) · insertion sweeps clear (incl. hotend mount up into the Front) · X/Y stop contact order OK · **0 / 25** gantry poses | [`sim/report.json`](sim/report.json) |
 
