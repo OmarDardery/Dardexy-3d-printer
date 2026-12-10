@@ -77,7 +77,6 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
     }
     attach('OwnPlate','main',head,'OwnPlate',[0,0,25]);
     attach('OwnShroud','clamp',head,'OwnShroud',[0,-45,0]);
-    attach('OwnCover','main',head,'OwnCover',[0,0,50]);
     attach('OwnDuct','shroud',head,'OwnDuct',[0,0,-30]);
     attach('e34m1_belt_grabbers','plastic',head,'e34m1',[0,10,0]);
     attach('ProbeMount','duct',head,'ProbeMount',[-30,0,0]);

@@ -26,8 +26,7 @@ The build toolhead (it replaces the earlier E34M1-based one); report with checks
 | Part | Role |
 |---|---|
 | `own_plate` | MGN12H deck (4× M3×8), front plate for the CR-10 heatsink (2× M3×16), notches for the stock E34M1 belt grabbers (belts clamp from the front), X-stop faces, rear vent slots |
-| `own_shroud` | Holds the heatsink to the plate, carries the 4010 (4× M3×16), closed lead tunnels (right: heater, thermistor, 4010; left: probe lead) |
-| `own_cover` | Roof cover (4× M3×8) with the PTFE clamp boss (pinch M3×12 + nut) |
+| `own_shroud` | Holds the heatsink to the plate, carries the 4010 (4× M3×16), PTFE clamp boss (pinch M3×12 + nut) on its roof, zip-tie slots on both ribs for the leads |
 | `own_probe_mount` | M12 probe C-clamp (radial M3×8 + nut) on the shroud's left rib |
 | `own_duct` | E34M1 Dual Horns + Rear Inlet merged; 5015 at the rear; 2× M3×30 into the plate |
 | E34M1 belt grabbers (2) | Stock parts, held by the plate notches (no screws) |

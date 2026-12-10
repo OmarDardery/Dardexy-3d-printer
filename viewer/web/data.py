@@ -178,7 +178,6 @@ BOM = [
         printed("Flange spacer pair", 1, ZG + "a_FlangeSpacer_pair.stl", 4, "Gantry"),
         printed("Carrier plate (own)", 1, "stl/toolhead_own/own_plate.stl", 5, "Toolhead"),
         printed("Heatsink shroud (own)", 1, "stl/toolhead_own/own_shroud.stl", 5, "Toolhead"),
-        printed("Cover + PTFE clamp (own)", 1, "stl/toolhead_own/own_cover.stl", 5, "Toolhead"),
         printed("Probe mount (M12)", 1, "stl/toolhead_own/own_probe_mount.stl", 5, "Toolhead"),
         printed("Fan duct (E34M1 Dual Horns + inlet)", 1, "stl/toolhead_own/own_duct.stl", 5, "Toolhead · needs supports"),
         printed("E34M1 belt grabber", 2, E3 + "e34m1_belt_grabber.stl", 5, "Toolhead"),

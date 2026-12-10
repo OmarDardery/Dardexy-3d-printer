@@ -46,8 +46,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | File | Qty | Volume | Notes |
 |---|:---:|---:|---|
 | `toolhead_own/own_plate.stl` | 1 | 37.7 cm³ | MGN12H carrier plate, print-oriented STL |
-| `toolhead_own/own_shroud.stl` | 1 | 19.7 cm³ | Heatsink shroud with 4010 face and lead tunnels |
-| `toolhead_own/own_cover.stl` | 1 | 2.2 cm³ | Roof cover with PTFE clamp boss |
+| `toolhead_own/own_shroud.stl` | 1 | 11.9 cm³ | Heatsink shroud with 4010 face and PTFE clamp boss (cover folded in, rev 3) |
 | `toolhead_own/own_probe_mount.stl` | 1 | 6.1 cm³ | M12 probe C-clamp |
 | `toolhead_own/own_duct.stl` | 1 | 23.8 cm³ | Part-cooling duct with 5015 inlet; **needs supports** |
 | `toolhead/e34m1/print/e34m1_belt_grabber.stl` | 2 | | Stock E34M1 part, held by the plate notches |

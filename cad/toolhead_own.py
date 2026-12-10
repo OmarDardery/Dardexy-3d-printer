@@ -1,4 +1,6 @@
-"""Own 5-piece toolhead, rev 2 (replaces the E34M1 Front / Top / Rear Inlet / Bowden cap; Dual Horns copied).
+"""Own 4-piece toolhead, rev 3 (simplified from rev 2b: no lead tunnels, cover folded into the shroud, no rear plate vent). Rev 2b text follows.
+
+Own 5-piece toolhead, rev 2 (replaces the E34M1 Front / Top / Rear Inlet / Bowden cap; Dual Horns copied).
 
 Rev 2b: 5015 stays at the REAR on the stock Rear Inlet (omar chose this after the flat under-beam blower cooled the part 20-35 % below stock);
 heater / thermistor / 4010 / probe leads run in closed tunnels in the shroud and leave at the top beside the PTFE;
@@ -11,7 +13,7 @@ so the Klipper offsets (probe -28.5 / -14.66) and the bed reach do not change.
 Parts (all CC BY-NC-SA 4.0; the duct is derived from E34M1 / EVA 3 by Jonathan Harper, CC BY-NC-SA 4.0):
   1. own_plate.stl   carrier: MGN12H top deck + front plate (heatsink, shroud inserts, belt-grabber notches)
   2. own_shroud.stl  heatsink cradle + 4010 face + funnel, probe / cable ribs
-  3. own_cover.stl   roof cover with the PTFE clamp boss and the wire channel
+  3. (own_cover.stl  folded into the shroud in rev 3)
   4. toolhead_probe_mount.stl (unchanged, from mercury_toolhead.py; mounts on the shroud's left rib)
   5. own_duct.stl    E34M1 Dual Horns + Rear Inlet merged into one part, 5015 mounts straight on it
 Belt grabbers: stock E34M1 grabbers reused unchanged (press into the plate notches).
@@ -104,16 +106,10 @@ def build_plate():
         for z in (2.0, 27.5):                                              # shroud tabs (M3x8 along +Y)
             cuts += insert_y(sx * 18.0, z, PLATE_Y0, +1)
         cuts += insert_y(sx * 18.0, 36.0, 16.6, -1, tip=22.0)               # duct: M3x30 from the Rear Inlet's rear face
-    for z in (3.0, 8.0, 13.0):                                             # rear heatsink vent: 3 slots 18 x 3.5 through the plate
-        cuts.append(box(-9.0, 9.0, PLATE_Y0 - 0.5, -13.4, z, z + 3.5))
     return check_single(M - union(cuts), "plate")
 
 
 # ----------------------------------------------------------------------------------------------- 2. shroud
-TUBE_R = [(3.0, -54.5, -15.0), (3.0, -54.5, -5.0), (23.6, -54.5, -5.0), (23.6, -54.5, 42.5),
-          (16.3, -54.5, 42.5), (16.3, -34.64, 42.5), (16.3, -34.64, 54.0)]       # heater, thermistor, 4010
-TUBE_L = [(-28.5, -49.3, 47.0), (-19.5, -49.3, 47.0), (-19.5, -34.64, 47.0), (-19.5, -34.64, 58.0)]   # probe lead
-
 
 def build_shroud():
     hw, wall = 10.25, 3.0
@@ -127,14 +123,7 @@ def build_shroud():
     for s in (-1, 1):
         ribs += [sb(s * 16.5, s * 22.0, -36.9, -28.9, -8.0 if s < 0 else Z_BOT, 29.0),
                  sb(s * 13.0, s * 17.1, -36.9, -28.9, 23.7, 29.0), sb(s * 13.0, s * 17.1, -36.9, -28.9, Z_BOT, 2.0)]
-    to_r, ti_r = tube(TUBE_R)
-    to_l, ti_l = tube(TUBE_L, open_start=True)
-    web_r = union([box(20.4, 26.8, -58.6, fy0 + 6.0, -8.2, 39.4), box(19.9, 20.5, fy0 + 0.2, fy0 + 6.0, -8.2, 39.4)])                  # ties the right tunnel to the 4010 plate's edge
-    pillar_r = box(12.2, 20.4, fy0, fy0 + 6.0, 38.4, 39.5)                 # props the top run on the plate's top edge
-    tower_r = box(12.2, 20.4, -38.74, -30.54, 28.9, 46.0)                  # right tower on the roof
-    tower_l = box(-23.6, -15.4, -38.74, -30.54, 28.9, 51.0)                # left tower on the probe rib
-    pillar_l = box(-22.6, -16.4, fy0, fy0 + 6.0, 38.4, 44.0)
-    M = union([fplate, walls, roof, floor_front, tabs] + ribs + [to_r, to_l, web_r, pillar_r, tower_r, tower_l, pillar_l])
+    M = union([fplate, walls, roof, floor_front, tabs] + ribs + [cover_body()])
     cuts = [
         box(-hw, hw, HS_FRONT - 0.25, PLATE_Y0 + 0.25, Z_BOT - 1.0, ROOF_Z[0] + 0.01),               # heatsink pocket
         zcyl(NX, NY, ROOF_Z[0] - 1.0, ROOF_Z[1] + 1.0, 14.0),                                          # coupler bore
@@ -150,31 +139,33 @@ def build_shroud():
         cuts.append(teardrop_y(sx * P.HS_BOLT_X, P.hs_bolt_z, fy0 - 1.0, HS_FRONT, 6.5, up_z=+1.0))
         for z in (0.5, 26.0):
             cuts.append(ycyl(sx * 18.0, z + 1.5, PLATE_Y0 - 5.0, PLATE_Y0 + 0.5, P.M3_CLEAR_D))
-        for y in (-37.5, -31.0):                                                                       # cover inserts
-            cuts += insert_z(sx * 9.7, y, ROOF_Z[1], -1)
+        for z in (10.0, 20.0):                                                                         # zip-tie slots (leads)
+            cuts.append(box(sx * 19.25 - 1.5, sx * 19.25 + 1.5, -37.5, -28.4, z, z + 1.6))
     for z in P.ABL_HOLE_Z:                                                                             # probe-mount inserts
         cuts.append(xcyl(P.ABL_HOLE_Y, z, -22.05, -22.05 + INS_DEPTH, INS_D))
-    cuts += [ti_r, ti_l, box(1.0, 5.0, -54.5 + 1.0, -49.0, -17.0, -11.0)]                              # tunnels + the block-exit window
+    cuts += cover_cuts()
     return check_single(M - union(cuts), "shroud")
 
 
-# ----------------------------------------------------------------------------------------------- 3. cover
-def build_cover():
+# ----------------------------------------------------------------------------------------------- 3. cover (folded into the shroud, rev 3)
+def cover_body():
     z0, z1 = COVER_Z
     ztop = z1 + P.CAP_BOSS_H
-    plate = box(-11.4, 11.4, -41.9, -29.1, z0, z1)
+    plate = box(-11.4, 11.4, -41.9, -29.1, z0 - 0.5, z1)
     boss = zcyl(NX, NY, z0, ztop, P.CAP_BOSS_D) ^ box(-10, 10, -50, -29.1, z0 - 1, ztop + 1)
-    sy, sz = -38.2, z1 + 6.5
     ears = box(NX - 6.0, NX + 6.0, -41.9, NY, z0, ztop)
-    M = union([plate, boss, ears])
+    return union([plate, boss, ears])
+
+
+def cover_cuts():
+    z0, z1 = COVER_Z
+    ztop = z1 + P.CAP_BOSS_H
+    sy, sz = -38.2, z1 + 6.5
     cuts = [zcyl(NX, NY, z0 - 1.0, z1 + 0.01, P.PTFE_D), zcyl(NX, NY, z1, ztop + 1.0, P.PTFE_CLAMP_D),
             box(NX - 0.75, NX + 0.75, -42.5, NY, z1 + 0.4, ztop + 1.0), box(NX - 0.6, NX + 0.6, NY, NY + 4.2, z1 + 0.4, ztop + 1.0),
             xcyl(sy, sz, NX - 7.0, NX + 7.0, P.M3_CLEAR_D), hex_prism_x(sy, sz, NX + 6.0 - P.M3_NUT_H, NX + 7.0, P.M3_NUT_PRESS_AF)]
     cuts += [box(*sorted([NX + s * 6.0, NX + s * 11.5]), sy - 3.4, NY + 0.5, z1 + 0.5, ztop + 1.0) for s in (-1, 1)]
-    for s in (-1, 1):
-        for y in (-37.5, -31.0):
-            cuts.append(zcyl(s * 9.7, y, z0 - 1.0, z1 + 1.0, P.M3_CLEAR_D))
-    return check_single(M - union(cuts), "cover")
+    return cuts
 
 
 # ----------------------------------------------------------------------------------------------- 5. duct
@@ -186,9 +177,9 @@ def build_duct():
 
 def build_all():
     os.makedirs(OUT, exist_ok=True)
-    parts = {"own_plate": build_plate(), "own_shroud": build_shroud(), "own_cover": build_cover(),
+    parts = {"own_plate": build_plate(), "own_shroud": build_shroud(),
              "own_probe_mount": T.build_probe_mount(P), "own_duct": build_duct()}
-    rot = {"own_plate": [0, 90, 0], "own_shroud": [90, 0, 0], "own_cover": [0, 0, 0],
+    rot = {"own_plate": [0, 90, 0], "own_shroud": [90, 0, 0],
            "own_probe_mount": [0, 90, 0], "own_duct": [0, 0, 0]}
     info = {}
     for n, M in parts.items():
