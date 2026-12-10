@@ -165,7 +165,7 @@ for sx in (-1, 1):
     j += 1
     sid = scene(f"F6.{j - 12}", f"Top {cn}: tapped-end joint (no bracket)",
                 "The X member's end is tapped. Drive 1 × M5 through the Y member into it. The corner stays clear for the Y bumpers "
-                "(they reach Y +199.85), so no internal bracket here. Screw length assumed M5×30: check against your kit.",
+                "(they reach Y +199.85), so no internal bracket here. 1 × M5×30 per joint.",
                 V(-sx * 20 + 230 * sx, 330, 460), V(215 * sx, 210, 410), "Joint closes with no gap.")
     obj(f"jr{j}_sc", "screw", V(230 * sx, 210, 410), axes_z(V(sx, 0, 0), (0, 0, 1)),
         [dict(scene=sid, order=0, type="in", frm=mul(V(sx, 0, 0), 40), spin=5)], spec="M5×30")
