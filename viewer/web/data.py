@@ -97,7 +97,7 @@ BOM = [
     {"id": "motion", "title": "Motion & Z hardware", "items": [
         item("MGN12 linear rail", "3", "1× 375 + 2× 350 mm", "buy", FLUX, "26319", 650, 1950, buy="3× 500 mm"),
         item("MGN12H carriage", "3", "Long block", "buy", FLUX, "B02D14", 550, 1650),
-        item("F695ZZ flanged bearing", "22", "5 × 13 × 4 mm", "buy", FLUX, "B02D36", 30, 660, used="Idler stacks 20 · spare 2"),
+        item("F695ZZ flanged bearing", "22", "5 × 13 × 4 mm", "buy", "Al Hutaib", "", used="Idler stacks 20 · spare 2", note="Flux had none; buying F695 (ZZ) at alhutaibcompany.com"),
         item("GT2 20T idler, toothed", "2", "6 mm belt, 5 mm bore", "buy", FLUX, "B01D32S1", 35, 70, note="Confirm 20 teeth + internal bearing"),
         item("GT2 belt, rubber", "2 × 1.90 m", "6 mm open", "buy", "3duino.com", "", 45, 225, buy="5 m", note="Not PU / steel core"),
         item("M5 washer (idler shims)", "40", "5.4 × 10 × 0.9 mm", "buy", "Uge-One", "B4-8-M5", None, 23, note="0.9–1.0 mm only"),
@@ -107,7 +107,7 @@ BOM = [
         item("TR8x8 brass nut", "2", "Pitch 8", "buy", FLUX, "B02D67S1", 30, 60),
         item("608ZZ bearing", "2", "Lead-screw top", "buy", FLUX, "B02D60S1", 15, 30),
         item("Flexible coupler", "2", "5 × 8 mm", "buy", FLUX, "B03D33", 50, 100),
-        item("Brass wire brush", "1", "Nozzle brush head", "buy", FLUX, "26721", 35, 35, buy="Mini brush set", note="Optional (legacy 480 mm frame only)"),
+        item("Brass wire brush", "1", "Nozzle brush head", "buy", FLUX, "26721", None, None, buy="Mini brush set", note="Skip: legacy 480 mm frame only"),
     ]},
     {"id": "fasteners", "title": "Fasteners", "items": [
         item("M3×8 SHCS", "68", "", "buy", FLUX, "25340", 12, 72, buy="6 packs", used="Rails 43 · X-joints 8 · toolhead 15 (carriage 4, shroud tabs 4, cover 4, probe 2, probe clamp 1) · door catches 2", note="Add 1–2 M3 washers on X-joint carriage bolts"),
@@ -142,6 +142,10 @@ BOM = [
         item("4010 fan", "1", "Heatsink", "reuse"),
         item("5015 blower", "1", "Part cooling", "reuse"),
         item("Heated bed", "1", "310 × 310, 240 × 240 M4 holes", "reuse"),
+        item("Bed MOSFET module 25 A", "1", "12–50 V, 70 × 45 × 29 mm", "buy", FLUX, "B04D09", 200, 200, note="Board bed output (PC9) drives its input, the PSU feeds the bed through it. Confirm bed current < 25 A"),
+        item("Heavy wire 14 AWG, red + black", "≈ 2 m each", "PSU → MOSFET → bed", "buy", "Counter", note="Bed leads carry the full bed current"),
+        item("Mains cord, switch / inlet, fuse, wire, ferrules, sleeving, zip ties", "1 set", "", "buy", "Counter", note="Not specified yet: choose before the electronics phase"),
+        item("USB cable, board to host", "1", "", "buy", "Counter", note="Host is the NixOS homeserver"),
     ]},
     {"id": "hotend", "title": "Hotend", "items": [
         item("CR-10 heatsink + push-fit coupler", "1", "", "reuse"),

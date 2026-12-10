@@ -140,6 +140,7 @@ def item_overrides(v):
         "Z bed holder": dict(file="stl/z_axis/z_bed_holder_200.stl", used="Z · 200 mm holder, plate printed twice", batch=15),
         "M3×8 SHCS": dict(qty="56", buy="5 packs", total=60, used="Rails 31 · X-joints 8 · toolhead 15 · door catches 2"),
         "M3×40 SHCS": dict(qty="4", buy="1 pack", unit=25, total=25, used="200 mm bed screws 4", note=""),
+        "M4×40 + spring + knob": dict(name="M3×40 + spring + knob", source="buy", store="Counter", spec="Bed levelling, knobs up to 20 mm", note="214 MK2b bed has M3 holes; springs and knobs not priced"),
         "Heated bed": dict(spec=f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} M4 holes"),
     }
 
@@ -170,8 +171,9 @@ def apply(key, data):
     for c in bom:
         for it in c["items"]:
             if it["name"] in ov:
-                it.update(ov[it["name"]])
-                seen.add(it["name"])
+                key = it["name"]
+                it.update(ov[key])
+                seen.add(key)
             for f in ("spec", "qty", "note", "used", "buy"):
                 it[f] = sub(it[f])
     if seen != set(ov):
