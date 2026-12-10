@@ -74,9 +74,9 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | CR-10 heatsink + coupler, bimetal heatbreak, Volcano block + 0.4 CHT nozzle, silicone sock | 1 | 1 |  | reuse | stock |  |  |
 | Heater cartridge 50 W 24 V | 1 | 1 |  | reuse | stock |  |  |
 | NTC 100K thermistor, metal-cased | 1 | 1 | Generic 3950 | reuse | stock |  |  |
-| M12 inductive probe | 1 | 1 | check voltage vs SKR probe port | reuse | stock |  |  |
-| 4010 fan (heatsink) | 1 | 1 | 24 V? | reuse | stock |  | confirm voltage |
-| 5015 blower | 1 | 1 | 24 V? | reuse | stock |  | confirm voltage |
+| M12 inductive probe | 1 | 1 | must be 6-36 V NPN NO, powered from 24 V; PC14 is 3.3 V logic, so use a divider or the probe port supply: check before powering | reuse | stock |  | UNVERIFIED wiring |
+| 4010 fan (heatsink) | 1 | 1 | must be 24 V (board fan outputs are 24 V) | reuse | stock |  |  |
+| 5015 blower | 1 | 1 | must be 24 V (board fan outputs are 24 V) | reuse | stock |  |  |
 | CR-10S dual-gear Bowden extruder + NEMA17 | 1 | 1 | outside enclosure, rear; no printed mount in repo | reuse | stock |  | needs a bracket |
 | PTFE tube 4 mm OD / 2 mm ID | ~450 mm | 400-450 mm | + extruder PC4 fitting | reuse | stock |  |  |
 
@@ -85,7 +85,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
 | Mainboard BTT SKR Mini E3 V3 | 1 | 1 | 24 V, TMC2209 UART, DIAG X/Y | reuse (confirm) | stock |  |  |
-| PSU 24 V | 1 | 1 | wattage not documented | reuse (confirm) | stock |  | external, not in enclosure |
+| PSU 24 V | 1 | 1 | 300 mm: Mean Well LRS-600-24 (25 A, 600 W); 200 mm: LRS-350-24 (14.6 A, 350 W). See sizing below | buy | Ampere: LRS-350-24 1,750 EGP in stock; ask Ampere/Flux for LRS-600-24 (price not found) | 1750 (200 mm only) | external, not in enclosure; totals exclude the 300 mm PSU |
 | Heated bed 310x310 24 V (200 mm: 214 MK2b 24 V) | 1 | 1 | 300: 240x240 M4 holes; 200: 209x209 M3 holes | reuse / buy | stock |  |  |
 | External bed MOSFET module 25 A | 1 | 1 | 12-50 V, 70x45x29 mm; board bed output (PC9) drives its input, PSU feeds the bed through it | buy | Flux Electronix B04D09 | 200 | in stock 9 Dec 2026; confirm bed current < 25 A |
 | Heavy wire 14 AWG (PSU to MOSFET to bed), red + black | ~2 m each | ~2 m each | bed leads carry the full bed current | buy | counter |  |  |
@@ -122,3 +122,12 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 - Wire PSU 24 V (+/-) to the module's power input, and the module's output to the bed; connect the module's signal input to the SKR Mini E3 V3 bed output (heater_pin PC9). The board then only carries the signal.
 - Klipper `[heater_bed]` is unchanged (`heater_pin: PC9`, watermark control). Check the module's input polarity and the board's bed output type before powering; set the bed's wattage against the 25 A limit.
 - Fuse the PSU feed; keep the bed leads short and fully crimped or ferruled.
+
+## PSU sizing (24 V)
+
+Listings do not give a firm wattage for either bed, so these are assumptions:
+
+- **300 mm, 310 x 310 mm 24 V aluminium bed:** assume up to 400 W (a [300 x 300 silicone heater is 350 W at 24 V](https://grobotronics.com/silicone-heatbed-300x300mm-24v-350w-black.html?sl=en); larger plates run higher). 400 W is 16.7 A. Add hotend 50 W (2.1 A), four steppers plus extruder about 60 W, fans and board about 15 W: about 22 A peak. **Mean Well LRS-600-24 (25 A)** leaves headroom, and the 25 A bed MOSFET is not the limit. The LRS-350-24 would be overloaded.
+- **200 mm, 214 x 214 mm MK2b on 24 V:** [store listings](https://leeselectronic.com/en/product/15684-3d-printer-mk2b-heated-bed-12-24v-215x215mm.html) give no wattage; assume 200-250 W (about 10 A). With the rest about 5 A: **[LRS-350-24 (14.6 A)](https://ampere-electronics.com/?p=63608)**, 1,750 EGP at Ampere, in stock.
+- Measure the real bed resistance (P = 24^2 / R) before buying: if the 300 mm bed is above 500 W, the MOSFET (25 A) and PSU both need to go up.
+- Fan outputs on the SKR Mini E3 V3 are 24 V, so the 4010, 5015 and board fan must be 24 V parts.

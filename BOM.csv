@@ -47,13 +47,13 @@ Toolhead,M3x12 + M3 nut (PTFE pinch in cover),1,1,counted above,buy,,,
 Toolhead,"CR-10 heatsink + coupler, bimetal heatbreak, Volcano block + 0.4 CHT nozzle, silicone sock",1,1,,reuse,stock,,
 Toolhead,Heater cartridge 50 W 24 V,1,1,,reuse,stock,,
 Toolhead,"NTC 100K thermistor, metal-cased",1,1,Generic 3950,reuse,stock,,
-Toolhead,M12 inductive probe,1,1,check voltage vs SKR probe port,reuse,stock,,
-Toolhead,4010 fan (heatsink),1,1,24 V?,reuse,stock,,confirm voltage
-Toolhead,5015 blower,1,1,24 V?,reuse,stock,,confirm voltage
+Toolhead,M12 inductive probe,1,1,"must be 6-36 V NPN NO, powered from 24 V; signal into PC14 (3.3 V logic) needs a divider or the probe port's own supply: check before powering",reuse,stock,,UNVERIFIED wiring
+Toolhead,4010 fan (heatsink),1,1,must be 24 V (board fan outputs are 24 V),reuse,stock,,
+Toolhead,5015 blower,1,1,must be 24 V (board fan outputs are 24 V),reuse,stock,,
 Toolhead,CR-10S dual-gear Bowden extruder + NEMA17,1,1,"outside enclosure, rear; no printed mount in repo",reuse,stock,,needs a bracket
 Toolhead,PTFE tube 4 mm OD / 2 mm ID,~450 mm,400-450 mm,+ extruder PC4 fitting,reuse,stock,,
 Electronics,Mainboard BTT SKR Mini E3 V3,1,1,"24 V, TMC2209 UART, DIAG X/Y",reuse (confirm),stock,,
-Electronics,PSU 24 V,1,1,wattage not documented,reuse (confirm),stock,,"external, not in enclosure"
+Electronics,PSU 24 V,1,1,"300 mm: Mean Well LRS-600-24 (25 A, 600 W); 200 mm: LRS-350-24 (14.6 A, 350 W). See sizing in BOM.md",buy,"Ampere LRS-350-24 1,750 EGP in stock (200 mm); ask Ampere/Flux for LRS-600-24 (300 mm, price not found)",1750 (200 mm only),"external, not in enclosure; totals exclude the 300 mm PSU"
 Electronics,Heated bed 310x310 24 V (200 mm: 214 MK2b 24 V),1,1,300: 240x240 M4 holes; 200: 209x209 M3 holes,reuse / buy,stock,,
 Electronics,External bed MOSFET module 25 A,1,1,"12-50 V, 70x45x29 mm; board bed output (PC9) drives its input, PSU feeds the bed through it",buy,Flux Electronix B04D09,200,in stock 9 Dec 2026; confirm bed current < 25 A
 Electronics,"Heavy wire 14 AWG (PSU to MOSFET to bed), red + black",~2 m each,~2 m each,bed leads carry the full bed current,buy,counter,,
