@@ -3,7 +3,7 @@
 Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 × 440 × 420 mm outer, Y through the top corners, 400 mm uprights running to the floor) from rods to a **ZeroG Mercury One.1 CoreXY** gantry:
 - 3× MGN12H rails and the stock ZeroG printed towers and X-joints.
 - Sensorless X/Y homing with auto-squaring hard stops.
-- An own 5-part toolhead (rev 2b, below) for the existing **CR-10 heatsink + bimetal + Volcano** hotend (4010 on the shroud), an M12 probe and a single 5015 at the rear; Bowden.
+- An own 4-part toolhead (rev 3, below) for the existing **CR-10 heatsink + bimetal + Volcano** hotend (4010 on the shroud), an M12 probe and a single 5015 at the rear; Bowden.
 - A new two-sided Z axis and an acrylic enclosure.
 
 | Doc | Use it for |
@@ -26,8 +26,7 @@ The build toolhead (it replaces the earlier E34M1-based one); report with checks
 | Part | Role |
 |---|---|
 | `own_plate` | MGN12H deck (4× M3×8), front plate for the CR-10 heatsink (2× M3×16), notches for the stock E34M1 belt grabbers (belts clamp from the front), X-stop faces, rear vent slots |
-| `own_shroud` | Holds the heatsink to the plate, carries the 4010 (4× M3×16), closed lead tunnels (right: heater, thermistor, 4010; left: probe lead) |
-| `own_cover` | Roof cover (4× M3×8) with the PTFE clamp boss (pinch M3×12 + nut) |
+| `own_shroud` | Holds the heatsink to the plate, carries the 4010 (4× M3×16), PTFE clamp boss (pinch M3×12 + nut) on its roof, zip-tie slots on both ribs for the leads |
 | `own_probe_mount` | M12 probe C-clamp (radial M3×8 + nut) on the shroud's left rib |
 | `own_duct` | E34M1 Dual Horns + Rear Inlet merged; 5015 at the rear; 2× M3×30 into the plate |
 | E34M1 belt grabbers (2) | Stock parts, held by the plate notches (no screws) |
@@ -35,7 +34,7 @@ The build toolhead (it replaces the earlier E34M1-based one); report with checks
 - **Checks:** 0 mm³ interference between parts and hardware; X-stop contact only on the plate; rear stepper gap ≥ 5 mm.
 - **Part cooling (CFD, ±10 %):** bed 6.75 m/s vs 5.19 stock; heatsink fins 6.09 vs 4.31.
 - **Material:** PETG-HS; duct needs supports.
-- **Open test-fit risks:** MGN12H thread depth for M3×8, M3×30 is not a stocked length yet, belt grabbers are held by the plate notch only, lead tunnels checked by geometry only.
+- **Open test-fit risks:** MGN12H thread depth for M3×8, M3×30 is not a stocked length yet, belt grabbers are held by the plate notch only, lead routing is open zip-tie slots (no tunnels).
 
 ## Key numbers
 
