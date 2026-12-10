@@ -17,14 +17,16 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
 | 5 | Toolhead: E34M1 Front (basic), Top (no endstop), Rear Inlet (single 5015), Dual Horns, belt grabber (2); own **hotend mount**, **probe mount**, **Bowden cap** (1 each) | none | 4h 58m | 90 g |
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
-| 7 | Rear split-loom arm (1); nozzle brush base (1) + holder (1) are **not used on Rev 20.6**: delete them from the plate in Bambu Studio (BUILD_KIT step 10) | none | 2h 10m | 50 g |
+| 7 | Rear split-loom arm (1). The legacy nozzle brush STLs are no longer in `stl/` (not usable on Rev 20.6); time and filament shown include them, so the real figure is lower | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) — **print twice** | none, brim | 4h 05m ×2 | 99 g ×2 |
 | 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 56m | 146 g |
 | 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 27m | 128 g |
 | 11 | Frame foot (4, 65 mm tall), Z bed arm (4) | none | 13h 07m | 311 g |
-| 12 | Enclosure side gusset (8), front gusset (2) | none | 8h 51m | 233 g |
-| 13 | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 02m | 252 g |
-| 14 | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1) | none | 4h 29m | 105 g |
+| 12 *(optional, phase 2)* | Enclosure side gusset (8), front gusset (2) | none | 8h 51m | 233 g |
+| 13 *(optional, phase 2)* | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 02m | 252 g |
+| 14 *(optional, phase 2)* | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1) | none | 4h 29m | 105 g |
+
+**Batches 12–14 are the enclosure (about 23 h, 590 g, a third of the total). PETG does not need it, so print it later, once the printer runs.**
 
 **Total ≈ 73.9 h and ≈ 1.74 kg PETG-HS** (batch 8 counted twice), so buy **2 kg PETG-HS**.
 
@@ -33,6 +35,8 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 - **E34M1 parts** (batch 5) are the author's published STLs in their print orientation (`stl/toolhead/e34m1/print/`), with the Front's and Dual Horns' insert holes re-bored to Ø3.95 for Flux's 4.25 OD inserts. Don't swap in the original Front/Horns: their Ø4.7 holes need 5 mm Voron inserts. E34M1 is © 2023 Jonathan Harper, CC BY-NC-SA 4.0 ([LICENSE](stl/toolhead/e34m1/LICENSE), [source](https://github.com/jon-harper/E34M1)); the remix and our 3 mounts are shared under the same licence.
 
 **Settings** (use these in your slicer): 0.20 mm layers, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40 % infill.
+
+**Infill by batch** (not sliced to confirm the savings, roughly 25–35 % less filament and time on these batches): keep 40 % for batches 1–7 and 9–10 (gantry, toolhead, Z clamps). Use **20 %** (still 4 walls) for batch 8 (Z bed holders), batch 11 (frame feet and bed arms) and batches 12–14 (enclosure). These are mostly walls and bolt bosses, not mass.
 
 **Batch 4 spacers:** it holds all three idler spacer sizes. Keep the set that matches your 20T idler's height: 1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm.
 

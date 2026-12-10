@@ -183,8 +183,6 @@ BOM = [
         printed("X stop block, left", 1, TH + "x_stop_block_left.stl", 6, "Gantry"),
         printed("X stop block, right", 1, TH + "x_stop_block_right.stl", 6, "Gantry"),
         printed("Rear split-loom arm", 1, ZG + "RearSplitloomArm_V1-1-0.stl", 7, "Wiring"),
-        printed("Nozzle brush base", 1, TH + "nozzle_brush_base.stl", 7, "Brush (legacy 480 frame)"),
-        printed("Nozzle brush holder", 1, TH + "nozzle_brush_holder.stl", 7, "Brush (legacy 480 frame)"),
         printed("Z bed holder", 2, ZA + "z_bed_holder.stl", 8, "Z · plate printed twice"),
         printed("Z rod holder", 8, ZA + "z_rod_holder.stl", "9, 10", "Z · 4 bottom + 4 top"),
         printed("Z motor mount", 2, ZA + "z_motor_mount.stl", 9, "Z"),
