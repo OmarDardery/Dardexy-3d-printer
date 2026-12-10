@@ -12,7 +12,7 @@ Printed parts (one side; x2 for both sides):
                         2x M5x10 + T-nut, 4x M3x12 into the motor
   z_screw_top_holder x1 608ZZ pocket for the lead screw's top end, 2x M5x10 + T-nut
   z_bed_holder      x1  2x LM8LUU (pinch-clamped, 2x M3x20 + nut each) + TR8x8 brass nut (4x M3x16 upward, nuts on top);
-                        slim spine + a saddle at y = 0 that carries the bed rail (2x M5x12 + T-nut into its inner face)
+                        spine + two U-yokes at y = +-70 that clamp the bed rail on both faces (4x M5x12 + T-nut each)
   z_bed_rail        x1  2020 aluminium, 270 mm (200 build: 239), along Y under the bed's M4 holes (not printed);
                         drill 2x 4.5 mm through both walls at the bed holes: M4x40 down through the bed, spring, rail,
                         knob under the rail (no arms)
@@ -156,30 +156,36 @@ BED_HOLE_U = X_INNER - BED_HOLE / 2.0                       # bed screw, inward 
 RAIL_U0 = max(BED_HOLE_U - RAIL_W / 2.0, 50.5)              # rail outer face: 80 (300), 50.5 (200: hole 5 mm from the edge)
 RAIL_U1 = RAIL_U0 + RAIL_W
 RAIL_L = 2 * (ROD_DY + 15.0)                                # 270 (300) / 239 (200): bed holes 15 mm from each end
-SADDLE_Y = 14.0              # half width of the saddle that carries the rail at its middle
-FLANGE_T = 6.0               # flange on the rail's inner face (u RAIL_U1 .. +6), 2x M5x12 into the rail's side slot
-RAIL_BOLT_Y = 6.0            # bolts at y = +-6 (12 mm apart), z = rail mid height
+YOKE_Y = 70.0                # the rail is held at y = +-70 (140 mm apart); bed holes at +-ROD_DY overhang 50 mm (300 build)
+YOKE_HW = 12.0               # yoke half width along the rail
+WALL_T = 5.0                 # yoke walls on the rail's outer and inner faces, 2x M5x12 + T-nut through each
+RAIL_BOLT_Y = 7.0            # bolts at yoke y +- 7 (14 mm apart: two spring T-nuts side by side), z = rail mid height
 
 
 def bed_holder():
     """z = 0 is ARM_RISE under the rail top (the bed sits BED_ABOVE_ARM above the rail top on springs).
-    Slim version of the Rev 20 holder: spine + 2x LM8LUU housings + TR8 nut tab, and a saddle at y = 0 that carries the
-    2020 bed rail (rail sits on the saddle, 2x M5x12 through the inner flange into the rail's side slot).
-    The arms and their blocks are gone: the bed bolts straight into the rail."""
+    Spine + 2x LM8LUU housings + TR8 nut tab, and two U-yokes at y = +-YOKE_Y that clamp the 2020 bed rail on both
+    faces (outer and inner wall, 2x M5x12 + T-nut each into the rail's side slots) and carry it on two ribs.
+    The yokes stay clear of the bed screws (y = +-ROD_DY), so any knob fits under the rail."""
     zb, zh = -63.0, -63.0 + LM8LUU_L     # bottom, housing top (-18)
     yh = ROD_DY + LM8LUU_D / 2 + 4.0     # spine half-length (housing ends)
-    m = box(22.0, 46.0, -yh, yh, zb, zb + 5)                               # spine housing-to-housing (print face)
+    m = box(20.0, 46.0, -yh, yh, zb, zb + 6)                               # spine housing-to-housing (print face)
     m += box(15.0, 45.0, -16, 16, zb, zb + 6)                              # nut tab
-    m += box(41.0, 46.0, -yh, yh, zb, -47)                                 # stiffening rib
+    m += box(41.0, 46.0, -yh, yh, zb, -44)                                 # stiffening rib (stays below the housing top, z -18)
     for s in (-1, 1):
         y = s * ROD_DY
         m += zcyl(AXIS_U, y, zb, zh, LM8LUU_D + 8)                          # bearing housing
         m += box(13.5, AXIS_U, y - 7, y + 7, zb, zh)                        # pinch ears
-    # saddle at the middle: web under the rail (print face), block the rail sits on, flange on the rail's inner face
-    m += box(45.0, RAIL_U1 + FLANGE_T, -SADDLE_Y, SADDLE_Y, zb, zb + 5)
-    for y0 in (-SADDLE_Y, SADDLE_Y - 4.0):                                  # two 4 mm ribs carry the rail (no solid block)
-        m += box(RAIL_U0, RAIL_U1, y0, y0 + 4.0, zb, RAIL_Z[0])
-    m += box(RAIL_U1, RAIL_U1 + FLANGE_T, -SADDLE_Y, SADDLE_Y, zb, RAIL_Z[0] + 16.5)
+    wo0, wi1 = RAIL_U0 - WALL_T, RAIL_U1 + WALL_T
+    for s in (-1, 1):
+        yc = s * YOKE_Y
+        m += box(45.0, wi1, yc - YOKE_HW, yc + YOKE_HW, zb, zb + 5)         # web under the yoke (print face)
+        for y0 in (yc - YOKE_HW, yc + YOKE_HW - 4.0):                       # 4 mm side ribs: channel from the spine to the rail
+            m += box(45.0, RAIL_U0, y0, y0 + 4.0, zb, -40.0)
+            m += box(RAIL_U0, RAIL_U1, y0, y0 + 4.0, zb, RAIL_Z[0])         # the rail sits on these two ribs
+        m += box(RAIL_U1, wi1, y0, y0 + 4.0, zb, -45.0)
+        m += box(wo0, RAIL_U0, yc - YOKE_HW, yc + YOKE_HW, -45.0, RAIL_Z[0] + 16.5)   # outer wall
+        m += box(RAIL_U1, wi1, yc - YOKE_HW, yc + YOKE_HW, -45.0, RAIL_Z[0] + 16.5)   # inner wall
     for s in (-1, 1):
         y = s * ROD_DY
         m -= zcyl(AXIS_U, y, zb - 1, zh + 1, LM8LUU_D + 0.15)
@@ -188,9 +194,13 @@ def bed_holder():
             m -= ycyl(18.0, y - 8, y + 8, z, M3)
             m -= yhex(18.0, y - 8, y - 4.6, z, M3_NUT_AF)
     zr = RAIL_TOP - RAIL_W / 2
-    for y in (-RAIL_BOLT_Y, RAIL_BOLT_Y):                                   # M5x12 from the inboard side into the T-nuts
-        m -= ucyl(RAIL_U1 - 1, RAIL_U1 + FLANGE_T + 1, y, zr, M5)
-        m -= ucyl(RAIL_U1 + 3.0, RAIL_U1 + FLANGE_T + 1, y, zr, 9.5)        # head recess, 3 mm of flange left
+    for s in (-1, 1):
+        for dy in (-RAIL_BOLT_Y, RAIL_BOLT_Y):
+            y = s * YOKE_Y + dy
+            m -= ucyl(wo0 - 1, RAIL_U0 + 1, y, zr, M5)                      # outer wall: head recess on the frame side
+            m -= ucyl(wo0 - 1, wo0 + 3.0, y, zr, 9.5)
+            m -= ucyl(RAIL_U1 - 1, wi1 + 1, y, zr, M5)                      # inner wall: head recess on the inboard side
+            m -= ucyl(RAIL_U1 + 3.0, wi1 + 1, y, zr, 9.5)
     m -= zcyl(AXIS_U, 0, zb - 1, zb + 7, NUT_HOLE_D)                       # TR8 nut body
     for k in range(4):
         a = math.radians(45 + 90 * k)
