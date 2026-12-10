@@ -306,7 +306,7 @@ PLATES = [
     (5, "Toolhead", "", "4h 58m", 90, "Own toolhead (plate, shroud, probe mount, duct), belt grabbers"),
     (6, "Stops", "", "1h 00m", 21, "Y bumpers, X stop blocks"),
     (7, "Extras", "", "2h 10m", 50, "Split-loom arm"),
-    (8, "Z bed holder ×2", "", "5h 10m", 126, "Print twice · estimated from the new volume (138 vs 114 cm³)"),
+    (8, "Z bed holder ×2", "", "5h 10m", 126, "Print twice · estimated from the new volume (145 vs 114 cm³)"),
     (9, "Z bottom", "", "5h 56m", 146, "Rod holders ×4, motor mounts ×2"),
     (10, "Z top", "", "5h 27m", 128, "Rod holders ×4, screw top holders ×2"),
     (11, "Feet", "", "11h 07m", 264, "Feet ×4 (65 mm) · estimated (bed arms removed)"),
