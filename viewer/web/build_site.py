@@ -173,9 +173,7 @@ def bom_row(c, i, it):
             f'<td class="c-qty mono">{E(it["qty"])}{buy}</td>'
             f'<td class="c-item"><b>{E(it["name"])}</b>{enc}{spec}{used}{note}</td>'
             f'<td class="c-src"><span class="badge b-{it["source"]}">{SOURCE_LABEL[it["source"]]}</span></td>'
-            f'<td class="c-store">{store}{sku}</td>'
-            f'<td class="c-num mono">{money(it["unit"])}</td>'
-            f'<td class="c-num mono" data-total="{it["total"] or 0}">{money(it["total"])}</td></tr>')
+            f'<td class="c-store">{store}{sku}</td></tr>')
 
 
 def batch_parts():
@@ -212,9 +210,9 @@ def bom():
         sub = sum(it["total"] or 0 for it in c["items"])
         extra = plates_table() if c["id"] == "printed" else ""
         secs.append(f"""<section class="bom-sec" id="{c['id']}" data-sec>
-  <div class="bom-sec-head"><h2>{E(c['title'])}</h2><span class="mono muted">{len(c['items'])} lines{f' · {sub:,} EGP' if sub else ''}</span></div>
+  <div class="bom-sec-head"><h2>{E(c['title'])}</h2><span class="mono muted">{len(c['items'])} lines</span></div>
   {extra}<div class="table-wrap"><table class="bom-table">
-    <thead><tr><th class="c-check"><span class="sr">Have</span></th><th class="c-qty">Qty</th><th>Item</th><th>Type</th><th>Source</th><th class="c-num">Unit</th><th class="c-num">Total</th></tr></thead>
+    <thead><tr><th class="c-check"><span class="sr">Have</span></th><th class="c-qty">Qty</th><th>Item</th><th>Type</th><th>Source</th></tr></thead>
     <tbody>{rows}</tbody></table></div>
 </section>""")
         nav.append(f'<a href="#{c["id"]}">{E(c["title"])}<span class="count">{len(c["items"])}</span></a>')
@@ -225,7 +223,6 @@ def bom():
 <div class="page-head wrap">
   <h1>Bill of materials</h1>
   <div class="kpis">
-    <div class="kpi"><span>To buy</span><b class="mono">≈ {T['spend']:,} <small>EGP</small></b></div>
     <div class="kpi"><span>Buy lines</span><b class="mono">{T['n']['buy']}</b></div>
     <div class="kpi"><span>Reuse / cut</span><b class="mono">{T['n']['reuse'] + T['n']['make']}</b></div>
     <div class="kpi"><span>Printed parts</span><b class="mono">{T['pcs']} <small>pcs · {T['hours']:.0f} h</small></b></div>
@@ -318,11 +315,11 @@ def start():
 <div class="page-head wrap">
   <h1>Build a Dardexy</h1>
   <p class="lede">A CoreXY printer on ZeroG Mercury One.1 linear rails with a Bowden extruder, sensorless homing and Klipper.
-  Everything is in this repo: STLs, a priced parts list, a step-by-step guide and printer config. This page is the 5-minute overview.</p>
+  Everything is in this repo: STLs, a parts list with store links, a step-by-step guide and printer config. This page is the 5-minute overview.</p>
   <div class="kpis">
     <div class="kpi"><span>Bed variant</span><b class="mono">{v["bed"]} <small>mm bed</small></b></div>
     <div class="kpi"><span>Print volume</span><b class="mono">{v["vx"]}×{v["vy"]}×{v["zt"]}</b></div>
-    <div class="kpi"><span>To buy</span><b class="mono">≈ {T['spend']:,} <small>EGP{" + bed, springs, knobs (not priced)" if CUR["size"] != "300" else ""}</small></b></div>
+    <div class="kpi"><span>Buy lines</span><b class="mono">{T['n']['buy']}</b></div>
     <div class="kpi"><span>Printed parts</span><b class="mono">{T['pcs']} <small>pcs · {T['hours']:.0f} h · {T['grams'] / 1000:.1f} kg</small></b></div>
   </div>
 </div>
@@ -434,7 +431,7 @@ def build(dest: Path):
         (assets / ("search.json" if key == "300" else f"search-{key}.json")).write_text(
             json.dumps(search_index(), ensure_ascii=False), encoding="utf-8")
         (base / "guide" / "dardexy_reference.cfg").write_text(D.KLIPPER_CFG, encoding="utf-8")
-        print(f"site {key} mm: spend {T['spend']} EGP, {T['pcs']} printed pcs, {T['hours']:.1f} h, {T['grams']} g")
+        print(f"site {key} mm: {T['pcs']} printed pcs, {T['hours']:.1f} h, {T['grams']} g")
         if key == "300":
             (dest / "files").mkdir(exist_ok=True)
             (dest / "files" / "dardexy_reference.cfg").write_text(D.KLIPPER_CFG, encoding="utf-8")

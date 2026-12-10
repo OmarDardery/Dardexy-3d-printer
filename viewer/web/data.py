@@ -69,7 +69,7 @@ probe_count: 5, 5
 
 # --------------------------------------------------------------------------- BOM
 # qty: pieces needed. buy: what to order if different. used: where they go.
-# source: buy | reuse | print | make ; price in EGP (unit, total) where known.
+# source: buy | reuse | print | make ; unit/total prices are kept in the data but not shown on the site.
 def item(name, qty, spec="", source="buy", store="", sku="", unit=None, total=None, note="", buy="", used="",
          file="", batch="", tag=""):
     return dict(name=name, qty=qty, spec=spec, source=source, store=store, sku=sku, unit=unit, total=total,
@@ -135,9 +135,9 @@ BOM = [
     ]},
     {"id": "electronics", "title": "Motors & electronics", "items": [
         item("NEMA17 stepper (A / B)", "2", "+ 20T GT2 pulley, 5 mm bore", "reuse"),
-        item("NEMA17 stepper (Z)", "2", "≤ 48 mm long", "reuse", note="New: Flux 22942, 500 EGP"),
+        item("NEMA17 stepper (Z)", "2", "≤ 48 mm long", "reuse", note="New: Flux 22942"),
         item("Mainboard", "1", "TMC2209 / 2226 UART, DIAG on X / Y", "reuse"),
-        item("Power supply 24 V", "1", "300 mm: Mean Well LRS-600-24 (25 A); 200 mm: LRS-350-24 (14.6 A)", "buy", "Ampere", "LRS-350-24", note="Ampere lists the LRS-350-24 (200 mm build) at 1,750 EGP, not in the totals; ask for the LRS-600-24 for the 300 mm build (price not found, not in totals)"),
+        item("Power supply 24 V", "1", "300 mm: Mean Well LRS-600-24 (25 A); 200 mm: LRS-350-24 (14.6 A)", "buy", "Ampere", "LRS-350-24", note="Ampere lists the LRS-350-24 (200 mm build); ask them for the LRS-600-24 for the 300 mm build"),
         item("M12 inductive probe", "1", "6–36 V NPN NO, 24 V", "reuse", note="PC14 is 3.3 V logic: use a divider or the probe port supply, check before powering"),
         item("4010 fan", "1", "Heatsink, 24 V", "reuse"),
         item("5015 blower", "1", "Part cooling, 24 V", "reuse"),
@@ -227,7 +227,7 @@ TOOLS = ["Hex keys 1.5–4 mm", "Soldering iron (inserts)", "Saw + file (2020)",
 GUIDE = [
     {"id": "prepare", "title": "Prepare", "time": "1 week", "summary": "Print the plates, buy the parts and check the critical ones at the counter.", "steps": [
         {"title": "Print the batches in order", "body": "Slice each batch's STLs for your printer with your own PETG-HS profile (see <code>orca/</code>) and print. Every batch holds the parts for the next stage, so you can start building while the rest prints.", "parts": ["Batches 1–11", "2 kg PETG-HS"], "tip": "Batch 8 (Z bed holder) prints twice. Batches 12–14 are only for the enclosure."},
-        {"title": "Buy the hardware", "body": "Almost everything comes from Flux Electronix in one order (≈ 7,107 EGP, free shipping over 5,000). The belt, shim washers and LM8LUU bearings come from 3duino and Uge-One.", "parts": ["BOM: Motion", "BOM: Fasteners"]},
+        {"title": "Buy the hardware", "body": "Almost everything comes from Flux Electronix, so order it in one go to share shipping. The belt, shim washers and LM8LUU bearings come from 3duino and Uge-One.", "parts": ["BOM: Motion", "BOM: Fasteners"]},
         {"title": "Check at the counter", "body": "<ul><li><b>M5×60</b>: ≥ 30 mm smooth shank, not fully threaded; 8.8 grade (12.9 is very hard to cut); confirm the pack gives <b>≥ 12 bolts total</b> (1 pin per bolt).</li><li><b>20T idler</b>: confirm 20 teeth and an internal bearing.</li><li><b>Shim washers</b>: 0.9–1.0 mm thick.</li><li><b>Belt</b>: rubber GT2, not the PU steel-core belt.</li></ul>", "warn": "Flux's M5 washers (25384) are 1.25 mm and won't fit the idler pockets."},
     ]},
     {"id": "frame", "title": "Frame", "time": "2 h", "summary": "Make 5 cuts across the kit profiles, build the top and bottom layers and stand the uprights.", "steps": [
