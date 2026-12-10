@@ -2,7 +2,7 @@
   "name": "hypercube-cad-viewer",
   "private": true,
   "scripts": {
-    "manual": "python3 manual/gen_frame.py && python3 manual/build_manual.py site && esbuild manual/manual.js --bundle --minify --format=esm --target=es2022 --outfile=site/manual/manual.js",
+    "manual": "python3 manual/gen_frame.py && python3 manual/gen_z.py && python3 manual/build_manual.py site && esbuild manual/manual.js --bundle --minify --format=esm --target=es2022 --outfile=site/manual/manual.js",
     "build": "node -e \"require('fs').rmSync('site',{recursive:true,force:true})\" && python3 build.py site/viewer && esbuild viewer.js --bundle --minify --format=esm --target=es2022 --legal-comments=external --outfile=site/viewer/viewer.js && python3 web/build_site.py site && esbuild web/site.js --bundle --minify --format=esm --target=es2022 --outfile=site/assets/site.js"
   },
   "dependencies": {

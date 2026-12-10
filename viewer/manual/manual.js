@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 
 // Scroll-driven 3D assembly manual. Every pose is a pure function of (scene index, local progress),
 // so scrolling backwards plays the assembly in reverse.
@@ -23,7 +24,9 @@ floor.rotation.x = Math.PI / 2; floor.material.transparent = true; floor.materia
 const mat = (c, extra = {}) => new T.MeshStandardMaterial({ color: c, roughness: .5, metalness: .25, transparent: true, ...extra });
 const M = { alu: mat(0xdde3ea, { metalness: .15, roughness: .45 }), dim: mat(0xa3acb8, { metalness: .15 }),
   steel: mat(0x39424e, { metalness: .8, roughness: .35 }), bracket: mat(0x4a5565, { metalness: .5 }),
-  tnut: mat(0xc9a227, { metalness: .7, roughness: .35 }), off: mat(0xd4707a, { metalness: .5 }), sock: mat(0x111418) };
+  tnut: mat(0xc9a227, { metalness: .7, roughness: .35 }), off: mat(0xd4707a, { metalness: .5 }), sock: mat(0x111418),
+  print: mat(0x3f8f86, { metalness: .05, roughness: .6 }), metal: mat(0xaab4c0, { metalness: .3 }), gold: mat(0xc9a227, { metalness: .6 }), dark: mat(0x232a33, { metalness: .2 }) };
+const clsMat = c => M[c] || M.steel;
 
 // 2020 T-slot profile (centred, extruded along local z)
 function profileShape() {
@@ -47,6 +50,16 @@ function screwParts(spec) {
   const sock = new T.CylinderGeometry(d * .4, d * .4, .3, 6).rotateX(Math.PI / 2).translate(0, 0, d + .1);
   return [[head, M.steel], [shank, M.steel], [sock, M.sock]];
 }
+function ringGeo(d, z0, z1, hole, hex) {
+  if (!hole && !hex) return new T.CylinderGeometry(d / 2, d / 2, z1 - z0, 40).rotateX(Math.PI / 2).translate(0, 0, (z0 + z1) / 2);
+  const sh = new T.Shape();
+  if (hex) for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, x = d / 2 * Math.cos(a), y = d / 2 * Math.sin(a); k ? sh.lineTo(x, y) : sh.moveTo(x, y); }
+  else sh.absarc(0, 0, d / 2, 0, Math.PI * 2, false);
+  if (hole) { const h = new T.Path(); h.absarc(0, 0, hole / 2, 0, Math.PI * 2, true); sh.holes.push(h); }
+  const g = new T.ExtrudeGeometry(sh, { depth: z1 - z0, bevelEnabled: false, curveSegments: 24 }); g.translate(0, 0, z0); return g;
+}
+const stlLoader = new STLLoader(), stlCache = {};
+const loadStl = f => stlCache[f] || (stlCache[f] = stlLoader.loadAsync('./assets/' + f).then(g => { g.computeVertexNormals(); return g; }));
 function bracketGroup() {
   const g = new T.Group(), t = 3, a = 20;
   const p1 = new T.Mesh(new T.BoxGeometry(a, a, t), M.bracket); p1.position.set(0, a / 2, t / 2);
@@ -61,11 +74,15 @@ const sceneObjs = objects.map(o => {
   if (o.kind === 'profile') node.add(new T.Mesh(profileGeo(o.length), o.cut ? M.off : (o.dim ? M.dim : M.alu)));
   else if (o.kind === 'bracket') node.add(bracketGroup());
   else if (o.kind === 'tnut') node.add(new T.Mesh(new T.BoxGeometry(11, 6.2, 2.4), M.tnut));
+  else if (o.kind === 'box') node.add(new T.Mesh(new T.BoxGeometry(...o.dims), clsMat(o.cls)));
+  else if (o.kind === 'cyl') for (const [d, z0, z1] of o.segs) node.add(new T.Mesh(ringGeo(d, z0, z1, o.hole, o.hex), clsMat(o.cls)));
+  else if (o.kind === 'stl') { const m = new T.Mesh(new T.BufferGeometry(), clsMat(o.cls)); node.add(m); loadStl(o.file).then(g => { m.geometry = g; render(); }); }
   else for (const [g, m] of screwParts(o.spec)) node.add(new T.Mesh(g, m));
   const wrap = new T.Group();
   wrap.add(node);
   const [x, y, z] = o.R;
-  wrap.matrix.makeBasis(new T.Vector3(...x), new T.Vector3(...y), new T.Vector3(...z)).setPosition(...o.pos);
+  if (o.M) wrap.matrix.set(...o.M.flat());
+  else wrap.matrix.makeBasis(new T.Vector3(...x), new T.Vector3(...y), new T.Vector3(...z)).setPosition(...o.pos);
   wrap.matrixAutoUpdate = false;
   wrap.visible = false;
   scene.add(wrap);
@@ -92,6 +109,7 @@ function pose(so, si, lp) {
     const k = actProgress(a, si, lp), e = ease(k);
     if (a.type === 'in') { if (k > 0) visible = true; alpha *= Math.min(1, k * 4); if (a.frm) off.addScaledVector(tv.set(...a.frm), 1 - e); if (a.spin) spin += a.spin * (1 - e) * Math.PI * 2; }
     else if (a.type === 'move') off.addScaledVector(tv.set(...a.frm), 1 - e);
+    else if (a.type === 'shift') off.addScaledVector(tv.set(...a.to), e);
     else if (a.type === 'out') { if (k >= 1) outDone = true; alpha *= 1 - k; off.addScaledVector(tv.set(...a.to), e); }
     else if (a.type === 'len') { const l = a.l0 + (a.l1 - a.l0) * e; lenScale = l / o.length; lenShift = (l - a.l0) / 2; }
   }

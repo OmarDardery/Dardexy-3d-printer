@@ -3,6 +3,7 @@
 From viewer/:  python3 manual/build_manual.py site && npx esbuild manual/manual.js --bundle --minify --format=esm --outfile=site/manual/manual.js
 """
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -17,6 +18,11 @@ def main(dest):
         if f.exists():
             d = json.loads(f.read_text())
             parts.append(d["part"]); scenes += d["scenes"]; objects += d["objects"]
+            for lift in d.get("lifts", []):          # e.g. the frame rises 65 mm when the feet go on
+                ids = {s["id"] for s in scenes if s["part"] == lift["part"]}
+                for o in objects:
+                    if o["acts"][0]["scene"] in ids:
+                        o["acts"].append(dict(scene=lift["scene"], order=lift["order"], type="shift", to=[0, 0, lift["dz"]]))
     out = Path(dest) / "manual"
     out.mkdir(parents=True, exist_ok=True)
     blob = json.dumps(dict(parts=parts, scenes=scenes, objects=objects), separators=(",", ":")).replace("</", "<\\/")
@@ -25,6 +31,9 @@ def main(dest):
 <canvas id="c"></canvas><div id="barwrap"><div id="bar"></div></div>
 <nav id="toc"><h1>Dardexy build manual</h1></nav><div id="card"></div><main id="scenes"></main>
 <script id="manual-data" type="application/json">{blob}</script><script type="module" src="./manual.js"></script></body></html>"""
+    assets = HERE / "_assets"
+    if assets.exists():
+        shutil.copytree(assets, out / "assets", dirs_exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")
     print("wrote", out / "index.html", len(scenes), "scenes")
 

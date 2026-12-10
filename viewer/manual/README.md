@@ -2,7 +2,7 @@
 
 Standalone page `site/manual/`, built with `npm run manual` (from `viewer/`). It does not touch the site pages or nav.
 
-- `gen_<part>.py` writes `data/<part>.json` (scenes + objects with poses and timed `acts`). Done: `frame`. Planned: gantry, z, board, toolhead.
+- `gen_<part>.py` writes `data/<part>.json` (scenes + objects with poses and timed `acts`). Done: `frame`, `z` (needs `cad/z_axis.py`; exports the printed-part STLs to `_assets/`, which is gitignored). Planned: toolhead, gantry (blocked on the ZeroG manual), board.
 - `build_manual.py` merges the parts into `site/manual/index.html`; `manual.js` (three.js) turns scroll position into poses (pure function, so scrolling back reverses the assembly).
 - Hardware (2020 profile, SHCS screws, T-nuts, brackets) is generated in code; printed parts will come from `stl/`.
 - Scene text, fasteners and checks come from `BUILD_KIT.md` / `PARTS_LIST.md`. Fastener counts per scene are shown on the card.
