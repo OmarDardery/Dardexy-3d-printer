@@ -29,7 +29,7 @@ def main(dest):
     html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dardexy 3D build manual</title><style>{(HERE / 'manual.css').read_text()}</style></head><body>
 <canvas id="c"></canvas><div id="barwrap"><div id="bar"></div></div>
-<div id="wip">Work in progress: Frame and Z axis are done; the mainboard is a schematic draft. XY gantry and toolhead are still to come.</div><nav id="toc"><h1>Dardexy build manual</h1></nav><div id="card"></div><main id="scenes"></main>
+<div id="wip">Work in progress: Frame and Z axis are done; the toolhead and the mainboard (a schematic draft) are drafts. The XY gantry is still to come.</div><nav id="toc"><h1>Dardexy build manual</h1></nav><div id="card"></div><main id="scenes"></main>
 <script id="manual-data" type="application/json">{blob}</script><script type="module" src="./manual.js"></script></body></html>"""
     assets = HERE / "_assets"
     if assets.exists():
