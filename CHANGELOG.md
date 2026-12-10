@@ -2,6 +2,13 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Aluminium Z bed rails
+- **Z bed (`cad/z_axis.py`):** the 4 printed `z_bed_arm`s and the big holder blocks are gone. Each side now has a **2020 bed rail** (270 mm; 200 build: 240) along Y under the bed's M4 holes, carried at its middle by a saddle on a slimmer `z_bed_holder` (97 cm³ vs 114 + 2 arms of 17). The bed bolts straight into the rail (drill 4× Ø4.5 mm), so no PETG sits under the heated bed. Z travel, rod/screw spacing, bed position and Klipper config are unchanged.
+- **Cut list:** the spare 500 gives one rail; **one more 2020 stick is needed** for the second (200 build: both rails fit in the spare 500).
+- **Hardware:** −8× M5×20 and 8 M5 nuts; +4× M5×12 and +4 M5 T-nuts.
+- **Clearance:** `python3 cad/z_clearance.py` now checks mesh-to-mesh distance (3.2 mm min on 300; 5.5 mm on 200). `z_bed_rail*.stl` are reference models, not for printing.
+- **Print time:** about 3 h less in total (estimated from volume; batch 8 and 11 times in PARTS_LIST are estimates until re-sliced).
+
 ## Final audit and consolidation
 - **Docs:** README, BUILD_KIT, PARTS_LIST and PARTS_LIST_200 now describe the rev 2b own toolhead only (no E34M1 Front/Top/Dual Horns/Bowden cap, 18 inserts, no M3×40 on 300 mm, no belt-grabber screws, brush parts marked legacy). Fastener counts and totals now match BOM.md (Flux 7,218, grand total 7,866 EGP).
 - **Added** "Before first power-up" (fresh Klipper deploy with `--fresh`, probe voltage divider, bed resistance and PSU/MOSFET check, PROBE_CALIBRATE) to BUILD_KIT and the build site.

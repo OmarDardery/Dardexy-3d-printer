@@ -6,13 +6,13 @@ Pick a variant with the environment variable DARDEXY_VARIANT=200 (default 300); 
 The 200 variant shrinks the frame 100 mm in X and Y and the Z height (uprights 320, Z travel ~206).
 Both variants use full-height uprights: they run from the floor to the underside of the top 2020 and the bottom X / Y members fit between them.
 H (underside of the top 2020 to the top of the bottom 2020) = upright - 20. Printed parts that change:
-  z_bed_holder_200.stl  (ROD_DY 120 -> 104.5, rods follow the bed's 209 mm hole spacing)
-  z_bed_arm_200.stl     (bed screw sits at u = 55.5 instead of 90, so the arm is redrawn)
+  z_bed_holder_200.stl  (ROD_DY 120 -> 104.5, rods follow the bed's 209 mm hole spacing; the saddle sits at u = 50.5)
+  (the 2020 bed rail is cut to 239 mm instead of 270 mm; z_bed_rail_200.stl is a reference model, not printed)
 Every other printed STL is identical to the 300 one (checked by `python3 cad/variants.py --check`).
 
 Usage:
   python3 cad/variants.py            # writes sim/variants.json
-  python3 cad/variant_check.py       # asserts the 200 build prints identically to the 300 one except the two parts
+  python3 cad/variant_check.py       # asserts the 200 build prints identically to the 300 one except the bed holder
 """
 import json
 import os
@@ -25,7 +25,7 @@ VARIANTS = {
         "label": "300 mm bed (Rev 20.6)",
         "dx": 0.0, "dy": 0.0,
         "bed_plate_mm": [310, 310], "bed_hole_spacing_mm": 240.0, "print_area_mm": [300, 300],
-        "bed_holder_stl": "stl/z_axis/z_bed_holder.stl", "bed_arm_stl": "stl/z_axis/z_bed_arm.stl",
+        "bed_holder_stl": "stl/z_axis/z_bed_holder.stl", "bed_rail_stl": "stl/z_axis/z_bed_rail.stl",
         "klipper_cfg": "klipper/printer.cfg",
         "upright_mm": 400.0,     # full-height uprights (floor to the underside of the top 2020): H = 380, Z travel ~286
     },
@@ -33,7 +33,7 @@ VARIANTS = {
         "label": "200 mm bed (214 mm MK2b-style plate, 209 mm holes)",
         "dx": 100.0, "dy": 100.0,
         "bed_plate_mm": [214, 214], "bed_hole_spacing_mm": 209.0, "print_area_mm": [200, 200],
-        "bed_holder_stl": "stl/z_axis/z_bed_holder_200.stl", "bed_arm_stl": "stl/z_axis/z_bed_arm_200.stl",
+        "bed_holder_stl": "stl/z_axis/z_bed_holder_200.stl", "bed_rail_stl": "stl/z_axis/z_bed_rail_200.stl",
         "klipper_cfg": "klipper/printer_200.cfg",
         "upright_mm": 320.0,     # H = 300, Z travel ~206 (matches the 200 mm X / Y)
     },
@@ -86,7 +86,7 @@ KLIPPER = {
             "mesh_min": [10, 10], "mesh_max": [174, 176], "bed_center": [100, 100]},
 }
 # Printed parts that differ from the 300 build (everything else prints identically)
-CHANGED_STLS = {"300": [], "200": ["stl/z_axis/z_bed_holder_200.stl", "stl/z_axis/z_bed_arm_200.stl"]}
+CHANGED_STLS = {"300": [], "200": ["stl/z_axis/z_bed_holder_200.stl"]}
 # Enclosure acrylic panels (W x H mm), from cad/enclosure.py
 PANELS = {
     "300": {"side_left": [496, 570], "side_right": [496, 570], "rear": [478, 570], "door": [477, 568], "lid": [484, 496]},
