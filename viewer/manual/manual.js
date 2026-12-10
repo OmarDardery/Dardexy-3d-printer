@@ -76,7 +76,7 @@ const sceneObjs = objects.map(o => {
   else if (o.kind === 'tnut') node.add(new T.Mesh(new T.BoxGeometry(11, 6.2, 2.4), M.tnut));
   else if (o.kind === 'box') node.add(new T.Mesh(new T.BoxGeometry(...o.dims), o.color ? mat(o.color, { metalness: .1 }) : clsMat(o.cls)));
   else if (o.kind === 'tube') { const g = new T.TubeGeometry(new T.CatmullRomCurve3(o.pts.map(p => new T.Vector3(...p)), false, 'catmullrom', .2), 80, o.r || 1.6, 8, false); node.add(new T.Mesh(g, mat(o.color || 0x333333, { metalness: .05 }))); node.userData.tube = g.index.count; }
-  else if (o.kind === 'cyl') for (const [d, z0, z1] of o.segs) node.add(new T.Mesh(ringGeo(d, z0, z1, o.hole, o.hex), clsMat(o.cls)));
+  else if (o.kind === 'cyl') for (const [d, z0, z1] of o.segs) node.add(new T.Mesh(ringGeo(d, z0, z1, o.hole, o.hex), o.color ? mat(o.color, { metalness: .2 }) : clsMat(o.cls)));
   else if (o.kind === 'stl') { const m = new T.Mesh(new T.BufferGeometry(), clsMat(o.cls)); node.add(m); loadStl(o.file).then(g => { m.geometry = g; render(); }); }
   else for (const [g, m] of screwParts(o.spec)) node.add(new T.Mesh(g, m));
   const wrap = new T.Group();
