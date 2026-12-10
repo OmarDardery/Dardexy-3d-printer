@@ -353,7 +353,7 @@ def home():
 </div></div>
 <div class="wrap"><div class="banner" role="note"><details><summary><b>Not yet test-printed.</b> The toolhead is verified in CAD and airflow simulation only; expect a fit iteration on the first print.</summary>
   <ul>
-    <li><b>Toolhead:</b> the own 5-part toolhead (carrier plate, heatsink shroud, cover, probe mount, fan duct) is the build toolhead in the guide, BOM and 3D model. Details and CFD results are in <a href="{D.BLOB}docs/toolhead_own.md">docs/toolhead_own.md</a>. It reuses the E34M1 belt grabbers and fan duct shapes (Jonathan Harper, CC BY-NC-SA 4.0).</li>
+    <li><b>Toolhead:</b> the own 4-part toolhead (carrier plate, heatsink shroud, probe mount, fan duct) is the build toolhead in the guide, BOM and 3D model. Details and CFD results are in <a href="{D.BLOB}docs/toolhead_own.md">docs/toolhead_own.md</a>. It reuses the E34M1 belt grabbers and fan duct shapes (Jonathan Harper, CC BY-NC-SA 4.0).</li>
     <li><b>Acceptance tests:</b> the last guide phase covers the fit check before real prints.</li>
     <li><b>Verified in simulation:</b> collisions, screw lengths and belt length come from the CAD sim in the repo.</li>
   </ul></details></div></div>
