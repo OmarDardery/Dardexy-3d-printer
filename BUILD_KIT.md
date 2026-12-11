@@ -24,7 +24,7 @@ Toolhead (rev 3, own design, see [docs/toolhead_own.md](docs/toolhead_own.md)): 
    - **Pins (10, 30 mm):** dowel pins, M5×60 cut down (default) or M5 threaded rod cut to 30 mm; see [BOM.md § Idler pins](BOM.md#idler-pins-pick-one-option) for the options and cutting steps. Each pin drops into its bore and sits on the ledge at the bottom; nothing tightens it. The stepper-mount pins sit under the motor, so keep every pin **≤ 30.3 mm**. If a front-tower or X-joint pin slides out freely, add a drop of CA glue or medium threadlocker at its top.
    - The washers' 10 mm OD covers part of the bearing shields. If a bearing drags, swap that washer for a printed one: `stl/toolhead/m5_idler_shims_x32.stl` (1.0 mm, 8 mm OD) is still in the repo.
    - **Don't use 1.25 mm washers** (Flux 25384): 3 of them + 2 bearings is 11.75 mm, which won't fit the 11.2 mm pocket.
-5. **M12 probe:** it sits in its own mount on the shroud's left rib, 28.5 mm left of and 14.66 mm in front of the nozzle; check it has enough thread to reach 1.5-2.0 mm above the nozzle tip. Klipper offset: `x_offset: -28.5`, `y_offset: -14.66`.
+5. **M12 probe:** it sits in its own mount on the shroud's left rib, 26.5 mm left of and 12.36 mm in front of the nozzle; check it has enough thread to reach 1.5-2.0 mm above the nozzle tip. Klipper offset: `x_offset: -26.5`, `y_offset: -12.36`.
 6. **Toolhead (rev 2b, own 5 parts + 2 E34M1 belt grabbers):**
    - **Screw lengths:** plate to carriage **M3×8** ×4; heatsink to plate **M3×16** ×2 (fits 10 mm and 12 mm CR-10 heatsinks); shroud tabs **M3×8** ×4 along +Y; 4010 **M3×16** ×4; probe mount **M3×8** ×2 + radial **M3×8** with nut; PTFE pinch **M3×12** + nut; duct to plate **M3×30** ×2 (Flux 24966); 5015 **M3×20** + washer. The belt grabbers need no screws.
    - **Inserts first (14):** plate (heatsink seats, shroud tabs, duct screws) and shroud (4010 face, probe rib), each pressed square to its face. Nut pockets: probe clamp 1, PTFE pinch 1.
@@ -36,7 +36,7 @@ Toolhead (rev 3, own design, see [docs/toolhead_own.md](docs/toolhead_own.md)): 
      5. Zip-tie the heater, thermistor and 4010 leads to the slots in the shroud's right rib and the probe lead to the left rib (step 7 can be done first).
      6. Probe mount onto the shroud's left rib (M3×8 along X); push the M12 up through its C-clamp, set its tip 1.5-2.0 mm above the nozzle tip with a feeler gauge, then snug the radial M3×8 gently.
      7. PTFE through the clamp boss on the shroud roof into the heatsink coupler, then tighten the pinch (M3×12 + nut) until the tube can't be pulled out by hand.
-   - Nozzle stays at X 0, Y −34.64 and the probe offset is unchanged (`x_offset: -28.5`, `y_offset: -14.66`). X travel ±155.25 mm; the rear stepper gap is at least 5 mm.
+   - Nozzle stays at X 0, Y −34.64 and the probe offset is `x_offset: -26.5`, `y_offset: -12.36` (compact probe mount, Dec 11). X travel ±155.25 mm; the rear stepper gap is at least 5 mm.
    - **Hotend service:** pinch off the PTFE, cut the cable ties, remove the 4010, unscrew the shroud tabs and slide the shroud off; the heatsink then unbolts from the plate (2× M3×16). Re-check the probe offset afterwards.
 7. **Hotend & wiring:**
    - **Clocking:** turn the CR-10 heatsink so its **set screw faces front (`−Y`)**, and orient the asymmetric `20 × 11.5 × 20 mm` **Volcano heater block so the heater cartridge & thermistor end faces forward (`−Y`)** (opposite the shorter nozzle end). Rear (`+Y`) or sideways (`±X`) clocking clashes with the plate, shroud and duct.

@@ -7,19 +7,20 @@ heater / thermistor / 4010 / probe leads run in closed tunnels in the shroud and
 plate has a rear heatsink vent.
 
 Same installed frame as mercury_toolhead.py: X0 = nozzle & carriage centre, Y0 = beam centre (-Y front),
-Z0 = bottom of the 2020 beam. Nozzle (0, -34.64) and the M12 probe (-28.5, -49.3) keep their stock positions,
-so the Klipper offsets (probe -28.5 / -14.66) and the bed reach do not change.
+Z0 = bottom of the 2020 beam. Nozzle (0, -34.64) keeps its stock position. The M12 probe moved to (-26.5, -47.0)
+with the compact probe mount (was -28.5, -49.3): Klipper offsets x -26.5 / y -12.36.
 
 Parts (all CC BY-NC-SA 4.0; the duct is derived from E34M1 / EVA 3 by Jonathan Harper, CC BY-NC-SA 4.0):
   1. own_plate.stl   carrier: MGN12H top deck + front plate (heatsink, shroud inserts, belt-grabber notches)
   2. own_shroud.stl  heatsink cradle + 4010 face + funnel, probe / cable ribs
   3. (own_cover.stl  folded into the shroud in rev 3)
-  4. toolhead_probe_mount.stl (unchanged, from mercury_toolhead.py; mounts on the shroud's left rib)
+  4. own_probe_mount.stl  compact M12 clamp (mercury_toolhead.build_probe_mount with PP); mounts on the shroud's left rib
   5. own_duct.stl    E34M1 Dual Horns + Rear Inlet merged into one part, 5015 mounts straight on it
 Belt grabbers: stock E34M1 grabbers reused unchanged (press into the plate notches).
 
 Usage: python3 cad/toolhead_own.py  ->  stl/toolhead_own/
 """
+import dataclasses
 import json
 import os
 import sys
@@ -35,6 +36,11 @@ from mercury_toolhead import (box, xcyl, ycyl, zcyl, hex_prism_x, teardrop_y, pr
 
 OUT = os.path.join(T.ROOT, "stl", "toolhead_own")
 P = ToolheadParams()
+# Compact probe mount (2026-12-11, omar): probe 2.0 mm closer in X and 2.3 mm in Y than the E34M1 position
+# (the old side-screw key paths are gone; a sweep found 0.5 mm clear of the 4010, shroud and Dual Horns here),
+# 12 mm tall clamp (was 24) under the 4010 / shroud (Z < -1.5), 18.5 mm OD (was 21), screw boss 10.5 mm out (was 12.5).
+PP = dataclasses.replace(P, PROBE_X=-26.5, PROBE_Y=-47.0, PROBE_OUTER_D=18.5, PROBE_RING_Z=(-14.0, -2.0),
+                         PROBE_WEB_Z0=-14.0, PROBE_CLAMP_X_OUT=-37.0, PROBE_CLAMP_Z=-8.0)
 NX, NY = P.NOZZLE_X, P.NOZZLE_Y
 HS_FRONT, HS_BACK = P.hs_y                      # -40.64, -28.64
 PLATE_Y0 = HS_BACK                              # plate front face (heatsink rear face)
@@ -178,7 +184,7 @@ def build_duct():
 def build_all():
     os.makedirs(OUT, exist_ok=True)
     parts = {"own_plate": build_plate(), "own_shroud": build_shroud(),
-             "own_probe_mount": T.build_probe_mount(P), "own_duct": build_duct()}
+             "own_probe_mount": T.build_probe_mount(PP), "own_duct": build_duct()}
     rot = {"own_plate": [0, 90, 0], "own_shroud": [90, 0, 0],
            "own_probe_mount": [0, 90, 0], "own_duct": [0, 0, 0]}
     info = {}

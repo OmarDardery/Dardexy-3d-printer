@@ -13,18 +13,18 @@ Rev 2b changes vs the first draft: heater / thermistor / 4010 / probe leads run 
 | 1 | `own_plate` | MGN12H deck (4x M3x8, 20 x 20), front plate for the CR-10 heatsink (2x M3x16 into inserts), notches for the stock E34M1 belt grabbers, X-stop faces at X ±22 as before, 3 rear vent slots, 2 rear inserts for the duct |
 | 2 | `own_shroud` | heatsink cradle, 4010 face + funnel, rear-half exhaust windows, left rib for the probe mount, two closed lead tunnels (right: heater, thermistor, 4010; left: probe) |
 | 3 | `own_cover` | roof cover with the PTFE clamp boss (replaces the Bowden cap) |
-| 4 | `own_probe_mount` | unchanged probe mount, screws into the shroud's left rib |
+| 4 | `own_probe_mount` | compact M12 C-clamp (12 mm tall), screws into the shroud's left rib |
 | 5 | `own_duct` | E34M1 Dual Horns + Rear Inlet merged into one print; the 5015 stands on the inlet at the rear as in the E34M1; 2x M3x30 from the inlet's rear face into the plate |
 
 Reused unchanged: E34M1 belt grabbers (print `stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`).
-Nozzle (X0, Y-34.64) and probe (-28.5, -49.3) keep their stock positions, so the Klipper offsets (probe -28.5 / -14.66) and the bed reach do not change.
+Nozzle (X0, Y-34.64) keeps its stock position. **Compact probe mount (2026-12-11):** the M12 moved from (-28.5, -49.3) to (-26.5, -47.0), 0.5 mm clear of the 4010, shroud and Dual Horns, so the Klipper offsets are now x -26.5 / y -12.36 (were -28.5 / -14.66). The clamp is 12 mm tall (Z -14..-2, was 24), 18.5 mm OD (was 21), and the screw boss ends at X -37 (was -41); the part is 2.5 cm³ (was 6.1), prints with no supports, same 2 screws into the shroud's left rib, same radial M3x8 + nut.
 
 ## Lead tunnels
 4 x 4 mm clear, 1.4 mm walls. Heater and thermistor leave the Volcano block front through a window into a tunnel that runs under the 4010, up its right edge, over the fan and out the top beside the PTFE (exit at X 16.3, Y -34.6, Z 54). The 4010 lead joins it at the fan. The probe lead enters a hood over the probe's top end (X -28.5, Y -49.3, Z 47), runs over the fan and exits at X -19.5, Z 58. Threading order: leads through the tunnels first, then the cover. Not wire-simulated (the repo's sim does not model the new routing); checked by geometry only, and 4 x 4 mm fits only thin leads and small connectors, so check your cartridge and thermistor connectors.
 
 ## Checks done
 - Part-vs-part and part-vs-hardware (heatsink, Volcano block, 4010, 5015, probe body, carriage, rail, beam, belts, grabbers, PTFE): 0 mm3 overlap.
-- X-stop (real stock X-joints and our stop blocks, `toolhead_own_gantry.py`): first contact at nozzle X ±156.5, only the plate touches, nothing else within 1 mm of further travel. Klipper probe and nozzle offsets unchanged (nozzle X0 / Y-34.64, probe -28.5 / -49.3 untouched).
+- X-stop (real stock X-joints and our stop blocks, `toolhead_own_gantry.py`): first contact at nozzle X ±156.5, only the plate touches, nothing else within 1 mm of further travel. Nozzle unchanged (X0 / Y-34.64); probe at (-26.5, -47.0) after the compact mount, checked again 2026-12-11.
 - Rear reach: unchanged from the first draft and the stock E34M1 (envelope Y -59.8 .. +39.1); at the +Y soft limit the gap to the rear stepper bodies is at least 5 mm at both X ends.
 - CFD (OpenFOAM kOmegaSST, 0.74 M cells, 1000 its, same assumed fans (1.4 / 1.5 L/s) and heatsink as `cfd_toolhead/airflow_report.md`, about ±10 %, no heat transfer):
 

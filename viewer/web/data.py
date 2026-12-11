@@ -21,9 +21,9 @@ REFERENCE = [
     ("Bed", "310 × 310, 240 × 240 holes, centred 17.8 mm forward"),
     ("Toolhead", "Own 4-part · CR-10 + Volcano · 5015 · M12 probe"),
     ("Klipper limits", "X −6.25 … 305 · Y 0 … 294.5 · Z 285"),
-    ("Probe offset", "x −28.5 · y −14.66"),
+    ("Probe offset", "x −26.5 · y −12.36"),
     ("Printing", "PETG-HS · 0.20 mm · 4 walls · 40 % gyroid · 245 °C / 70 °C"),
-    ("Print time", "≈ 73.5 h · ≈ 1.71 kg · 14 plates (batch 8 ×2)"),
+    ("Print time", "≈ 73.3 h · ≈ 1.71 kg · 14 plates (batch 8 ×2)"),
 ]
 
 KLIPPER_CFG = """# Dardexy reference config (Rev 20.6), bed option B (shifted 17.8 mm forward)
@@ -47,7 +47,7 @@ position_min: -2.0           # probe Z-offset calibration
 position_max: 320            # ~321 mm of bed travel
 
 [safe_z_home]
-home_xy_position: 178.5, 164.66   # centres M12 probe (-28.5, -14.66) at X 150, Y 150; klipper/printer.cfg does the same move in its _HOME_Z macro
+home_xy_position: 176.5, 162.36   # centres M12 probe (-26.5, -12.36) at X 150, Y 150; klipper/printer.cfg does the same move in its _HOME_Z macro
 speed: 100
 z_hop: 10
 z_hop_speed: 10
@@ -57,13 +57,13 @@ sensor_type: Generic 3950    # metal-cased NTC 100K
 # PID_CALIBRATE HEATER=extruder TARGET=250
 
 [probe]
-x_offset: -28.5
-y_offset: -14.66
+x_offset: -26.5
+y_offset: -12.36
 # PROBE_CALIBRATE; set the M12 tip ~1.5-2.0 mm above the nozzle tip
 
 [bed_mesh]
 mesh_min: 10, 10
-mesh_max: 274, 276           # probe reach: bed X <= 276.8, Y <= 279.4
+mesh_max: 276, 278           # probe reach: bed X <= 278.8, Y <= 281.7
 probe_count: 5, 5
 """
 
@@ -282,10 +282,10 @@ GUIDE = [
         {"title": "Home and PROBE_CALIBRATE", "body": "Tune <code>driver_SGTHRS</code> on X and Y, home Z, run <code>PROBE_CALIBRATE</code> (tip 1.5–2.0 mm above the nozzle beforehand), <code>SAVE_CONFIG</code>, delete the temporary <code>z_offset</code>, then PID for the extruder and bed and a bed mesh."},
     ]},
     {"id": "klipper", "title": "Klipper & tuning", "time": "2 h", "summary": "Config, homing, PID, probe offset and the bed mesh.", "steps": [
-        {"title": "Load the reference config", "body": "Start from the <a href=\"#klipper-config\">reference config</a> (below): X −6.25 … 305, Y 0 … 294.5, Z max 285 (<code>probe:z_virtual_endstop</code> + <code>[safe_z_home]</code> at <code>178.5, 164.66</code>), probe offset (−28.5, −14.66), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
+        {"title": "Load the reference config", "body": "Start from the <a href=\"#klipper-config\">reference config</a> (below): X −6.25 … 305, Y 0 … 294.5, Z max 285 (<code>probe:z_virtual_endstop</code> + <code>[safe_z_home]</code> at <code>176.5, 162.36</code>), probe offset (−26.5, −12.36), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
         {"title": "Sensorless homing", "body": "Tune StallGuard on X and Y so each axis stops cleanly on its printed stop (the X stop blocks and Y bumpers). <code>homing_retract_dist: 0</code>."},
         {"title": "Hotend", "body": "<code>sensor_type: Generic 3950</code>, then <code>PID_CALIBRATE HEATER=extruder TARGET=250</code>. Start PETG-HS at 18–20 mm³/s and raise it after a flow test."},
-        {"title": "Probe and mesh", "body": "<code>PROBE_CALIBRATE</code>, then a 5 × 5 mesh (10,10 → 274,276). The probe can't reach the right ≈ 23 mm or rear ≈ 21 mm, so the mesh extrapolates there."},
+        {"title": "Probe and mesh", "body": "<code>PROBE_CALIBRATE</code>, then a 5 × 5 mesh (10,10 → 276,278). The probe can't reach the right ≈ 21 mm or rear ≈ 18 mm, so the mesh extrapolates there."},
     ]},
     {"id": "verify", "title": "Acceptance tests", "time": "2 h", "summary": "Prove the toolhead before relying on it.", "steps": [
         {"title": "Prototype fit", "body": "Every screw clamps tight without bottoming, the shroud and duct seat on the plate without forcing, and the toolhead clears the beam over the full X travel."},
@@ -308,7 +308,7 @@ PLATES = [
     (2, "Rear stepper mounts", "", "3h 58m", 83, "Bottom L/R + top L/R"),
     (3, "Front towers", "", "2h 06m", 50, "Towers L/R + tension plates"),
     (4, "X-joints", "", "3h 04m", 59, "Bottom / top L/R, spacers"),
-    (5, "Toolhead", "", "5h 18m", 88, "Own toolhead (plate, shroud, probe mount, duct), belt grabbers · tree supports, build plate only"),
+    (5, "Toolhead", "", "5h 08m", 86, "Own toolhead (plate, shroud, probe mount, duct), belt grabbers · tree supports, build plate only"),
     (6, "Stops", "", "1h 00m", 21, "Y bumpers, X stop blocks"),
     (7, "Extras", "", "2h 10m", 50, "Split-loom arm"),
     (8, "Z bed holder ×2", "", "4h 40m", 113, "Print twice · each plate: 1 holder + 2 bed caps · upright, 45°, supports under the spine"),

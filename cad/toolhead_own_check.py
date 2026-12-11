@@ -8,7 +8,7 @@ from mercury_toolhead import from_trimesh
 
 def build_parts():
     return {"plate": O.build_plate(), "shroud": O.build_shroud(),
-            "probe": T.build_probe_mount(P), "duct": O.build_duct()}
+            "probe": T.build_probe_mount(PP), "duct": O.build_duct()}
 
 
 def hardware():
@@ -24,7 +24,7 @@ def hardware():
         "grabbers": load_e34m1("e34m1_belt_grabbers"),
         "ptfe": zcyl(NX, NY, ROOF_Z[0], 60.0, 4.0),
         "blower5015": from_trimesh(trimesh.load(os.path.join(T.E34M1_DIR, "installed", "ref_5015_blower.stl"))),
-        "probe_body": zcyl(P.PROBE_X, P.PROBE_Y, P.NOZZLE_TIP_Z + P.PROBE_TIP_ABOVE_NOZZLE, P.NOZZLE_TIP_Z + P.PROBE_TIP_ABOVE_NOZZLE + 72.0, 12.0),
+        "probe_body": zcyl(PP.PROBE_X, PP.PROBE_Y, P.NOZZLE_TIP_Z + P.PROBE_TIP_ABOVE_NOZZLE, P.NOZZLE_TIP_Z + P.PROBE_TIP_ABOVE_NOZZLE + 72.0, 12.0),
     }
     return {k: v for k, v in hw.items() if v is not None}
 
