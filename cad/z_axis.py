@@ -89,6 +89,22 @@ def yhex(u, y0, y1, z, af):
         .rotate([-90, 0, 0]).translate([u, y0, z])
 
 
+def tear_u(u0, u1, y, z, d):
+    """Teardrop hole along U (apex up, 45-deg roof): prints without supports."""
+    rr = d / 2.0
+    k = rr * math.sqrt(2) / 2.0
+    cs = m3.CrossSection([[[-k, -k], [-k, k], [-rr * math.sqrt(2), 0.0]]])   # (px, py) = (-z, y): apex at px = -r*sqrt2 -> z up
+    return ucyl(u0, u1, y, z, d) + m3.Manifold.extrude(cs, u1 - u0).rotate([0, 90, 0]).translate([u0, y, z])
+
+
+def tear_y(u, y0, y1, z, d):
+    """Teardrop hole along Y (apex up): prints without supports."""
+    rr = d / 2.0
+    k = rr * math.sqrt(2) / 2.0
+    cs = m3.CrossSection([[[-k, -k], [k, -k], [0.0, -rr * math.sqrt(2)]]])    # (px, py) = (u, -z): apex at py = -r*sqrt2 -> z up
+    return ycyl(u, y0, y1, z, d) + m3.Manifold.extrude(cs, y1 - y0).rotate([-90, 0, 0]).translate([u, y0, z])
+
+
 def zhex(u, y, z0, z1, af):
     return m3.Manifold.cylinder(z1 - z0, af / math.sqrt(3), af / math.sqrt(3), 6).translate([u, y, z0])
 
@@ -157,19 +173,25 @@ RAIL_U0 = max(BED_HOLE_U - RAIL_W / 2.0, 50.5)              # rail outer face: 8
 RAIL_U1 = RAIL_U0 + RAIL_W
 RAIL_L = 2 * (ROD_DY + 15.0)                                # 270 (300) / 239 (200): bed holes 15 mm from each end
 YOKE_Y = 70.0                # the rail is held at y = +-70 (140 mm apart); bed holes at +-ROD_DY overhang 50 mm (300 build)
-YOKE_HW = 12.0               # yoke half width along the rail
-WALL_T = 5.0                 # yoke walls on the rail's outer and inner faces, 2x M5x12 + T-nut through each
+YOKE_HW = 13.0               # yoke half width along the rail (washer + head clear of the edges)
+WALL_T = 8.0                 # yoke walls on the rail's outer and inner faces: 2x M5x12 + M5 washer + T-nut through each (3 mm recess, 5 mm left)
+GAP = 0.25                   # clearance per side between the rail and the yoke walls (rail 20.0 to 20.3 mm)
+WALL_TOP = 17.5              # wall height above the rail bottom (top at z 11): leaves 2.3 mm above the washer recess (z 3.5 + 5.2)
+WASHER_D = 10.4              # recess for an M5 washer (10 mm, 0.9 mm thick) under the head
+SLOT_CABLE = (24.0, 27.0)    # cable-tie slots through the spine slab at y = +-40 (u range)
 RAIL_BOLT_Y = 7.0            # bolts at yoke y +- 7 (14 mm apart: two spring T-nuts side by side), z = rail mid height
 
 
 def bed_holder():
     """z = 0 is ARM_RISE under the rail top (the bed sits BED_ABOVE_ARM above the rail top on springs).
     Solid, chunky part: a 12 mm spine slab with a full-width rib, a filled tower around each LM8LUU housing, a
-    solid stem + base block for each of the two yokes at y = +-YOKE_Y, and 5 mm yoke walls that clamp the 2020 bed
-    rail on both faces (2x M5x12 + T-nut through each wall into the rail's side slots). The rail sits on the solid
-    block (z = rail bottom). Only the nut tab is kept 6 mm thick (a shallow pocket on top) so the brass nut's
-    M3x16 screws keep their length. Nothing rises above the housing tops (z -18) at u < 46, so the top clearance
-    to the rod clamps is unchanged; the yokes stay clear of the bed screws (y = +-ROD_DY)."""
+    solid stem + base block for each of the two yokes at y = +-YOKE_Y, and 8 mm yoke walls that clamp the 2020 bed
+    rail on both faces (2x M5x12 + M5 washer + T-nut through each wall into the rail's side slots; the walls leave
+    GAP per side so the rail drops in). The rail sits on the solid block (z = rail bottom). Only the nut tab is kept
+    6 mm thick (a shallow pocket on top) so the brass nut's M3x16 screws keep their length. Nothing rises above the
+    housing tops (z -18) at u < 46, so the top clearance to the rod clamps is unchanged; the yokes stay clear of the
+    bed screws (y = +-ROD_DY). The 5.4 mm horizontal M5 holes are teardrops (no supports); two cable-tie slots through
+    the slab at y = +-40."""
     zb, zh = -63.0, -63.0 + LM8LUU_L     # bottom, housing top (-18)
     yh = ROD_DY + LM8LUU_D / 2 + 4.0     # spine half-length (housing ends)
     m = box(20.0, 46.0, -yh, yh, zb, zb + 12)                              # spine slab housing-to-housing (print face)
@@ -180,13 +202,15 @@ def bed_holder():
         m += zcyl(AXIS_U, y, zb, zh, LM8LUU_D + 8)                          # bearing housing
         m += box(13.5, AXIS_U, y - 7, y + 7, zb, zh)                        # pinch ears
         m += box(AXIS_U, 46.0, y - 14, y + 14, zb, zh)                      # solid tower: housing filled out to the spine
-    wo0, wi1 = RAIL_U0 - WALL_T, RAIL_U1 + WALL_T
+    ro0, ri1 = RAIL_U0 - GAP, RAIL_U1 + GAP                                # inner faces of the two walls
+    wo0, wi1 = ro0 - WALL_T, ri1 + WALL_T                                  # outer faces
+    zt = RAIL_Z[0] + WALL_TOP
     for s in (-1, 1):
         yc = s * YOKE_Y
-        m += box(45.0, wo0, yc - YOKE_HW, yc + YOKE_HW, zb, -35.0)          # solid stem from the spine to the yoke
+        m += box(min(45.0, wo0), wo0 + 0.01, yc - YOKE_HW, yc + YOKE_HW, zb, -35.0)   # solid stem from the spine to the yoke
         m += box(wo0, wi1, yc - YOKE_HW, yc + YOKE_HW, zb, RAIL_Z[0])       # solid base block: the rail sits on it
-        m += box(wo0, RAIL_U0, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], RAIL_Z[0] + 16.5)   # outer wall
-        m += box(RAIL_U1, wi1, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], RAIL_Z[0] + 16.5)   # inner wall
+        m += box(wo0, ro0, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], zt)       # outer wall
+        m += box(ri1, wi1, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], zt)       # inner wall
     m -= box(18.0, 44.0, -16, 16, zb + 6, zb + 13.0 + 40)                  # nut pocket: brass nut body + screw clearance
     for s in (-1, 1):
         y = s * ROD_DY
@@ -199,14 +223,33 @@ def bed_holder():
     for s in (-1, 1):
         for dy in (-RAIL_BOLT_Y, RAIL_BOLT_Y):
             y = s * YOKE_Y + dy
-            m -= ucyl(wo0 - 1, RAIL_U0 + 1, y, zr, M5)                      # outer wall: head recess on the frame side
-            m -= ucyl(wo0 - 1, wo0 + 3.0, y, zr, 9.5)
-            m -= ucyl(RAIL_U1 - 1, wi1 + 1, y, zr, M5)                      # inner wall: head recess on the inboard side
-            m -= ucyl(RAIL_U1 + 3.0, wi1 + 1, y, zr, 9.5)
+            m -= tear_u(wo0 - 1, ro0 + 1, y, zr, M5)                        # outer wall: head + washer recess on the frame side
+            m -= ucyl(wo0 - 1, wo0 + 3.0, y, zr, WASHER_D)         # round: only 3 mm deep, a teardrop apex would reach the wall top
+            m -= tear_u(ri1 - 1, wi1 + 1, y, zr, M5)                        # inner wall: head + washer recess on the inboard side
+            m -= ucyl(wi1 - 3.0, wi1 + 1, y, zr, WASHER_D)
+    for s in (-1, 1):                                                       # cable-tie slots (3 x 8 mm, through the slab)
+        m -= box(SLOT_CABLE[0], SLOT_CABLE[1], s * 40.0 - 4.0, s * 40.0 + 4.0, zb - 1, zb + 13)
     m -= zcyl(AXIS_U, 0, zb - 1, zb + 7, NUT_HOLE_D)                       # TR8 nut body
     for k in range(4):
         a = math.radians(45 + 90 * k)
         m -= zcyl(AXIS_U + NUT_PCD / 2 * math.cos(a), NUT_PCD / 2 * math.sin(a), zb - 1, zb + 7, M3)
+    return m
+
+
+def rail_drill_jig():
+    """Printed drill template for the bed rail: slide it over the rail (pocket 20.5 mm wide, 6 mm deep, rail pushed
+    against the end stop) and drill the two bed-screw holes through the 4.6 mm guide holes. Printed plate-down, lips up.
+    In use it sits upside down on the rail top, so the guides land at u = BED_HOLE_U and y = +-ROD_DY from the rail
+    centre (15 mm from each end of the 270 mm rail; 200 build 239 mm)."""
+    lip, plate, depth = 3.0, 6.0, 6.0
+    u0, u1 = RAIL_U0 - GAP - lip, RAIL_U1 + GAP + lip
+    y0, y1 = -RAIL_L / 2 - lip, RAIL_L / 2
+    m = box(u0, u1, y0, y1, 0.0, plate)
+    m += box(u0, RAIL_U0 - GAP, y0, y1, plate, plate + depth)               # side lips
+    m += box(RAIL_U1 + GAP, u1, y0, y1, plate, plate + depth)
+    m += box(u0, u1, y0, y0 + lip, plate, plate + depth)                    # end stop
+    for s in (-1, 1):
+        m -= zcyl(BED_HOLE_U, s * ROD_DY, -1, plate + 1, 4.6)               # drill guides
     return m
 
 
@@ -247,7 +290,8 @@ PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
     "z_rod_holder": (rod_holder, [0, 0, 0]),             # block down, bore vertical
     "z_screw_top_holder": (screw_top_holder, [0, 0, 0]),  # bearing pocket opens onto the bed
     "z_motor_mount": (motor_mount, [0, 0, 0]),            # Rev 20: shelf on the bed, gussets point up
-    "z_bed_holder": (bed_holder, [0, 0, 42]),             # spine down; 42 deg so it fits the X1C plate
+    "z_bed_holder": (bed_holder, [0, 0, 45]),             # spine down; 45 deg: 212.5 x 212.5 mm footprint on the X1C plate
+    "z_rail_drill_jig": (rail_drill_jig, [0, 0, 0]),      # plate down, lips up
     "frame_foot": (frame_foot, [0, 0, 0]),
 }
 
@@ -263,7 +307,7 @@ def world_right(name, m):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for name, (fn, rot) in PRINT.items():
-        if _variants.name() != "300" and name not in ("z_bed_holder",):
+        if _variants.name() != "300" and name not in ("z_bed_holder", "z_rail_drill_jig"):
             continue   # every other part prints identically in the 200 variant (stl/z_axis/*.stl)
         t = drop(tm(fn().rotate(rot)))
         assert t.is_watertight and t.is_volume and len(t.split()) == 1, name

@@ -23,7 +23,7 @@ REFERENCE = [
     ("Klipper limits", "X −6.25 … 305 · Y 0 … 294.5 · Z 285"),
     ("Probe offset", "x −28.5 · y −14.66"),
     ("Printing", "PETG-HS · 0.20 mm · 4 walls · 40 % gyroid · 245 °C / 70 °C"),
-    ("Print time", "≈ 80.0 h · ≈ 1.86 kg · 14 plates (batch 8 ×2)"),
+    ("Print time", "≈ 83.1 h · ≈ 1.94 kg · 14 plates (batch 8 ×2)"),
 ]
 
 KLIPPER_CFG = """# Dardexy reference config (Rev 20.6), bed option B (shifted 17.8 mm forward)
@@ -132,6 +132,8 @@ BOM = [
         item("M3 hex nut", "123", "", "buy", FLUX, "24566", 5, 75, buy="15 packs", used="Enclosure 85 · Z 32 · gantry + toolhead + brush 6"),
         item("M3 flat washer", "21–37", "", "buy", FLUX, "25386", 3, 12, buy="4 packs", used="Toolhead + brush 13 · X-joints 8–16 · Z motors 8 (opt)"),
         item("Steel M5 flat washer", "2", "Magnet strike", "buy", "Counter", used="Door catch 2", tag=ENC),
+        item("M5 flat washer 10 × 0.9", "16", "", "buy", "Counter / Flux", used="Z bed rail bolts 16"),
+        item("Bed insulation mat", "1", "3 mm cork or silicone, 310 × 310", "buy", "Counter", note="Under the heated bed; the yoke walls sit 12 mm below it"),
         item("M3 heat-set insert", "22", "4.25 OD × 4 mm", "buy", FLUX, "25583", 4, 120, buy="30", used="Toolhead 14 · X-joints 6 · front towers 2"),
     ]},
     {"id": "electronics", "title": "Motors & electronics", "items": [
@@ -192,6 +194,7 @@ BOM = [
         printed("Z motor mount", 2, ZA + "z_motor_mount.stl", 9, "Z"),
         printed("Z lead-screw top holder", 2, ZA + "z_screw_top_holder.stl", 10, "Z"),
         printed("Frame foot, 65 mm", 4, ZA + "frame_foot.stl", 11, "Frame"),
+        printed("Z rail drill jig", 1, ZA + "z_rail_drill_jig.stl", 11, "Z · drills the bed-screw holes in the 2020 rails"),
         printed("Enclosure side gusset", 8, EN + "enc_gusset_side.stl", 12, "Enclosure", ENC),
         printed("Enclosure front gusset", 2, EN + "enc_gusset_front.stl", 12, "Enclosure", ENC),
         printed("Enclosure rear gusset", 4, EN + "enc_gusset_rear.stl", 13, "Enclosure", ENC),
@@ -205,7 +208,7 @@ BOM = [
         printed("Magnet catch", 2, EN + "enc_magnet_catch.stl", 14, "Enclosure", ENC),
         printed("PC4 grommet", 1, EN + "enc_pc4_grommet.stl", 14, "Enclosure", ENC),
         printed("Cable grommet", 1, EN + "enc_cable_grommet.stl", 14, "Enclosure", ENC),
-        item("PETG-HS filament", "1.86 kg", "", "buy", "Any", buy="2 kg"),
+        item("PETG-HS filament", "1.94 kg", "", "buy", "Any", buy="2 kg"),
     ]},
     {"id": "enclosure", "title": "Enclosure (optional)", "items": [
         item("Acrylic panel, left side", "1", "496 × 570 mm, 3 mm clear", "make", "Laser-cut shop", file="dxf/enclosure/panel_side_left.dxf", tag=ENC),
@@ -306,10 +309,10 @@ PLATES = [
     (5, "Toolhead", "", "4h 58m", 90, "Own toolhead (plate, shroud, probe mount, duct), belt grabbers"),
     (6, "Stops", "", "1h 00m", 21, "Y bumpers, X stop blocks"),
     (7, "Extras", "", "2h 10m", 50, "Split-loom arm"),
-    (8, "Z bed holder ×2", "", "8h 06m", 184, "Print twice · sliced (X1C, 40 % infill); solid holder"),
+    (8, "Z bed holder ×2", "", "9h 00m", 205, "Print twice · estimated (45°, brim 8 mm); the previous holder sliced at 8h 06m / 184 g"),
     (9, "Z bottom", "", "5h 56m", 146, "Rod holders ×4, motor mounts ×2"),
     (10, "Z top", "", "5h 27m", 128, "Rod holders ×4, screw top holders ×2"),
-    (11, "Feet", "", "11h 07m", 264, "Feet ×4 (65 mm) · estimated (bed arms removed)"),
+    (11, "Feet + drill jig", "", "12h 25m", 302, "Feet ×4 (65 mm), rail drill jig · estimated"),
     (12, "Enclosure A", "", "8h 51m", 233, "Side + front gussets"),
     (13, "Enclosure B", "", "10h 02m", 252, "Rear gussets, hinges, handles"),
     (14, "Enclosure C", "", "4h 29m", 105, "Standoffs, brackets, catches"),

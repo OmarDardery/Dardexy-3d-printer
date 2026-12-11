@@ -2,6 +2,14 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Bed holder: critique fixes
+- **Bug:** the yoke opening was exactly 20.00 mm, so a real 2020 (20.0 to 20.3 mm) would not drop in. The walls now leave 0.25 mm per side (20.5 mm opening); the bolts then clamp the rail.
+- **Wall strength:** the walls are 8 mm (were 5 mm). The M5 head recess is a 3 mm deep Ø10.4 pocket for a 10 mm washer, so 5 mm of PETG remains under the bolt (it was 2 mm on the outer wall). Wall top at z 11, 12.5 mm under the bed. Needs 16 M5 flat washers (10 mm × 0.9).
+- **Print:** the holder prints at 45° (215.5 × 215.5 mm footprint), horizontal M5 holes are teardrops (no supports), 2 cable-tie slots (3 × 8 mm) go through the spine slab at y = ±40. Volume 292 cm³ (200 build 236), up from 262 / 209. Elephant-foot compensation and brim ears are slicer settings, applied when the plates are re-sliced.
+- **New part:** `z_rail_drill_jig` (53 cm³, 47 cm³ on 200) drills the rails' 4.5 mm bed-screw holes at the right spacing.
+- **Heat:** a 3 mm cork or silicone insulation mat under the bed is added to the BOM; BUILD_KIT has a thermal check for the yokes (reprint in ASA if they get too hot).
+- **Estimates:** batch 8 about 9 h per holder, batch 11 (feet + jig) about 12 h 25 m; totals about 83.1 h and 1.94 kg. Not re-sliced.
+
 ## Aluminium Z bed rails
 - **Z bed (`cad/z_axis.py`):** the 4 printed `z_bed_arm`s and the big holder blocks are gone. Each side now has a **2020 bed rail** (270 mm; 200 build: 240) along Y under the bed's M4 holes, held at y = ±70 by two U-yokes on `z_bed_holder` that clamp it on both faces (8× M5×12 + T-nut per rail). The bed bolts straight into the rail (drill 4× Ø4.5 mm), so no PETG sits under the heated bed. Z travel, rod/screw spacing, bed position and Klipper config are unchanged.
 - **Cut list:** the spare 500 gives one rail; **one more 2020 stick is needed** for the second (200 build: both rails fit in the spare 500).

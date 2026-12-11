@@ -18,17 +18,17 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 5 | Toolhead (rev 3): plate, shroud, probe mount, duct (own, `stl/toolhead_own/`) + 2 E34M1 belt grabbers (`stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`) | duct only | ≈ 5 h (not confirmed by a slice) | ≈ 90 g | 
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
 | 7 | Rear split-loom arm (1). The legacy nozzle brush STLs are no longer in `stl/` (not usable on Rev 20.6); the time and filament shown still include them, so the real figure is lower | none | 2h 10m | 50 g |
-| 8 | Z bed holder (1) — **print twice** | none, brim | 8h 06m ×2 | 184 g ×2 |
+| 8 | Z bed holder (1) — **print twice** (45°, brim 8 mm; the previous design was sliced at 8h 06m / 184 g, this one is about 10 % bigger) | none, brim | ≈ 9h 00m ×2 (est.) | ≈ 205 g ×2 |
 | 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 56m | 146 g |
 | 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 27m | 128 g |
-| 11 | Frame foot (4, 65 mm tall) | none | ≈ 11h 07m (est.) | ≈ 264 g |
+| 11 | Frame foot (4, 65 mm tall), Z rail drill jig (1) | none | ≈ 12h 25m (est.) | ≈ 302 g |
 | 12 *(optional, phase 2)* | Enclosure side gusset (8), front gusset (2) | none | 8h 51m | 233 g |
 | 13 *(optional, phase 2)* | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 02m | 252 g |
 | 14 *(optional, phase 2)* | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1) | none | 4h 29m | 105 g |
 
 **Batches 12–14 are the enclosure (about 23 h, 590 g, a third of the total). PETG does not need it, so print it later, once the printer runs.**
 
-**Total ≈ 80.0 h and ≈ 1.86 kg PETG-HS** (batch 8 counted twice; batch 8 sliced in OrcaSlicer 2.3.1 for the X1C, batch 11 estimated), so buy **2 kg PETG-HS**.
+**Total ≈ 83.1 h and ≈ 1.94 kg PETG-HS** (batch 8 counted twice; batches 8 and 11 are estimates until re-sliced), so buy **2 kg PETG-HS** (almost no margin: a third 1 kg spool is wise).
 
 **Material:**
 - All parts are PETG-HS. Fit the silicone sock on the Volcano block and do the BUILD_KIT 7a heat check. If the duct's outlets droop, reprint it in ASA.
@@ -118,7 +118,8 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 3 packs | M3×16 SHCS (20 needed: tension towers 2, heatsink 2, 4010 fan 4, Z brass nuts 8, lid corners 4) | Ampere / LampaTronics counter | — |
 | 72 | M3×10 button head (enclosure, outside — door magnet strikes use M3×8) | counter | — |
 | 3 | M3×50 SHCS (hinge pins) | counter | — |
-| 8 | M5 hex nut (Z arms) | counter / Flux | — |
+| 16 | M5 flat washer 10 mm × 0.9 (Z bed rail bolts) | counter / Flux (Uge-One 0.9 mm) | — |
+| 1 | 3 mm cork or silicone insulation mat, 310 × 310 (under the heated bed) | counter | — |
 | 2 | 10 × 3 mm neodymium magnet (enclosure door) | Ampere / Uge-One counter | — |
 | 2 | Steel M5 flat washer (door catch) | counter | — |
 | 14 | 2020 L corner bracket (frame joints: 8 bottom, 4 top uprights, 2 top-front X/Y) | counter / Flux | — |

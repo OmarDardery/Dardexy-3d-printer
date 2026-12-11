@@ -49,6 +49,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | M3x50 SHCS | 3 | 3 | hinge pins | buy | counter |  |  |
 | M3x10 button head | 72 | 72 | enclosure panels (door magnet strikes use M3x8) | buy | counter |  |  |
 | M3 hex nut | 123 | 123 | enclosure 85, Z 32, gantry/toolhead 6 | buy | Flux Electronix 24566 (15 packs) | 75 |  |
+| M5 flat washer 10 mm x 0.9 | 16 | 16 | Z bed rail bolts 16 | buy | counter / Flux (Uge-One 0.9 mm) |  | no SKU |
 | M3 flat washer | 21 | 21 | toolhead, X-joint bottoms 8-16, optional Z motors 8 | buy | Flux Electronix 25386 (4 packs) | 12 | 21-37 depending on options |
 | M3 spring T-nut | 43 | 31 | rails (+2 brush optional) | buy | Flux Electronix 27186 (50) | 250 |  |
 | M3 insert 4.25 OD x 4 | 22 | 22 | X-joints 6, front towers 2, own toolhead 14 (plate 8: heatsink 2, shroud tabs 4, duct 2; shroud 6: 4010 4, probe 2); buy 30 | buy | Flux Electronix 25583 | 120 |  |
@@ -96,8 +97,9 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
+| Bed insulation mat, 3 mm cork or silicone, 310 x 310 | 1 | 0 | under the heated bed (200 mm: 214 x 214) | buy | counter |  | no SKU |
 | Neodymium magnet 10x3 mm | 2 | 2 | door | buy | Ampere / Uge-One |  | enclosure optional |
-| PETG-HS filament | 2 kg | 2 kg | 1.86 kg used | buy | any |  |  |
+| PETG-HS filament | 2 kg | 2 kg | 1.94 kg used | buy | any |  |  |
 | Acrylic 3 mm clear 1220x2440 + laser cutting | 1 | 1 | 5 DXF panels in dxf/enclosure(_200) | buy | laser shop |  | enclosure optional |
 | Mini wire brush | 0 | 0 | optional, legacy 480 mm frame only | skip | Flux Electronix 26721 |  |  |
 
@@ -105,7 +107,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| 14 print batches (80.0 h, 1.86 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
+| 14 print batches (83.1 h, 1.94 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
 
 ## Totals (EGP, priced items only)
 

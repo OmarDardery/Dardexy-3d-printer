@@ -188,19 +188,20 @@ def side_block(s):
     # --- bed rail
     sc = scene(f"Z8.{P}", f"Bed rail, {nm}", f"Cut the 2020 bed rail to {Z.RAIL_L:.0f} mm and drill 2 × Ø4.5 mm through both walls, {Z.ROD_DY:.0f} mm either side of the centre, for the bed screws. "
                "Drop 8 spring T-nuts into the rail's two side slots, sit the rail on the ribs of both yokes (y = ±70), and clamp it from both sides: "
-               "each yoke takes 4 × M5×12, 2 through its outer wall and 2 through its inner wall.",
+               "each yoke takes 4 × M5×12 with an M5 washer under each head, 2 through its outer wall and 2 through its inner wall.",
                camp(Z.RAIL_U1 + 6, 0, 0, [s * 160, -260, 120]), L2W(s, Z.BED_HOLE_U, 0, -20, ZC), "Rail on all four ribs, both walls tight.")
     stl(f"{P}_rail", "bed_rail", s, (0, 0), ZC, [dict(scene=sc, order=0, type="in", frm=V(0, 0, 80))])
     zr = Z.RAIL_TOP - Z.RAIL_W / 2
-    wo0 = Z.RAIL_U0 - Z.WALL_T
+    ro0, ri1 = Z.RAIL_U0 - Z.GAP, Z.RAIL_U1 + Z.GAP
+    wo0, wi1 = ro0 - Z.WALL_T, ri1 + Z.WALL_T
     q = 0
     for yk, sy in enumerate((-1, 1)):
         for dyb in (-Z.RAIL_BOLT_Y, Z.RAIL_BOLT_Y):
             yy = sy * Z.YOKE_Y + dyb
             tnut(f"{P}_rail_tni{q}", s, (Z.RAIL_U1 - 3.0, yy, zr), (1, 0, 0), ZC, sc, 1)           # inner slot
             tnut(f"{P}_rail_tno{q}", s, (Z.RAIL_U0 + 3.0, yy, zr), (-1, 0, 0), ZC, sc, 1)          # outer slot
-            screw(f"{P}_rail_m5i{q}", s, (Z.RAIL_U1 + 3.0, yy, zr), (-1, 0, 0), ZC, "M5×12", sc, 2 + q)
-            screw(f"{P}_rail_m5o{q}", s, (wo0 + 3.0, yy, zr), (1, 0, 0), ZC, "M5×12", sc, 2 + q)
+            screw(f"{P}_rail_m5i{q}", s, (wi1 - 3.0, yy, zr), (-1, 0, 0), ZC, "M5×12", sc, 2 + q)  # head recess floor, inner wall
+            screw(f"{P}_rail_m5o{q}", s, (wo0 + 3.0, yy, zr), (1, 0, 0), ZC, "M5×12", sc, 2 + q)   # head recess floor, outer wall
             q += 1
     # --- top holders
     for k, dy in enumerate((-Z.ROD_DY, Z.ROD_DY)):

@@ -138,6 +138,8 @@ def item_overrides(v):
         "2020, Z bed rails": dict(spec="240 mm", note="Both from the spare 500; drill 4× Ø4.5 for the bed screws"),
         "2020 profile 500 mm, extra": dict(qty="0", note="Not needed: both 240 mm rails fit in the spare 500"),
                 "Frame foot, 65 mm": dict(batch=16),
+        "Z rail drill jig": dict(file="stl/z_axis/z_rail_drill_jig_200.stl", used="Z · 200 mm jig (rail 239 mm)", batch=16),
+        "Bed insulation mat": dict(spec="3 mm cork or silicone, 214 × 214", note="Under the heated bed; the yoke walls sit 12 mm below it"),
         "Z bed holder": dict(file="stl/z_axis/z_bed_holder_200.stl", used="Z · 200 mm holder, plate printed twice", batch=15),
         "M3×8 SHCS": dict(qty="52", buy="5 packs", used="Rails 31 · X-joints 8 · toolhead 11 · door catches 2"),
         "M3×40 SHCS": dict(qty="4", buy="1 pack", used="200 mm bed screws 4", note=""),
