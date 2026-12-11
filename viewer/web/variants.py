@@ -135,14 +135,14 @@ def item_overrides(v):
         "2020, bottom Y": dict(spec=f"{bot_y} mm", source="make", note="Cut from 400"),
         "2020, X beam": dict(spec=f"{top_x} mm"),
         "MGN12 linear rail": dict(spec=f"1× {v['rail_x']} + 2× {v['rail_y']} mm"),
-        "2020, Z bed rails": dict(spec="240 mm", note="Both from the spare 500; drill 4× Ø4.5 on the centre line for the bed screws"),
-        "2020 profile 500 mm, extra": dict(qty="0", note="Not needed: both 240 mm rails fit in the spare 500"),
+        "2020, Z bed X beams": dict(spec="224 mm", note="Both from the spare 500; drill 2× Ø4.5 per beam on the centre line, 7.5 mm from each end"),
+        "2020 profile 500 mm, extra": dict(qty="0", note="Not needed: both 224 mm beams fit in the spare 500"),
                 "Frame foot, 65 mm": dict(batch=16),
-        "Bed insulation mat": dict(spec="3 mm cork or silicone, 214 × 214", note="Under the heated bed; the rail-block walls sit 12 mm below it"),
+        "Bed insulation mat": dict(spec="3 mm cork or silicone, 214 × 214", note="Under the heated bed; the X beams sit 13 mm below it"),
         "Z bed holder": dict(file="stl/z_axis/z_bed_holder_200.stl", used="Z · 200 mm holder, plate printed twice", batch=15),
         "M3×8 SHCS": dict(qty="52", buy="5 packs", used="Rails 31 · X-joints 8 · toolhead 11 · door catches 2"),
-        "M3×40 SHCS": dict(qty="4", buy="1 pack", used="200 mm bed screws 4", note=""),
-        "M4×55 SHCS": dict(name="M3×55 SHCS + spring + knob", source="buy", store="Counter", spec="Bed levelling, knobs up to 20 mm", note="214 MK2b bed has M3 holes; 55 mm because of the 11.5 mm bed spacers"),
+        "M3×40 SHCS": dict(qty="0", note="Not needed: the 200 mm bed screws are M3×55"),
+        "M4×55 SHCS": dict(name="M3×55 SHCS + spring + thumb nut", source="buy", store="Counter", spec="Bed levelling, thumb nuts up to Ø20 mm", note="214 MK2b bed has M3 holes"),
         "Heated bed": dict(spec=f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} M4 holes"),
     }
 
@@ -196,5 +196,5 @@ def apply(key, data):
     plates = [p for p in plates if p[0] not in swap] + [(swap[p[0]][0], swap[p[0]][1], "", p[3], p[4], swap[p[0]][2]) for p in data.PLATES if p[0] in swap]
     bundles = [(n_, p, s, d + " · 300 mm set; swap in z_bed_holder_200.stl") for n_, p, s, d in bundles]
     notice = ("200 mm option: 214 mm plate, 209 mm holes, frame 360 × 340 mm. "
-              "Only the Z bed holder STL differs (and the 2020 bed rails are cut to about 240 mm); every other printed part is shared with the 300 mm build.")
+              "Only the Z bed holder STL differs (and the 2020 X beams are cut to 224 mm); every other printed part is shared with the 300 mm build.")
     return ref, cfg, bom, guide, plates, bundles, notice

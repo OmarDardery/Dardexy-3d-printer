@@ -11,14 +11,14 @@ Printed parts (one side; x2 for both sides):
   z_motor_mount     x1  Rev 20: shelf at the underside of the bottom 2020, NEMA17 hangs below the frame (shaft up),
                         2x M5x10 + T-nut, 4x M3x12 into the motor
   z_screw_top_holder x1 608ZZ pocket for the lead screw's top end, 2x M5x10 + T-nut
-  z_bed_holder      x1  flat 10 mm plate across the tops of 2 LM8LUU towers (one M5x12 + nut pinch each, from the side);
-                        the TR8x8 brass nut hangs under the plate (4x M3x20 upward, nuts on top); the 2020 bed rail sits
-                        on two pads of the plate at y = +-YOKE_Y, 2x M5x12 + washer up into T-nuts in the rail's bottom slot
-                        per pad. Printed upside down (plate on the bed), no supports.
-  z_bed_rail        x1  2020 aluminium, 270 mm (200 build: 239), along Y under the bed's M4 holes (not printed), its bottom
-                        on the bearing-tower tops; drill 2x 4.5 mm through both walls at the bed holes: M4x50 down through
-                        the bed, spring, z_bed_spacer, rail, knob under the rail (200 build: M3x50)
-  z_bed_spacer      x2  11.5 mm spacer under each bed spring (the rail sits 11.5 mm lower than the bed needs)
+  z_bed_holder      x1  bed holder v4: two LM8LUU towers on a 10 mm spine (TR8x8 brass nut under it, 4x M3x20 upward);
+                        each tower has an arm on a 45 deg web that reaches inward to a cradle under that bearing's X beam
+                        (1x M5x12 + T-nut through each cheek into the beam's side slots; M5x12 + nut pinch per tower)
+  z_bed_rail        x1  (reference, not printed) 2020 bed beam along X at y = +-ROD_DY: one per bearing line, 2 per
+                        printer, shared by both holders: 324 mm (200 build: 224), 2x 4.5 mm holes for the bed screws
+  z_bed_cap         x2  3 mm cap on the beam's top slot under each bed spring (the spring sits on a flat face, not
+                        the open slot); M4x55 down through bed, spring, cap, beam, arm into a Ø30 thumb-nut in the arm's
+                        underside recess (200: M3x55, Ø20)
   frame_foot        x4  (whole frame) L-foot under each bottom corner, 2x M5x12 + T-nut, 65 mm high (Rev 20:
                         the Z motors and bottom rod clamps hang below the frame)
 
@@ -49,7 +49,7 @@ BED_HOLE = _V["bed_hole_spacing_mm"]   # 240 (300 mm bed) / 209 (200 mm bed, MK2
 ROD_DY = BED_HOLE / 2.0           # rod to screw (rod spacing = bed hole spacing)
 Y_BED_CENTER = -17.8   # bed Y -167.8 .. 132.2 (Rev 20.1, 440 mm outer Y): front edge at the nozzle's front reach (README)
 NOZZLE_Z = -30.5       # nozzle tip, gantry frame (Rev 19.1: E34M1, horns placed by their screw holes; Rev 18 was -44)
-ARM_RISE = 2.0         # rail top above the holder's z = 0 (bed holder v3: rail bottom on the bearing-tower tops, z -18)
+ARM_RISE = 10.5        # bed-beam top above the holder's z = 0 (bed holder v4: beam in cradles on arms past the top rod clamps)
 X_INNER = (_variants.BASE["frame_x_out"] - _V["dx"] - 40.0) / 2.0   # 210 / 160 (frame inner half-width)
 Z_TOP_UNDERSIDE = -39.85
 UPRIGHT_L = _V["upright_mm"]   # Rev 21: full-height uprights (400 / 320 mm), floor to the underside of the top 2020
@@ -60,8 +60,8 @@ COUPLER_TOP = 6.0      # 5x8 coupler (25 mm) top: sits 1 mm over the shelf, 16 m
 NUT_FLANGE = 3.5       # TR8 brass-nut flange under the bed holder's tab
 FOOT_H = 65.0          # frame feet: motor bottom (z -75) is 55 below the frame, + 10 mm floor clearance
 CLEAR_Z = -6.5         # inward protrusions of top parts stay below this (local z)
-SPACER_H = 11.5        # z_bed_spacer under each spring: keeps the bed where it was before the rail moved down 11.5 mm
-BED_ABOVE_ARM = 13.0 + SPACER_H   # bed top above the rail top: 3 mm plate + 10 mm compressed spring (worst case) + spacer
+CAP_T = 3.0            # z_bed_cap on the beam under each spring
+BED_ABOVE_ARM = 13.0 + CAP_T   # bed top above the beam top: cap + 10 mm compressed spring (worst case) + 3 mm plate
 # ---- hardware
 ROD_D, LM8LUU_D, LM8LUU_L = 8.0, 15.0, 45.0
 B608_D, B608_T = 22.0, 7.0
@@ -153,23 +153,30 @@ def motor_mount():
     return m
 
 
-RAIL_W = 20.0                # 2020 bed rail: one per side, along Y under the bed's M4 holes
-RAIL_TOP = ARM_RISE          # rail top (bed 24.5 mm above it: 3 mm plate + 10 mm spring + 11.5 mm spacer)
+RAIL_W = 20.0                # 2020 bed beams: along X, one per bearing line (y = +-ROD_DY), shared by both holders
+RAIL_TOP = ARM_RISE          # beam top (bed 16 mm above it: 3 mm cap + 10 mm spring + 3 mm plate)
 RAIL_Z = (RAIL_TOP - RAIL_W, RAIL_TOP)
 BED_HOLE_U = X_INNER - BED_HOLE / 2.0                       # bed screw, inward from the frame: 90 (300) / 55.5 (200)
-RAIL_U0 = max(BED_HOLE_U - RAIL_W / 2.0, 50.5)              # rail outer face: 80 (300), 50.5 (200: hole 5 mm from the edge)
-RAIL_U1 = RAIL_U0 + RAIL_W
-RAIL_L = 2 * (ROD_DY + 15.0)                                # 270 (300) / 239 (200): bed holes 15 mm from each end
-YOKE_Y = 70.0 if ROD_DY > 110 else 55.0   # rail pads at y = +-70 (300 build) / +-55 (200 build): clear of the knob under each bed hole
-RAIL_BOLT_Y = 7.0            # 2 bolts per pad at y +- 7 (two T-nuts side by side in the bottom slot)
+HB_U_FREE = 47.5             # cradle starts here: past the top rod clamp (u 44) + 2.5 mm + rounding
+HB_GAP = 0.25
+RAIL_L = math.floor(2 * (X_INNER - HB_U_FREE - HB_GAP))      # beam cut length: 324 (300) / 224 (200)
+RAIL_U0 = X_INNER - RAIL_L / 2.0                            # beam end, in this side's u (the beam runs to the other side)
+RAIL_U1 = X_INNER + RAIL_L / 2.0
+YOKE_Y = ROD_DY              # beams sit on the bearing lines (= the bed-hole lines)
 HB_ZB = -63.0                # holder bottom = LM8LUU bottom
-HB_ZH = HB_ZB + LM8LUU_L     # -18: tower tops = plate top = rail bottom
-HB_PLATE_T = 10.0            # plate under the rail
-HB_HOUS_D = LM8LUU_D + 8.0   # 23 mm bearing towers (4 mm wall)
-HB_SPINE_W = 16.0
-HB_PAD_W = 28.0              # rail pad width along Y
-HB_NUT_Z = HB_ZH - HB_PLATE_T - 2.0   # brass-nut flange face (-30): 12 mm boss for the 11.5 mm nut body
-HB_PINCH_U = AXIS_U - 14.5   # bearing pinch screw axis
+HB_ZH = HB_ZB + LM8LUU_L     # -18: tower tops
+HB_SPINE_T, HB_SPINE_W = 10.0, 16.0
+HB_HOUS_D = LM8LUU_D + 8.0   # 23 mm towers (4 mm wall)
+HB_PAD_T = 8.0               # cradle floor under the beam
+HB_CHEEK_T = 6.0
+HB_ARM_U1 = BED_HOLE_U + 5.0  # arm end
+HB_WEB_W = 16.0              # 45 deg web under each cradle
+HB_NUT_Z = HB_ZB             # TR8 brass-nut flange face (spine underside)
+HB_PINCH_U = AXIS_U - 14.5
+HB_BEAM_BOLT_Z = RAIL_Z[0] + RAIL_W / 2
+BED_SCREW = "M4" if BED_HOLE > 220 else "M3"                # 310 bed: M4 holes; 214 MK2b: M3
+KNOB_D = 30.0 if BED_SCREW == "M4" else 20.0             # levelling thumb-nut under the cradle floor (max diameter)
+KNOB_POCKET = (KNOB_D + 2.0, 12.0)                         # recess diameter, depth below the floor
 M5_HEAD, M5_NUT_AF, M5_WASHER = 9.5, 8.1, 10.6
 
 
@@ -215,64 +222,93 @@ def _tear_y(u, y0, y1, z, d, down=False):
     return _ext_y(_cs(pts).translate([u, z]), y0, y1)
 
 
+def _ext_u(cs, u0, u1):
+    """(y, z) outline extruded along u from u0 to u1."""
+    return m3.Manifold.extrude(cs, u1 - u0).rotate([90, 0, 0]).rotate([0, 0, 90]).translate([u0, 0, 0])
+
+
 def bed_holder():
-    """Bed holder v3 (omar's layout), one per side. A flat 10 mm plate (z -28..-18) joins the tops of the two LM8LUU towers
-    (z -63..-18) and reaches out to two rail pads at y = +-YOKE_Y; the 2020 rail sits on the plate (its bottom at the tower
-    tops) and is held by 2x M5x12 + washer per pad, upward into T-nuts in its bottom slot. Each tower is pinched by one
-    M5x12 + nut from the side. The TR8 brass nut hangs under a 12 mm boss (flange face z -30, 4x M3x20 upward, nuts on
-    top). Printed upside down: the plate is the first layer, the towers grow up from it, every hole is vertical or a
-    teardrop."""
+    """Bed holder v4 (omar's X-beam layout), one per side. Two LM8LUU towers (z -63..-18) on a 10 mm spine; the TR8 brass
+    nut hangs under the spine (4x M3x20 upward, nuts on top). From each tower a 16 mm web rises at 45 deg to a cradle under
+    that bearing line's 2020 X beam: an 8 mm floor and two 6 mm cheeks (1x M5x12 + T-nut each, into the beam's side slots),
+    chamfered 45 deg underneath. The bed screw goes down through the bed, spring, z_bed_cap, beam and floor into a levelling
+    thumb-nut that sits in a recess under the floor (reach it from the sides or from below). One M5x12 + nut pinches each tower from the side. Everything above z -18 stays at
+    u >= 47.5 (top rod clamps). Prints upright with no supports."""
     A, R = AXIS_U, ROD_DY
-    zb, zh, zp = HB_ZB, HB_ZH, HB_ZH - HB_PLATE_T
-    plan = _rect(A - HB_SPINE_W / 2, A + HB_SPINE_W / 2, -R, R) + _circ(A, 0, 26)
-    for s in (-1, 1):
-        plan = plan + _circ(A, s * R, HB_HOUS_D)
-        y, w = s * YOKE_Y, HB_PAD_W / 2
-        plan = plan + _cs([[A - 6, y - w - 8], [RAIL_U0 - 6, y - w], [RAIL_U1 + 2, y - w], [RAIL_U1 + 2, y + w],
-                           [RAIL_U0 - 6, y + w], [A - 6, y + w + 8]])
-    m = _ext_z(_smooth(plan, 3.0, 12.0), zp, zh)
+    zb, zh = HB_ZB, HB_ZH
+    zp0, zp1 = RAIL_Z[0] - HB_PAD_T, RAIL_Z[0]
+    hw = RAIL_W / 2 + HB_GAP + HB_CHEEK_T
+    m = _ext_z(_smooth(_rect(A - HB_SPINE_W / 2, A + HB_SPINE_W / 2, -R, R) + _circ(A, 0, 26), 0, 10.0), zb, zb + HB_SPINE_T)
     zm = (zb + zh) / 2
     for s in (-1, 1):
         y = s * R
         m += zcyl(A, y, zb, zh, HB_HOUS_D)
-        ear = _smooth(_rect(A - 19, A, y - 8, y + 8) + _circ(A, y, HB_HOUS_D), 2.0, 4.0)
+        ear = _smooth(_rect(A - 19, A, y - 8, y + 8), 2.0, 0)
         side = _smooth(_cs([[A - 19, zm - 9], [A - 4, zm - 24], [A, zb], [A, zh], [A - 4, zm + 24], [A - 19, zm + 9]]), 2.0, 0)
         m += _ext_z(ear, zb, zh) ^ _ext_y(side, y - 9, y + 9)
-    m += zcyl(A, 0, HB_NUT_Z, zp, 26)                                       # nut boss
+        web = _smooth(_cs([[A, zb], [A + HB_HOUS_D / 2, zb], [HB_ARM_U1, zp0], [HB_ARM_U1, zp1], [HB_U_FREE, zp1],
+                           [HB_U_FREE, zh - 2], [A, zh - 2]]), 2.0, 6.0)
+        m += _ext_y(web, y - HB_WEB_W / 2, y + HB_WEB_W / 2)
+        box_ = _smooth(_cs([[HB_U_FREE, zp0], [HB_ARM_U1, zp0], [HB_ARM_U1, RAIL_Z[0] + 17.0], [HB_U_FREE, RAIL_Z[0] + 17.0]]), 2.0, 0)
+        cradle = _ext_y(box_, y - hw, y + hw) - box(HB_U_FREE - 1, HB_ARM_U1 + 1, y - RAIL_W / 2 - HB_GAP, y + RAIL_W / 2 + HB_GAP, RAIL_Z[0], 40)
+        vee = _cs([[y - HB_WEB_W / 2, zp0], [y + HB_WEB_W / 2, zp0], [y + hw, zp0 + hw - HB_WEB_W / 2], [y + hw, 40],
+                   [y - hw, 40], [y - hw, zp0 + hw - HB_WEB_W / 2]])
+        m += cradle ^ _ext_u(vee, HB_U_FREE - 1, HB_ARM_U1 + 1)
+        # knob skirt: side walls round the knob recess so its roof prints as a bridge across y (not a cantilever);
+        # 45 deg flare out of the web below, underside follows the web's slope.
+        W = max(hw - 0.05, KNOB_POCKET[0] / 2 + 3.0)
+        zk = zp0 - KNOB_POCKET[1]
+        wf = HB_WEB_W / 2 - 1.0                                              # flare starts inside the web
+        flare = _cs([[y - wf, zk - (W - wf)], [y + wf, zk - (W - wf)],
+                     [y + W, zk], [y + W, zp0 + 0.5], [y - W, zp0 + 0.5], [y - W, zk]])
+        wedge = _cs([[A, zb + 0.3], [A + HB_HOUS_D / 2, zb + 0.3], [HB_ARM_U1, zp0 + 0.3], [HB_ARM_U1, zp1], [HB_U_FREE, zp1],
+                     [HB_U_FREE, zb + 0.3]])                                 # 0.3 above the web's underside
+        us0 = max(HB_U_FREE + 0.05, BED_HOLE_U - KNOB_POCKET[0] / 2 - 3.0)
+        m += _ext_u(flare, us0, HB_ARM_U1 - 0.05) ^ _ext_y(wedge, y - W - 1, y + W + 1)
     for s in (-1, 1):
         y = s * R
         m -= zcyl(A, y, zb - 1, zh + 1, LM8LUU_D + 0.15)                     # LM8LUU bore
         m -= box(A - 25, A, y - 0.75, y + 0.75, zb - 1, zh + 1)              # pinch slot
-        m -= _tear_y(HB_PINCH_U, y - 9, y + 9, zm, M5, down=True)            # M5x12 pinch
-        m -= _tear_y(HB_PINCH_U, y + 4, y + 9, zm, M5_HEAD, down=True)       # head counterbore (+y)
+        m -= _tear_y(HB_PINCH_U, y - 9, y + 9, zm, M5)                       # M5x12 pinch
+        m -= _tear_y(HB_PINCH_U, y + 4, y + 9, zm, M5_HEAD)
         m -= m3.Manifold.cylinder(6, M5_NUT_AF / math.sqrt(3), M5_NUT_AF / math.sqrt(3), 6).rotate([0, 0, 30]) \
-            .rotate([-90, 0, 0]).translate([HB_PINCH_U, y - 9, zm])           # nut trap (-y), y - 9 .. y - 3
-        for dy in (-RAIL_BOLT_Y, RAIL_BOLT_Y):                              # rail: M5x12 + washer up into the bottom slot
-            yy = s * YOKE_Y + dy
-            m -= zcyl((RAIL_U0 + RAIL_U1) / 2, yy, zp - 1, zh + 1, M5)
-            m -= zcyl((RAIL_U0 + RAIL_U1) / 2, yy, zp - 1, zp + 3.0, M5_WASHER)
-    m -= zcyl(AXIS_U, 0, HB_NUT_Z - 1, zh + 1, NUT_HOLE_D)                  # TR8 nut body
+            .rotate([-90, 0, 0]).translate([HB_PINCH_U, y - 9, zm])           # nut trap (-y)
+        uc = (HB_U_FREE + HB_ARM_U1) / 2
+        for sy in (-1, 1):                                                  # beam clamp: 1x M5 per cheek, teardrop
+            y0, y1 = (y + RAIL_W / 2, y + hw + 1) if sy > 0 else (y - hw - 1, y - RAIL_W / 2)
+            m -= _tear_y(uc, y0, y1, HB_BEAM_BOLT_Z, M5)
+        m -= zcyl(BED_HOLE_U, y, zp0 - 30, zp1 + 1, 4.5)                     # bed screw
+        m -= zcyl(BED_HOLE_U, y, zp0 - KNOB_POCKET[1], zp0, KNOB_POCKET[0])   # knob recess (short flat bridge roof)
+    m -= zcyl(A, 0, zb - 1, zb + HB_SPINE_T + 1, NUT_HOLE_D)                  # TR8 nut body
     for k in range(4):
         a = math.radians(45 + 90 * k)
-        u, y = AXIS_U + NUT_PCD / 2 * math.cos(a), NUT_PCD / 2 * math.sin(a)
-        m -= zcyl(u, y, HB_NUT_Z - 1, zh + 1, M3)
-        m -= zhex(u, y, zh - 2.4, zh + 1, M3_NUT_AF)                         # M3 nut seat on the plate top
+        u, yy = A + NUT_PCD / 2 * math.cos(a), NUT_PCD / 2 * math.sin(a)
+        m -= zcyl(u, yy, zb - 1, zb + HB_SPINE_T + 1, M3)
+        m -= zhex(u, yy, zb + HB_SPINE_T - 2.4, zb + HB_SPINE_T + 1, M3_NUT_AF)
     return m
 
 
-def bed_spacer():
-    """11.5 mm spacer between the rail top and each bed spring (Ø14, Ø4.5 bore, 1.5 mm spring seat)."""
-    m = zcyl(0, 0, 0, SPACER_H, 14.0) - zcyl(0, 0, -1, SPACER_H + 1, 4.5)
-    return m - zcyl(0, 0, SPACER_H - 1.5, SPACER_H + 1, 9.6)
+def bed_cap():
+    """3 mm cap on the beam's top face at each bed screw: the spring sits on it instead of the open slot. A 5.8 mm key
+    drops into the slot (keeps it square); 4.5 mm bore; 1 mm spring seat. Local: centred on the screw, z = 0 on the beam."""
+    m = box(-7, 7, -RAIL_W / 2, RAIL_W / 2, 0, CAP_T) + box(-6, 6, -2.9, 2.9, -1.6, 0.01)   # 14 mm: clears the top rod clamp on the 200 build
+    m -= zcyl(0, 0, -2, CAP_T + 1, 4.5)
+    return m - zcyl(0, 0, CAP_T - 1.0, CAP_T + 1, 9.8)
 
 
 def bed_rail():
-    """The 2020 bed rail (cut from your stock, not printed): RAIL_L long, with the 4.5 mm bed-screw hole drilled through
-    both walls at each end (the M4 goes down through the bed, a spring, a z_bed_spacer, the rail and into a knob underneath)."""
-    m = box(RAIL_U0, RAIL_U1, -RAIL_L / 2, RAIL_L / 2, RAIL_Z[0], RAIL_Z[1])
-    for s in (-1, 1):
-        m -= zcyl(BED_HOLE_U, s * ROD_DY, RAIL_Z[0] - 1, RAIL_Z[1] + 1, 4.5)
+    """One 2020 bed beam (cut from stock, not printed), in this side's local frame: along u from RAIL_U0 to RAIL_U1 (it
+    crosses to the other side) at y = +ROD_DY, with the two 4.5 mm bed-screw holes drilled through both walls."""
+    m = box(RAIL_U0, RAIL_U1, ROD_DY - RAIL_W / 2, ROD_DY + RAIL_W / 2, RAIL_Z[0], RAIL_Z[1])
+    for u in (BED_HOLE_U, 2 * X_INNER - BED_HOLE_U):
+        m -= zcyl(u, ROD_DY, RAIL_Z[0] - 1, RAIL_Z[1] + 1, 4.5)
     return m
+
+
+def bed_beams():
+    """Both beams (y = +-ROD_DY) in the right side's local frame."""
+    b = bed_rail()
+    return b + b.translate([0, -2 * ROD_DY, 0])
 
 
 def frame_foot():
@@ -303,8 +339,8 @@ PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
     "z_rod_holder": (rod_holder, [0, 0, 0]),             # block down, bore vertical
     "z_screw_top_holder": (screw_top_holder, [0, 0, 0]),  # bearing pocket opens onto the bed
     "z_motor_mount": (motor_mount, [0, 0, 0]),            # Rev 20: shelf on the bed, gussets point up
-    "z_bed_holder": (bed_holder, [180, 0, 45]),           # upside down (plate on the bed); 45 deg fits the 256 mm X1C plate
-    "z_bed_spacer": (bed_spacer, [0, 0, 0]),
+    "z_bed_holder": (bed_holder, [0, 0, 45]),             # upright, spine on the bed; 45 deg fits the 256 mm X1C plate
+    "z_bed_cap": (bed_cap, [180, 0, 0]),                  # flat top on the bed, key up
     "frame_foot": (frame_foot, [0, 0, 0]),
 }
 
@@ -334,8 +370,7 @@ if __name__ == "__main__":
     z_bot_top = Z_TOP_UNDERSIDE - H_FRAME
     holder_at_z0 = NOZZLE_Z - BED_ABOVE_ARM - ARM_RISE              # bed holder z = 0 with the bed at the nozzle
     nut_head = 3.0                                                  # M3x20 SHCS heads below the brass flange (inserted upward)
-    holder_lowest = max(z_bot_top + COUPLER_TOP + 1.0 + NUT_FLANGE + nut_head - HB_NUT_Z,   # M3 heads 1 mm over the coupler
-                        z_bot_top - 26.5 + 1.0 - HB_ZB)                                   # towers 1 mm over the bottom rod clamp blocks
+    holder_lowest = z_bot_top + COUPLER_TOP + 1.0 + NUT_FLANGE + nut_head - HB_NUT_Z      # M3 heads 1 mm over the coupler
     rod_l = H_FRAME - 6.5 + 52.0          # top clamp block top (z -6.5 under the top 2020) .. bottom block bottom (z -52)
     screw_l = (H_FRAME - 14.0) - (COUPLER_TOP - 12.0)   # 6 mm into the top 608 .. 12 mm into the coupler
     motor_bottom = MOTOR_SHELF[0] - NEMA_L

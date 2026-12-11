@@ -286,7 +286,7 @@ def printer_parts(meshes):
             t.invert()
         return t
 
-    groups = {"PZPrinted": [], "PZCarriage": [], "PZMetal": [], "PZMotors": [], "PZCarHw": [], "PZFeet": [], "PZBed": []}
+    groups = {"PZPrinted": [], "PZCarriage": [], "PZMetal": [], "PZMotors": [], "PZCarHw": [], "PZCarMetal": [], "PZFeet": [], "PZBed": []}
     for s in (-1.0, 1.0):
         for dy in (-Z.ROD_DY, Z.ROD_DY):
             groups["PZPrinted"].append(side(tm(Z.rod_holder().translate([0, dy, zt])), s))            # top, block down
@@ -294,15 +294,17 @@ def printer_parts(meshes):
             groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, dy, zb - 52.0, zt - 6.5, Z.ROD_D, 24)), s))
             u_hole = Z.X_INNER - Z.BED_HOLE / 2
             pad = zc + Z.ARM_RISE
-            hw = (Z.zcyl(u_hole, dy, pad + Z.SPACER_H, pad + Z.SPACER_H + 10.0, 9.0, 16)   # spring on the bed spacer
+            fl = zc + Z.RAIL_Z[0] - Z.HB_PAD_T          # underside of the cradle floor (knob recess roof)
+            hw = (Z.zcyl(u_hole, dy, pad + Z.CAP_T, pad + Z.CAP_T + 10.0, 9.0, 16)        # spring on the bed cap
                   + Z.zcyl(u_hole, dy, pad + Z.BED_ABOVE_ARM - 55.0, pad + Z.BED_ABOVE_ARM, 4.0, 12)   # M4x55
-                  + Z.zcyl(u_hole, dy, pad - 30.0, pad - 20.0, 40.0, 24))          # thumbwheel under the 20 mm rail
-            groups["PZCarriage"].append(side(tm(Z.bed_spacer().translate([u_hole, dy, pad])), s))
+                  + Z.zcyl(u_hole, dy, fl - 10.0, fl - 0.5, Z.KNOB_D, 24))      # thumb nut in the recess
+            groups["PZCarriage"].append(side(tm(Z.bed_cap().translate([u_hole, dy, pad])), s))
             groups["PZCarHw"].append(side(tm(hw.translate([0, 0, 0])), s))
         groups["PZPrinted"].append(side(tm(Z.screw_top_holder().translate([0, 0, zt])), s))
         groups["PZPrinted"].append(side(tm(Z.motor_mount().translate([0, 0, zb])), s))
         groups["PZCarriage"].append(side(tm(Z.bed_holder().translate([0, 0, zc])), s))
-        groups["PZMetal"].append(side(tm(Z.bed_rail().translate([0, 0, zc])), s))      # 2020 bed rail
+        if s > 0:                               # the 2 X beams span both sides: add them once; they ride with the bed
+            groups["PZCarMetal"].append(side(tm(Z.bed_beams().translate([0, 0, zc])), s))
         groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, 0, zb + Z.COUPLER_TOP - 12.0, zt - 14.0, 8.0, 24)
                                          + Z.zcyl(Z.AXIS_U, 0, zb - 19.0, zb + Z.COUPLER_TOP, 19.0, 32)), s))
         nema = Z.box(Z.AXIS_U - 21.15, Z.AXIS_U + 21.15, -21.15, 21.15, zb + Z.MOTOR_SHELF[0] - Z.NEMA_L, zb + Z.MOTOR_SHELF[0] - 0.05)
@@ -322,7 +324,7 @@ def printer_parts(meshes):
     bed_top = zc + Z.ARM_RISE + Z.BED_ABOVE_ARM
     groups["PZBed"].append(tm(Z.box(-155.0, 155.0, yc - 155.0, yc + 155.0, bed_top - 3.0, bed_top)))
     material = {"PZPrinted": "main", "PZCarriage": "clamp", "PZMetal": "bright", "PZMotors": "plastic",
-                "PZCarHw": "metal", "PZFeet": "shroud", "PZBed": "plastic"}
+                "PZCarHw": "metal", "PZCarMetal": "bright", "PZFeet": "shroud", "PZBed": "plastic"}
     out = []
     for key, parts in groups.items():
         mesh = trimesh.util.concatenate(parts)
@@ -330,7 +332,7 @@ def printer_parts(meshes):
         mesh.apply_translation(-centre)
         meshes[key] = pack(mesh)
         out.append({"mesh": key, "material": material[key], "pos": centre.tolist(),
-                    "moving": key in ("PZCarriage", "PZCarHw", "PZBed")})
+                    "moving": key in ("PZCarriage", "PZCarHw", "PZCarMetal", "PZBed")})
     info = {"parts": out, "z_max": float(Z.H_FRAME) - 95.0, "frame_h": Z.H_FRAME + 40.0, "foot_h": Z.FOOT_H,
             "z_top_underside": zt, "bed_center_y": yc}
     return info

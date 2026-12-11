@@ -8,16 +8,16 @@ Select the variant with `DARDEXY_VARIANT=200` (CAD scripts and sim).
 | Change | Part |
 |---|---|
 | **New** (replaces `z_bed_holder.stl`, print 1×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): rods 209 mm apart instead of 240 |
-| **New** (not printed) | 2× 2020 bed rail, **240 mm** (was 270), both from the spare 500; the rail sits at u = 50.5, so the bed screw is 5 mm from the rail's outer edge (use springs up to Ø9 mm). Reference model: `stl/z_axis/z_bed_rail_200.stl` |
+| **New** (not printed) | 2× 2020 X beam, **224 mm** (was 324), both from the spare 500; drill 2× Ø4.5 vertically on the centre line **7.5 mm from each end** (209 mm apart). Reference model: `stl/z_axis/z_bed_rail_200.stl` |
 | Unchanged | all other STLs: toolhead, X-joints, stops, bumpers, Z parts, 13 enclosure parts (`python3 cad/variant_check.py` proves it) |
 
-Under the rail there is nothing near the bed screw, so any knob or wing nut fits.
+The thumb nut sits in the recess under the cradle: Ø20 mm max.
 
 ## Bed
 | Qty | Item |
 |---|---|
 | 1 | 214 × 214 mm MK2a/MK2b-style heated plate, 12/24 V (use 24 V), **4-hole 209 × 209 mm pattern, Ø3.2 holes** (check the listing: some are 3-point only) |
-| 4 | **M3 × 55** bed screws + springs + low-profile knobs (replace M4: the bed holes are Ø3.2; 55 mm because of the 11.5 mm bed spacers) |
+| 4 | **M3 × 55** bed screws + springs + M3 thumb nuts Ø ≤ 20 mm (replace M4: the bed holes are Ø3.2) |
 
 ## Frame and motion (cuts from the same HyperCube 300 V2 stock)
 | Part | 300 mm | 200 mm |
@@ -40,7 +40,7 @@ Under the rail there is nothing near the bed screw, so any knob or wing nut fits
 | MGN12 rail 500 mm (3 in both) | cut 375 + 350 + 350 | cut 275 + 250 + 250, one per rail |
 | Rail holes: M3×8 + M3 T-nut | 43 | **31** (M3×8 total 56, M3 T-nuts 33: the 300 packs are plenty) |
 | GT2 belt | 3.8 m used | **3.0 m** used; 5 m still fine |
-| M3×40 | 0 | **4** bed screws; 1 pack (Flux 25236) |
+| M3×55 | 0 | **4** bed screws (counter) |
 | Bed screws | 4× M4×55 | replaced by the 4× M3×55 above |
 | Acrylic | 1220 × 2440 sheet | same sheet (the 5 panels nest in a smaller area) |
 | Bowden PTFE | ≈ 450 mm | measure; 400..450 mm |
@@ -54,4 +54,4 @@ Use [`klipper/printer_200.cfg`](klipper/printer_200.cfg) with the same `macros.c
 Gantry reach from the sim: nozzle X ±105.25, Y −117.89..76.21 (210.5 × 194.1 mm), so about 200 × 194 mm of printable area; the M12 probe reaches X ≤ 176.8, Y ≤ 179.4 in bed coordinates.
 
 ## Z clearance
-`DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): the bed rail clears the top screw holder by 5.5 mm and the top rod clamp by 6.5 mm, and the holder clears the clamp by 3.2 mm (300 build: rail 35 mm, holder 3.2 mm). Passes.
+`DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): the holder clears the top rod clamp by 3.2 mm and the X beams by 4.0 mm (same on the 300 build). `cad/z_fit_sim.py`: no contact from Z 0 to 205, first contact at 208. Passes.

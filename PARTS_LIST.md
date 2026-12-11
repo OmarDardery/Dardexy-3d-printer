@@ -15,10 +15,10 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 2 | Stepper mount bottom L/R + top L/R (4) | none | 3h 58m | 83 g |
 | 3 | Front tower L/R, Flux-insert version (2), front tension plate (2) | none, brim | 2h 06m | 50 g |
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
-| 5 | Toolhead (rev 3): plate, shroud, probe mount, duct (own, `stl/toolhead_own/`) + 2 E34M1 belt grabbers (`stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`) | duct only | ≈ 5 h (not confirmed by a slice) | ≈ 90 g | 
+| 5 | Toolhead (rev 3): plate, shroud, probe mount, duct (own, `stl/toolhead_own/`) + 2 E34M1 belt grabbers (`stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`) | tree, build plate only | 5h 18m (sliced) | 88 g | 
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
 | 7 | Rear split-loom arm (1). The legacy nozzle brush STLs are no longer in `stl/` (not usable on Rev 20.6); the time and filament shown still include them, so the real figure is lower | none | 2h 10m | 50 g |
-| 8 | Z bed holder (1) + bed spacers (2) — **print twice, each on its own plate** (upside down, 45°, brim 8 mm; v3 flat plate, sliced) | none, brim | 3h 45m ×2 | 87 g ×2 |
+| 8 | Z bed holder (1) + bed caps (2) — **print twice, each on its own plate** (upright, 45°; v4 X-beam holder, sliced) | none, brim | 5h 38m ×2 | 117 g ×2 |
 | 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 56m | 146 g |
 | 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 27m | 128 g |
 | 11 | Frame foot (4, 65 mm tall) | none | ≈ 11h 07m (est.) | ≈ 264 g |
@@ -28,7 +28,9 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 
 **Batches 12–14 are the enclosure (about 23 h, 590 g, a third of the total). PETG does not need it, so print it later, once the printer runs.**
 
-**Total ≈ 71.3 h and ≈ 1.66 kg PETG-HS** (batch 8 counted twice; batch 8 is sliced, batch 11 is an estimate), so buy **2 kg PETG-HS** (almost no margin: a third 1 kg spool is wise).
+**Total ≈ 75.4 h and ≈ 1.72 kg PETG-HS** (batch 8 counted twice; batches 5 and 8 are sliced, batch 11 is an estimate)
+
+**One-side Z plate (alternative to batches 8–11):** holder + 2 caps + 4 rod holders + motor mount + lead-screw top holder + 2 feet fit one 256 mm plate. Print it twice: 16h 56m and 380 g per plate (sliced, OrcaSlicer 2.3.1, X1C, 40 % infill), so buy **2 kg PETG-HS** (almost no margin: a third 1 kg spool is wise).
 
 **Material:**
 - All parts are PETG-HS. Fit the silicone sock on the Volcano block and do the BUILD_KIT 7a heat check. If the duct's outlets droop, reprint it in ASA.
@@ -37,7 +39,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 
 **Settings** (use these in your slicer): 0.20 mm layers, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40 % infill.
 
-**Infill by batch** (not sliced to confirm the savings, roughly 25–35 % less filament and time on these batches): keep 40 % for batches 1–7 and 9–10 (gantry, toolhead, Z clamps). Use **20 %** (still 4 walls) for batch 8 (Z bed holders), batch 11 (frame feet) and batches 12–14 (enclosure). These are mostly walls and bolt bosses, not mass.
+**Infill by batch** (not sliced to confirm the savings, roughly 25–35 % less filament and time on these batches): keep 40 % for batches 1–7 and 9–10 (gantry, toolhead, Z clamps). Use **20 %** (still 4 walls) for batch 11 (frame feet) and batches 12–14 (enclosure). These are mostly walls and bolt bosses, not mass.
 
 **Batch 4 spacers:** it holds all three idler spacer sizes. Keep the set that matches your 20T idler's height: 1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm.
 
@@ -96,7 +98,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 2 packs | M5×60 SHCS (cut 12× 30 mm idler pins) | 24956 | 28 | 56 | idler pins |
 | 1 pack | M5×50 SHCS | 24973 | 27 | 27 | stepper towers |
 | 1 pack | M5×20 SHCS | 23588 | 16 | 16 | tension towers 2 |
-| 3 packs | M5×12 SHCS | 24721 | 12 | 36 | X-joints 4, frame feet 8, cable arm 1, Z bed rails 8, bed-holder pinch 4 (25 needed) |
+| 3 packs | M5×12 SHCS | 24721 | 12 | 36 | X-joints 4, frame feet 8, cable arm 1, Z beam cradles 8, bed-holder pinch 4 (25 needed) |
 | 6 packs | M5×10 SHCS | 24482 | 12 | 72 | Y bumpers 2, cable arm 1, Z holders 24, enclosure 28 (55 needed) |
 | 5 packs | M5×8 SHCS | 24164 | 12 | 60 | tension plates 4, X stop blocks 2, enclosure 42 (48 needed) |
 | 6 packs | M3×8 SHCS | 25340 | 12 | 72 | rails 43, X-joints 8 (+ washers), own toolhead 15, door catches 2 (68 needed; 200 mm: 5 packs) |
@@ -118,7 +120,6 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 3 packs | M3×16 SHCS (12 needed: tension towers 2, heatsink 2, 4010 fan 4, lid corners 4) | Ampere / LampaTronics counter | — |
 | 72 | M3×10 button head (enclosure, outside — door magnet strikes use M3×8) | counter | — |
 | 3 | M3×50 SHCS (hinge pins) | counter | — |
-| 8 | M5 flat washer 10 mm × 0.9 (Z bed rail bolts) | counter / Flux (Uge-One 0.9 mm) | — |
 | 1 | 3 mm cork or silicone insulation mat, 310 × 310 (under the heated bed) | counter | — |
 | 2 | 10 × 3 mm neodymium magnet (enclosure door) | Ampere / Uge-One counter | — |
 | 2 | Steel M5 flat washer (door catch) | counter | — |
@@ -149,8 +150,8 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | **CR-10S dual-gear Bowden extruder** (with its NEMA17 motor, 1.75 mm) | Mounted outside the enclosure at the back (BUILD_KIT enclosure step 5), on any bracket you like: there is no printed mount in this repo. Klipper `[extruder]` is already set up for it (`rotation_distance 22.96`, `max_extrude_only_distance 100`, `pressure_advance 0.65`, motor `run_current 0.65`): re-calibrate E-steps and PA |
 | **PTFE tube**, 4 mm OD / 2 mm ID, ≈ 450 mm (the `BOWDEN=450` default in `klipper/macros.cfg`) + the extruder's own PC4 fitting | The toolhead end is clamped by the shroud's PTFE boss (4.0 mm OD tube, no fitting); the tube passes the rear panel through the 12 mm PC4 grommet. Measure extruder outlet → grommet → cap with a slack loop and set `BOWDEN=` to that length (same length for the 200 mm build ± 50 mm) |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
-| Bed 310 × 310 + springs, knobs | check the 240 mm hole spacing; the screws become 4× M4×55 (buy) because of the 11.5 mm bed spacers |
-| HyperCube 2020 frame | Rev 20.6, all from the original kit (5 cuts). Top (Y through the corners): 2× 440 Y + **2× 440 cut to 420** X between. Bottom (between the full-height uprights): **2× 500 cut to 420** X + 2× 400 Y. 4× 400 uprights run from the floor to the top Y members. **1× 500 cut to 420 → X beam**; 1× 500 spare. Frame 460 × 440 × 420. The spare 500 becomes **one Z bed rail (270 mm)**; **buy one more 2020 stick (500 mm, any ≥ 270 mm)** for the second rail (200 mm build: both 240 mm rails fit in the spare 500). |
+| Bed 310 × 310 + springs | check the 240 mm hole spacing; the screws become 4× M4×55 + M4 thumb nut Ø ≤ 30 mm (buy) |
+| HyperCube 2020 frame | Rev 20.6, all from the original kit (5 cuts). Top (Y through the corners): 2× 440 Y + **2× 440 cut to 420** X between. Bottom (between the full-height uprights): **2× 500 cut to 420** X + 2× 400 Y. 4× 400 uprights run from the floor to the top Y members. **1× 500 cut to 420 → X beam**; 1× 500 spare. Frame 460 × 440 × 420. The spare 500 becomes **one Z bed X beam (324 mm)**; **buy one more 2020 stick (500 mm, any ≥ 324 mm)** for the second beam (200 mm build: both 224 mm beams fit in the spare 500). Drill each beam 2× Ø4.5 vertically on the centre line, 42 mm from each end (200 build: 7.5 mm). |
 
 Not reused: the old belts (2× 1,778 mm is too short for the 1,783 mm path + grabber ends).
 

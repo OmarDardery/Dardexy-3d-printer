@@ -6,8 +6,8 @@ Pick a variant with the environment variable DARDEXY_VARIANT=200 (default 300); 
 The 200 variant shrinks the frame 100 mm in X and Y and the Z height (uprights 320, Z travel ~206).
 Both variants use full-height uprights: they run from the floor to the underside of the top 2020 and the bottom X / Y members fit between them.
 H (underside of the top 2020 to the top of the bottom 2020) = upright - 20. Printed parts that change:
-  z_bed_holder_200.stl  (ROD_DY 120 -> 104.5, rods follow the bed's 209 mm hole spacing; the yokes sit at u = 50.5)
-  (the 2020 bed rail is cut to 239 mm instead of 270 mm; z_bed_rail_200.stl is a reference model, not printed)
+  z_bed_holder_200.stl  (ROD_DY 120 -> 104.5, rods follow the bed's 209 mm hole spacing; the beam cradles sit at u = 47.5..60.5)
+  (the two 2020 X beams are cut to 224 mm instead of 324 mm; z_bed_rail_200.stl is a reference model, not printed)
 Every other printed STL is identical to the 300 one (checked by `python3 cad/variants.py --check`).
 
 Usage:
