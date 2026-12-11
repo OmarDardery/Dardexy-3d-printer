@@ -153,10 +153,10 @@ for k, x in enumerate((-18, 18)):
     screw(f"duct_m3_{k}", (x, 38.6, 36.0), V(0, -1, 0), "M3×30", sc, 3 + k, dist=30)
 # ---------------------------------------------------------------- T8 probe
 sc = scene("T8", "M12 probe and its mount", "Probe mount onto the shroud's left rib with <b>2 × M3×8 along X</b> (Y −32.49, Z −5 and 15). Push the M12 up through its C-clamp, set its tip "
-           "<b>1.5-2.0 mm above the nozzle tip</b> with a feeler gauge, then snug the radial M3×8 + nut gently.", V(-230, -170, 520), V(-28, -45, 470), "Probe tip 1.5-2.0 mm above the nozzle; offsets x −28.5, y −14.66.")
+           "<b>1.5-2.0 mm above the nozzle tip</b> with a feeler gauge, then snug the radial M3×8 + nut gently.", V(-230, -170, 520), V(-28, -45, 470), "Probe tip 1.5-2.0 mm above the nozzle; offsets x −26.5, y −12.36.")
 stl("probemount", "probe_mount", sc, 0, frm=V(-40, 0, 0))
 for k, z in enumerate((-5.0, 15.0)):
-    screw(f"pm_m3_{k}", (-27.3, -32.49, z), V(1, 0, 0), "M3×8", sc, 1 + k)
+    screw(f"pm_m3_{k}", (-26.05, -32.49, z), V(1, 0, 0), "M3×8", sc, 1 + k)
 cyl("m12", [PP.PROBE_X, PP.PROBE_Y, (P.probe_tip_z + P.probe_tip_z + P.PROBE_BODY_L) / 2], [[12, -P.PROBE_BODY_L / 2, P.PROBE_BODY_L / 2]],
     [dict(scene=sc, order=3, type="in", frm=V(0, 0, -50))], color=0x8b95a3)
 py, pz, ph, (pn0, pn1) = PP.probe_screw
