@@ -1,6 +1,6 @@
 """Z fit simulation: sweeps the bed through its whole travel and checks every moving Z part against everything fixed.
 
-Moving (rides with the bed): both bed holders, LM8LUU, brass nuts + M3 heads, 2020 bed rails, bed spacers, springs,
+Moving (rides with the bed): both bed holders, LM8LUU, brass nuts + M3 heads, 2020 bed beams (along X), bed caps, springs,
 knobs, bed screws, bed plate. Fixed: rods, lead screws, top and bottom rod holders, lead-screw top holders, couplers,
 motor mounts + motors, the frame's 2020s (side, front/back, uprights). Pairs that are meant to touch (rod in LM8LUU,
 lead screw in the brass nut) are skipped; the rod and lead screw are checked against the printed holder instead.
@@ -26,7 +26,7 @@ ZC0 = Z.NOZZLE_Z - Z.BED_ABOVE_ARM - Z.ARM_RISE   # bed-holder z = 0 with the be
 FY_IN = (V.BASE["frame_y_out"] - v["dy"] - 40.0) / 2.0   # frame inner half-length in Y
 YC = Z.Y_BED_CENTER
 BED = v["bed_plate_mm"][0]
-KNOB_D = 60.0 if Z.ROD_DY > 110 else 20.0
+KNOB_D = Z.KNOB_D
 SCREW_L = 55.0                            # M4x55 (200 build: M3x55)
 cfg = open(os.path.join(ROOT, v["klipper_cfg"])).read()
 ZMAX = float(re.search(r"\[stepper_z\][^\[]*?position_max:\s*([\d.]+)", cfg, re.S).group(1))
@@ -42,15 +42,16 @@ def side_parts(s):
     mov, fix = {}, {}
     zc = ZC0
     mov["bed holder"] = Z.bed_holder().translate([0, 0, zc])
-    mov["bed rail"] = Z.bed_rail().translate([0, 0, zc])
+    mov["bed beams (2020, along X)"] = Z.bed_beams().translate([0, 0, zc])
     rt = zc + Z.RAIL_TOP
     hw = []
     for dy in (-R, R):
-        hw += [Z.zcyl(Z.BED_HOLE_U, dy, rt, rt + Z.SPACER_H, 14.0)]                                   # spacer
-        hw += [Z.zcyl(Z.BED_HOLE_U, dy, rt + Z.SPACER_H, rt + Z.SPACER_H + 10.0, 9.0)]                # spring
+        hw += [Z.bed_cap().translate([Z.BED_HOLE_U, dy, rt])]                                          # cap on the beam
+        hw += [Z.zcyl(Z.BED_HOLE_U, dy, rt + Z.CAP_T, rt + Z.CAP_T + 10.0, 9.0)]                      # spring
         hw += [Z.zcyl(Z.BED_HOLE_U, dy, rt + Z.BED_ABOVE_ARM - SCREW_L, rt + Z.BED_ABOVE_ARM - 3, 4.0)]  # screw shank below the bed
-        hw += [Z.zcyl(Z.BED_HOLE_U, dy, rt - Z.RAIL_W - 12.0, rt - Z.RAIL_W, KNOB_D)]                # knob under the rail
-    mov["bed hardware (spacers, springs, screws, knobs)"] = m3.Manifold.batch_boolean(hw, m3.OpType.Add)
+        fl = rt - Z.RAIL_W - Z.HB_PAD_T                                                                # cradle floor underside
+        hw += [Z.zcyl(Z.BED_HOLE_U, dy, fl - 10.0, fl - 0.5, KNOB_D)]                                  # thumb-nut in the recess
+    mov["bed hardware (caps, springs, screws, knobs)"] = m3.Manifold.batch_boolean(hw, m3.OpType.Add)
     nut = Z.zcyl(A, 0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE, zc + Z.HB_NUT_Z, 22.0)          # flange (the body is inside the holder)
     for k in range(4):
         a = np.radians(45 + 90 * k)
@@ -143,7 +144,7 @@ print(f"  rods / lead screw pass through the holder: radial gap {(Z.LM8LUU_D + 0
 ht = Z.tm(mov_R["bed holder (R)"])
 hp = cKDTree(trimesh.sample.sample_surface(ht, 80000, seed=3)[0])
 inner = {}
-for mn in ("bed hardware (spacers, springs, screws, knobs) (R)", "bed plate"):
+for mn in ("bed hardware (caps, springs, screws, knobs) (R)", "bed plate"):
     iv = vol(mov_R[mn] ^ mov_R["bed holder (R)"])
     d = hp.query(trimesh.sample.sample_surface(Z.tm(mov_R[mn]), 80000, seed=4)[0])[0].min()
     inner[mn] = round(float(d), 1)

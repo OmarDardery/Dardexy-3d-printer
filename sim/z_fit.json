@@ -2,7 +2,7 @@
  "variant": "300",
  "position_max": 285.0,
  "contact_free_sweep": true,
- "first_contact_z": 321.0,
+ "first_contact_z": 288.0,
  "first_contact": [
   "brass nut + M3 heads (R)",
   "coupler (R)"
@@ -12,16 +12,16 @@
    3.2,
    "top rod holder y-120 (R)"
   ],
-  "bed rail (R)": [
-   35.0,
-   "lead-screw top holder (R)"
+  "bed beams (2020, along X) (R)": [
+   4.0,
+   "top rod holder y+120 (R)"
   ],
-  "bed hardware (spacers, springs, screws, knobs) (R)": [
-   16.4,
-   "top rod holder y-120 (R)"
+  "bed hardware (caps, springs, screws, knobs) (R)": [
+   31.2,
+   "top rod holder y+120 (R)"
   ],
   "brass nut + M3 heads (R)": [
-   27.2,
+   60.2,
    "lead-screw top holder (R)"
   ],
   "bed plate": [
@@ -31,19 +31,19 @@
  },
  "gaps_zmax": {
   "bed holder (R)": [
-   19.5,
-   "bottom rod holder y+120 (R)"
+   8.9,
+   "coupler (R)"
   ],
-  "bed rail (R)": [
-   46.0,
-   "lead screw (R)"
+  "bed beams (2020, along X) (R)": [
+   14.0,
+   "rod y+120 (R)"
   ],
-  "bed hardware (spacers, springs, screws, knobs) (R)": [
-   26.0,
+  "bed hardware (caps, springs, screws, knobs) (R)": [
+   41.0,
    "rod y-120 (R)"
   ],
   "brass nut + M3 heads (R)": [
-   35.4,
+   2.4,
    "coupler (R)"
   ],
   "bed plate": [
@@ -52,7 +52,7 @@
   ]
  },
  "riding_gaps_to_holder": {
-  "bed hardware (spacers, springs, screws, knobs) (R)": 6.0,
-  "bed plate": 41.5
+  "bed hardware (caps, springs, screws, knobs) (R)": 0.2,
+  "bed plate": 16.0
  }
 }

@@ -1,6 +1,6 @@
 category,item,qty_300mm,qty_200mm,spec,source,store_sku,price_egp,notes
-Frame,2020 profile 500 mm,4,4,"HyperCube kit: 1x X beam, 2x bottom X (cut to 420), 1x Z bed rail (270)",reuse,HyperCube kit,,200 mm: beam/bottom X cut to 320; both 240 mm bed rails come from the spare 500
-Frame,"2020 profile 500 mm, extra",1,0,2nd Z bed rail (270; any 2020 of 270 mm or more),buy,counter / Flux,,not needed on 200 mm; drill 4x 4.5 mm in the rails for the bed screws
+Frame,2020 profile 500 mm,4,4,"HyperCube kit: 1x X beam, 2x bottom X (cut to 420), 1x Z bed X beam (324)",reuse,HyperCube kit,,200 mm: beam/bottom X cut to 320; both 224 mm bed X beams come from the spare 500
+Frame,"2020 profile 500 mm, extra",1,0,2nd Z bed X beam (324; any 2020 of 324 mm or more),buy,counter / Flux,,"not needed on 200 mm; drill 2x 4.5 mm per beam, 42 mm from each end (200: 7.5 mm)"
 Frame,2020 profile 440 mm,4,4,"2x top Y (uncut), 2x top X (cut to 420)",reuse,HyperCube kit,,"200 mm: Y 340, X 320"
 Frame,2020 profile 400 mm,6,6,"4x uprights, 2x bottom Y",reuse,HyperCube kit,,"200 mm: uprights cut to 320, bottom Y 300"
 Frame,2020 corner joints + screws,1 set,1 set,kit set; top-rear corners must be tapped-end blind joints,reuse,HyperCube kit,,
@@ -27,20 +27,19 @@ Fasteners,M3x40 SHCS,0,4,own toolhead needs none; 200 mm bed screws only,buy,Flu
 Fasteners,M3x50 SHCS,3,3,hinge pins,buy,counter,,
 Fasteners,M3x10 button head,72,72,enclosure panels (door magnet strikes use M3x8),buy,counter,,
 Fasteners,M3 hex nut,123,123,"enclosure 85, Z 32, gantry/toolhead 6",buy,Flux Electronix 24566 (15 packs),75,
-Fasteners,M5 flat washer 10 mm x 0.9,8,8,Z bed rail bolts 8,buy,counter / Flux (Uge-One 0.9 mm),,no SKU
 Fasteners,M3 flat washer,21,21,"toolhead, X-joint bottoms 8-16, optional Z motors 8",buy,Flux Electronix 25386 (4 packs),12,21-37 depending on options
 Fasteners,M3 spring T-nut,43,31,rails (+2 brush optional),buy,Flux Electronix 27186 (50),250,
 Fasteners,M3 insert 4.25 OD x 4,22,22,"X-joints 6, front towers 2, own toolhead 14 (plate 8: heatsink 2, shroud tabs 4, duct 2; shroud 6: 4010 4, probe 2); buy 30",buy,Flux Electronix 25583,120,
 Fasteners,M5x8 SHCS,48,48,"enclosure 42, tension plates 4, X stops 2",buy,Flux Electronix 24164 (5 packs),60,
 Fasteners,M5x10 SHCS,55,55,"enclosure 28, Z 24, Y bumpers 2, cable arm 1",buy,Flux Electronix 24482 (6 packs),72,
-Fasteners,M5x12 SHCS,25,25,"feet 8, X-joints 4, cable arm 1, Z bed rails 8, bed-holder pinch 4",buy,Flux Electronix 24721 (3 packs),36,
+Fasteners,M5x12 SHCS,25,25,"feet 8, X-joints 4, cable arm 1, Z bed beam cradles 8, bed-holder pinch 4",buy,Flux Electronix 24721 (3 packs),36,
 Fasteners,M5x20 SHCS,2,2,tension towers 2,buy,Flux Electronix 23588 (1 pack),16,
 Fasteners,M5x50 SHCS,4,4,stepper towers,buy,Flux Electronix 24973,27,
 Fasteners,M5x60 SHCS,12,12,cut to 30 mm idler pins; need >=30 mm smooth shank,buy,Flux Electronix 24956 (2 packs),56,check at counter
 Fasteners,M5 spring T-nut,130,130,"enclosure 70, Z 40, gantry 20 (buy 140)",buy,Flux Electronix B03D71,700,
 Fasteners,M5 steel washer,2,2,door catch,buy,counter,,
-Fasteners,M4x55 SHCS (bed screws; springs + knobs reused),4,-,bed levelling through the 11.5 mm bed spacers,buy,counter,,
-Fasteners,M3x40 + spring + knob (200 mm bed),-,4,knobs up to 20 mm dia,buy,counter,,
+Fasteners,M4x55 SHCS + M4 thumb nut (bed screws; springs reused),4,-,bed levelling through the caps and X beams; thumb nut 30 mm dia max,buy,counter,,
+Fasteners,M3x55 + spring + thumb nut (200 mm bed),-,4,thumb nuts up to 20 mm dia,buy,counter,,
 Toolhead,"Own 4-part toolhead: plate, shroud, probe mount, duct",4,4,"stl/toolhead_own/ (draft, not yet printed)",print,,,Rev 3; not yet printed or test-fitted
 Toolhead,E34M1 belt grabber (print),2,2,"stl/toolhead/e34m1/print/e34m1_belt_grabber.stl, CC BY-NC-SA 4.0",print,,,"held by plate notches, no screws"
 Toolhead,M3x20 + washer (5015 to duct),1,1,5015 mounts on the stock Rear Inlet part of the duct,buy,counted in M3x20 above,,

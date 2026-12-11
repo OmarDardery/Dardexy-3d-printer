@@ -6,8 +6,8 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| 2020 profile 500 mm | 4 | 4 | HyperCube kit: 1x X beam, 2x bottom X (cut to 420), 1x Z bed rail (270) | reuse | HyperCube kit |  | 200 mm: beam/bottom X cut to 320; both 240 mm bed rails come from the spare 500 |
-| 2020 profile 500 mm, extra | 1 | 0 | 2nd Z bed rail (270; any 2020 of 270 mm or more) | buy | counter / Flux |  | not needed on 200 mm; drill 4x 4.5 mm in the rails for the bed screws |
+| 2020 profile 500 mm | 4 | 4 | HyperCube kit: 1x X beam, 2x bottom X (cut to 420), 1x Z bed X beam (324) | reuse | HyperCube kit |  | 200 mm: beam/bottom X cut to 320; both 224 mm bed X beams come from the spare 500 |
+| 2020 profile 500 mm, extra | 1 | 0 | 2nd Z bed X beam (324; any 2020 of 324 mm or more) | buy | counter / Flux |  | not needed on 200 mm; drill 2x 4.5 mm per beam, 42 mm from each end (200: 7.5 mm) |
 | 2020 profile 440 mm | 4 | 4 | 2x top Y (uncut), 2x top X (cut to 420) | reuse | HyperCube kit |  | 200 mm: Y 340, X 320 |
 | 2020 profile 400 mm | 6 | 6 | 4x uprights, 2x bottom Y | reuse | HyperCube kit |  | 200 mm: uprights cut to 320, bottom Y 300 |
 | 2020 corner joints + screws | 1 set | 1 set | kit set; top-rear corners must be tapped-end blind joints | reuse | HyperCube kit |  |  |
@@ -49,20 +49,19 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | M3x50 SHCS | 3 | 3 | hinge pins | buy | counter |  |  |
 | M3x10 button head | 72 | 72 | enclosure panels (door magnet strikes use M3x8) | buy | counter |  |  |
 | M3 hex nut | 123 | 123 | enclosure 85, Z 32, gantry/toolhead 6 | buy | Flux Electronix 24566 (15 packs) | 75 |  |
-| M5 flat washer 10 mm x 0.9 | 8 | 8 | Z bed rail bolts 8 | buy | counter / Flux (Uge-One 0.9 mm) |  | no SKU |
 | M3 flat washer | 21 | 21 | toolhead, X-joint bottoms 8-16, optional Z motors 8 | buy | Flux Electronix 25386 (4 packs) | 12 | 21-37 depending on options |
 | M3 spring T-nut | 43 | 31 | rails (+2 brush optional) | buy | Flux Electronix 27186 (50) | 250 |  |
 | M3 insert 4.25 OD x 4 | 22 | 22 | X-joints 6, front towers 2, own toolhead 14 (plate 8: heatsink 2, shroud tabs 4, duct 2; shroud 6: 4010 4, probe 2); buy 30 | buy | Flux Electronix 25583 | 120 |  |
 | M5x8 SHCS | 48 | 48 | enclosure 42, tension plates 4, X stops 2 | buy | Flux Electronix 24164 (5 packs) | 60 |  |
 | M5x10 SHCS | 55 | 55 | enclosure 28, Z 24, Y bumpers 2, cable arm 1 | buy | Flux Electronix 24482 (6 packs) | 72 |  |
-| M5x12 SHCS | 25 | 25 | feet 8, X-joints 4, cable arm 1, Z bed rails 8, bed-holder pinch 4 | buy | Flux Electronix 24721 (3 packs) | 36 |  |
+| M5x12 SHCS | 25 | 25 | feet 8, X-joints 4, cable arm 1, Z bed beam cradles 8, bed-holder pinch 4 | buy | Flux Electronix 24721 (3 packs) | 36 |  |
 | M5x20 SHCS | 2 | 2 | tension towers 2 | buy | Flux Electronix 23588 (1 pack) | 16 |  |
 | M5x50 SHCS | 4 | 4 | stepper towers | buy | Flux Electronix 24973 | 27 |  |
 | M5x60 SHCS | 12 | 12 | cut to 30 mm idler pins; need >=30 mm smooth shank | buy | Flux Electronix 24956 (2 packs) | 56 | check at counter |
 | M5 spring T-nut | 130 | 130 | enclosure 70, Z 40, gantry 20 (buy 140) | buy | Flux Electronix B03D71 | 700 |  |
 | M5 steel washer | 2 | 2 | door catch | buy | counter |  |  |
-| M4x55 SHCS (bed screws; springs + knobs reused) | 4 | - | bed levelling through the 11.5 mm bed spacers | buy | counter |  |  |
-| M3x40 + spring + knob (200 mm bed) | - | 4 | knobs up to 20 mm dia | buy | counter |  |  |
+| M4x55 SHCS + M4 thumb nut (bed screws; springs reused) | 4 | - | bed levelling through the caps and X beams; thumb nut Ø30 mm max | buy | counter |  |  |
+| M3x55 + spring + thumb nut (200 mm bed) | - | 4 | thumb nuts up to 20 mm dia | buy | counter |  |  |
 
 ## Toolhead
 
@@ -116,7 +115,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | Flux | 7,218 | 7,231 | versus the old E34M1 list (7,107): MOSFET +200, own toolhead needs 14 inserts instead of 25 (buy 30: -40), M3x8 6 packs (200 mm: 5), no M3x40 on 300 mm (-25); everything else identical (same 3 rails, 5 m belt, 2 m rod, 1.5 m screw, same M5/T-nut counts) |
 | Other stores (belt 225, shims ~23, LM8LUU 400) | 648 | 648 | same |
 | Grand total | 7,866 | 7,879 | the 200 mm build is nearly the same price because the same stock is cut shorter |
-| Not priced (200 mm only) | | | 214 MK2b 24 V bed, 4 springs + knobs (replace the reused 310 bed kit) |
+| Not priced (200 mm only) | | | 214 MK2b 24 V bed, 4 springs + M3 thumb nuts (replace the reused 310 bed kit) |
 | Not priced (both) | | | M3x16, M3x10 button, M3x50, M5 nuts, M5 steel washers, magnets, acrylic, filament, electronics marked MISSING |
 
 ## Bed MOSFET wiring and Klipper
