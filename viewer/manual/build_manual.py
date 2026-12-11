@@ -11,6 +11,32 @@ HERE = Path(__file__).resolve().parent
 ORDER = ["frame", "gantry", "z", "toolhead", "board"]          # parts present in data/ are included in this order
 
 
+# leader step -> steps that repeat it elsewhere (same action and fasteners, other place). Shown once, then "Repeat x N".
+REPEATS = {
+    "F4.1": ["F4.3", "F4.5", "F4.7"], "F4.2": ["F4.4", "F4.6", "F4.8"],
+    "F5.1": ["F5.2", "F5.3", "F5.4"], "F6.1": ["F6.2"], "F6.3": ["F6.4"],
+    "Z3.1": ["Z3.2", "Z3.3", "Z3.4"],
+    "Z4.L1": ["Z4.L2", "Z4.R1", "Z4.R2"], "Z9.L1": ["Z9.L2", "Z9.R1", "Z9.R2"],
+    "Z5.L": ["Z5.R"], "Z6.L": ["Z6.R"], "Z7.L": ["Z7.R"], "Z9.L3": ["Z9.R3"],
+}
+
+
+def collapse(scenes, objects):
+    """Drop follower steps, point their actions at the leader (flag g = ghost while the leader plays)."""
+    by = {s["id"]: s for s in scenes}
+    lead = {}
+    for L, fs in REPEATS.items():
+        for f in fs:
+            assert by[f]["counts"] == by[L]["counts"], f"repeat group {L}: {f} has different fasteners"
+            lead[f] = L
+        by[L]["repeat"] = [by[f]["title"] for f in fs]
+    for o in objects:
+        for a in o["acts"]:
+            if a["scene"] in lead:
+                a["scene"] = lead[a["scene"]]; a["g"] = 1
+    return [s for s in scenes if s["id"] not in lead]
+
+
 def main(dest):
     parts, scenes, objects = [], [], []
     for pid in ORDER:
@@ -23,6 +49,7 @@ def main(dest):
                 for o in objects:
                     if o["acts"][0]["scene"] in ids:
                         o["acts"].append(dict(scene=lift["scene"], order=lift["order"], type="shift", to=[0, 0, lift["dz"]]))
+    scenes = collapse(scenes, objects)
     out = Path(dest) / "manual"
     out.mkdir(parents=True, exist_ok=True)
     blob = json.dumps(dict(parts=parts, scenes=scenes, objects=objects), separators=(",", ":")).replace("</", "<\\/")

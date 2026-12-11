@@ -1,8 +1,9 @@
 import * as T from 'three';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 
-// Scroll-driven 3D assembly manual. Every pose is a pure function of (scene index, local progress),
-// so scrolling backwards plays the assembly in reverse.
+// Looping 3D assembly manual. Scrolling picks the step; the step's animation loops by itself.
+// Every pose is a pure function of (step index, loop progress). Repeated steps are shown once:
+// their parts appear as pulsing ghosts while the first one plays.
 const ease = t => t * t * (3 - 2 * t);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const data = JSON.parse(document.getElementById('manual-data').textContent);
@@ -77,7 +78,7 @@ const sceneObjs = objects.map(o => {
   else if (o.kind === 'box') node.add(new T.Mesh(new T.BoxGeometry(...o.dims), o.color ? mat(o.color, { metalness: .1 }) : clsMat(o.cls)));
   else if (o.kind === 'tube') { const g = new T.TubeGeometry(new T.CatmullRomCurve3(o.pts.map(p => new T.Vector3(...p)), false, 'catmullrom', .2), 80, o.r || 1.6, 8, false); node.add(new T.Mesh(g, mat(o.color || 0x333333, { metalness: .05 }))); node.userData.tube = g.index.count; }
   else if (o.kind === 'cyl') for (const [d, z0, z1] of o.segs) node.add(new T.Mesh(ringGeo(d, z0, z1, o.hole, o.hex), o.color ? mat(o.color, { metalness: .2 }) : clsMat(o.cls)));
-  else if (o.kind === 'stl') { const m = new T.Mesh(new T.BufferGeometry(), clsMat(o.cls)); node.add(m); loadStl(o.file).then(g => { m.geometry = g; render(); }); }
+  else if (o.kind === 'stl') { const m = new T.Mesh(new T.BufferGeometry(), clsMat(o.cls)); node.add(m); loadStl(o.file).then(g => { m.geometry = g; }); }
   else for (const [g, m] of screwParts(o.spec)) node.add(new T.Mesh(g, m));
   const wrap = new T.Group();
   wrap.add(node);
@@ -95,20 +96,22 @@ const sceneObjs = objects.map(o => {
 
 // each scene: the distinct `order` values of its acts become consecutive time slots
 const slots = scenes.map(() => new Map());
-for (const o of objects) for (const a of o.acts) slots[idx[a.scene]].set(a.order, 0);
+for (const o of objects) for (const a of o.acts) if (!a.g) slots[idx[a.scene]].set(a.order, 0);
 slots.forEach(m => { const ks = [...m.keys()].sort((a, b) => a - b); ks.forEach((k, i) => m.set(k, [.1 + .8 * i / ks.length, .1 + .8 * (i + 1) / ks.length])); });
 const actProgress = (a, si, lp) => {
   const s = idx[a.scene];
   if (s < si) return 1; if (s > si) return 0;
+  if (a.g) return 1;
   const [t0, t1] = slots[s].get(a.order);
   return clamp((lp - t0) / (t1 - t0));
 };
 const tv = new T.Vector3(), tp = new T.Vector3(), tz = new T.Vector3(), off = new T.Vector3();
 function pose(so, si, lp) {
-  const o = so.o; let draw = 1, visible = false, alpha = 1, spin = 0, lenScale = 1, lenShift = 0, outDone = false;
+  const o = so.o; let ghost = false, draw = 1, visible = false, alpha = 1, spin = 0, lenScale = 1, lenShift = 0, outDone = false;
   off.set(0, 0, 0);
   for (const a of o.acts) {
     const k = actProgress(a, si, lp), e = ease(k);
+    if (a.g && idx[a.scene] === si) ghost = true;
     if (a.type === 'in') { if (k > 0) visible = true; if (o.kind === 'tube') draw = e; alpha *= Math.min(1, k * 4); if (a.frm) off.addScaledVector(tv.set(...a.frm), 1 - e); if (a.spin) spin += a.spin * (1 - e) * Math.PI * 2; }
     else if (a.type === 'move') off.addScaledVector(tv.set(...a.frm), 1 - e);
     else if (a.type === 'shift') off.addScaledVector(tv.set(...a.to), e);
@@ -122,6 +125,7 @@ function pose(so, si, lp) {
   so.wrap.matrix.copy(so.base).setPosition(tp.add(off));
   so.node.rotation.z = spin;
   so.node.scale.set(1, 1, lenScale);
+  if (ghost) alpha *= .22 + .2 * (.5 + .5 * Math.sin(performance.now() / 260));
   for (const m of so.meshes) m.material.opacity = o.kind === 'tube' ? 1 : alpha;
   if (o.kind === 'tube') so.meshes[0].geometry.setDrawRange(0, Math.floor(so.node.userData.tube * draw / 3) * 3);
 }
@@ -129,42 +133,59 @@ function pose(so, si, lp) {
 const stage = document.getElementById('scenes');
 const toc = document.getElementById('toc');
 const card = document.getElementById('card');
-const sections = scenes.map((s, i) => {
-  const n = slots[i].size, el = document.createElement('section');
-  el.style.height = Math.max(110, 70 + n * 18) + 'vh'; el.id = s.id; stage.append(el); return el;
-});
+const sections = scenes.map(s => { const el = document.createElement('section'); el.style.height = '100vh'; el.id = s.id; stage.append(el); return el; });
 const byPart = {};
 for (const p of parts) { const d = document.createElement('div'); d.className = 'part'; d.innerHTML = `<h3>${p.title}</h3><ol></ol>`; toc.append(d); byPart[p.id] = d.querySelector('ol'); }
 const tocItems = scenes.map((s, i) => {
-  const li = document.createElement('li'); li.innerHTML = `<a href="#${s.id}"><span>${s.id}</span> ${s.title}</a>`;
-  li.querySelector('a').onclick = e => { e.preventDefault(); scrollTo({ top: sections[i].offsetTop - innerHeight * .35 + 2, behavior: 'smooth' }); };
+  const li = document.createElement('li'); li.innerHTML = `<a href="#${s.id}"><span>${s.id}</span> ${s.title}${s.repeat ? ` <em>×${s.repeat.length + 1}</em>` : ''}</a>`;
+  li.querySelector('a').onclick = e => { e.preventDefault(); scrollTo({ top: sections[i].offsetTop, behavior: 'smooth' }); };
   byPart[s.part].append(li); return li;
 });
 
-let last = -1;
-function render() {
-  const y = scrollY + innerHeight * .35;
-  let si = 0, lp = 0;
-  for (let i = 0; i < sections.length; i++) {
-    const top = sections[i].offsetTop, h = sections[i].offsetHeight;
-    if (y >= top) { si = i; lp = clamp((y - top) / h); }
-  }
-  for (const so of sceneObjs) pose(so, si, lp);
-  const cur = scenes[si].cam, prev = (scenes[si - 1] || scenes[0]).cam, k = ease(clamp(lp / .22));
-  camera.position.set(...prev.pos).lerp(tv.set(...cur.pos), k);
-  camera.lookAt(new T.Vector3(...prev.target).lerp(tv.set(...cur.target), k));
-  if (si !== last) {
-    last = si;
-    tocItems.forEach((li, i) => li.classList.toggle('on', i === si));
-    tocItems[si].scrollIntoView({ block: 'nearest' });
-    const s = scenes[si];
-    const sc = Object.entries(s.counts).map(([k, v]) => `${v} × ${k}`).join(' · ');
+// playback: loop = lead-in, play, hold. Paused state lets the scrubber drive progress.
+const playLen = i => 2.2 + 1.3 * slots[i].size, HOLD = 1.6;
+const ctl = document.createElement('div'); ctl.id = 'ctl';
+ctl.innerHTML = '<button id="pp" title="Pause / play (space)">❚❚</button><input id="sc" type="range" min="0" max="1000" value="0">';
+document.body.append(ctl);
+const pp = ctl.querySelector('#pp'), sc = ctl.querySelector('#sc');
+let paused = false, t0 = performance.now(), lpFix = 0;
+const setPaused = v => { paused = v; pp.textContent = v ? '▶' : '❚❚'; if (!v) t0 = performance.now() - lpFix * playLen(cur) * 1000; };
+pp.onclick = () => setPaused(!paused);
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); setPaused(!paused); } });
+sc.oninput = () => { lpFix = sc.value / 1000; setPaused(true); };
+
+let cur = 0, last = -1, camP = null, camT = null;
+function pick() {
+  const y = scrollY + innerHeight * .5; let si = 0;
+  for (let i = 0; i < sections.length; i++) if (y >= sections[i].offsetTop) si = i;
+  return si;
+}
+function render(now = performance.now()) {
+  cur = pick();
+  if (cur !== last) {
+    last = cur; t0 = now; lpFix = 0; if (paused) sc.value = 0;
+    tocItems.forEach((li, i) => li.classList.toggle('on', i === cur));
+    tocItems[cur].scrollIntoView({ block: 'nearest' });
+    const s = scenes[cur];
+    const sc2 = Object.entries(s.counts).map(([k, v]) => `${v} × ${k}`).join(' · ');
     card.innerHTML = `<small>${s.id} · ${parts.find(p => p.id === s.part).title}</small><h2>${s.title}</h2><p>${s.text}</p>` +
-      (sc ? `<p class="fast">Fasteners: ${sc}</p>` : '') + (s.check ? `<p class="chk">✔ Check: ${s.check}</p>` : '');
+      (sc2 ? `<p class="fast">Fasteners: ${sc2}</p>` : '') +
+      (s.repeat ? `<p class="rep">↻ Do this ×${s.repeat.length + 1} in total. Repeat at (pulsing parts): ${s.repeat.join('; ')}</p>` : '') +
+      (s.check ? `<p class="chk">✔ Check: ${s.check}</p>` : '');
   }
-  document.getElementById('bar').style.width = ((si + lp) / scenes.length * 100) + '%';
+  const L = playLen(cur);
+  let lp;
+  if (paused) lp = lpFix; else { const t = ((now - t0) / 1000) % (L + HOLD); lp = clamp(t / L); if (!sc.matches(':active')) sc.value = Math.round(lp * 1000); }
+  for (const so of sceneObjs) pose(so, cur, lp);
+  const tgt = scenes[cur].cam;
+  if (!camP) { camP = new T.Vector3(...tgt.pos); camT = new T.Vector3(...tgt.target); }
+  const k = 1 - Math.exp(-(now - (render.prev || now)) / 1000 * 4.5); render.prev = now;
+  camP.lerp(tv.set(...tgt.pos), k); camT.lerp(tv.set(...tgt.target), k);
+  camera.position.copy(camP); camera.lookAt(camT);
+  document.getElementById('bar').style.width = ((cur + lp) / scenes.length * 100) + '%';
   renderer.render(scene, camera);
 }
-function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); render(); }
-addEventListener('resize', resize); addEventListener('scroll', () => requestAnimationFrame(render), { passive: true });
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize);
 resize();
+(function loop(now) { render(now); requestAnimationFrame(loop); })(performance.now());
