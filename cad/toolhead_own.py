@@ -129,10 +129,10 @@ def build_shroud():
     for s in (-1, 1):
         ribs += [sb(s * 16.5, s * 22.0, -36.9, -28.9, -8.0 if s < 0 else Z_BOT, 29.0),
                  sb(s * 13.0, s * 17.1, -36.9, -28.9, 23.7, 29.0), sb(s * 13.0, s * 17.1, -36.9, -28.9, Z_BOT, 2.0)]
-    M = union([fplate, walls, roof, floor_front, tabs] + ribs + [cover_body()])
+    M = union([fplate, walls, roof, floor_front, tabs] + ribs)
     cuts = [
         box(-hw, hw, HS_FRONT - 0.25, PLATE_Y0 + 0.25, Z_BOT - 1.0, ROOF_Z[0] + 0.01),               # heatsink pocket
-        zcyl(NX, NY, ROOF_Z[0] - 1.0, ROOF_Z[1] + 1.0, 14.0),                                          # coupler bore
+        zcyl(NX, NY, ROOF_Z[0] - 1.0, ROOF_Z[1] + 1.0, 16.0),                                          # bore for the heatsink's own PTFE coupler
         m3.Manifold.batch_hull([ycyl(NX, P.FAN_Z_CTR, fy0 - 1.0, fy0 + 0.5, 37.0),
                                 box(-hw, hw, HS_FRONT - 0.3, HS_FRONT - 0.2, 3.4, 23.0)]),              # funnel
         # side exhaust windows (full fin height); the left one stops short of the probe rib
@@ -149,11 +149,11 @@ def build_shroud():
             cuts.append(box(sx * 19.25 - 1.5, sx * 19.25 + 1.5, -37.5, -28.4, z, z + 1.6))
     for z in P.ABL_HOLE_Z:                                                                             # probe-mount inserts
         cuts.append(xcyl(P.ABL_HOLE_Y, z, -22.05, -22.05 + INS_DEPTH, INS_D))
-    cuts += cover_cuts()
     return check_single(M - union(cuts), "shroud")
 
 
-# ----------------------------------------------------------------------------------------------- 3. cover (folded into the shroud, rev 3)
+# ----------------------------------------------------------------------------------------------- 3. cover: REMOVED 2026-12-11 (omar: no cap on top;
+# the shroud roof boxes the heatsink in, the PTFE is held by the heatsink's own push-fit coupler). Kept for reference, unused.
 def cover_body():
     z0, z1 = COVER_Z
     ztop = z1 + P.CAP_BOSS_H

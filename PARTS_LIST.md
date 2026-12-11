@@ -15,7 +15,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 2 | Stepper mount bottom L/R + top L/R (4) | none | 3h 58m | 83 g |
 | 3 | Front tower L/R, Flux-insert version (2), front tension plate (2) | none, brim | 2h 06m | 50 g |
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
-| 5 | Toolhead (rev 3): plate, shroud, probe mount, duct (own, `stl/toolhead_own/`) + 2 E34M1 belt grabbers (`stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`) | tree, build plate only | 5h 08m (sliced) | 86 g | 
+| 5 | Toolhead (rev 3): plate, shroud, probe mount, duct (own, `stl/toolhead_own/`) + 2 E34M1 belt grabbers (`stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`) | tree, build plate only | 4h 58m (sliced) | 83 g | 
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
 | 7 | Rear split-loom arm (1). The legacy nozzle brush STLs are no longer in `stl/` (not usable on Rev 20.6); the time and filament shown still include them, so the real figure is lower | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) + bed caps (2) — **print twice, each on its own plate** (upright, 45°; v5 holder, sliced) | normal (snug) under the spine, brim | 4h 40m ×2 | 113 g ×2 |
@@ -28,7 +28,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 
 **Batches 12–14 are the enclosure (about 23 h, 590 g, a third of the total). PETG does not need it, so print it later, once the printer runs.**
 
-**Total ≈ 73.3 h and ≈ 1.71 kg PETG-HS** (batch 8 counted twice; batches 5 and 8 are sliced, batch 11 is an estimate)
+**Total ≈ 73.2 h and ≈ 1.71 kg PETG-HS** (batch 8 counted twice; batches 5 and 8 are sliced, batch 11 is an estimate)
 
 **One-side Z plate (alternative to batches 8–11):** holder + 2 caps + 4 rod holders + motor mount + lead-screw top holder + 2 feet fit one 256 mm plate; print it twice (sliced file in the project files)
 
@@ -48,7 +48,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | File | Qty | Volume | Notes |
 |---|:---:|---:|---|
 | `toolhead_own/own_plate.stl` | 1 | 37.7 cm³ | MGN12H carrier plate, print-oriented STL |
-| `toolhead_own/own_shroud.stl` | 1 | 11.9 cm³ | Heatsink shroud with 4010 face and PTFE clamp boss (cover folded in, rev 3) |
+| `toolhead_own/own_shroud.stl` | 1 | 9.5 cm³ | Heatsink shroud: boxes the heatsink in (front, sides, top) and carries the 4010; no cap on top |
 | `toolhead_own/own_probe_mount.stl` | 1 | 2.5 cm³ | M12 probe C-clamp (compact) |
 | `toolhead_own/own_duct.stl` | 1 | 23.8 cm³ | Part-cooling duct with 5015 inlet; **needs supports** |
 | `toolhead/e34m1/print/e34m1_belt_grabber.stl` | 2 | | Stock E34M1 part, held by the plate notches |
@@ -102,7 +102,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 6 packs | M5×10 SHCS | 24482 | 12 | 72 | Y bumpers 2, cable arm 1, Z holders 24, enclosure 28 (55 needed) |
 | 5 packs | M5×8 SHCS | 24164 | 12 | 60 | tension plates 4, X stop blocks 2, enclosure 42 (48 needed) |
 | 6 packs | M3×8 SHCS | 25340 | 12 | 72 | rails 43, X-joints 8 (+ washers), own toolhead 15, door catches 2 (68 needed; 200 mm: 5 packs) |
-| 2 packs | M3×12 SHCS | 25683 | 12 | 24 | Z motors 8, enclosure handles 4, PTFE pinch 1 (13 needed) |
+| 2 packs | M3×12 SHCS | 25683 | 12 | 24 | Z motors 8, enclosure handles 4 (12 needed) |
 | 4 packs | M3×20 SHCS | 25151 | 14 | 56 | stepper towers, 5015, Z pinch/bearing |
 | 1 pack | M3×30 SHCS | 24966 | 18 | 18 | X-joint tops 6, duct to plate 2 |
 | 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 6, Z 32, enclosure 85 (123 needed) |
@@ -149,7 +149,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | M12 inductive probe | `x_offset: -26.5`, `y_offset: -12.36` |
 | 4010 fan (heatsink), 5015 blower (part cooling) | |
 | **CR-10S dual-gear Bowden extruder** (with its NEMA17 motor, 1.75 mm) | Mounted outside the enclosure at the back (BUILD_KIT enclosure step 5), on any bracket you like: there is no printed mount in this repo. Klipper `[extruder]` is already set up for it (`rotation_distance 22.96`, `max_extrude_only_distance 100`, `pressure_advance 0.65`, motor `run_current 0.65`): re-calibrate E-steps and PA |
-| **PTFE tube**, 4 mm OD / 2 mm ID, ≈ 450 mm (the `BOWDEN=450` default in `klipper/macros.cfg`) + the extruder's own PC4 fitting | The toolhead end is clamped by the shroud's PTFE boss (4.0 mm OD tube, no fitting); the tube passes the rear panel through the 12 mm PC4 grommet. Measure extruder outlet → grommet → cap with a slack loop and set `BOWDEN=` to that length (same length for the 200 mm build ± 50 mm) |
+| **PTFE tube**, 4 mm OD / 2 mm ID, ≈ 450 mm (the `BOWDEN=450` default in `klipper/macros.cfg`) + the extruder's own PC4 fitting | The toolhead end pushes into the CR-10 heatsink's own push-fit coupler, through the bore in the shroud roof; the tube passes the rear panel through the 12 mm PC4 grommet. Measure extruder outlet → grommet → cap with a slack loop and set `BOWDEN=` to that length (same length for the 200 mm build ± 50 mm) |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
 | Bed 310 × 310 + springs | check the 240 mm hole spacing; the screws become 4× M4×40 + M4 thumb nut Ø ≤ 30 mm (buy) |
 | HyperCube 2020 frame | Rev 20.6, all from the original kit (5 cuts). Top (Y through the corners): 2× 440 Y + **2× 440 cut to 420** X between. Bottom (between the full-height uprights): **2× 500 cut to 420** X + 2× 400 Y. 4× 400 uprights run from the floor to the top Y members. **1× 500 cut to 420 → X beam**; 1× 500 spare. Frame 460 × 440 × 420. The spare 500 becomes **one Z bed X beam (324 mm)**; **buy one more 2020 stick (500 mm, any ≥ 324 mm)** for the second beam (200 mm build: both 224 mm beams fit in the spare 500). Drill each beam 2× Ø4.5 vertically on the centre line, 42 mm from each end (200 build: 7.5 mm). |
@@ -167,7 +167,6 @@ All sold by Flux except M3×30 (not a stocked length yet). Details: [`docs/toolh
 | Heatsink → plate | 2× M3×16 into inserts (X ±7) |
 | Shroud → plate (tabs) | M3×8 into inserts (X ±18) |
 | 4010 fan → shroud | 4× M3×16 |
-| Cover → shroud roof | 4× M3×8; PTFE pinch 1× M3×12 + 1 nut |
 | Probe mount → shroud | 2× M3×8; probe clamp 1× M3×8 radial + 1 nut |
 | Duct → plate | 2× M3×30 from the Rear Inlet's rear face |
 | 5015 → duct | 1× M3×20 + washer |
@@ -179,10 +178,9 @@ Z-axis and enclosure hardware is listed per part in [BUILD_KIT](BUILD_KIT.md) se
 | Screw | Used | Where |
 |---|---:|---|
 | M3×8 | 62 | Rails 43 (every hole), X-joint bottoms 8 (+ 1–2 M3 washers each), own toolhead 11 (carriage 4, shroud tabs 4, probe mount 2, probe clamp 1) |
-| M3×12 | 1 | PTFE pinch in the shroud boss |
 | M3×16 | 8 | Tension towers 2, heatsink 2, 4010 fan 4 |
 | M3×20 | 15 | Stepper towers 6, 5015 1, Z brass nuts 8 |
 | M3×30 | 8 | X-joint tops 6, duct to plate 2 |
 | M5×8 / ×10 / ×12 / ×20 / ×50 | 6 / 3 / 5 / 2 / 4 | Tension plates + X stop blocks / Y bumpers + cable arm / X-joints + cable arm / tension towers / stepper towers |
 | M3 T-nut / M5 T-nut | 43 / 20 | Rails 43; cable arm uses 2 of the 20 M5 T-nuts |
-| M3 nut / M3 washer | 2 / 9–17 | Nuts: probe clamp 1, PTFE pinch 1. Washers: 5015 1, X-joint bottoms 8–16 (+ 8 optional on Z motors) |
+| M3 nut / M3 washer | 1 / 9–17 | Nuts: probe clamp 1. Washers: 5015 1, X-joint bottoms 8–16 (+ 8 optional on Z motors) |

@@ -4,7 +4,7 @@ What to print and buy (print batches, priced shopping list, fastener counts): [P
 
 **Building the 200 mm variant?** This guide describes the 300 mm build; read [§ 200 mm build](#200-mm-build-changes-to-this-guide) at the end for every number that changes.
 
-Toolhead (rev 3, own design, see [docs/toolhead_own.md](docs/toolhead_own.md)): 4 printed parts (carrier plate, heatsink shroud with built-in PTFE clamp, probe mount, fan duct) plus the 2 stock **E34M1** belt grabbers (© 2023 Jonathan Harper, CC BY-NC-SA 4.0; the duct derives from E34M1's Dual Horns and Rear Inlet). It carries your existing **CR-10 heatsink + bimetal heatbreak + Volcano block** (50 W / 24 V heater, metal-cased NTC 100K, 0.4 Volcano CHT nozzle) with the 4010 on the shroud, a single 5015 at the rear, and an **M12 probe**. Bowden extruder. Homing: sensorless X/Y. **Not yet printed or test-fitted: print plate 5 first and expect small fit changes.**
+Toolhead (rev 3, own design, see [docs/toolhead_own.md](docs/toolhead_own.md)): 4 printed parts (carrier plate, heatsink shroud that boxes the heatsink in, probe mount, fan duct) plus the 2 stock **E34M1** belt grabbers (© 2023 Jonathan Harper, CC BY-NC-SA 4.0; the duct derives from E34M1's Dual Horns and Rear Inlet). It carries your existing **CR-10 heatsink + bimetal heatbreak + Volcano block** (50 W / 24 V heater, metal-cased NTC 100K, 0.4 Volcano CHT nozzle) with the 4010 on the shroud, a single 5015 at the rear, and an **M12 probe**. Bowden extruder. Homing: sensorless X/Y. **Not yet printed or test-fitted: print plate 5 first and expect small fit changes.**
 
 ---
 
@@ -27,7 +27,7 @@ Toolhead (rev 3, own design, see [docs/toolhead_own.md](docs/toolhead_own.md)): 
 5. **M12 probe:** it sits in its own mount on the shroud's left rib, 26.5 mm left of and 12.36 mm in front of the nozzle; check it has enough thread to reach 1.5-2.0 mm above the nozzle tip. Klipper offset: `x_offset: -26.5`, `y_offset: -12.36`.
 6. **Toolhead (rev 2b, own 5 parts + 2 E34M1 belt grabbers):**
    - **Screw lengths:** plate to carriage **M3×8** ×4; heatsink to plate **M3×16** ×2 (fits 10 mm and 12 mm CR-10 heatsinks); shroud tabs **M3×8** ×4 along +Y; 4010 **M3×16** ×4; probe mount **M3×8** ×2 + radial **M3×8** with nut; PTFE pinch **M3×12** + nut; duct to plate **M3×30** ×2 (Flux 24966); 5015 **M3×20** + washer. The belt grabbers need no screws.
-   - **Inserts first (14):** plate (heatsink seats, shroud tabs, duct screws) and shroud (4010 face, probe rib), each pressed square to its face. Nut pockets: probe clamp 1, PTFE pinch 1.
+   - **Inserts first (14):** plate (heatsink seats, shroud tabs, duct screws) and shroud (4010 face, probe rib), each pressed square to its face. Nut pocket: probe clamp 1.
    - **Order:**
      1. Plate onto the X carriage (4× M3×8; confirm the MGN12H thread depth first). Belt grabbers into the plate's notches (0.3 mm fit; check they hold the belts).
      2. Heatsink to the plate's front with 2× M3×16; **clock the Volcano block with its heater/thermistor end facing forward (`−Y`)**; fit the silicone sock.
@@ -35,9 +35,9 @@ Toolhead (rev 3, own design, see [docs/toolhead_own.md](docs/toolhead_own.md)): 
      4. 5015 on the duct, then the duct onto the rear of the plate with 2× M3×30 (clear support from the outlets first).
      5. Zip-tie the heater, thermistor and 4010 leads to the slots in the shroud's right rib and the probe lead to the left rib (step 7 can be done first).
      6. Probe mount onto the shroud's left rib (M3×8 along X); push the M12 up through its C-clamp, set its tip 1.5-2.0 mm above the nozzle tip with a feeler gauge, then snug the radial M3×8 gently.
-     7. PTFE through the clamp boss on the shroud roof into the heatsink coupler, then tighten the pinch (M3×12 + nut) until the tube can't be pulled out by hand.
+     7. PTFE down through the bore in the shroud roof and fully into the heatsink's push-fit coupler (fit its collet clip); it must not pull out by hand.
    - Nozzle stays at X 0, Y −34.64 and the probe offset is `x_offset: -26.5`, `y_offset: -12.36` (compact probe mount, Dec 11). X travel ±155.25 mm; the rear stepper gap is at least 5 mm.
-   - **Hotend service:** pinch off the PTFE, cut the cable ties, remove the 4010, unscrew the shroud tabs and slide the shroud off; the heatsink then unbolts from the plate (2× M3×16). Re-check the probe offset afterwards.
+   - **Hotend service:** press the coupler collet and pull the PTFE, cut the cable ties, remove the 4010, unscrew the shroud tabs and slide the shroud off; the heatsink then unbolts from the plate (2× M3×16). Re-check the probe offset afterwards.
 7. **Hotend & wiring:**
    - **Clocking:** turn the CR-10 heatsink so its **set screw faces front (`−Y`)**, and orient the asymmetric `20 × 11.5 × 20 mm` **Volcano heater block so the heater cartridge & thermistor end faces forward (`−Y`)** (opposite the shorter nozzle end). Rear (`+Y`) or sideways (`±X`) clocking clashes with the plate, shroud and duct.
    - The design assumes the usual 2 mm gap between heatsink and heater block (nozzle tip 54 mm below the heatsink top). If yours differs, check the nozzle-tip-to-duct gap (nominal 0.96 mm below the duct outlets, minimum 0.5 mm).
@@ -123,7 +123,7 @@ Do these in order, with the PSU switched off until step 3 is done.
 | Sides | X ±239 | X-joints (X ±233.5) | 5.5 mm |
 | Rear | Y 256 | Rear stepper mounts and XY motors | 4 mm |
 | Door | Y −234 | Front tension plates (Y −224) | 10 mm |
-| Lid | Z +130 (150 mm above the frame) | XY motors (top ≈ +74; the shroud's PTFE boss top is at about +58, leaving 72 mm for the PTFE bend) | 56 mm |
+| Lid | Z +130 (150 mm above the frame) | XY motors (top ≈ +74; the heatsink coupler top is at about +50, leaving about 80 mm for the PTFE bend) | 56 mm |
 
 **Frame stiffening:** every frame joint the panels cover now has a gusset corner bracket. There are 12 in all, 4 on each side face and 4 on the rear. Each one bolts into both the vertical and the rail with 2 M5 each, and also holds the panel. The 2 bottom front joints get flat brackets. The top front joints are taken by the Mercury tension plates.
 
