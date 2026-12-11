@@ -362,8 +362,8 @@ def build(destination):
     )
     hardware["Inserts"] = union([hardware[k] for k in ("Inserts_fan", "Inserts_heatsink", "Inserts_side")])
     hardware["Screws"] = union([hardware[k] for k in ("SHCS_side", "SHCS_fan", "SHCS_heatsink_M3x16", "SHCS_ABL_M3x8",
-                                                      "SHCS_probe_clamp_M3x8", "SHCS_cap_M3x8", "SHCS_cap_pinch_M3x12")])
-    hardware["Nuts"] = union([hardware["Nut_pinch"], hardware["Nut_cap_pinch"]])
+                                                      "SHCS_probe_clamp_M3x8")])   # no top cap (2026-12-11): no cap / PTFE pinch screws
+    hardware["Nuts"] = hardware["Nut_pinch"]
     for name in (
         "Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe", "MGN12H_carriage",
         "Screws", "Nuts", "Inserts",

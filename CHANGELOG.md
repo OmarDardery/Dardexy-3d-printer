@@ -2,6 +2,10 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## No top cap on the toolhead
+- **Cap removed (omar):** the raised PTFE clamp block on the shroud roof is gone. The roof sits 0.2 mm over the heatsink and, with the 2× M3×16 heatsink screws (kept, omar's choice), the shroud boxes the heatsink in on the front, sides and top. The PTFE goes through a 16 mm roof bore into the CR-10 heatsink's own push-fit coupler.
+- **Hardware:** M3×12 12 (was 13; still 2 packs), M3 nuts 122 (was 123). Shroud 11.9 → 9.5 cm³, top Z 44 → 38.5. Only the shroud changes. Overlap and gantry checks unchanged. Batch 5 re-sliced: 4h 58m / 83 g.
+
 ## Compact probe mount
 - **Smaller clamp (omar):** the M12 clamp is 12 mm tall (Z -14..-2, was 24), 18.5 mm across (was 21), and the screw boss ends at X -37 (was -41). The part drops from 6.1 to 2.5 cm³ and still prints flat with no supports. Same 2× M3×8 into the shroud's left rib and the same radial M3×8 + nut, so only `own_probe_mount` needs reprinting.
 - **Probe closer to the nozzle:** the old E34M1 side-screw key paths are gone, so the probe moves from (-28.5, -49.3) to **(-26.5, -47.0)**, 0.5 mm clear of the 4010, shroud and Dual Horns (`cad/toolhead_own_check.py` clean; X-stop and rear-gap check unchanged). Klipper `x_offset: -26.5`, `y_offset: -12.36` (were -28.5 / -14.66), `safe_z_home` 176.5, 162.36, `mesh_max` 276, 278 (200: 176, 178, home 126.5, 112.36).

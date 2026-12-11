@@ -21,7 +21,7 @@
   ]
  },
  "own_shroud": {
-  "vol_cm3": 11.9,
+  "vol_cm3": 9.46,
   "watertight": true,
   "installed_bounds": [
    [
@@ -32,12 +32,12 @@
    [
     22.0,
     -28.64,
-    44.0
+    38.5
    ]
   ],
   "print_extents": [
    44.0,
-   52.0,
+   46.5,
    19.5
   ]
  },

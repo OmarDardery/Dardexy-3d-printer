@@ -83,7 +83,7 @@ Y0 = -28.6                                           # plate front face (PLATE_Y
 IN, FRM = lambda sc, o, f=V(0, 0, 0): [dict(scene=sc, order=o, type="in", frm=f)], None
 
 # ---------------------------------------------------------------- T0 context + T1 inserts
-sc = scene("T1", "Toolhead rev 3: four printed parts", "Plate (MGN12H carrier), shroud (heatsink cradle, 4010 face, PTFE clamp built in), probe mount and fan duct, plus the 2 stock "
+sc = scene("T1", "Toolhead rev 3: four printed parts", "Plate (MGN12H carrier), shroud (boxes the heatsink in, 4010 face, no top cap), probe mount and fan duct, plus the 2 stock "
            "E34M1 belt grabbers. It carries your CR-10 heatsink, bimetal heatbreak and Volcano block, a 4010, a 5015 and an M12 probe. "
            "<b>Not printed or test-fitted yet</b>: expect small fit changes. The X beam is drawn as a short stub.", V(180, -170, 640), V(0, -10, 470), "Printed in PETG-HS; duct needs supports.")
 box("beamstub", [0, 0, 10], [200, 20, 20], [dict(scene=sc, order=0, type="in", frm=V(0, 0, 0))], 0xaab4c0)
@@ -131,7 +131,7 @@ cyl("coupler", [nx, ny, P.hs_z1 + 6], [[12.7, -6, 6]], IN(sc, 0, V(0, -40, 0)), 
 for k, x in enumerate((-P.HS_BOLT_X, P.HS_BOLT_X)):
     screw(f"hs_m3_{k}", (x, hf, P.hs_bolt_z), V(0, 1, 0), "M3×16", sc, 1 + k, dist=30)
 # ---------------------------------------------------------------- T5 shroud + tabs
-sc = scene("T5", "Shroud over the heatsink, tabs to the plate", "Slide the shroud on from the front over the heatsink (it carries the PTFE clamp boss and the cable ribs). "
+sc = scene("T5", "Shroud over the heatsink, tabs to the plate", "Slide the shroud on from the front over the heatsink (its roof sits right on the heatsink and it carries the cable ribs). "
            "Fix its 4 tabs to the plate: <b>4 × M3×8 along +Y</b> into the plate inserts (X ±18, Z 2 and 27.5).", V(-110, -240, 600), V(0, -30, 490), "Tabs flush on the plate, shroud clear of the heatsink fins.")
 stl("shroud", "shroud", sc, 0, frm=V(0, -50, 0))
 for k, (x, z) in enumerate(((-18, 2.0), (-18, 27.5), (18, 2.0), (18, 27.5))):
@@ -163,14 +163,11 @@ py, pz, ph, (pn0, pn1) = PP.probe_screw
 screw("probe_radial", (ph, py, pz), V(1, 0, 0), "M3×8", sc, 4)
 nut("probe_nut", ((pn0 + pn1) / 2, py, pz), V(1, 0, 0), sc, 4)
 # ---------------------------------------------------------------- T9 PTFE
-cy, cz = P.cap_pinch
-sc = scene("T9", "PTFE tube and pinch", "Push the 4 mm PTFE down through the clamp boss on the shroud roof into the heatsink coupler, then tighten the pinch (<b>M3×12 + nut</b>) until the tube cannot be pulled out by hand. "
+sc = scene("T9", "PTFE tube", "Push the 4 mm PTFE down through the bore in the shroud roof fully into the heatsink's push-fit coupler and fit the collet clip; the tube must not pull out by hand. "
            "Zip-tie the heater, thermistor and 4010 leads through the right rib slots and the probe lead through the left rib; leave a service loop.",
            V(90, -150, 640), V(0, -35, 520), "Tube cannot be pulled out; leads not under tension.")
 cyl("ptfe", [nx, ny, (P.hs_z1 + 12 + P.DECK_Z + P.CAP_T + P.CAP_BOSS_H + 25) / 2], [[4, -((P.DECK_Z + P.CAP_T + P.CAP_BOSS_H + 25) - (P.hs_z1 + 12)) / 2,
     ((P.DECK_Z + P.CAP_T + P.CAP_BOSS_H + 25) - (P.hs_z1 + 12)) / 2]], [dict(scene=sc, order=0, type="in", frm=V(0, 0, 60))], color=0xe9eef3)
-screw("ptfe_pinch", (nx - 6.0, cy, cz), V(1, 0, 0), "M3×12", sc, 1)
-nut("ptfe_nut", (nx + 4.8, cy, cz), V(1, 0, 0), sc, 1)
 sc = scene("T10", "Final check", "Nozzle at X 0, Y −34.64; probe offset x −26.5, y −12.36; X travel ±155.25 mm; at least 5 mm to the rear steppers. The X stops touch only the plate at nozzle X ±156.5. "
            "Re-check the probe offset after any hotend service.", V(200, -250, 640), V(0, -10, 480), "Moves the full X travel without touching the beam or steppers.")
 for o in objs:
