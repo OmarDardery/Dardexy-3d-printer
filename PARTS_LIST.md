@@ -18,7 +18,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 5 | Toolhead (rev 3): plate, shroud, probe mount, duct (own, `stl/toolhead_own/`) + 2 E34M1 belt grabbers (`stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`) | duct only | ≈ 5 h (not confirmed by a slice) | ≈ 90 g | 
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
 | 7 | Rear split-loom arm (1). The legacy nozzle brush STLs are no longer in `stl/` (not usable on Rev 20.6); the time and filament shown still include them, so the real figure is lower | none | 2h 10m | 50 g |
-| 8 | Z bed holder (1) — **print twice** | none, brim | ≈ 7h 30m ×2 (est.) | ≈ 195 g ×2 |
+| 8 | Z bed holder (1) — **print twice** (45°, brim 8 mm; plain solid design, sliced) | none, brim | 8h 45m ×2 | 195 g ×2 |
 | 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 56m | 146 g |
 | 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 27m | 128 g |
 | 11 | Frame foot (4, 65 mm tall) | none | ≈ 11h 07m (est.) | ≈ 264 g |
@@ -28,7 +28,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 
 **Batches 12–14 are the enclosure (about 23 h, 590 g, a third of the total). PETG does not need it, so print it later, once the printer runs.**
 
-**Total ≈ 78.8 h and ≈ 1.88 kg PETG-HS** (batch 8 counted twice; est. for batches 8 and 11), so buy **2 kg PETG-HS**.
+**Total ≈ 81.3 h and ≈ 1.88 kg PETG-HS** (batch 8 counted twice; batch 8 is sliced, batch 11 is an estimate), so buy **2 kg PETG-HS** (almost no margin: a third 1 kg spool is wise).
 
 **Material:**
 - All parts are PETG-HS. Fit the silicone sock on the Volcano block and do the BUILD_KIT 7a heat check. If the duct's outlets droop, reprint it in ASA.
@@ -115,10 +115,11 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 5 m | GT2 6 mm open belt, **rubber** (not PU/steel) | 3duino.com, 45/m | 225 |
 | 40 | M5 washer 5.4 × 10 × **0.9 mm** (idler shims) | Uge-One B4-8-M5 | ≈ 23 |
 | 4 | LM8LUU long linear bearing | Uge-One M11-2-LM8LUU-LONG | 400 |
-| 3 packs | M3×16 SHCS (20 needed: tension towers 2, heatsink 2, 4010 fan 4, Z brass nuts 8, lid corners 4) | Ampere / LampaTronics counter | — |
+| 3 packs | M3×16 SHCS (12 needed: tension towers 2, heatsink 2, 4010 fan 4, lid corners 4) | Ampere / LampaTronics counter | — |
 | 72 | M3×10 button head (enclosure, outside — door magnet strikes use M3×8) | counter | — |
 | 3 | M3×50 SHCS (hinge pins) | counter | — |
-| 8 | M5 hex nut (Z arms) | counter / Flux | — |
+| 16 | M5 flat washer 10 mm × 0.9 (Z bed rail bolts) | counter / Flux (Uge-One 0.9 mm) | — |
+| 1 | 3 mm cork or silicone insulation mat, 310 × 310 (under the heated bed) | counter | — |
 | 2 | 10 × 3 mm neodymium magnet (enclosure door) | Ampere / Uge-One counter | — |
 | 2 | Steel M5 flat washer (door catch) | counter | — |
 | 14 | 2020 L corner bracket (frame joints: 8 bottom, 4 top uprights, 2 top-front X/Y) | counter / Flux | — |
@@ -178,7 +179,7 @@ Z-axis and enclosure hardware is listed per part in [BUILD_KIT](BUILD_KIT.md) se
 | M3×8 | 62 | Rails 43 (every hole), X-joint bottoms 8 (+ 1–2 M3 washers each), own toolhead 11 (carriage 4, shroud tabs 4, probe mount 2, probe clamp 1) |
 | M3×12 | 1 | PTFE pinch in the shroud boss |
 | M3×16 | 8 | Tension towers 2, heatsink 2, 4010 fan 4 |
-| M3×20 | 7 | Stepper towers 6, 5015 1 |
+| M3×20 | 15 | Stepper towers 6, 5015 1, Z brass nuts 8 |
 | M3×30 | 8 | X-joint tops 6, duct to plate 2 |
 | M5×8 / ×10 / ×12 / ×20 / ×50 | 6 / 3 / 5 / 2 / 4 | Tension plates + X stop blocks / Y bumpers + cable arm / X-joints + cable arm / tension towers / stepper towers |
 | M3 T-nut / M5 T-nut | 43 / 20 | Rails 43; cable arm uses 2 of the 20 M5 T-nuts |

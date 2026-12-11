@@ -11,8 +11,8 @@ Printed parts (one side; x2 for both sides):
   z_motor_mount     x1  Rev 20: shelf at the underside of the bottom 2020, NEMA17 hangs below the frame (shaft up),
                         2x M5x10 + T-nut, 4x M3x12 into the motor
   z_screw_top_holder x1 608ZZ pocket for the lead screw's top end, 2x M5x10 + T-nut
-  z_bed_holder      x1  2x LM8LUU (pinch-clamped, 2x M3x20 + nut each) + TR8x8 brass nut (4x M3x16 upward, nuts on top);
-                        spine + two U-yokes at y = +-70 that clamp the bed rail on both faces (4x M5x12 + T-nut each)
+  z_bed_holder      x1  2x LM8LUU (pinch-clamped, 2x M3x20 + nut each) + TR8x8 brass nut (4x M3x20 upward, nuts on top);
+                        flat bar + two rail blocks at y = +-70 that clamp the bed rail on both faces (4x M5x12 + T-nut each)
   z_bed_rail        x1  2020 aluminium, 270 mm (200 build: 239), along Y under the bed's M4 holes (not printed);
                         drill 2x 4.5 mm through both walls at the bed holes: M4x40 down through the bed, spring, rail,
                         knob under the rail (no arms)
@@ -157,37 +157,34 @@ RAIL_U0 = max(BED_HOLE_U - RAIL_W / 2.0, 50.5)              # rail outer face: 8
 RAIL_U1 = RAIL_U0 + RAIL_W
 RAIL_L = 2 * (ROD_DY + 15.0)                                # 270 (300) / 239 (200): bed holes 15 mm from each end
 YOKE_Y = 70.0                # the rail is held at y = +-70 (140 mm apart); bed holes at +-ROD_DY overhang 50 mm (300 build)
-YOKE_HW = 12.0               # yoke half width along the rail
-WALL_T = 5.0                 # yoke walls on the rail's outer and inner faces, 2x M5x12 + T-nut through each
+YOKE_HW = 13.0               # yoke half width along the rail (washer + head clear of the edges)
+WALL_T = 8.0                 # yoke walls on the rail's outer and inner faces: 2x M5x12 + M5 washer + T-nut through each (3 mm recess, 5 mm left)
+GAP = 0.25                   # clearance per side between the rail and the yoke walls (rail 20.0 to 20.3 mm)
+WALL_TOP = 17.5              # wall height above the rail bottom (top at z 11): leaves 2.3 mm above the washer recess (z 3.5 + 5.2)
+WASHER_D = 10.4              # recess for an M5 washer (10 mm, 0.9 mm thick) under the head
 RAIL_BOLT_Y = 7.0            # bolts at yoke y +- 7 (14 mm apart: two spring T-nuts side by side), z = rail mid height
 
 
 def bed_holder():
-    """z = 0 is ARM_RISE under the rail top (the bed sits BED_ABOVE_ARM above the rail top on springs).
-    Solid, chunky part: a 12 mm spine slab with a full-width rib, a filled tower around each LM8LUU housing, a
-    solid stem + base block for each of the two yokes at y = +-YOKE_Y, and 5 mm yoke walls that clamp the 2020 bed
-    rail on both faces (2x M5x12 + T-nut through each wall into the rail's side slots). The rail sits on the solid
-    block (z = rail bottom). Only the nut tab is kept 6 mm thick (a shallow pocket on top) so the brass nut's
-    M3x16 screws keep their length. Nothing rises above the housing tops (z -18) at u < 46, so the top clearance
-    to the rod clamps is unchanged; the yokes stay clear of the bed screws (y = +-ROD_DY)."""
+    """Option A, one plain solid part per side (z = 0 is ARM_RISE under the rail top). A 12 mm flat bar carries the
+    brass nut; a plain solid block at each end holds an LM8LUU (bore + pinch slot, 2x M3x20 + nut); at y = +-YOKE_Y a
+    stem leads to a solid block with two 8 mm walls that clamp the 2020 rail on both faces (2x M5x12 + M5 washer +
+    T-nut per wall, 3 mm washer counterbore). No ribs, pockets, slots or jig. The rail slot is 20.5 mm. Nothing rises
+    above the housing tops (z -18) at u < 46, so the top clearance to the rod clamps is unchanged."""
     zb, zh = -63.0, -63.0 + LM8LUU_L     # bottom, housing top (-18)
-    yh = ROD_DY + LM8LUU_D / 2 + 4.0     # spine half-length (housing ends)
-    m = box(20.0, 46.0, -yh, yh, zb, zb + 12)                              # spine slab housing-to-housing (print face)
-    m += box(15.0, 45.0, -16, 16, zb, zb + 6)                              # nut tab
-    m += box(34.0, 46.0, -yh, yh, zb, -40)                                 # full rib (stays below the housing top, z -18)
+    yh = ROD_DY + LM8LUU_D / 2 + 4.0     # bar half-length
+    m = box(13.5, 46.0, -yh, yh, zb, zb + 12)                              # flat bar (nut screws M3x20 through it)
     for s in (-1, 1):
-        y = s * ROD_DY
-        m += zcyl(AXIS_U, y, zb, zh, LM8LUU_D + 8)                          # bearing housing
-        m += box(13.5, AXIS_U, y - 7, y + 7, zb, zh)                        # pinch ears
-        m += box(AXIS_U, 46.0, y - 14, y + 14, zb, zh)                      # solid tower: housing filled out to the spine
-    wo0, wi1 = RAIL_U0 - WALL_T, RAIL_U1 + WALL_T
+        m += box(13.5, 46.0, s * ROD_DY - 14, s * ROD_DY + 14, zb, zh)     # solid bearing block
+    ro0, ri1 = RAIL_U0 - GAP, RAIL_U1 + GAP
+    wo0, wi1 = ro0 - WALL_T, ri1 + WALL_T
+    zt = RAIL_Z[0] + WALL_TOP
     for s in (-1, 1):
         yc = s * YOKE_Y
-        m += box(45.0, wo0, yc - YOKE_HW, yc + YOKE_HW, zb, -35.0)          # solid stem from the spine to the yoke
-        m += box(wo0, wi1, yc - YOKE_HW, yc + YOKE_HW, zb, RAIL_Z[0])       # solid base block: the rail sits on it
-        m += box(wo0, RAIL_U0, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], RAIL_Z[0] + 16.5)   # outer wall
-        m += box(RAIL_U1, wi1, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], RAIL_Z[0] + 16.5)   # inner wall
-    m -= box(18.0, 44.0, -16, 16, zb + 6, zb + 13.0 + 40)                  # nut pocket: brass nut body + screw clearance
+        m += box(min(45.0, wo0), wo0 + 0.01, yc - YOKE_HW, yc + YOKE_HW, zb, zb + 12)   # flat stem, same 12 mm as the bar
+        m += box(wo0, wi1, yc - YOKE_HW, yc + YOKE_HW, zb, RAIL_Z[0])      # block under the rail
+        m += box(wo0, ro0, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], zt)       # outer wall
+        m += box(ri1, wi1, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], zt)       # inner wall
     for s in (-1, 1):
         y = s * ROD_DY
         m -= zcyl(AXIS_U, y, zb - 1, zh + 1, LM8LUU_D + 0.15)
@@ -199,14 +196,14 @@ def bed_holder():
     for s in (-1, 1):
         for dy in (-RAIL_BOLT_Y, RAIL_BOLT_Y):
             y = s * YOKE_Y + dy
-            m -= ucyl(wo0 - 1, RAIL_U0 + 1, y, zr, M5)                      # outer wall: head recess on the frame side
-            m -= ucyl(wo0 - 1, wo0 + 3.0, y, zr, 9.5)
-            m -= ucyl(RAIL_U1 - 1, wi1 + 1, y, zr, M5)                      # inner wall: head recess on the inboard side
-            m -= ucyl(RAIL_U1 + 3.0, wi1 + 1, y, zr, 9.5)
-    m -= zcyl(AXIS_U, 0, zb - 1, zb + 7, NUT_HOLE_D)                       # TR8 nut body
+            m -= ucyl(wo0 - 1, ro0 + 1, y, zr, M5)
+            m -= ucyl(wo0 - 1, wo0 + 3.0, y, zr, WASHER_D)
+            m -= ucyl(ri1 - 1, wi1 + 1, y, zr, M5)
+            m -= ucyl(wi1 - 3.0, wi1 + 1, y, zr, WASHER_D)
+    m -= zcyl(AXIS_U, 0, zb - 1, zb + 13, NUT_HOLE_D)                      # TR8 nut body
     for k in range(4):
         a = math.radians(45 + 90 * k)
-        m -= zcyl(AXIS_U + NUT_PCD / 2 * math.cos(a), NUT_PCD / 2 * math.sin(a), zb - 1, zb + 7, M3)
+        m -= zcyl(AXIS_U + NUT_PCD / 2 * math.cos(a), NUT_PCD / 2 * math.sin(a), zb - 1, zb + 13, M3)
     return m
 
 
@@ -247,7 +244,7 @@ PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
     "z_rod_holder": (rod_holder, [0, 0, 0]),             # block down, bore vertical
     "z_screw_top_holder": (screw_top_holder, [0, 0, 0]),  # bearing pocket opens onto the bed
     "z_motor_mount": (motor_mount, [0, 0, 0]),            # Rev 20: shelf on the bed, gussets point up
-    "z_bed_holder": (bed_holder, [0, 0, 42]),             # spine down; 42 deg so it fits the X1C plate
+    "z_bed_holder": (bed_holder, [0, 0, 45]),             # bar down; 45 deg: 212.5 x 212.5 mm footprint on the X1C plate
     "frame_foot": (frame_foot, [0, 0, 0]),
 }
 
@@ -276,7 +273,7 @@ if __name__ == "__main__":
     print(f"z_bed_rail (aluminium, do not print) {rail.extents.round(1)} mm")
     z_bot_top = Z_TOP_UNDERSIDE - H_FRAME
     holder_at_z0 = NOZZLE_Z - BED_ABOVE_ARM - ARM_RISE              # bed holder z = 0 with the bed at the nozzle
-    nut_head = 3.0                                                  # M3x16 SHCS heads below the brass flange (inserted upward)
+    nut_head = 3.0                                                  # M3x20 SHCS heads below the brass flange (inserted upward)
     holder_lowest = z_bot_top + COUPLER_TOP + 1.0 + NUT_FLANGE + nut_head + 63.0   # screw heads 1 mm over the coupler; tab at z -63
     rod_l = H_FRAME - 6.5 + 52.0          # top clamp block top (z -6.5 under the top 2020) .. bottom block bottom (z -52)
     screw_l = (H_FRAME - 14.0) - (COUPLER_TOP - 12.0)   # 6 mm into the top 608 .. 12 mm into the coupler

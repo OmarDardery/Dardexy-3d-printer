@@ -2,12 +2,19 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Bed holder: plain redesign (option A)
+- **Why:** the critique-fix holder (ribs, pocket, slots, teardrops, jig) was overkill. `z_bed_holder` is now one plain solid part: a 12 mm flat bar, a solid block per LM8LUU, and two blocks at y = ±70 with 8 mm walls that clamp the 2020 rail on both faces. No ribs, pockets, cable slots, teardrop holes or drill jig.
+- **Kept fixes:** 20.5 mm rail opening (0.25 mm per side) and 5 mm of PETG under each bolt head (3 mm Ø10.4 washer counterbore; 16 M5 flat washers 10 × 0.9).
+- **Removed:** `z_rail_drill_jig` (mark and drill the rails by hand, BUILD_KIT has the steps).
+- **Hardware:** the brass nut now sits under the 12 mm bar, so its 4 screws are **M3×20** (were M3×16): M3×16 20 → 12, M3×20 31 → 39.
+- **Numbers:** 280 cm³ per holder (200 build 249), 220 × 220 mm at 45°. Sliced (X1C, PETG HS, 40 % infill): holder alone 8h 45m / 195 g, Z plate 20h 02m / 457 g. Clearance check passes (3.2 mm to the top rod clamp). Batch 11 is back to feet only (about 11 h 07 m, 264 g); totals about 81.3 h and 1.88 kg.
+
 ## Aluminium Z bed rails
-- **Z bed (`cad/z_axis.py`):** the 4 printed `z_bed_arm`s and the big holder blocks are gone. Each side now has a **2020 bed rail** (270 mm; 200 build: 240) along Y under the bed's M4 holes, held at y = ±70 by two U-yokes on `z_bed_holder` that clamp it on both faces (8× M5×12 + T-nut per rail). The bed bolts straight into the rail (drill 4× Ø4.5 mm), so no PETG sits under the heated bed. Z travel, rod/screw spacing, bed position and Klipper config are unchanged.
+- **Z bed (`cad/z_axis.py`):** the 4 printed `z_bed_arm`s and the big holder blocks are gone. Each side now has a **2020 bed rail** (270 mm; 200 build: 240) along Y under the bed's M4 holes, held at y = ±70 by two rail blocks on `z_bed_holder` that clamp it on both faces (8× M5×12 + T-nut per rail). The bed bolts straight into the rail (drill 4× Ø4.5 mm), so no PETG sits under the heated bed. Z travel, rod/screw spacing, bed position and Klipper config are unchanged.
 - **Cut list:** the spare 500 gives one rail; **one more 2020 stick is needed** for the second (200 build: both rails fit in the spare 500).
 - **Hardware:** −8× M5×20 and 8 M5 nuts; +16× M5×12 and +16 M5 T-nuts (8 per rail).
 - **Clearance:** `python3 cad/z_clearance.py` now checks mesh-to-mesh distance (3.2 mm min on 300 and 200; rail 5.5 mm on 200). `z_bed_rail*.stl` are reference models, not for printing.
-- **Solid holder:** the holder is now a solid, chunky part (12 mm spine slab with a full rib, filled bearing towers, solid yoke blocks, 5 mm yoke walls): 262 cm³ (200 build: 209), up from 145 / 114 + 2 arms before. Only the nut tab stays 6 mm thick, in a shallow pocket. Print time is longer: ≈ 7 h 30 m and ≈ 195 g per holder (estimate from volume, 4 h 05 m / 99 g for the old one); batch 8 and 11 times in PARTS_LIST are estimates until re-sliced.
+- **Solid holder:** the holder is now a solid, chunky part (12 mm spine slab with a full rib, filled bearing towers, solid yoke blocks, 5 mm yoke walls): 262 cm³ (200 build: 209), up from 145 / 114 + 2 arms before. Only the nut tab stays 6 mm thick, in a shallow pocket. Print time is longer: 8 h 06 m and 184 g per holder (sliced in OrcaSlicer 2.3.1, X1C, 40 % infill; 4 h 05 m / 99 g for the old one); batch 8 and 11 times in PARTS_LIST are estimates until re-sliced.
 
 ## Final audit and consolidation
 - **Docs:** README, BUILD_KIT, PARTS_LIST and PARTS_LIST_200 now describe the rev 2b own toolhead only (no E34M1 Front/Top/Dual Horns/Bowden cap, 18 inserts, no M3×40 on 300 mm, no belt-grabber screws, brush parts marked legacy). Fastener counts and totals now match BOM.md (Flux 7,218, grand total 7,866 EGP).
