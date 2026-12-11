@@ -135,7 +135,7 @@ def item_overrides(v):
         "2020, bottom Y": dict(spec=f"{bot_y} mm", source="make", note="Cut from 400"),
         "2020, X beam": dict(spec=f"{top_x} mm"),
         "MGN12 linear rail": dict(spec=f"1× {v['rail_x']} + 2× {v['rail_y']} mm"),
-        "2020, Z bed rails": dict(spec="240 mm", note="Both from the spare 500; drill 4× Ø4.5 for the bed screws"),
+        "2020, Z bed rails": dict(spec="240 mm", note="Both from the spare 500; drill 4× Ø4.5 on the centre line for the bed screws"),
         "2020 profile 500 mm, extra": dict(qty="0", note="Not needed: both 240 mm rails fit in the spare 500"),
                 "Frame foot, 65 mm": dict(batch=16),
         "Bed insulation mat": dict(spec="3 mm cork or silicone, 214 × 214", note="Under the heated bed; the rail-block walls sit 12 mm below it"),

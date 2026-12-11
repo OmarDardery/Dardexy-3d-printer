@@ -156,7 +156,7 @@ BED_HOLE_U = X_INNER - BED_HOLE / 2.0                       # bed screw, inward 
 RAIL_U0 = max(BED_HOLE_U - RAIL_W / 2.0, 50.5)              # rail outer face: 80 (300), 50.5 (200: hole 5 mm from the edge)
 RAIL_U1 = RAIL_U0 + RAIL_W
 RAIL_L = 2 * (ROD_DY + 15.0)                                # 270 (300) / 239 (200): bed holes 15 mm from each end
-YOKE_Y = 70.0                # the rail is held at y = +-70 (140 mm apart); bed holes at +-ROD_DY overhang 50 mm (300 build)
+YOKE_Y = 70.0 if ROD_DY > 110 else 55.0   # rail blocks at y = +-70 (300 build) / +-55 (200 build: keeps a 60 mm knob under each bed hole clear)
 YOKE_HW = 13.0               # yoke half width along the rail (washer + head clear of the edges)
 WALL_T = 8.0                 # yoke walls on the rail's outer and inner faces: 2x M5x12 + M5 washer + T-nut through each (3 mm recess, 5 mm left)
 GAP = 0.25                   # clearance per side between the rail and the yoke walls (rail 20.0 to 20.3 mm)
