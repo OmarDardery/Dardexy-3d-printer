@@ -2,12 +2,56 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Idler pin options
+- **BOM, parts list, build kit and site** now offer three idler pins (10 needed, 30 mm; buy 12): **A** 5×30 mm dowel pins (exact fit, what the Mercury One.1 kit uses), **B** M5×60 partially threaded cut to 30 mm from the smooth shank (default, priced, totals unchanged) with cutting steps, **C** M5 threaded rod cut to 30 mm (cheapest, slight play on the threads). Old count of 12 was 10 pins + 2 spare.
+- **Retention (checked against the stock STLs):** each pin sits on a ledge where its bore narrows; nothing clamps it. The motor caps the 4 stepper-mount pins (pin ≤ 30.3 mm); the front-tower and X-joint bores are open at the top (CA or threadlocker if loose). An M5×30 bolt's head has no recess, so C must be headless. The old "tighten the pin" instruction is removed.
+
+## Bed holder v5: spine on top, M4x40 bed screws (+35 mm Z)
+- **Spine on top (omar):** the bar joining the two LM8LUU towers, with the TR8 brass nut under it, now sits at the top of the towers (z -28..-18) instead of the bottom. The nut against the coupler was the lowest stop, so the bed now travels **35 mm further**: Klipper `position_max` 285 -> **320** (200 build: 205 -> **240**). `z_fit_sim` sweeps to the new limits with no contact; first contact at 323 / 243. The spine spans 217 mm between the towers, so it prints on normal (snug) supports.
+- **M4x40 bed screws (200: M3x40):** the cap is now 1.5 mm and each cradle sits beside the bed screw (300: inboard, u 47.5..73.5; 200: outboard, u 67..93), so the thumb nut bears straight on the beam's underside: bed 3 + spring 10 + cap 1.5 + beam 20 = 34.5 mm, 5.5 mm left for the nut. The knob recess is gone. Thumb nuts up to Ø30 (200: Ø18, 2.5 mm from the top rod clamp). `ARM_RISE` 12.0, `BED_ABOVE_ARM` 14.5: the beams stay where v4 put them (3.2 / 4.0 mm to the top rod clamps).
+- **Numbers:** holder 106 cm³ (200: 112). Batch 8 (holder + 2 caps) 4h 40m / 113 g (200: 5h 07m / 114 g). Totals about 73.5 h and 1.71 kg.
+
+## Bed holder v4: X beams, top caps, knob recess
+- **Layout (omar's):** the two 2020 bed beams now run along **X** under the front and rear bed holes (Y ±120; 200 build ±104.5), each spanning both holders, so they ride with the bed. Each holder has a 45° web from each LM8LUU tower to a cradle: the beam drops in and is clamped by 1× M5×12 + T-nut per cheek into its side slots. The bed screw goes down through the beam and the cradle floor into a thumb nut in a **recess under the cradle**; side walls round the recess make its roof print as a bridge, so the holder still needs no supports. `z_bed_spacer` and the M5 washers are gone.
+- **Top cap (`z_bed_cap`, new):** a 3 mm printed cap on the beam at each bed screw; its key drops into the open top slot and the spring sits on it. The bed top sits 16 mm above the beam top (`ARM_RISE` 10.5, `BED_ABOVE_ARM` 16), so Z travel is unchanged (286 / 206).
+- **Aluminium cut list (final):** 2× 2020 X beam, **324 mm** (200 build: **224**), each drilled 2× Ø4.5 vertically on the centre line **42 mm** from each end (200: **7.5 mm**), no tapping. 300: one from the spare 500 + one extra stick; 200: both from the spare 500.
+- **Screws:** bed M4×55 + M4 thumb nut Ø ≤ 30 (200: M3×55, Ø ≤ 20). M5×12 count unchanged (8 cradle + 4 pinch); 8 M5 washers removed. The 200 BOM no longer double-counts M3×40.
+- **3D viewer:** the beams, caps, springs, screws and thumb nuts now move with the bed; the manual's Z8 is a shared "X beams" step after both holders.
+- **Checks:** `z_clearance` 3.2 mm (holder) / 4.0 mm (beams) to the top rod clamps on both builds; `z_fit_sim` no contact 0..285 (200: 0..205), first contact at 288 / 208. Holder 140 cm³ (200 build 80).
+- **Sliced (OrcaSlicer 2.3.1, X1C, PETG HS, 40 %):** batch 8 (holder + 2 caps) 5h 38m / 117 g (200: 3h 30m / 73 g); batch 5 toolhead 5h 18m / 88 g with tree supports. One-side Z plate (holder, 2 caps, 4 rod holders, motor mount, top holder, 2 feet) fits a 256 plate: 16h 56m / 380 g, print twice. Totals about 75.4 h and 1.72 kg.
+
+## Bed holder v3: flat plate on the bearing towers (blank-sheet redesign)
+- **Design (omar's layout):** `z_bed_holder` is now one flat 10 mm plate across the tops of the two LM8LUU towers. The 2020 bed rail sits on the plate's two pads (rail bottom = tower tops) and is bolted from below: 2× M5×12 + washer per pad, up into T-nuts in the rail's bottom slot. Each bearing is pinched by one M5×12 + nut from the side. The TR8 brass nut hangs under the plate (4× M3×20 upward). Printed upside down (plate on the bed), no supports.
+- **Bed spacers:** the rail now sits 11.5 mm lower, so a printed `z_bed_spacer` (11.5 mm) goes under each bed spring and the bed screws become **M4×55** (200 build: M3×55). The bed reaches the nozzle exactly as before; `ARM_RISE` (rail top) is 2.0 and `BED_ABOVE_ARM` 24.5.
+- **Numbers:** holder 101 cm³ (200 build 76); each batch 8 plate (1 holder + 2 spacers) slices to 3h 45m / 87 g (was 8h 01m / 186 g). Totals about 71.3 h and 1.66 kg. Per printer: 8 fewer M5 T-nuts, 8 fewer washers, 8 fewer M3×20 and 4 fewer M5×12; 4 M5 nuts added.
+- **Fit simulation (new `cad/z_fit_sim.py`):** sweeps the bed every 2 mm through the whole travel on both builds against rods, lead screw, rod and screw holders, coupler, motor mount and frame (exact mesh booleans), plus the bed hardware against the holder. No contact on either build; 35 mm spare below `position_max`; 3.2 mm to the top rod clamps at Z = 0. Results in `sim/z_fit.json` and `sim/z_fit_200.json`.
+- **Fix:** `klipper/printer_200.cfg` had `[stepper_z] position_max: 285` (the 300 value); it is now 205 as in `variants.py`. The simulation caught it: at 285 the 200 build would have driven the holder into the bottom rod clamps.
+
+## Bed holder: review fixes (pinch ears, wider blocks)
+- **Bug:** in the plain redesign the 28 mm bearing blocks buried the LM8LUU pinch screws and nut traps (the hole only spans 16 mm), so the screws could not go in. Each bearing now has a round housing with 14 mm pinch ears (hole runs right through), and the bar starts at u 21.5 so the screw head and nut have room. Checked against the mesh on both builds.
+- **Rail blocks:** 30 mm wide (were 26), so the washer recess keeps 2.8 mm to the edge (was 0.8). Knob clearance still Ø69+ on both builds.
+- **608ZZ top pocket:** 22.05 mm (was 22.1) so the bearing doesn't fall out during assembly.
+- **Notes:** BUILD_KIT: use a flexible 5×8 coupler, turn the M3 nuts flat-side to the brass boss, check motor current with both Z motors on one driver.
+- **Numbers:** holder 266 cm³ (200 build 236); sliced holder 8h 01m / 186 g, parts plate unchanged (11h 22m / 263 g). Totals about 79.8 h and 1.86 kg.
+
+## Bed holder: plain redesign (option A)
+- **Why:** the critique-fix holder (ribs, pocket, slots, teardrops, jig) was overkill. `z_bed_holder` is now one plain solid part: a 12 mm flat bar, a solid block per LM8LUU, and two blocks at y = ±70 with 8 mm walls that clamp the 2020 rail on both faces. No ribs, pockets, cable slots, teardrop holes or drill jig.
+- **Kept fixes:** 20.5 mm rail opening (0.25 mm per side) and 5 mm of PETG under each bolt head (3 mm Ø10.4 washer counterbore; 16 M5 flat washers 10 × 0.9).
+- **Removed:** `z_rail_drill_jig` (mark and drill the rails by hand, BUILD_KIT has the steps).
+- **Hardware:** the brass nut now sits under the 12 mm bar, so its 4 screws are **M3×20** (were M3×16): M3×16 20 → 12, M3×20 31 → 39.
+- **Numbers:** 280 cm³ per holder (200 build 249), 220 × 220 mm at 45°. Sliced (X1C, PETG HS, 40 % infill): holder alone 8h 45m / 195 g, Z plate 20h 02m / 457 g. Clearance check passes (3.2 mm to the top rod clamp). Batch 11 is back to feet only (about 11 h 07 m, 264 g); totals about 81.3 h and 1.88 kg.
+
+## Bed holder: knob clearance and drilling fixes
+- **200 build:** the rail blocks sat at y = ±70, only 21.5 mm from the bed-screw axis, so a Ø60 knob under each bed hole would have hit them (Ø43 max). They now sit at y = ±55 (36.5 mm clear, Ø73 max). The 300 build is unchanged (37 mm, Ø74 max).
+- **Drilling:** a 2020 has a 6.2 mm slot opening in the middle of its top and bottom faces, so a Ø4.5 mm hole on the centre line only cuts the core ligament above and below the centre bore. BUILD_KIT, the site and the manual now say so; M4 washer under each spring.
+- **Print:** the holder goes on its own plate (one per plate, two plates), the other Z parts (4 rod holders, motor mount, top holder, 2 feet) on two more plates: holder plate 8h 45m / 195 g, parts plate 11h 22m / 263 g.
+
 ## Aluminium Z bed rails
-- **Z bed (`cad/z_axis.py`):** the 4 printed `z_bed_arm`s and the big holder blocks are gone. Each side now has a **2020 bed rail** (270 mm; 200 build: 240) along Y under the bed's M4 holes, carried at its middle by a saddle on a slimmer `z_bed_holder` (97 cm³ vs 114 + 2 arms of 17). The bed bolts straight into the rail (drill 4× Ø4.5 mm), so no PETG sits under the heated bed. Z travel, rod/screw spacing, bed position and Klipper config are unchanged.
+- **Z bed (`cad/z_axis.py`):** the 4 printed `z_bed_arm`s and the big holder blocks are gone. Each side now has a **2020 bed rail** (270 mm; 200 build: 240) along Y under the bed's M4 holes, held at y = ±70 by two rail blocks on `z_bed_holder` that clamp it on both faces (8× M5×12 + T-nut per rail). The bed bolts straight into the rail (drill 4× Ø4.5 mm), so no PETG sits under the heated bed. Z travel, rod/screw spacing, bed position and Klipper config are unchanged.
 - **Cut list:** the spare 500 gives one rail; **one more 2020 stick is needed** for the second (200 build: both rails fit in the spare 500).
-- **Hardware:** −8× M5×20 and 8 M5 nuts; +4× M5×12 and +4 M5 T-nuts.
-- **Clearance:** `python3 cad/z_clearance.py` now checks mesh-to-mesh distance (3.2 mm min on 300; 5.5 mm on 200). `z_bed_rail*.stl` are reference models, not for printing.
-- **Print time:** about 3 h less in total (estimated from volume; batch 8 and 11 times in PARTS_LIST are estimates until re-sliced).
+- **Hardware:** −8× M5×20 and 8 M5 nuts; +16× M5×12 and +16 M5 T-nuts (8 per rail).
+- **Clearance:** `python3 cad/z_clearance.py` now checks mesh-to-mesh distance (3.2 mm min on 300 and 200; rail 5.5 mm on 200). `z_bed_rail*.stl` are reference models, not for printing.
+- **Solid holder:** the holder is now a solid, chunky part (12 mm spine slab with a full rib, filled bearing towers, solid yoke blocks, 5 mm yoke walls): 262 cm³ (200 build: 209), up from 145 / 114 + 2 arms before. Only the nut tab stays 6 mm thick, in a shallow pocket. Print time is longer: 8 h 06 m and 184 g per holder (sliced in OrcaSlicer 2.3.1, X1C, 40 % infill; 4 h 05 m / 99 g for the old one); batch 8 and 11 times in PARTS_LIST are estimates until re-sliced.
 
 ## Final audit and consolidation
 - **Docs:** README, BUILD_KIT, PARTS_LIST and PARTS_LIST_200 now describe the rev 2b own toolhead only (no E34M1 Front/Top/Dual Horns/Bowden cap, 18 inserts, no M3×40 on 300 mm, no belt-grabber screws, brush parts marked legacy). Fastener counts and totals now match BOM.md (Flux 7,218, grand total 7,866 EGP).

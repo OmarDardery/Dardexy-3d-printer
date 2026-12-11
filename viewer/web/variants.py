@@ -10,7 +10,7 @@ import copy
 BASE = dict(
     key="300", label="300 mm", fx=460, fy=440, bed=310, hole=240, vx=300, vy=294,
     rail_x=375, rail_y=350, belt_path=1782.6, belt_m=1.90,
-    zt=286, zmax=285, up=400, rod=426, screw=372, pan_h=570,
+    zt=321, zmax=320, up=400, rod=426, screw=372, pan_h=570,
     xmax=305.0, ymax=294.5, mesh_x=274, mesh_y=276, home_x=178.5, home_y=164.66,
 )
 
@@ -23,7 +23,7 @@ V200.update(
     vx=BASE["vx"] - _dx, vy=200,   # print area 200 x 200 (sim/variants.json)
     rail_x=BASE["rail_x"] - _dx, rail_y=BASE["rail_y"] - _dy,
     belt_path=round(BASE["belt_path"] - 2 * (_dx + _dy), 1), belt_m=1.50,
-    zt=206, zmax=205, up=320, rod=346, screw=292, pan_h=490,
+    zt=241, zmax=240, up=320, rod=346, screw=292, pan_h=490,
     xmax=BASE["xmax"] - _dx, ymax=BASE["ymax"] - _dy,
     mesh_x=BASE["mesh_x"] - _dx, mesh_y=BASE["mesh_y"] - _dy,
 )
@@ -45,7 +45,7 @@ def rules(v):
     r = [
         # key numbers + frame
         ("460 × 440 × 420 mm", f"{v['fx']} × {v['fy']} × {v['up'] + 20} mm"),
-        ("300 × 294 × 286 mm", f"{v['vx']} × {v['vy']} × {v['zt']} mm"),
+        ("300 × 294 × 321 mm", f"{v['vx']} × {v['vy']} × {v['zt']} mm"),
         ("rods 4× 426 mm · screws 2× 372 mm", f"rods 4× {v['rod']} mm · screws 2× {v['screw']} mm"),
         ("Rods: <b>4× 426 mm</b>", f"Rods: <b>4× {v['rod']} mm</b>"),
         ("<b>2× ≈ 372 mm</b>", f"<b>2× ≈ {v['screw']} mm</b>"),
@@ -135,13 +135,14 @@ def item_overrides(v):
         "2020, bottom Y": dict(spec=f"{bot_y} mm", source="make", note="Cut from 400"),
         "2020, X beam": dict(spec=f"{top_x} mm"),
         "MGN12 linear rail": dict(spec=f"1× {v['rail_x']} + 2× {v['rail_y']} mm"),
-        "2020, Z bed rails": dict(spec="240 mm", note="Both from the spare 500; drill 4× Ø4.5 for the bed screws"),
-        "2020 profile 500 mm, extra": dict(qty="0", note="Not needed: both 240 mm rails fit in the spare 500"),
+        "2020, Z bed X beams": dict(spec="224 mm", note="Both from the spare 500; drill 2× Ø4.5 per beam on the centre line, 7.5 mm from each end"),
+        "2020 profile 500 mm, extra": dict(qty="0", note="Not needed: both 224 mm beams fit in the spare 500"),
                 "Frame foot, 65 mm": dict(batch=16),
+        "Bed insulation mat": dict(spec="3 mm cork or silicone, 214 × 214", note="Under the heated bed; the X beams sit 13 mm below it"),
         "Z bed holder": dict(file="stl/z_axis/z_bed_holder_200.stl", used="Z · 200 mm holder, plate printed twice", batch=15),
         "M3×8 SHCS": dict(qty="52", buy="5 packs", used="Rails 31 · X-joints 8 · toolhead 11 · door catches 2"),
         "M3×40 SHCS": dict(qty="4", buy="1 pack", used="200 mm bed screws 4", note=""),
-        "M4×40 + spring + knob": dict(name="M3×40 + spring + knob", source="buy", store="Counter", spec="Bed levelling, knobs up to 20 mm", note="214 MK2b bed has M3 holes"),
+        "M4×40 SHCS": dict(name="M3 thumb nut + spring", qty="4", source="buy", store="Counter", spec="Bed levelling, thumb nuts up to Ø18 mm", note="214 MK2b bed has M3 holes; the screws are the M3×40 above"),
         "Heated bed": dict(spec=f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} M4 holes"),
     }
 
@@ -195,5 +196,5 @@ def apply(key, data):
     plates = [p for p in plates if p[0] not in swap] + [(swap[p[0]][0], swap[p[0]][1], "", p[3], p[4], swap[p[0]][2]) for p in data.PLATES if p[0] in swap]
     bundles = [(n_, p, s, d + " · 300 mm set; swap in z_bed_holder_200.stl") for n_, p, s, d in bundles]
     notice = ("200 mm option: 214 mm plate, 209 mm holes, frame 360 × 340 mm. "
-              "Only the Z bed holder STL differs (and the 2020 bed rails are cut to about 240 mm); every other printed part is shared with the 300 mm build.")
+              "Only the Z bed holder STL differs (and the 2020 X beams are cut to 224 mm); every other printed part is shared with the 300 mm build.")
     return ref, cfg, bom, guide, plates, bundles, notice

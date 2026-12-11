@@ -6,8 +6,8 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| 2020 profile 500 mm | 4 | 4 | HyperCube kit: 1x X beam, 2x bottom X (cut to 420), 1x Z bed rail (270) | reuse | HyperCube kit |  | 200 mm: beam/bottom X cut to 320; both 240 mm bed rails come from the spare 500 |
-| 2020 profile 500 mm, extra | 1 | 0 | 2nd Z bed rail (270; any 2020 of 270 mm or more) | buy | counter / Flux |  | not needed on 200 mm; drill 4x 4.5 mm in the rails for the bed screws |
+| 2020 profile 500 mm | 4 | 4 | HyperCube kit: 1x X beam, 2x bottom X (cut to 420), 1x Z bed X beam (324) | reuse | HyperCube kit |  | 200 mm: beam/bottom X cut to 320; both 224 mm bed X beams come from the spare 500 |
+| 2020 profile 500 mm, extra | 1 | 0 | 2nd Z bed X beam (324; any 2020 of 324 mm or more) | buy | counter / Flux |  | not needed on 200 mm; drill 2x 4.5 mm per beam, 42 mm from each end (200: 7.5 mm) |
 | 2020 profile 440 mm | 4 | 4 | 2x top Y (uncut), 2x top X (cut to 420) | reuse | HyperCube kit |  | 200 mm: Y 340, X 320 |
 | 2020 profile 400 mm | 6 | 6 | 4x uprights, 2x bottom Y | reuse | HyperCube kit |  | 200 mm: uprights cut to 320, bottom Y 300 |
 | 2020 corner joints + screws | 1 set | 1 set | kit set; top-rear corners must be tapped-end blind joints | reuse | HyperCube kit |  |  |
@@ -42,8 +42,8 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 |---|---:|---:|---|---|---|---:|---|
 | M3x8 SHCS | 64 | 52 | rails 43 (200: 31), X-joints 8, own toolhead 11 (carriage 4, shroud tabs 4, probe 2, probe clamp 1), door catches 2 | buy | Flux Electronix 25340 (12/pack: 6 packs, 200 mm: 5) | 72 | 200 mm: 60 |
 | M3x12 SHCS | 13 | 13 | Z motors 8, handles 4, PTFE pinch 1 | buy | Flux Electronix 25683 (2 packs) | 24 |  |
-| M3x16 SHCS | 20 | 20 | Z brass nuts 8, 4010 4, lid corners 4, heatsink 2, tension towers 2 | buy | Ampere / LampaTronics counter |  | pack size unconfirmed; need 20 |
-| M3x20 SHCS | 31 | 31 | Z pinch 24, stepper towers 6, 5015 1 | buy | Flux Electronix 25151 (4 packs) | 56 |  |
+| M3x16 SHCS | 12 | 12 | 4010 4, lid corners 4, heatsink 2, tension towers 2 | buy | Ampere / LampaTronics counter |  | pack size unconfirmed; need 12 |
+| M3x20 SHCS | 31 | 31 | Z rod pinch 16, Z brass nuts 8, stepper towers 6, 5015 1 | buy | Flux Electronix 25151 (4 packs) | 56 |  |
 | M3x30 SHCS | 8 | 8 | X-joint tops 6, own duct to plate 2 (doc: 22 mm through duct + 4.6 mm insert) | buy | Flux Electronix 24966 | 18 |  |
 | M3x40 SHCS | 0 | 4 | own toolhead needs none; 200 mm bed screws only | buy | Flux Electronix 25236 | 25 | 300 mm: skip. 200 mm: 1 pack, check >=4 |
 | M3x50 SHCS | 3 | 3 | hinge pins | buy | counter |  |  |
@@ -54,14 +54,33 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | M3 insert 4.25 OD x 4 | 22 | 22 | X-joints 6, front towers 2, own toolhead 14 (plate 8: heatsink 2, shroud tabs 4, duct 2; shroud 6: 4010 4, probe 2); buy 30 | buy | Flux Electronix 25583 | 120 |  |
 | M5x8 SHCS | 48 | 48 | enclosure 42, tension plates 4, X stops 2 | buy | Flux Electronix 24164 (5 packs) | 60 |  |
 | M5x10 SHCS | 55 | 55 | enclosure 28, Z 24, Y bumpers 2, cable arm 1 | buy | Flux Electronix 24482 (6 packs) | 72 |  |
-| M5x12 SHCS | 17 | 17 | feet 8, X-joints 4, cable arm 1, Z bed rails 4 | buy | Flux Electronix 24721 (2 packs) | 24 |  |
+| M5x12 SHCS | 25 | 25 | feet 8, X-joints 4, cable arm 1, Z bed beam cradles 8, bed-holder pinch 4 | buy | Flux Electronix 24721 (3 packs) | 36 |  |
 | M5x20 SHCS | 2 | 2 | tension towers 2 | buy | Flux Electronix 23588 (1 pack) | 16 |  |
 | M5x50 SHCS | 4 | 4 | stepper towers | buy | Flux Electronix 24973 | 27 |  |
-| M5x60 SHCS | 12 | 12 | cut to 30 mm idler pins; need >=30 mm smooth shank | buy | Flux Electronix 24956 (2 packs) | 56 | check at counter |
-| M5 spring T-nut | 126 | 126 | enclosure 70, Z 36, gantry 20 (buy 128) | buy | Flux Electronix B03D71 | 640 |  |
+| Idler pins, option B (default): M5x60 SHCS, partially threaded | 12 | 12 | cut to 30 mm pins from the smooth shank; 10 pins + 2 spare | buy | Flux Electronix 24956 (2 packs) | 56 | options A/C below |
+| M5 spring T-nut | 130 | 130 | enclosure 70, Z 40, gantry 20 (buy 140) | buy | Flux Electronix B03D71 | 700 |  |
 | M5 steel washer | 2 | 2 | door catch | buy | counter |  |  |
-| M4x40 + spring + knob | 4 | - | bed levelling, reuse with bed | reuse | bed kit |  |  |
-| M3x40 + spring + knob (200 mm bed) | - | 4 | knobs up to 20 mm dia | buy | counter |  |  |
+| M4x40 SHCS + M4 thumb nut (bed screws; springs reused) | 4 | - | bed levelling through the caps and X beams; thumb nut Ø30 mm max | buy | counter |  |  |
+| M3x40 + spring + thumb nut (200 mm bed) | - | 4 | thumb nuts up to 18 mm dia | buy | counter |  |  |
+
+### Idler pins: pick one option
+
+The gantry has **10 idler pins**, each 5 mm x 30 mm: front towers 2, stepper mounts 4 (single + double stack), X-joints 4 (F695 + 20T idler). Buy 12 (2 spare).
+
+**How the printed parts hold a pin (all options):** the pin drops into its bore from the top and sits on a ledge at the bottom, where the hole narrows. There is no nut and nothing to tighten; the bearing stack floats in its pocket. The 4 stepper-mount pins are capped by the motor, which sits on top of them, so they **must not be longer than 30.3 mm**. The 6 front-tower and X-joint pins end about 2 mm below an open top face and are held by the snug bore and the belt load; if one slides out freely, put a drop of CA glue or medium threadlocker at its top.
+
+| Option | What to buy | Fit | Cost | Notes |
+|---|---|---|---|---|
+| **A** | 12x 5 x 30 mm dowel pin (ISO 8734 / DIN 6325, hardened) | exact: ground 5 mm, what the Mercury One.1 kit uses | not priced (bearing / tool shop) | no cutting; check the length is 30 mm, not 30.5 |
+| **B (default)** | 2 packs M5x60 SHCS, partially threaded (Flux 24956) | good: bearings ride on the smooth shank | 56 (in totals) | needs >= 30 mm smooth shank; omar's bolts are smooth for 30 mm under the head. Cut steps below |
+| **C** | M5 fully threaded, 30 mm, headless: 30 mm pieces of M5 threaded rod (or M5x30 set screws) | slight play: the bearings sit on the threads (about 4.2-4.9 mm), so they rock a little and wear faster | cheapest, not priced | an M5x30 **bolt** does not fit: its head has no recess and would sit under the motor; cut the rod to 30 mm (lock 2 nuts past the mark, cut, back the nuts off to clean the thread) |
+
+**Cutting option B (M5x60 to 30 mm pins):**
+1. Mark 30 mm on the smooth shank, starting just below the rounded neck under the head.
+2. Clamp the shank in a vise between soft jaws (wood or aluminium). If the mark lands on the first threads, spin two nuts on past the mark and lock them against each other first.
+3. Cut the head off at the neck, then cut at the mark, with a hacksaw or a Dremel cut-off wheel (dip it in water between passes, it gets hot).
+4. File both ends square and chamfer them about 0.5 mm so the bearings and shims slide on; back off the nuts if you fitted them, which cleans the cut thread.
+5. Check each pin: 29.7-30.3 mm long, and an F695 slides on without catching.
 
 ## Toolhead
 
@@ -96,8 +115,9 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
+| Bed insulation mat, 3 mm cork or silicone, 310 x 310 | 1 | 0 | under the heated bed (200 mm: 214 x 214) | buy | counter |  | no SKU |
 | Neodymium magnet 10x3 mm | 2 | 2 | door | buy | Ampere / Uge-One |  | enclosure optional |
-| PETG-HS filament | 2 kg | 2 kg | 1.74 kg used | buy | any |  |  |
+| PETG-HS filament | 2 kg | 2 kg | 1.86 kg used | buy | any |  |  |
 | Acrylic 3 mm clear 1220x2440 + laser cutting | 1 | 1 | 5 DXF panels in dxf/enclosure(_200) | buy | laser shop |  | enclosure optional |
 | Mini wire brush | 0 | 0 | optional, legacy 480 mm frame only | skip | Flux Electronix 26721 |  |  |
 
@@ -105,7 +125,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| 14 print batches (73.9 h, 1.74 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
+| 14 print batches (79.8 h, 1.86 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
 
 ## Totals (EGP, priced items only)
 
@@ -114,7 +134,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | Flux | 7,218 | 7,231 | versus the old E34M1 list (7,107): MOSFET +200, own toolhead needs 14 inserts instead of 25 (buy 30: -40), M3x8 6 packs (200 mm: 5), no M3x40 on 300 mm (-25); everything else identical (same 3 rails, 5 m belt, 2 m rod, 1.5 m screw, same M5/T-nut counts) |
 | Other stores (belt 225, shims ~23, LM8LUU 400) | 648 | 648 | same |
 | Grand total | 7,866 | 7,879 | the 200 mm build is nearly the same price because the same stock is cut shorter |
-| Not priced (200 mm only) | | | 214 MK2b 24 V bed, 4 springs + knobs (replace the reused 310 bed kit) |
+| Not priced (200 mm only) | | | 214 MK2b 24 V bed, 4 springs + M3 thumb nuts (replace the reused 310 bed kit) |
 | Not priced (both) | | | M3x16, M3x10 button, M3x50, M5 nuts, M5 steel washers, magnets, acrylic, filament, electronics marked MISSING |
 
 ## Bed MOSFET wiring and Klipper
