@@ -122,7 +122,7 @@ def rod_holder():
 def screw_top_holder():
     m = box(0, 6, -18, 18, -20, 20) + box(0, 30, -15, 15, -20, CLEAR_Z) + zcyl(AXIS_U, 0, -20, CLEAR_Z, 30)
     m = frame_screws(m, (-11, 11))
-    m -= zcyl(AXIS_U, 0, -21, -20 + B608_T + 0.2, B608_D + 0.1)   # 608ZZ pocket, open downward
+    m -= zcyl(AXIS_U, 0, -21, -20 + B608_T + 0.2, B608_D + 0.05)   # 608ZZ pocket, open downward
     m -= zcyl(AXIS_U, 0, -20 + B608_T + 0.4, 0, 10.0)               # 0.2 mm sacrificial bridge + screw end clearance
     return m
 
@@ -157,7 +157,7 @@ RAIL_U0 = max(BED_HOLE_U - RAIL_W / 2.0, 50.5)              # rail outer face: 8
 RAIL_U1 = RAIL_U0 + RAIL_W
 RAIL_L = 2 * (ROD_DY + 15.0)                                # 270 (300) / 239 (200): bed holes 15 mm from each end
 YOKE_Y = 70.0 if ROD_DY > 110 else 55.0   # rail blocks at y = +-70 (300 build) / +-55 (200 build: keeps a 60 mm knob under each bed hole clear)
-YOKE_HW = 13.0               # yoke half width along the rail (washer + head clear of the edges)
+YOKE_HW = 15.0               # yoke half width along the rail (washer + head clear of the edges)
 WALL_T = 8.0                 # yoke walls on the rail's outer and inner faces: 2x M5x12 + M5 washer + T-nut through each (3 mm recess, 5 mm left)
 GAP = 0.25                   # clearance per side between the rail and the yoke walls (rail 20.0 to 20.3 mm)
 WALL_TOP = 17.5              # wall height above the rail bottom (top at z 11): leaves 2.3 mm above the washer recess (z 3.5 + 5.2)
@@ -173,9 +173,12 @@ def bed_holder():
     above the housing tops (z -18) at u < 46, so the top clearance to the rod clamps is unchanged."""
     zb, zh = -63.0, -63.0 + LM8LUU_L     # bottom, housing top (-18)
     yh = ROD_DY + LM8LUU_D / 2 + 4.0     # bar half-length
-    m = box(13.5, 46.0, -yh, yh, zb, zb + 12)                              # flat bar (nut screws M3x20 through it)
+    m = box(21.5, 46.0, -yh, yh, zb, zb + 12)                              # flat bar (nut screws M3x20 through it)
     for s in (-1, 1):
-        m += box(13.5, 46.0, s * ROD_DY - 14, s * ROD_DY + 14, zb, zh)     # solid bearing block
+        y = s * ROD_DY
+        m += zcyl(AXIS_U, y, zb, zh, LM8LUU_D + 8)                          # round housing
+        m += box(13.5, AXIS_U, y - 7, y + 7, zb, zh)                        # pinch ears: 14 mm wide, so the M3x20 goes right through
+        m += box(AXIS_U, 46.0, y - 14, y + 14, zb, zh)                      # solid block out to the bar
     ro0, ri1 = RAIL_U0 - GAP, RAIL_U1 + GAP
     wo0, wi1 = ro0 - WALL_T, ri1 + WALL_T
     zt = RAIL_Z[0] + WALL_TOP

@@ -62,7 +62,7 @@ Electronics,"Mains cord, switch/inlet, fuse, wire, ferrules, sleeving, zip ties"
 Electronics,USB cable board to host,1,1,host = NixOS homeserver,MISSING,,,
 Misc,"Bed insulation mat, 3 mm cork or silicone, 310 x 310",1,0,"under the heated bed (200 mm: 214 x 214)",buy,counter,,no SKU
 Misc,Neodymium magnet 10x3 mm,2,2,door,buy,Ampere / Uge-One,,enclosure optional
-Misc,PETG-HS filament,2 kg,2 kg,1.88 kg used,buy,any,,
+Misc,PETG-HS filament,2 kg,2 kg,1.86 kg used,buy,any,,
 Misc,Acrylic 3 mm clear 1220x2440 + laser cutting,1,1,5 DXF panels in dxf/enclosure(_200),buy,laser shop,,enclosure optional
 Misc,Mini wire brush,0,0,"optional, legacy 480 mm frame only",skip,Flux Electronix 26721,,
-Print,"14 print batches (81.3 h, 1.88 kg)",14,see PARTS_LIST_200,STL lists in PARTS_LIST.md section 1,print,,,
+Print,"14 print batches (79.8 h, 1.86 kg)",14,see PARTS_LIST_200,STL lists in PARTS_LIST.md section 1,print,,,

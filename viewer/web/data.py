@@ -23,7 +23,7 @@ REFERENCE = [
     ("Klipper limits", "X −6.25 … 305 · Y 0 … 294.5 · Z 285"),
     ("Probe offset", "x −28.5 · y −14.66"),
     ("Printing", "PETG-HS · 0.20 mm · 4 walls · 40 % gyroid · 245 °C / 70 °C"),
-    ("Print time", "≈ 81.3 h · ≈ 1.88 kg · 14 plates (batch 8 ×2)"),
+    ("Print time", "≈ 79.8 h · ≈ 1.86 kg · 14 plates (batch 8 ×2)"),
 ]
 
 KLIPPER_CFG = """# Dardexy reference config (Rev 20.6), bed option B (shifted 17.8 mm forward)
@@ -207,7 +207,7 @@ BOM = [
         printed("Magnet catch", 2, EN + "enc_magnet_catch.stl", 14, "Enclosure", ENC),
         printed("PC4 grommet", 1, EN + "enc_pc4_grommet.stl", 14, "Enclosure", ENC),
         printed("Cable grommet", 1, EN + "enc_cable_grommet.stl", 14, "Enclosure", ENC),
-        item("PETG-HS filament", "1.88 kg", "", "buy", "Any", buy="2 kg"),
+        item("PETG-HS filament", "1.86 kg", "", "buy", "Any", buy="2 kg"),
     ]},
     {"id": "enclosure", "title": "Enclosure (optional)", "items": [
         item("Acrylic panel, left side", "1", "496 × 570 mm, 3 mm clear", "make", "Laser-cut shop", file="dxf/enclosure/panel_side_left.dxf", tag=ENC),
@@ -308,7 +308,7 @@ PLATES = [
     (5, "Toolhead", "", "4h 58m", 90, "Own toolhead (plate, shroud, probe mount, duct), belt grabbers"),
     (6, "Stops", "", "1h 00m", 21, "Y bumpers, X stop blocks"),
     (7, "Extras", "", "2h 10m", 50, "Split-loom arm"),
-    (8, "Z bed holder ×2", "", "8h 45m", 195, "Print twice · sliced (45°, brim 8 mm), plain solid design"),
+    (8, "Z bed holder ×2", "", "8h 01m", 186, "Print twice · sliced (45°, brim 8 mm), plain solid design"),
     (9, "Z bottom", "", "5h 56m", 146, "Rod holders ×4, motor mounts ×2"),
     (10, "Z top", "", "5h 27m", 128, "Rod holders ×4, screw top holders ×2"),
     (11, "Feet", "", "11h 07m", 264, "Feet ×4 (65 mm) · estimated"),
