@@ -2,6 +2,11 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Bed holder v3: no round bosses
+- **Cleaner plate (omar):** the round boss around the lead screw / brass nut and the round blends at the towers and pinch ears are gone. The spine is now one straight 22 mm bar (nearly flush with the 23 mm towers) so the TR8 flange's M3 nuts still have wall; the brass-nut flange sits straight on the plate's underside (z -28) and the nut body pokes 1.5 mm out of the top.
+- **Numbers:** holder 110 cm³ (200 build 83); each batch 8 plate (holder + 2 spacers) 3h 54m / 92 g. Totals about 71.6 h and 1.67 kg.
+- **Checks:** `z_fit_sim.py` no contact on both builds (37 mm spare below `position_max`), `z_clearance.py` 3.2 mm, `variant_check.py` OK.
+
 ## Bed holder v3: flat plate on the bearing towers (blank-sheet redesign)
 - **Design (omar's layout):** `z_bed_holder` is now one flat 10 mm plate across the tops of the two LM8LUU towers. The 2020 bed rail sits on the plate's two pads (rail bottom = tower tops) and is bolted from below: 2× M5×12 + washer per pad, up into T-nuts in the rail's bottom slot. Each bearing is pinched by one M5×12 + nut from the side. The TR8 brass nut hangs under the plate (4× M3×20 upward). Printed upside down (plate on the bed), no supports.
 - **Bed spacers:** the rail now sits 11.5 mm lower, so a printed `z_bed_spacer` (11.5 mm) goes under each bed spring and the bed screws become **M4×55** (200 build: M3×55). The bed reaches the nozzle exactly as before; `ARM_RISE` (rail top) is 2.0 and `BED_ABOVE_ARM` 24.5.

@@ -2,7 +2,7 @@
  "variant": "300",
  "position_max": 285.0,
  "contact_free_sweep": true,
- "first_contact_z": 321.0,
+ "first_contact_z": 323.0,
  "first_contact": [
   "brass nut + M3 heads (R)",
   "coupler (R)"
@@ -21,7 +21,7 @@
    "top rod holder y-120 (R)"
   ],
   "brass nut + M3 heads (R)": [
-   27.2,
+   25.2,
    "lead-screw top holder (R)"
   ],
   "bed plate": [
@@ -32,7 +32,7 @@
  "gaps_zmax": {
   "bed holder (R)": [
    19.5,
-   "bottom rod holder y+120 (R)"
+   "bottom rod holder y-120 (R)"
   ],
   "bed rail (R)": [
    46.0,
@@ -40,10 +40,10 @@
   ],
   "bed hardware (spacers, springs, screws, knobs) (R)": [
    26.0,
-   "rod y-120 (R)"
+   "rod y+120 (R)"
   ],
   "brass nut + M3 heads (R)": [
-   35.4,
+   37.4,
    "coupler (R)"
   ],
   "bed plate": [

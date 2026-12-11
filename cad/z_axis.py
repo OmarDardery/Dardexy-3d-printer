@@ -166,9 +166,9 @@ HB_ZB = -63.0                # holder bottom = LM8LUU bottom
 HB_ZH = HB_ZB + LM8LUU_L     # -18: tower tops = plate top = rail bottom
 HB_PLATE_T = 10.0            # plate under the rail
 HB_HOUS_D = LM8LUU_D + 8.0   # 23 mm bearing towers (4 mm wall)
-HB_SPINE_W = 16.0
+HB_SPINE_W = 22.0           # straight bar, nearly flush with the towers: room for the TR8 flange's M3 nuts
 HB_PAD_W = 28.0              # rail pad width along Y
-HB_NUT_Z = HB_ZH - HB_PLATE_T - 2.0   # brass-nut flange face (-30): 12 mm boss for the 11.5 mm nut body
+HB_NUT_Z = HB_ZH - HB_PLATE_T         # brass-nut flange face on the plate underside (-28); the nut body pokes 1.5 mm out of the top
 HB_PINCH_U = AXIS_U - 14.5   # bearing pinch screw axis
 M5_HEAD, M5_NUT_AF, M5_WASHER = 9.5, 8.1, 10.6
 
@@ -219,14 +219,13 @@ def bed_holder():
     """Bed holder v3 (omar's layout), one per side. A flat 10 mm plate (z -28..-18) joins the tops of the two LM8LUU towers
     (z -63..-18) and reaches out to two rail pads at y = +-YOKE_Y; the 2020 rail sits on the plate (its bottom at the tower
     tops) and is held by 2x M5x12 + washer per pad, upward into T-nuts in its bottom slot. Each tower is pinched by one
-    M5x12 + nut from the side. The TR8 brass nut hangs under a 12 mm boss (flange face z -30, 4x M3x20 upward, nuts on
+    M5x12 + nut from the side. The TR8 brass nut hangs under the plate (flange face z -28, no boss, 4x M3x20 upward, nuts on
     top). Printed upside down: the plate is the first layer, the towers grow up from it, every hole is vertical or a
     teardrop."""
     A, R = AXIS_U, ROD_DY
     zb, zh, zp = HB_ZB, HB_ZH, HB_ZH - HB_PLATE_T
-    plan = _rect(A - HB_SPINE_W / 2, A + HB_SPINE_W / 2, -R, R) + _circ(A, 0, 26)
-    for s in (-1, 1):
-        plan = plan + _circ(A, s * R, HB_HOUS_D)
+    plan = _rect(A - HB_SPINE_W / 2, A + HB_SPINE_W / 2, -R, R)
+    for s in (-1, 1):                                                      # (the towers are added as cylinders below)
         y, w = s * YOKE_Y, HB_PAD_W / 2
         plan = plan + _cs([[A - 6, y - w - 8], [RAIL_U0 - 6, y - w], [RAIL_U1 + 2, y - w], [RAIL_U1 + 2, y + w],
                            [RAIL_U0 - 6, y + w], [A - 6, y + w + 8]])
@@ -235,10 +234,9 @@ def bed_holder():
     for s in (-1, 1):
         y = s * R
         m += zcyl(A, y, zb, zh, HB_HOUS_D)
-        ear = _smooth(_rect(A - 19, A, y - 8, y + 8) + _circ(A, y, HB_HOUS_D), 2.0, 4.0)
+        ear = _smooth(_rect(A - 19, A, y - 8, y + 8), 2.0, 0)
         side = _smooth(_cs([[A - 19, zm - 9], [A - 4, zm - 24], [A, zb], [A, zh], [A - 4, zm + 24], [A - 19, zm + 9]]), 2.0, 0)
         m += _ext_z(ear, zb, zh) ^ _ext_y(side, y - 9, y + 9)
-    m += zcyl(A, 0, HB_NUT_Z, zp, 26)                                       # nut boss
     for s in (-1, 1):
         y = s * R
         m -= zcyl(A, y, zb - 1, zh + 1, LM8LUU_D + 0.15)                     # LM8LUU bore
