@@ -42,8 +42,8 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 |---|---:|---:|---|---|---|---:|---|
 | M3x8 SHCS | 64 | 52 | rails 43 (200: 31), X-joints 8, own toolhead 11 (carriage 4, shroud tabs 4, probe 2, probe clamp 1), door catches 2 | buy | Flux Electronix 25340 (12/pack: 6 packs, 200 mm: 5) | 72 | 200 mm: 60 |
 | M3x12 SHCS | 13 | 13 | Z motors 8, handles 4, PTFE pinch 1 | buy | Flux Electronix 25683 (2 packs) | 24 |  |
-| M3x16 SHCS | 20 | 20 | Z brass nuts 8, 4010 4, lid corners 4, heatsink 2, tension towers 2 | buy | Ampere / LampaTronics counter |  | pack size unconfirmed; need 20 |
-| M3x20 SHCS | 31 | 31 | Z pinch 24, stepper towers 6, 5015 1 | buy | Flux Electronix 25151 (4 packs) | 56 |  |
+| M3x16 SHCS | 12 | 12 | 4010 4, lid corners 4, heatsink 2, tension towers 2 | buy | Ampere / LampaTronics counter |  | pack size unconfirmed; need 12 |
+| M3x20 SHCS | 39 | 39 | Z pinch 24, Z brass nuts 8, stepper towers 6, 5015 1 | buy | Flux Electronix 25151 (4 packs) | 56 |  |
 | M3x30 SHCS | 8 | 8 | X-joint tops 6, own duct to plate 2 (doc: 22 mm through duct + 4.6 mm insert) | buy | Flux Electronix 24966 | 18 |  |
 | M3x40 SHCS | 0 | 4 | own toolhead needs none; 200 mm bed screws only | buy | Flux Electronix 25236 | 25 | 300 mm: skip. 200 mm: 1 pack, check >=4 |
 | M3x50 SHCS | 3 | 3 | hinge pins | buy | counter |  |  |
@@ -99,7 +99,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 |---|---:|---:|---|---|---|---:|---|
 | Bed insulation mat, 3 mm cork or silicone, 310 x 310 | 1 | 0 | under the heated bed (200 mm: 214 x 214) | buy | counter |  | no SKU |
 | Neodymium magnet 10x3 mm | 2 | 2 | door | buy | Ampere / Uge-One |  | enclosure optional |
-| PETG-HS filament | 2 kg | 2 kg | 1.94 kg used | buy | any |  |  |
+| PETG-HS filament | 2 kg | 2 kg | 1.88 kg used | buy | any |  |  |
 | Acrylic 3 mm clear 1220x2440 + laser cutting | 1 | 1 | 5 DXF panels in dxf/enclosure(_200) | buy | laser shop |  | enclosure optional |
 | Mini wire brush | 0 | 0 | optional, legacy 480 mm frame only | skip | Flux Electronix 26721 |  |  |
 
@@ -107,7 +107,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| 14 print batches (83.1 h, 1.94 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
+| 14 print batches (81.3 h, 1.88 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
 
 ## Totals (EGP, priced items only)
 
