@@ -183,7 +183,7 @@ def side_block(s):
         screw(f"{P}_bh_m316{q}", s, (uu, yy, zn - Z.NUT_FLANGE), (0, 0, 1), ZC, "M3×20", sc, 9 + q, dist=30)
         nut(f"{P}_bh_m316n{q}", s, (uu, yy, Z.HB_ZH - 2.4), (0, 0, -1), ZC, sc, 9 + q)
     # --- beam cradle screws (the beams themselves go in the common scene Z8, after both holders)
-    uc = (Z.HB_U_FREE + Z.HB_ARM_U1) / 2
+    uc = (Z.HB_C0 + Z.HB_C1) / 2
     hw = Z.RAIL_W / 2 + Z.HB_GAP + Z.HB_CHEEK_T
     q = 0
     for dy in (-Z.ROD_DY, Z.ROD_DY):
@@ -242,9 +242,9 @@ order += ["Z8"]
 # bed on arms, level, travel
 scene("Z10", "Align and tighten", "Line everything up with the rods, then tighten all pinch screws. Both bed holders must slide the full length without binding.", V(900, -900, 450), V(0, 0, 300), "Smooth travel, no binding.")
 sc = "Z11"
-scene("Z11", "Bed on the beams", "Put a printed cap on the beam at each bed hole (its key drops into the open top slot). M4×55 goes down through a bed corner hole, a spring, the cap, the beam and the cradle floor, "
-      f"and a thumb nut (Ø{Z.KNOB_D:.0f} mm max) in the recess under the cradle sets the level. Then tighten the cradle M5s. "
-      f"The bed top sits {Z.BED_ABOVE_ARM:.0f} mm above the beam top (3 mm plate + 10 mm spring + 3 mm cap).", V(700, -700, ZC + 220), V(0, YC, ZC + 20), f"Bed top {Z.BED_ABOVE_ARM:.0f} mm above the beams.")
+scene("Z11", "Bed on the beams", "Put a printed cap on the beam at each bed hole (its key drops into the open top slot). M4×40 goes down through a bed corner hole, a spring, the cap and the beam, "
+      f"and a thumb nut (Ø{Z.KNOB_D:.0f} mm max) on the beam's underside sets the level. Then tighten the cradle M5s. "
+      f"The bed top sits {Z.BED_ABOVE_ARM:.1f} mm above the beam top (3 mm plate + 10 mm spring + 1.5 mm cap).", V(700, -700, ZC + 220), V(0, YC, ZC + 20), f"Bed top {Z.BED_ABOVE_ARM:.1f} mm above the beams.")
 bz = ZC + Z.ARM_RISE + Z.BED_ABOVE_ARM
 obj("bed", "box", V(0, YC, bz - 1.5), [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [dict(scene="Z11", order=0, type="in", frm=V(0, 0, 120))], dims=[310, 310, 3], cls="dim")
 q = 0
@@ -255,14 +255,14 @@ for s in (-1, 1):
         pad = ZC + Z.ARM_RISE
         obj(f"bedcap{q}", "box", V(p[0], p[1], pad + Z.CAP_T / 2), [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [dict(scene="Z11", order=1, type="in", frm=V(0, 0, 60))], dims=[14, 20, Z.CAP_T], cls="print")
         obj(f"spring{q}", "cyl", V(p[0], p[1], pad + Z.CAP_T + 5), [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [dict(scene="Z11", order=1, type="in", frm=V(0, 0, 60))], segs=[[9, -5, 5]], hole=4.5, cls="steel")
-        fl = ZC + Z.RAIL_Z[0] - Z.HB_PAD_T             # recess roof (underside of the cradle floor)
-        obj(f"knob{q}", "cyl", V(p[0], p[1], fl - 5.25), [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [dict(scene="Z11", order=2, type="in", frm=V(0, 0, -60))], segs=[[Z.KNOB_D, -4.75, 4.75]], hole=4.0, cls="dark")
-        obj(f"m4_{q}", "screw", V(p[0], p[1], bz), axes_z(V(0, 0, -1), (1, 0, 0)), [dict(scene="Z11", order=3, type="in", frm=V(0, 0, 40), spin=4)], spec="M4×55")
+        fl = ZC + Z.RAIL_Z[0]                          # beam underside
+        obj(f"knob{q}", "cyl", V(p[0], p[1], fl - Z.KNOB_H / 2), [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [dict(scene="Z11", order=2, type="in", frm=V(0, 0, -60))], segs=[[Z.KNOB_D, -Z.KNOB_H / 2, Z.KNOB_H / 2]], hole=4.0, cls="dark")
+        obj(f"m4_{q}", "screw", V(p[0], p[1], bz), axes_z(V(0, 0, -1), (1, 0, 0)), [dict(scene="Z11", order=3, type="in", frm=V(0, 0, 40), spin=4)], spec="M4×40")
 scene("Z12", "Level the two sides", "Both Z motors share one driver. With them unpowered, turn each lead screw by hand until the bed is level side to side, then power on. Re-check after any crash.",
       V(0, -800, ZC + 120), V(0, YC, ZC + 20), "Bed level side to side.")
-scene("Z13", "Z travel", "Bed travel is about 286 mm (Klipper <code>position_max: 285</code>). At the top the holder clears the top rod clamps by 3.2 mm and the X beams by 4 mm; the beams, caps and knobs ride with the bed.",
+scene("Z13", "Z travel", "Bed travel is about 321 mm (Klipper <code>position_max: 320</code>). At the top the holder clears the top rod clamps by 3.2 mm and the X beams by 4 mm; the beams, caps and knobs ride with the bed.",
       V(900, -900, 450), V(0, 0, 300), "About 3 mm clearance at the top.")
-for o in objs:                       # the whole bed assembly rides up 0..285 mm in Z13
+for o in objs:                       # the whole bed assembly rides up 0..320 mm in Z13
     if o["id"].startswith(("bed", "L_bh", "R_bh", "L_rail", "R_rail", "L_lm8", "R_lm8", "L_brass", "R_brass", "spring", "knob", "m4_")) and not o["id"].startswith("bed_ghost"):
         o["acts"].append(dict(scene="Z13", order=0, type="shift", to=V(0, 0, 250)))
         o["acts"].append(dict(scene="Z13", order=1, type="shift", to=V(0, 0, -250)))

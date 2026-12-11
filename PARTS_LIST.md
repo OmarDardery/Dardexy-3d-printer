@@ -18,7 +18,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 5 | Toolhead (rev 3): plate, shroud, probe mount, duct (own, `stl/toolhead_own/`) + 2 E34M1 belt grabbers (`stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`) | tree, build plate only | 5h 18m (sliced) | 88 g | 
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
 | 7 | Rear split-loom arm (1). The legacy nozzle brush STLs are no longer in `stl/` (not usable on Rev 20.6); the time and filament shown still include them, so the real figure is lower | none | 2h 10m | 50 g |
-| 8 | Z bed holder (1) + bed caps (2) — **print twice, each on its own plate** (upright, 45°; v4 X-beam holder, sliced) | none, brim | 5h 38m ×2 | 117 g ×2 |
+| 8 | Z bed holder (1) + bed caps (2) — **print twice, each on its own plate** (upright, 45°; v5 holder, sliced) | normal (snug) under the spine, brim | 4h 40m ×2 | 113 g ×2 |
 | 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 56m | 146 g |
 | 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 27m | 128 g |
 | 11 | Frame foot (4, 65 mm tall) | none | ≈ 11h 07m (est.) | ≈ 264 g |
@@ -28,9 +28,9 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 
 **Batches 12–14 are the enclosure (about 23 h, 590 g, a third of the total). PETG does not need it, so print it later, once the printer runs.**
 
-**Total ≈ 75.4 h and ≈ 1.72 kg PETG-HS** (batch 8 counted twice; batches 5 and 8 are sliced, batch 11 is an estimate)
+**Total ≈ 73.5 h and ≈ 1.71 kg PETG-HS** (batch 8 counted twice; batches 5 and 8 are sliced, batch 11 is an estimate)
 
-**One-side Z plate (alternative to batches 8–11):** holder + 2 caps + 4 rod holders + motor mount + lead-screw top holder + 2 feet fit one 256 mm plate. Print it twice: 16h 56m and 380 g per plate (sliced, OrcaSlicer 2.3.1, X1C, 40 % infill), so buy **2 kg PETG-HS** (almost no margin: a third 1 kg spool is wise).
+**One-side Z plate (alternative to batches 8–11):** holder + 2 caps + 4 rod holders + motor mount + lead-screw top holder + 2 feet fit one 256 mm plate; print it twice (sliced file in the project files)
 
 **Material:**
 - All parts are PETG-HS. Fit the silicone sock on the Volcano block and do the BUILD_KIT 7a heat check. If the duct's outlets droop, reprint it in ASA.
@@ -151,7 +151,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | **CR-10S dual-gear Bowden extruder** (with its NEMA17 motor, 1.75 mm) | Mounted outside the enclosure at the back (BUILD_KIT enclosure step 5), on any bracket you like: there is no printed mount in this repo. Klipper `[extruder]` is already set up for it (`rotation_distance 22.96`, `max_extrude_only_distance 100`, `pressure_advance 0.65`, motor `run_current 0.65`): re-calibrate E-steps and PA |
 | **PTFE tube**, 4 mm OD / 2 mm ID, ≈ 450 mm (the `BOWDEN=450` default in `klipper/macros.cfg`) + the extruder's own PC4 fitting | The toolhead end is clamped by the shroud's PTFE boss (4.0 mm OD tube, no fitting); the tube passes the rear panel through the 12 mm PC4 grommet. Measure extruder outlet → grommet → cap with a slack loop and set `BOWDEN=` to that length (same length for the 200 mm build ± 50 mm) |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
-| Bed 310 × 310 + springs | check the 240 mm hole spacing; the screws become 4× M4×55 + M4 thumb nut Ø ≤ 30 mm (buy) |
+| Bed 310 × 310 + springs | check the 240 mm hole spacing; the screws become 4× M4×40 + M4 thumb nut Ø ≤ 30 mm (buy) |
 | HyperCube 2020 frame | Rev 20.6, all from the original kit (5 cuts). Top (Y through the corners): 2× 440 Y + **2× 440 cut to 420** X between. Bottom (between the full-height uprights): **2× 500 cut to 420** X + 2× 400 Y. 4× 400 uprights run from the floor to the top Y members. **1× 500 cut to 420 → X beam**; 1× 500 spare. Frame 460 × 440 × 420. The spare 500 becomes **one Z bed X beam (324 mm)**; **buy one more 2020 stick (500 mm, any ≥ 324 mm)** for the second beam (200 mm build: both 224 mm beams fit in the spare 500). Drill each beam 2× Ø4.5 vertically on the centre line, 42 mm from each end (200 build: 7.5 mm). |
 
 Not reused: the old belts (2× 1,778 mm is too short for the 1,783 mm path + grabber ends).
