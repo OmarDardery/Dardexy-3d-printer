@@ -21,7 +21,7 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 
 ## Toolhead (own design, rev 2b)
 
-The build toolhead (it replaces the earlier E34M1-based one); report with checks and CFD: [`docs/toolhead_own.md`](docs/toolhead_own.md), generator `cad/toolhead_own.py`, STLs `stl/toolhead_own/`. **Not yet printed or test-fitted.** Keeps the nozzle (X0, Y −34.64) and probe (−28.5, −14.66), so the Klipper offsets are unchanged. The duct and belt grabbers come from [E34M1](https://github.com/jon-harper/E34M1) by Jonathan Harper (CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)); the own parts use the same license.
+The build toolhead (it replaces the earlier E34M1-based one); report with checks and CFD: [`docs/toolhead_own.md`](docs/toolhead_own.md), generator `cad/toolhead_own.py`, STLs `stl/toolhead_own/`. **Not yet printed or test-fitted.** Keeps the nozzle (X0, Y −34.64) and probe (−26.5, −12.36), so the Klipper offsets are unchanged. The duct and belt grabbers come from [E34M1](https://github.com/jon-harper/E34M1) by Jonathan Harper (CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)); the own parts use the same license.
 
 | Part | Role |
 |---|---|
@@ -48,7 +48,7 @@ Frame coordinates: (0, 0) is the centre of the 420 × 400 mm internal frame, and
 | Belt plane | Y −20.89, belt A at Z +5, belt B at Z +15 | GT2, 6 teeth per end clamped |
 | Nozzle reach | X −155.25..+155.27, Y −167.89..+126.21 (**310.5 × 294.1 mm**) | Hard stops at X ±156.25 (X stop blocks, 8.55 mm of X rail left) and Y_nozzle +126.71 |
 | Nozzle datum (toolhead frame) | X 0, Y −34.64, Z −30.5 (Volcano tip) | 10.65 mm below the frame top |
-| M12 probe offset | `x_offset: -28.5`, `y_offset: -14.66` | Probe reach X −183.75..+126.77, Y −182.55..+111.55 |
+| M12 probe offset | `x_offset: -26.5`, `y_offset: -12.36` | Probe reach X −181.75..+128.77, Y −180.25..+113.85 |
 | Part cooling | Own duct (E34M1 Dual Horns + Rear Inlet merged, single 5015) | Nozzle tip 0.96 mm below the duct outlets |
 | Belt length change across the workspace | ±0.0039 mm | 25 poses |
 | Sim audits | **0 / 406** collision pairs · **0 / 18** blocked fasteners · **27 / 27** screw lengths · insertion sweeps clear · X/Y stop contact order OK · **0 / 25** gantry poses | Gantry audit of the earlier E34M1 toolhead ([`sim/report.json`](sim/report.json)); the own toolhead's checks are in [`docs/toolhead_own.md`](docs/toolhead_own.md) |
@@ -87,19 +87,19 @@ position_min: -2.0           # allows PROBE_CALIBRATE / TESTZ
 position_max: 320            # ~321 mm of bed travel (bed holder v5, cad/z_fit_sim.py)
 
 [safe_z_home]
-home_xy_position: 178.5, 164.66  # puts the M12 probe (-28.5, -14.66) at the bed centre (150, 150); klipper/printer.cfg does the same move in its _HOME_Z macro
+home_xy_position: 176.5, 162.36  # puts the M12 probe (-26.5, -12.36) at the bed centre (150, 150); klipper/printer.cfg does the same move in its _HOME_Z macro
 speed: 100
 z_hop: 10
 z_hop_speed: 10
 
 [probe]
-x_offset: -28.5
-y_offset: -14.66
+x_offset: -26.5
+y_offset: -12.36
 # PROBE_CALIBRATE; set the M12 tip ~1.5-2.0 mm above the nozzle tip
 
 [bed_mesh]
 mesh_min: 10, 10
-mesh_max: 274, 276           # probe reach: bed X <= 276.8, Y <= 279.4
+mesh_max: 276, 278           # probe reach: bed X <= 278.8, Y <= 281.7
 probe_count: 5, 5
 ```
 

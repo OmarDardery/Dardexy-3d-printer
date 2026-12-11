@@ -51,7 +51,7 @@ Sides 396 × 490, rear 378 × 490, door 377 × 488, lid 384 × 396 (300: 496 × 
 
 ## Klipper
 Use [`klipper/printer_200.cfg`](klipper/printer_200.cfg) with the same `macros.cfg`: X −6.25..205, Y 0..194.5, Z unchanged, mesh 10,10 .. 174,176, bed centre 100,100.
-Gantry reach from the sim: nozzle X ±105.25, Y −117.89..76.21 (210.5 × 194.1 mm), so about 200 × 194 mm of printable area; the M12 probe reaches X ≤ 176.8, Y ≤ 179.4 in bed coordinates.
+Gantry reach from the sim: nozzle X ±105.25, Y −117.89..76.21 (210.5 × 194.1 mm), so about 200 × 194 mm of printable area; the M12 probe reaches X ≤ 178.8, Y ≤ 181.7 in bed coordinates.
 
 ## Z clearance
 `DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): the holder clears the top rod clamp by 3.2 mm and the X beams by 4.0 mm (same on the 300 build). `cad/z_fit_sim.py`: no contact from Z 0 to 240, first contact at 243. Passes.

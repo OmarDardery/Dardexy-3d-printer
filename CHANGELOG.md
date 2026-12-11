@@ -2,6 +2,11 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Compact probe mount
+- **Smaller clamp (omar):** the M12 clamp is 12 mm tall (Z -14..-2, was 24), 18.5 mm across (was 21), and the screw boss ends at X -37 (was -41). The part drops from 6.1 to 2.5 cm³ and still prints flat with no supports. Same 2× M3×8 into the shroud's left rib and the same radial M3×8 + nut, so only `own_probe_mount` needs reprinting.
+- **Probe closer to the nozzle:** the old E34M1 side-screw key paths are gone, so the probe moves from (-28.5, -49.3) to **(-26.5, -47.0)**, 0.5 mm clear of the 4010, shroud and Dual Horns (`cad/toolhead_own_check.py` clean; X-stop and rear-gap check unchanged). Klipper `x_offset: -26.5`, `y_offset: -12.36` (were -28.5 / -14.66), `safe_z_home` 176.5, 162.36, `mesh_max` 276, 278 (200: 176, 178, home 126.5, 112.36).
+- **Viewer and manual** now load `own_probe_mount` (the viewer was still showing the old E34M1-era clamp). Batch 5 re-sliced (OrcaSlicer 2.3.1, X1C, PETG HS, tree supports): 5h 08m / 86 g (was 5h 18m / 88 g).
+
 ## Idler pin options
 - **BOM, parts list, build kit and site** now offer three idler pins (10 needed, 30 mm; buy 12): **A** 5×30 mm dowel pins (exact fit, what the Mercury One.1 kit uses), **B** M5×60 partially threaded cut to 30 mm from the smooth shank (default, priced, totals unchanged) with cutting steps, **C** M5 threaded rod cut to 30 mm (cheapest, slight play on the threads). Old count of 12 was 10 pins + 2 spare.
 - **Retention (checked against the stock STLs):** each pin sits on a ledge where its bore narrows; nothing clamps it. The motor caps the 4 stepper-mount pins (pin ≤ 30.3 mm); the front-tower and X-joint bores are open at the top (CA or threadlocker if loose). An M5×30 bolt's head has no recess, so C must be headless. The old "tighten the pin" instruction is removed.

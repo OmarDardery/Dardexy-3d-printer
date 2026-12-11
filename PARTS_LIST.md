@@ -15,7 +15,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 2 | Stepper mount bottom L/R + top L/R (4) | none | 3h 58m | 83 g |
 | 3 | Front tower L/R, Flux-insert version (2), front tension plate (2) | none, brim | 2h 06m | 50 g |
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none, brim | 3h 04m | 59 g |
-| 5 | Toolhead (rev 3): plate, shroud, probe mount, duct (own, `stl/toolhead_own/`) + 2 E34M1 belt grabbers (`stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`) | tree, build plate only | 5h 18m (sliced) | 88 g | 
+| 5 | Toolhead (rev 3): plate, shroud, probe mount, duct (own, `stl/toolhead_own/`) + 2 E34M1 belt grabbers (`stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`) | tree, build plate only | 5h 08m (sliced) | 86 g | 
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
 | 7 | Rear split-loom arm (1). The legacy nozzle brush STLs are no longer in `stl/` (not usable on Rev 20.6); the time and filament shown still include them, so the real figure is lower | none | 2h 10m | 50 g |
 | 8 | Z bed holder (1) + bed caps (2) — **print twice, each on its own plate** (upright, 45°; v5 holder, sliced) | normal (snug) under the spine, brim | 4h 40m ×2 | 113 g ×2 |
@@ -28,7 +28,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 
 **Batches 12–14 are the enclosure (about 23 h, 590 g, a third of the total). PETG does not need it, so print it later, once the printer runs.**
 
-**Total ≈ 73.5 h and ≈ 1.71 kg PETG-HS** (batch 8 counted twice; batches 5 and 8 are sliced, batch 11 is an estimate)
+**Total ≈ 73.3 h and ≈ 1.71 kg PETG-HS** (batch 8 counted twice; batches 5 and 8 are sliced, batch 11 is an estimate)
 
 **One-side Z plate (alternative to batches 8–11):** holder + 2 caps + 4 rod holders + motor mount + lead-screw top holder + 2 feet fit one 256 mm plate; print it twice (sliced file in the project files)
 
@@ -49,7 +49,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 |---|:---:|---:|---|
 | `toolhead_own/own_plate.stl` | 1 | 37.7 cm³ | MGN12H carrier plate, print-oriented STL |
 | `toolhead_own/own_shroud.stl` | 1 | 11.9 cm³ | Heatsink shroud with 4010 face and PTFE clamp boss (cover folded in, rev 3) |
-| `toolhead_own/own_probe_mount.stl` | 1 | 6.1 cm³ | M12 probe C-clamp |
+| `toolhead_own/own_probe_mount.stl` | 1 | 2.5 cm³ | M12 probe C-clamp (compact) |
 | `toolhead_own/own_duct.stl` | 1 | 23.8 cm³ | Part-cooling duct with 5015 inlet; **needs supports** |
 | `toolhead/e34m1/print/e34m1_belt_grabber.stl` | 2 | | Stock E34M1 part, held by the plate notches |
 | `toolhead/y_homing_bumper_left/right.stl` | 1 + 1 | 9.2 cm³ | Inboard side face on the bed, no supports |
@@ -146,7 +146,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 2× NEMA17 (A/B) + 20T 5 mm-bore pulleys | CoreXY motors |
 | 2× NEMA17 (Z) | up to 48 mm long (new: Flux 22942, 17HS8401S, 500 EGP each) |
 | Hotend: CR-10 heatsink + push-fit coupler, bimetal heatbreak, Volcano block, 0.4 CHT Volcano nozzle, 50 W 24 V heater, metal-cased NTC 100K, **silicone sock** | Klipper `sensor_type: Generic 3950` |
-| M12 inductive probe | `x_offset: -28.5`, `y_offset: -14.66` |
+| M12 inductive probe | `x_offset: -26.5`, `y_offset: -12.36` |
 | 4010 fan (heatsink), 5015 blower (part cooling) | |
 | **CR-10S dual-gear Bowden extruder** (with its NEMA17 motor, 1.75 mm) | Mounted outside the enclosure at the back (BUILD_KIT enclosure step 5), on any bracket you like: there is no printed mount in this repo. Klipper `[extruder]` is already set up for it (`rotation_distance 22.96`, `max_extrude_only_distance 100`, `pressure_advance 0.65`, motor `run_current 0.65`): re-calibrate E-steps and PA |
 | **PTFE tube**, 4 mm OD / 2 mm ID, ≈ 450 mm (the `BOWDEN=450` default in `klipper/macros.cfg`) + the extruder's own PC4 fitting | The toolhead end is clamped by the shroud's PTFE boss (4.0 mm OD tube, no fitting); the tube passes the rear panel through the 12 mm PC4 grommet. Measure extruder outlet → grommet → cap with a slack loop and set `BOWDEN=` to that length (same length for the 200 mm build ± 50 mm) |

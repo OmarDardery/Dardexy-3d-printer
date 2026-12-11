@@ -17,6 +17,7 @@ from mercury_toolhead import ToolheadParams  # noqa: E402
 from gen_frame import axes_z, mul, V          # noqa: E402
 
 P = ToolheadParams()
+from toolhead_own import PP  # noqa: E402  compact probe mount position
 ZO = 439.85 + 65.0
 objs, scenes = [], []
 I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
@@ -156,9 +157,9 @@ sc = scene("T8", "M12 probe and its mount", "Probe mount onto the shroud's left 
 stl("probemount", "probe_mount", sc, 0, frm=V(-40, 0, 0))
 for k, z in enumerate((-5.0, 15.0)):
     screw(f"pm_m3_{k}", (-27.3, -32.49, z), V(1, 0, 0), "M3×8", sc, 1 + k)
-cyl("m12", [P.PROBE_X, P.PROBE_Y, (P.probe_tip_z + P.probe_tip_z + P.PROBE_BODY_L) / 2], [[12, -P.PROBE_BODY_L / 2, P.PROBE_BODY_L / 2]],
+cyl("m12", [PP.PROBE_X, PP.PROBE_Y, (P.probe_tip_z + P.probe_tip_z + P.PROBE_BODY_L) / 2], [[12, -P.PROBE_BODY_L / 2, P.PROBE_BODY_L / 2]],
     [dict(scene=sc, order=3, type="in", frm=V(0, 0, -50))], color=0x8b95a3)
-py, pz, ph, (pn0, pn1) = P.probe_screw
+py, pz, ph, (pn0, pn1) = PP.probe_screw
 screw("probe_radial", (ph, py, pz), V(1, 0, 0), "M3×8", sc, 4)
 nut("probe_nut", ((pn0 + pn1) / 2, py, pz), V(1, 0, 0), sc, 4)
 # ---------------------------------------------------------------- T9 PTFE
@@ -170,7 +171,7 @@ cyl("ptfe", [nx, ny, (P.hs_z1 + 12 + P.DECK_Z + P.CAP_T + P.CAP_BOSS_H + 25) / 2
     ((P.DECK_Z + P.CAP_T + P.CAP_BOSS_H + 25) - (P.hs_z1 + 12)) / 2]], [dict(scene=sc, order=0, type="in", frm=V(0, 0, 60))], color=0xe9eef3)
 screw("ptfe_pinch", (nx - 6.0, cy, cz), V(1, 0, 0), "M3×12", sc, 1)
 nut("ptfe_nut", (nx + 4.8, cy, cz), V(1, 0, 0), sc, 1)
-sc = scene("T10", "Final check", "Nozzle at X 0, Y −34.64; probe offset x −28.5, y −14.66; X travel ±155.25 mm; at least 5 mm to the rear steppers. The X stops touch only the plate at nozzle X ±156.5. "
+sc = scene("T10", "Final check", "Nozzle at X 0, Y −34.64; probe offset x −26.5, y −12.36; X travel ±155.25 mm; at least 5 mm to the rear steppers. The X stops touch only the plate at nozzle X ±156.5. "
            "Re-check the probe offset after any hotend service.", V(200, -250, 640), V(0, -10, 480), "Moves the full X travel without touching the beam or steppers.")
 for o in objs:
     if o["kind"] == "screw":

@@ -11,7 +11,7 @@ BASE = dict(
     key="300", label="300 mm", fx=460, fy=440, bed=310, hole=240, vx=300, vy=294,
     rail_x=375, rail_y=350, belt_path=1782.6, belt_m=1.90,
     zt=321, zmax=320, up=400, rod=426, screw=372, pan_h=570,
-    xmax=305.0, ymax=294.5, mesh_x=274, mesh_y=276, home_x=178.5, home_y=164.66,
+    xmax=305.0, ymax=294.5, mesh_x=276, mesh_y=278, home_x=176.5, home_y=162.36,
 )
 
 # 200 mm bed (214 mm MK2b-style plate, 209 mm hole spacing). Option B (chosen by omar): frame shrinks 100 mm in X and Y
@@ -27,8 +27,8 @@ V200.update(
     xmax=BASE["xmax"] - _dx, ymax=BASE["ymax"] - _dy,
     mesh_x=BASE["mesh_x"] - _dx, mesh_y=BASE["mesh_y"] - _dy,
 )
-V200["home_x"] = round((V200["vx"] / 2) + 28.5, 2)
-V200["home_y"] = round((V200["vy"] / 2) + 14.66, 2)
+V200["home_x"] = round((V200["vx"] / 2) + 26.5, 2)
+V200["home_y"] = round((V200["vy"] / 2) + 12.36, 2)
 
 VARIANTS = {"300": BASE, "200": V200}
 SIZES = [("300", "300 mm"), ("200", "200 mm")]
@@ -55,8 +55,8 @@ def rules(v):
         ("expected 240 × 240 on a 310 bed", f"expected {v['hole']} × {v['hole']} on a {v['bed']} bed"),
         ("X −6.25 … 305 · Y 0 … 294.5 · Z 285", f"X −6.25 … {n(v['xmax'])} · Y 0 … {n(v['ymax'])} · Z {v['zmax']}"),
         ("X −6.25 … 305, Y 0 … 294.5, Z max 285", f"X −6.25 … {n(v['xmax'])}, Y 0 … {n(v['ymax'])}, Z max {v['zmax']}"),
-        ("178.5, 164.66</code>", f"{n(v['home_x'])}, {n(v['home_y'])}</code>"),
-        ("(10,10 → 274,276)", f"(10,10 → {v['mesh_x']},{v['mesh_y']})"),
+        ("176.5, 162.36</code>", f"{n(v['home_x'])}, {n(v['home_y'])}</code>"),
+        ("(10,10 → 276,278)", f"(10,10 → {v['mesh_x']},{v['mesh_y']})"),
         # belts
         ("1782.6 mm", f"{n(v['belt_path'])} mm"),
         ("1.90 m", f"{v['belt_m']:.2f} m"),
@@ -103,9 +103,9 @@ def rules(v):
          f"position_endstop: {v['ymax']}      # measure your +Y stop"),
         ("position_max: 294.5", f"position_max: {v['ymax']}"),
         ("# -X stop (frame X -156.25) is 6.25 mm left of bed X 0", "# -X stop is 6.25 mm left of bed X 0 (measure to confirm)"),
-        ("home_xy_position: 178.5, 164.66", f"home_xy_position: {n(v['home_x'])}, {n(v['home_y'])}"),
-        ("mesh_max: 274, 276           # probe reach: bed X <= 276.8, Y <= 279.4",
-         f"mesh_max: {v['mesh_x']}, {v['mesh_y']}           # probe reach: bed X <= {v['xmax'] - 28.5:g}, Y <= {v['ymax'] - 14.66:g}"),
+        ("home_xy_position: 176.5, 162.36", f"home_xy_position: {n(v['home_x'])}, {n(v['home_y'])}"),
+        ("mesh_max: 276, 278           # probe reach: bed X <= 278.8, Y <= 281.7",
+         f"mesh_max: {v['mesh_x']}, {v['mesh_y']}           # probe reach: bed X <= {v['xmax'] - 26.2:.1f}, Y <= {v['ymax'] - 12.8:.1f}"),
         ("# Dardexy reference config (Rev 20.6), bed option B (shifted 17.8 mm forward)",
          "# Dardexy reference config (Rev 20.6), 200 mm bed option, numbers from sim/variants.json. Verify every limit on the machine."),
     ]
