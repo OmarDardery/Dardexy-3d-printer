@@ -8,7 +8,7 @@ Select the variant with `DARDEXY_VARIANT=200` (CAD scripts and sim).
 | Change | Part |
 |---|---|
 | **New** (replaces `z_bed_holder.stl`, print 1×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): rods 209 mm apart instead of 240 |
-| **New** (not printed) | 2× 2020 bed rail, **240 mm** (was 270), both from the spare 500; the rail blocks in `z_bed_holder_200` sit at u = 50.5, so the bed screw is 5 mm from the rail's outer edge (use springs up to Ø9 mm). Reference model: `stl/z_axis/z_bed_rail_200.stl` |
+| **New** (not printed) | 2× 2020 bed rail, **240 mm** (was 270), both from the spare 500; the rail sits at u = 50.5, so the bed screw is 5 mm from the rail's outer edge (use springs up to Ø9 mm). Reference model: `stl/z_axis/z_bed_rail_200.stl` |
 | Unchanged | all other STLs: toolhead, X-joints, stops, bumpers, Z parts, 13 enclosure parts (`python3 cad/variant_check.py` proves it) |
 
 Under the rail there is nothing near the bed screw, so any knob or wing nut fits.
@@ -17,7 +17,7 @@ Under the rail there is nothing near the bed screw, so any knob or wing nut fits
 | Qty | Item |
 |---|---|
 | 1 | 214 × 214 mm MK2a/MK2b-style heated plate, 12/24 V (use 24 V), **4-hole 209 × 209 mm pattern, Ø3.2 holes** (check the listing: some are 3-point only) |
-| 4 | **M3 × 40** bed screws + springs + low-profile knobs (replace M4: the bed holes are Ø3.2) |
+| 4 | **M3 × 55** bed screws + springs + low-profile knobs (replace M4: the bed holes are Ø3.2; 55 mm because of the 11.5 mm bed spacers) |
 
 ## Frame and motion (cuts from the same HyperCube 300 V2 stock)
 | Part | 300 mm | 200 mm |
@@ -41,7 +41,7 @@ Under the rail there is nothing near the bed screw, so any knob or wing nut fits
 | Rail holes: M3×8 + M3 T-nut | 43 | **31** (M3×8 total 56, M3 T-nuts 33: the 300 packs are plenty) |
 | GT2 belt | 3.8 m used | **3.0 m** used; 5 m still fine |
 | M3×40 | 0 | **4** bed screws; 1 pack (Flux 25236) |
-| Bed M4 screws | 4× M4×40 reused with the bed | replaced by the 4× M3×40 above |
+| Bed screws | 4× M4×55 | replaced by the 4× M3×55 above |
 | Acrylic | 1220 × 2440 sheet | same sheet (the 5 panels nest in a smaller area) |
 | Bowden PTFE | ≈ 450 mm | measure; 400..450 mm |
 | Extruder | CR-10S dual-gear Bowden, reused | same |

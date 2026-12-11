@@ -294,9 +294,10 @@ def printer_parts(meshes):
             groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, dy, zb - 52.0, zt - 6.5, Z.ROD_D, 24)), s))
             u_hole = Z.X_INNER - Z.BED_HOLE / 2
             pad = zc + Z.ARM_RISE
-            hw = (Z.zcyl(u_hole, dy, pad, pad + 10.0, 9.0, 16)                      # spring
-                  + Z.zcyl(u_hole, dy, pad - 27.0, pad + 13.0, 4.0, 12)            # M4x40
+            hw = (Z.zcyl(u_hole, dy, pad + Z.SPACER_H, pad + Z.SPACER_H + 10.0, 9.0, 16)   # spring on the bed spacer
+                  + Z.zcyl(u_hole, dy, pad + Z.BED_ABOVE_ARM - 55.0, pad + Z.BED_ABOVE_ARM, 4.0, 12)   # M4x55
                   + Z.zcyl(u_hole, dy, pad - 30.0, pad - 20.0, 40.0, 24))          # thumbwheel under the 20 mm rail
+            groups["PZCarriage"].append(side(tm(Z.bed_spacer().translate([u_hole, dy, pad])), s))
             groups["PZCarHw"].append(side(tm(hw.translate([0, 0, 0])), s))
         groups["PZPrinted"].append(side(tm(Z.screw_top_holder().translate([0, 0, zt])), s))
         groups["PZPrinted"].append(side(tm(Z.motor_mount().translate([0, 0, zb])), s))
@@ -306,7 +307,8 @@ def printer_parts(meshes):
                                          + Z.zcyl(Z.AXIS_U, 0, zb - 19.0, zb + Z.COUPLER_TOP, 19.0, 32)), s))
         nema = Z.box(Z.AXIS_U - 21.15, Z.AXIS_U + 21.15, -21.15, 21.15, zb + Z.MOTOR_SHELF[0] - Z.NEMA_L, zb + Z.MOTOR_SHELF[0] - 0.05)
         groups["PZMotors"].append(side(tm(nema), s))
-        nut = Z.zcyl(Z.AXIS_U, 0, zc - 66.5, zc - 63.0, 22.0, 32) + Z.zcyl(Z.AXIS_U, 0, zc - 63.0, zc - 51.5, 10.2, 24)
+        zn = zc + Z.HB_NUT_Z                    # brass-nut flange face under the holder's plate
+        nut = Z.zcyl(Z.AXIS_U, 0, zn - Z.NUT_FLANGE, zn, 22.0, 32) + Z.zcyl(Z.AXIS_U, 0, zn, zn + 11.5, 10.2, 24)
         groups["PZCarHw"].append(side(tm(nut), s))
     foot = tm(Z.frame_foot())
     for sx in (-1.0, 1.0):
