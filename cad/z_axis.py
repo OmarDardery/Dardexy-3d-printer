@@ -164,28 +164,30 @@ RAIL_BOLT_Y = 7.0            # bolts at yoke y +- 7 (14 mm apart: two spring T-n
 
 def bed_holder():
     """z = 0 is ARM_RISE under the rail top (the bed sits BED_ABOVE_ARM above the rail top on springs).
-    Spine + 2x LM8LUU housings + TR8 nut tab, and two U-yokes at y = +-YOKE_Y that clamp the 2020 bed rail on both
-    faces (outer and inner wall, 2x M5x12 + T-nut each into the rail's side slots) and carry it on two ribs.
-    The yokes stay clear of the bed screws (y = +-ROD_DY), so any knob fits under the rail."""
+    Solid, chunky part: a 12 mm spine slab with a full-width rib, a filled tower around each LM8LUU housing, a
+    solid stem + base block for each of the two yokes at y = +-YOKE_Y, and 5 mm yoke walls that clamp the 2020 bed
+    rail on both faces (2x M5x12 + T-nut through each wall into the rail's side slots). The rail sits on the solid
+    block (z = rail bottom). Only the nut tab is kept 6 mm thick (a shallow pocket on top) so the brass nut's
+    M3x16 screws keep their length. Nothing rises above the housing tops (z -18) at u < 46, so the top clearance
+    to the rod clamps is unchanged; the yokes stay clear of the bed screws (y = +-ROD_DY)."""
     zb, zh = -63.0, -63.0 + LM8LUU_L     # bottom, housing top (-18)
     yh = ROD_DY + LM8LUU_D / 2 + 4.0     # spine half-length (housing ends)
-    m = box(20.0, 46.0, -yh, yh, zb, zb + 6)                               # spine housing-to-housing (print face)
+    m = box(20.0, 46.0, -yh, yh, zb, zb + 12)                              # spine slab housing-to-housing (print face)
     m += box(15.0, 45.0, -16, 16, zb, zb + 6)                              # nut tab
-    m += box(41.0, 46.0, -yh, yh, zb, -44)                                 # stiffening rib (stays below the housing top, z -18)
+    m += box(34.0, 46.0, -yh, yh, zb, -40)                                 # full rib (stays below the housing top, z -18)
     for s in (-1, 1):
         y = s * ROD_DY
         m += zcyl(AXIS_U, y, zb, zh, LM8LUU_D + 8)                          # bearing housing
         m += box(13.5, AXIS_U, y - 7, y + 7, zb, zh)                        # pinch ears
+        m += box(AXIS_U, 46.0, y - 14, y + 14, zb, zh)                      # solid tower: housing filled out to the spine
     wo0, wi1 = RAIL_U0 - WALL_T, RAIL_U1 + WALL_T
     for s in (-1, 1):
         yc = s * YOKE_Y
-        m += box(45.0, wi1, yc - YOKE_HW, yc + YOKE_HW, zb, zb + 5)         # web under the yoke (print face)
-        for y0 in (yc - YOKE_HW, yc + YOKE_HW - 4.0):                       # 4 mm side ribs: channel from the spine to the rail
-            m += box(45.0, RAIL_U0, y0, y0 + 4.0, zb, -40.0)
-            m += box(RAIL_U0, RAIL_U1, y0, y0 + 4.0, zb, RAIL_Z[0])         # the rail sits on these two ribs
-        m += box(RAIL_U1, wi1, y0, y0 + 4.0, zb, -45.0)
-        m += box(wo0, RAIL_U0, yc - YOKE_HW, yc + YOKE_HW, -45.0, RAIL_Z[0] + 16.5)   # outer wall
-        m += box(RAIL_U1, wi1, yc - YOKE_HW, yc + YOKE_HW, -45.0, RAIL_Z[0] + 16.5)   # inner wall
+        m += box(45.0, wo0, yc - YOKE_HW, yc + YOKE_HW, zb, -35.0)          # solid stem from the spine to the yoke
+        m += box(wo0, wi1, yc - YOKE_HW, yc + YOKE_HW, zb, RAIL_Z[0])       # solid base block: the rail sits on it
+        m += box(wo0, RAIL_U0, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], RAIL_Z[0] + 16.5)   # outer wall
+        m += box(RAIL_U1, wi1, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], RAIL_Z[0] + 16.5)   # inner wall
+    m -= box(18.0, 44.0, -16, 16, zb + 6, zb + 13.0 + 40)                  # nut pocket: brass nut body + screw clearance
     for s in (-1, 1):
         y = s * ROD_DY
         m -= zcyl(AXIS_U, y, zb - 1, zh + 1, LM8LUU_D + 0.15)
