@@ -165,36 +165,49 @@ WASHER_D = 10.4              # recess for an M5 washer (10 mm, 0.9 mm thick) und
 RAIL_BOLT_Y = 7.0            # bolts at yoke y +- 7 (14 mm apart: two spring T-nuts side by side), z = rail mid height
 
 
+def wedge_u(u0, u1, y0, y1, z_top, down_at_u1):
+    """45-degree support wedge (prints without supports): top edge z_top from u0 to u1, point down at u1 (True) or u0."""
+    d = abs(u1 - u0)
+    pt = [u1, z_top - d] if down_at_u1 else [u0, z_top - d]
+    cs = m3.CrossSection([[[u0, z_top], [u1, z_top], pt]])
+    return m3.Manifold.extrude(cs, y1 - y0).rotate([90, 0, 0]).translate([0, y1, 0])
+
+
 def bed_holder():
-    """Option A, one plain solid part per side (z = 0 is ARM_RISE under the rail top). A 12 mm flat bar carries the
-    brass nut; a plain solid block at each end holds an LM8LUU (bore + pinch slot, 2x M3x20 + nut); at y = +-YOKE_Y a
-    stem leads to a solid block with two 8 mm walls that clamp the 2020 rail on both faces (2x M5x12 + M5 washer +
-    T-nut per wall, 3 mm washer counterbore). No ribs, pockets, slots or jig. The rail slot is 20.5 mm. Nothing rises
-    above the housing tops (z -18) at u < 46, so the top clearance to the rod clamps is unchanged."""
-    zb, zh = -63.0, -63.0 + LM8LUU_L     # bottom, housing top (-18)
-    yh = ROD_DY + LM8LUU_D / 2 + 4.0     # bar half-length
-    m = box(21.5, 46.0, -yh, yh, zb, zb + 12)                              # flat bar (nut screws M3x20 through it)
-    for s in (-1, 1):
-        y = s * ROD_DY
-        m += zcyl(AXIS_U, y, zb, zh, LM8LUU_D + 8)                          # round housing
-        m += box(13.5, AXIS_U, y - 7, y + 7, zb, zh)                        # pinch ears: 14 mm wide, so the M3x20 goes right through
-        m += box(AXIS_U, 46.0, y - 14, y + 14, zb, zh)                      # solid block out to the bar
+    """Lean bed holder (z = 0 is ARM_RISE under the rail top). Per bearing: a round LM8LUU housing with 14 mm pinch
+    ears (M5x25 + nut, hole runs straight through) and a block out to the bar. A 10 mm bar, 14 mm wide, links the
+    bearings, with a round pad around the TR8 brass nut (4x M3x20 upward; the flange holes are M3, so these stay M3).
+    At y = +-YOKE_Y a flat 20 x 10 stem leads to a 22 mm column under the 2020 rail; two 8 mm walls clamp the rail
+    on both faces (2x M5x12 + M5 washer + T-nut per wall, 3 mm washer counterbore), each wall held up by a 45 deg
+    wedge, so there are no overhangs and no supports. Nothing rises above the housing tops (z -18) at u < 46."""
+    zb, zh = -63.0, -63.0 + LM8LUU_L
+    A = AXIS_U
     ro0, ri1 = RAIL_U0 - GAP, RAIL_U1 + GAP
     wo0, wi1 = ro0 - WALL_T, ri1 + WALL_T
+    cu0, cu1 = RAIL_U0 - 1.0, RAIL_U1 + 1.0                                # column under the rail (22 mm)
     zt = RAIL_Z[0] + WALL_TOP
-    for s in (-1, 1):
-        yc = s * YOKE_Y
-        m += box(min(45.0, wo0), wo0 + 0.01, yc - YOKE_HW, yc + YOKE_HW, zb, zb + 12)   # flat stem, same 12 mm as the bar
-        m += box(wo0, wi1, yc - YOKE_HW, yc + YOKE_HW, zb, RAIL_Z[0])      # block under the rail
-        m += box(wo0, ro0, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], zt)       # outer wall
-        m += box(ri1, wi1, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], zt)       # inner wall
+    m = None
     for s in (-1, 1):
         y = s * ROD_DY
-        m -= zcyl(AXIS_U, y, zb - 1, zh + 1, LM8LUU_D + 0.15)
-        m -= box(12.5, AXIS_U, y - 0.75, y + 0.75, zb - 1, zh + 1)          # pinch slot
+        part = zcyl(A, y, zb, zh, LM8LUU_D + 8) + box(13.5, A, y - 7, y + 7, zb, zh) + box(A, 46.0, y - 12, y + 12, zb, zh)
+        m = part if m is None else m + part
+    m += box(32.0, 46.0, -ROD_DY, ROD_DY, zb, zb + 10) + zcyl(A, 0, zb, zb + 10, 32.0)   # bar + nut pad
+    for s in (-1, 1):
+        yc = s * YOKE_Y
+        m += box(45.0, cu0 + 0.01, yc - 10, yc + 10, zb, zb + 10)                      # flat stem
+        m += box(cu0, cu1, yc - YOKE_HW, yc + YOKE_HW, zb, RAIL_Z[0])                  # column: the rail sits on it
+        m += box(wo0, ro0, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], zt)                   # outer wall
+        m += box(ri1, wi1, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], zt)                   # inner wall
+        m += wedge_u(wo0, cu0 + 0.01, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], True)      # 45 deg wedge under each wall
+        m += wedge_u(cu1 - 0.01, wi1, yc - YOKE_HW, yc + YOKE_HW, RAIL_Z[0], False)
+    for s in (-1, 1):
+        y = s * ROD_DY
+        m -= zcyl(A, y, zb - 1, zh + 1, LM8LUU_D + 0.15)
+        m -= box(12.5, A, y - 0.75, y + 0.75, zb - 1, zh + 1)                           # pinch slot
         for z in (zb + 12, zh - 12):
-            m -= ycyl(18.0, y - 8, y + 8, z, M3)
-            m -= yhex(18.0, y - 8, y - 4.6, z, M3_NUT_AF)
+            m -= ycyl(18.0, y - 8, y + 8, z, M5)                                         # M5x25 pinch screw, runs through
+            m -= ycyl(18.0, y + 3.5, y + 8, z, 9.0)                                      # head counterbore
+            m -= yhex(18.0, y - 8, y - 4.0, z, 8.2)                                      # M5 nut trap
     zr = RAIL_TOP - RAIL_W / 2
     for s in (-1, 1):
         for dy in (-RAIL_BOLT_Y, RAIL_BOLT_Y):
@@ -203,10 +216,10 @@ def bed_holder():
             m -= ucyl(wo0 - 1, wo0 + 3.0, y, zr, WASHER_D)
             m -= ucyl(ri1 - 1, wi1 + 1, y, zr, M5)
             m -= ucyl(wi1 - 3.0, wi1 + 1, y, zr, WASHER_D)
-    m -= zcyl(AXIS_U, 0, zb - 1, zb + 13, NUT_HOLE_D)                      # TR8 nut body
+    m -= zcyl(A, 0, zb - 1, zb + 11, NUT_HOLE_D)                                          # TR8 nut body
     for k in range(4):
         a = math.radians(45 + 90 * k)
-        m -= zcyl(AXIS_U + NUT_PCD / 2 * math.cos(a), NUT_PCD / 2 * math.sin(a), zb - 1, zb + 13, M3)
+        m -= zcyl(A + NUT_PCD / 2 * math.cos(a), NUT_PCD / 2 * math.sin(a), zb - 1, zb + 11, M3)
     return m
 
 

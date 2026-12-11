@@ -43,12 +43,12 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | M3x8 SHCS | 64 | 52 | rails 43 (200: 31), X-joints 8, own toolhead 11 (carriage 4, shroud tabs 4, probe 2, probe clamp 1), door catches 2 | buy | Flux Electronix 25340 (12/pack: 6 packs, 200 mm: 5) | 72 | 200 mm: 60 |
 | M3x12 SHCS | 13 | 13 | Z motors 8, handles 4, PTFE pinch 1 | buy | Flux Electronix 25683 (2 packs) | 24 |  |
 | M3x16 SHCS | 12 | 12 | 4010 4, lid corners 4, heatsink 2, tension towers 2 | buy | Ampere / LampaTronics counter |  | pack size unconfirmed; need 12 |
-| M3x20 SHCS | 39 | 39 | Z pinch 24, Z brass nuts 8, stepper towers 6, 5015 1 | buy | Flux Electronix 25151 (4 packs) | 56 |  |
+| M3x20 SHCS | 31 | 31 | Z rod-holder pinch 16, Z brass nuts 8, stepper towers 6, 5015 1 | buy | Flux Electronix 25151 (4 packs) | 56 |  |
 | M3x30 SHCS | 8 | 8 | X-joint tops 6, own duct to plate 2 (doc: 22 mm through duct + 4.6 mm insert) | buy | Flux Electronix 24966 | 18 |  |
 | M3x40 SHCS | 0 | 4 | own toolhead needs none; 200 mm bed screws only | buy | Flux Electronix 25236 | 25 | 300 mm: skip. 200 mm: 1 pack, check >=4 |
 | M3x50 SHCS | 3 | 3 | hinge pins | buy | counter |  |  |
 | M3x10 button head | 72 | 72 | enclosure panels (door magnet strikes use M3x8) | buy | counter |  |  |
-| M3 hex nut | 123 | 123 | enclosure 85, Z 32, gantry/toolhead 6 | buy | Flux Electronix 24566 (15 packs) | 75 |  |
+| M3 hex nut | 115 | 115 | enclosure 85, Z 24, gantry/toolhead 6 | buy | Flux Electronix 24566 (15 packs) | 75 |  |
 | M5 flat washer 10 mm x 0.9 | 16 | 16 | Z bed rail bolts 16 | buy | counter / Flux (Uge-One 0.9 mm) |  | no SKU |
 | M3 flat washer | 21 | 21 | toolhead, X-joint bottoms 8-16, optional Z motors 8 | buy | Flux Electronix 25386 (4 packs) | 12 | 21-37 depending on options |
 | M3 spring T-nut | 43 | 31 | rails (+2 brush optional) | buy | Flux Electronix 27186 (50) | 250 |  |
@@ -57,6 +57,8 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | M5x10 SHCS | 55 | 55 | enclosure 28, Z 24, Y bumpers 2, cable arm 1 | buy | Flux Electronix 24482 (6 packs) | 72 |  |
 | M5x12 SHCS | 29 | 29 | feet 8, X-joints 4, cable arm 1, Z bed rails 16 | buy | Flux Electronix 24721 (3 packs) | 36 |  |
 | M5x20 SHCS | 2 | 2 | tension towers 2 | buy | Flux Electronix 23588 (1 pack) | 16 |  |
+| M5x25 SHCS | 8 | 8 | Z bed holder bearing pinch 8 | buy | counter |  | no SKU; pack size unconfirmed |
+| M5 hex nut | 8 | 8 | Z bed holder bearing pinch 8 | buy | counter |  | no SKU |
 | M5x50 SHCS | 4 | 4 | stepper towers | buy | Flux Electronix 24973 | 27 |  |
 | M5x60 SHCS | 12 | 12 | cut to 30 mm idler pins; need >=30 mm smooth shank | buy | Flux Electronix 24956 (2 packs) | 56 | check at counter |
 | M5 spring T-nut | 138 | 138 | enclosure 70, Z 48, gantry 20 (buy 140) | buy | Flux Electronix B03D71 | 700 |  |
@@ -99,7 +101,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 |---|---:|---:|---|---|---|---:|---|
 | Bed insulation mat, 3 mm cork or silicone, 310 x 310 | 1 | 0 | under the heated bed (200 mm: 214 x 214) | buy | counter |  | no SKU |
 | Neodymium magnet 10x3 mm | 2 | 2 | door | buy | Ampere / Uge-One |  | enclosure optional |
-| PETG-HS filament | 2 kg | 2 kg | 1.86 kg used | buy | any |  |  |
+| PETG-HS filament | 2 kg | 2 kg | 1.76 kg used | buy | any |  |  |
 | Acrylic 3 mm clear 1220x2440 + laser cutting | 1 | 1 | 5 DXF panels in dxf/enclosure(_200) | buy | laser shop |  | enclosure optional |
 | Mini wire brush | 0 | 0 | optional, legacy 480 mm frame only | skip | Flux Electronix 26721 |  |  |
 
@@ -107,7 +109,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| 14 print batches (79.8 h, 1.86 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
+| 14 print batches (75.8 h, 1.76 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
 
 ## Totals (EGP, priced items only)
 

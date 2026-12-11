@@ -18,7 +18,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 5 | Toolhead (rev 3): plate, shroud, probe mount, duct (own, `stl/toolhead_own/`) + 2 E34M1 belt grabbers (`stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`) | duct only | ≈ 5 h (not confirmed by a slice) | ≈ 90 g | 
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
 | 7 | Rear split-loom arm (1). The legacy nozzle brush STLs are no longer in `stl/` (not usable on Rev 20.6); the time and filament shown still include them, so the real figure is lower | none | 2h 10m | 50 g |
-| 8 | Z bed holder (1) — **print twice, each on its own plate** (45°, brim 8 mm; plain solid design, sliced) | none, brim | 8h 01m ×2 | 186 g ×2 |
+| 8 | Z bed holder (1) — **print twice, each on its own plate** (45°, brim 8 mm; plain solid design, sliced) | none, brim | 6h 00m ×2 | 136 g ×2 |
 | 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 56m | 146 g |
 | 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 27m | 128 g |
 | 11 | Frame foot (4, 65 mm tall) | none | ≈ 11h 07m (est.) | ≈ 264 g |
@@ -28,7 +28,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 
 **Batches 12–14 are the enclosure (about 23 h, 590 g, a third of the total). PETG does not need it, so print it later, once the printer runs.**
 
-**Total ≈ 79.8 h and ≈ 1.86 kg PETG-HS** (batch 8 counted twice; batch 8 is sliced, batch 11 is an estimate), so buy **2 kg PETG-HS** (almost no margin: a third 1 kg spool is wise).
+**Total ≈ 75.8 h and ≈ 1.76 kg PETG-HS** (batch 8 counted twice; batch 8 is sliced, batch 11 is an estimate), so buy **2 kg PETG-HS** (almost no margin: a third 1 kg spool is wise).
 
 **Material:**
 - All parts are PETG-HS. Fit the silicone sock on the Volcano block and do the BUILD_KIT 7a heat check. If the duct's outlets droop, reprint it in ASA.
@@ -96,14 +96,15 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 2 packs | M5×60 SHCS (cut 12× 30 mm idler pins) | 24956 | 28 | 56 | idler pins |
 | 1 pack | M5×50 SHCS | 24973 | 27 | 27 | stepper towers |
 | 1 pack | M5×20 SHCS | 23588 | 16 | 16 | tension towers 2 |
+| 8 | M5×25 SHCS + 8 M5 hex nut | counter | — | — | Z bed holder bearing pinch (no SKU) |
 | 3 packs | M5×12 SHCS | 24721 | 12 | 36 | X-joints 4, frame feet 8, cable arm 1, Z bed rails 16 (29 needed) |
 | 6 packs | M5×10 SHCS | 24482 | 12 | 72 | Y bumpers 2, cable arm 1, Z holders 24, enclosure 28 (55 needed) |
 | 5 packs | M5×8 SHCS | 24164 | 12 | 60 | tension plates 4, X stop blocks 2, enclosure 42 (48 needed) |
 | 6 packs | M3×8 SHCS | 25340 | 12 | 72 | rails 43, X-joints 8 (+ washers), own toolhead 15, door catches 2 (68 needed; 200 mm: 5 packs) |
 | 2 packs | M3×12 SHCS | 25683 | 12 | 24 | Z motors 8, enclosure handles 4, PTFE pinch 1 (13 needed) |
-| 4 packs | M3×20 SHCS | 25151 | 14 | 56 | stepper towers, 5015, Z pinch/bearing |
+| 4 packs | M3×20 SHCS | 25151 | 14 | 56 | stepper towers, 5015, Z rod-holder pinch, brass nuts |
 | 1 pack | M3×30 SHCS | 24966 | 18 | 18 | X-joint tops 6, duct to plate 2 |
-| 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 6, Z 32, enclosure 85 (123 needed) |
+| 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 6, Z 24, enclosure 85 (115 needed) |
 | 4 packs | M3 flat washer | 25386 | 3 | 12 | toolhead, X-joint M3×8 washers 8–16, optional Z motors 8 |
 
 **Flux total ≈ 7,218 EGP**
