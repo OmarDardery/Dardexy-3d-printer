@@ -4,10 +4,10 @@ Current state: [README](README.md). Verification numbers for the current revisio
 
 ## Bed holder: lean redesign (less plastic, faster print)
 - **Why:** omar wanted less filament and faster printing, M5 screws where possible. Inspired by how Voron, HyperCube and BLV-style Z axes use aluminium for the structure and small printed brackets, and print without supports.
-- **Holder:** 176 cm³ (was 266; 200 build 160), sliced **6h 00m / 136 g** (was 8h 01m / 186 g), no supports. Round LM8LUU housings with 14 mm pinch ears, a 10 mm bar only 14 mm wide with a round pad around the nut, a flat 20 × 10 mm stem to a 22 mm column under each rail post, and 45° wedges holding up the two 8 mm clamp walls (no overhangs).
+- **Holder:** 179 cm³ (was 266; 200 build 163), sliced **6h 03m / 138 g** (was 8h 01m / 186 g), no supports. Round LM8LUU housings with 14 mm pinch ears, a 10 mm bar only 14 mm wide with a round pad around the nut, a flat 20 × 10 mm stem to a 22 mm column under each rail post, and 45° wedges holding up the two 8 mm clamp walls (no overhangs).
 - **Screws:** the bearing pinch is now **M5×25 + M5 nut** (8 + 8 for the printer). The TR8 brass-nut flange holes are M3, so those 4 screws stay M3×20. Net: M3×20 39 → 31, M3 nuts 123 → 115, +8 M5×25, +8 M5 nuts.
-- **Checks:** clearance PASS on both builds (3.2 mm to the top rod clamp), nothing above z −18 on the frame side, Ø71+ mm knobs clear, pinch holes open, washer recess keeps 2.8 mm to the edge.
-- **Totals:** about 75.8 h and 1.76 kg. The Z parts plate (11h 22m / 263 g) is unchanged.
+- **Checks:** clearance PASS on both builds (3.2 mm to the top rod clamp), nothing above z −18 on the frame side, Ø70+ mm knobs clear, pinch holes open, washer recess keeps 2.8 mm to the edge.
+- **Totals:** about 75.9 h and 1.76 kg. The Z parts plate (11h 22m / 263 g) is unchanged.
 
 ## Bed holder: review fixes (pinch ears, wider blocks)
 - **Bug:** in the plain redesign the 28 mm bearing blocks buried the LM8LUU pinch screws and nut traps (the hole only spans 16 mm), so the screws could not go in. Each bearing now has a round housing with 14 mm pinch ears (hole runs right through), and the bar starts at u 21.5 so the screw head and nut have room. Checked against the mesh on both builds.

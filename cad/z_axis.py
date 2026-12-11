@@ -168,8 +168,8 @@ RAIL_BOLT_Y = 7.0            # bolts at yoke y +- 7 (14 mm apart: two spring T-n
 def wedge_u(u0, u1, y0, y1, z_top, down_at_u1):
     """45-degree support wedge (prints without supports): top edge z_top from u0 to u1, point down at u1 (True) or u0."""
     d = abs(u1 - u0)
-    pt = [u1, z_top - d] if down_at_u1 else [u0, z_top - d]
-    cs = m3.CrossSection([[[u0, z_top], [u1, z_top], pt]])
+    tri = [[u0, z_top], [u1, z_top - d], [u1, z_top]] if down_at_u1 else [[u0, z_top], [u0, z_top - d], [u1, z_top]]   # counter-clockwise
+    cs = m3.CrossSection([tri])
     return m3.Manifold.extrude(cs, y1 - y0).rotate([90, 0, 0]).translate([0, y1, 0])
 
 
