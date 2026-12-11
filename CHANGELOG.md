@@ -7,7 +7,7 @@ Current state: [README](README.md). Verification numbers for the current revisio
 - **Cut list:** the spare 500 gives one rail; **one more 2020 stick is needed** for the second (200 build: both rails fit in the spare 500).
 - **Hardware:** −8× M5×20 and 8 M5 nuts; +16× M5×12 and +16 M5 T-nuts (8 per rail).
 - **Clearance:** `python3 cad/z_clearance.py` now checks mesh-to-mesh distance (3.2 mm min on 300 and 200; rail 5.5 mm on 200). `z_bed_rail*.stl` are reference models, not for printing.
-- **Solid holder:** the holder is now a solid, chunky part (12 mm spine slab with a full rib, filled bearing towers, solid yoke blocks, 5 mm yoke walls): 262 cm³ (200 build: 209), up from 145 / 114 + 2 arms before. Only the nut tab stays 6 mm thick, in a shallow pocket. Print time is longer: ≈ 7 h 30 m and ≈ 195 g per holder (estimate from volume, 4 h 05 m / 99 g for the old one); batch 8 and 11 times in PARTS_LIST are estimates until re-sliced.
+- **Solid holder:** the holder is now a solid, chunky part (12 mm spine slab with a full rib, filled bearing towers, solid yoke blocks, 5 mm yoke walls): 262 cm³ (200 build: 209), up from 145 / 114 + 2 arms before. Only the nut tab stays 6 mm thick, in a shallow pocket. Print time is longer: 8 h 06 m and 184 g per holder (sliced in OrcaSlicer 2.3.1, X1C, 40 % infill; 4 h 05 m / 99 g for the old one); batch 8 and 11 times in PARTS_LIST are estimates until re-sliced.
 
 ## Final audit and consolidation
 - **Docs:** README, BUILD_KIT, PARTS_LIST and PARTS_LIST_200 now describe the rev 2b own toolhead only (no E34M1 Front/Top/Dual Horns/Bowden cap, 18 inserts, no M3×40 on 300 mm, no belt-grabber screws, brush parts marked legacy). Fastener counts and totals now match BOM.md (Flux 7,218, grand total 7,866 EGP).

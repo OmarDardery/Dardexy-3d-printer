@@ -60,7 +60,7 @@ Electronics,"Heavy wire 14 AWG (PSU to MOSFET to bed), red + black",~2 m each,~2
 Electronics,"Mains cord, switch/inlet, fuse, wire, ferrules, sleeving, zip ties",1 set,1 set,,MISSING,,,not documented anywhere
 Electronics,USB cable board to host,1,1,host = NixOS homeserver,MISSING,,,
 Misc,Neodymium magnet 10x3 mm,2,2,door,buy,Ampere / Uge-One,,enclosure optional
-Misc,PETG-HS filament,2 kg,2 kg,1.88 kg used,buy,any,,
+Misc,PETG-HS filament,2 kg,2 kg,1.86 kg used,buy,any,,
 Misc,Acrylic 3 mm clear 1220x2440 + laser cutting,1,1,5 DXF panels in dxf/enclosure(_200),buy,laser shop,,enclosure optional
 Misc,Mini wire brush,0,0,"optional, legacy 480 mm frame only",skip,Flux Electronix 26721,,
-Print,"14 print batches (78.8 h, 1.88 kg)",14,see PARTS_LIST_200,STL lists in PARTS_LIST.md section 1,print,,,
+Print,"14 print batches (80.0 h, 1.86 kg)",14,see PARTS_LIST_200,STL lists in PARTS_LIST.md section 1,print,,,
