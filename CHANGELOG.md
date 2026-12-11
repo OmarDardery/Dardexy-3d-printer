@@ -2,6 +2,13 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Bed holder v3: flat plate on the bearing towers (blank-sheet redesign)
+- **Design (omar's layout):** `z_bed_holder` is now one flat 10 mm plate across the tops of the two LM8LUU towers. The 2020 bed rail sits on the plate's two pads (rail bottom = tower tops) and is bolted from below: 2× M5×12 + washer per pad, up into T-nuts in the rail's bottom slot. Each bearing is pinched by one M5×12 + nut from the side. The TR8 brass nut hangs under the plate (4× M3×20 upward). Printed upside down (plate on the bed), no supports.
+- **Bed spacers:** the rail now sits 11.5 mm lower, so a printed `z_bed_spacer` (11.5 mm) goes under each bed spring and the bed screws become **M4×55** (200 build: M3×55). The bed reaches the nozzle exactly as before; `ARM_RISE` (rail top) is 2.0 and `BED_ABOVE_ARM` 24.5.
+- **Numbers:** holder 101 cm³ (200 build 76); each batch 8 plate (1 holder + 2 spacers) slices to 3h 45m / 87 g (was 8h 01m / 186 g). Totals about 71.3 h and 1.66 kg. Per printer: 8 fewer M5 T-nuts, 8 fewer washers, 8 fewer M3×20 and 4 fewer M5×12; 4 M5 nuts added.
+- **Fit simulation (new `cad/z_fit_sim.py`):** sweeps the bed every 2 mm through the whole travel on both builds against rods, lead screw, rod and screw holders, coupler, motor mount and frame (exact mesh booleans), plus the bed hardware against the holder. No contact on either build; 35 mm spare below `position_max`; 3.2 mm to the top rod clamps at Z = 0. Results in `sim/z_fit.json` and `sim/z_fit_200.json`.
+- **Fix:** `klipper/printer_200.cfg` had `[stepper_z] position_max: 285` (the 300 value); it is now 205 as in `variants.py`. The simulation caught it: at 285 the 200 build would have driven the holder into the bottom rod clamps.
+
 ## Bed holder: review fixes (pinch ears, wider blocks)
 - **Bug:** in the plain redesign the 28 mm bearing blocks buried the LM8LUU pinch screws and nut traps (the hole only spans 16 mm), so the screws could not go in. Each bearing now has a round housing with 14 mm pinch ears (hole runs right through), and the bar starts at u 21.5 so the screw head and nut have room. Checked against the mesh on both builds.
 - **Rail blocks:** 30 mm wide (were 26), so the washer recess keeps 2.8 mm to the edge (was 0.8). Knob clearance still Ø69+ on both builds.
