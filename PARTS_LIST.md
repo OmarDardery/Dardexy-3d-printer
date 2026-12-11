@@ -95,7 +95,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 50 | M3 spring T-nut | 27186 | 5 | 250 | rails 43 (50 per pack) |
 | 140 | M5 spring T-nut | B03D71 | 5 | 700 | gantry 20 (incl. X stop blocks 2, cable arm 2), Z 40, enclosure 70, spare 10 |
 | 30 | M3 knurled insert 4.25 OD × 4 | 25583 | 4 | 120 | X-joints 6, front towers 2, own toolhead 18, buy 30 for spares |
-| 2 packs | M5×60 SHCS (cut 12× 30 mm idler pins) | 24956 | 28 | 56 | idler pins |
+| 2 packs | M5×60 SHCS, partially threaded (cut 12× 30 mm idler pins: 10 + 2 spare) | 24956 | 28 | 56 | idler pins, option B (default); options A/C in [BOM.md](BOM.md#idler-pins-pick-one-option) |
 | 1 pack | M5×50 SHCS | 24973 | 27 | 27 | stepper towers |
 | 1 pack | M5×20 SHCS | 23588 | 16 | 16 | tension towers 2 |
 | 3 packs | M5×12 SHCS | 24721 | 12 | 36 | X-joints 4, frame feet 8, cable arm 1, Z beam cradles 8, bed-holder pinch 4 (25 needed) |
@@ -130,8 +130,9 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 **Grand total ≈ 7,866 EGP** + acrylic + counter items + filament.
 
 ### Check at the counter
-- **M5×60:** needs **≥ 30 mm of smooth, unthreaded shank** and confirm the pack quantity gives **≥ 12 bolts total** (1 pin per bolt).
-  - Reject fully threaded bolts.
+- **Idler pins (10 + 2 spare, 30 mm):** pick one option ([BOM.md](BOM.md#idler-pins-pick-one-option)): **A** 5×30 mm dowel pins (exact fit), **B** M5×60 cut down (default), or **C** M5 threaded rod cut to 30 mm (cheapest, slight play on the threads; an M5×30 bolt's head won't fit).
+- **M5×60 (option B):** needs **≥ 30 mm of smooth, unthreaded shank** and confirm the pack quantity gives **≥ 12 bolts total** (1 pin per bolt).
+  - Reject fully threaded bolts for option B.
   - Prefer 8.8 grade; 12.9 is very hard to cut.
   - Every pin must let an F695 slide on without forcing.
 - **20T idler (B01D32S1):** the listing says "teeth: 0". Confirm it has 20 teeth and an internal bearing.

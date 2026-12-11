@@ -57,11 +57,30 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | M5x12 SHCS | 25 | 25 | feet 8, X-joints 4, cable arm 1, Z bed beam cradles 8, bed-holder pinch 4 | buy | Flux Electronix 24721 (3 packs) | 36 |  |
 | M5x20 SHCS | 2 | 2 | tension towers 2 | buy | Flux Electronix 23588 (1 pack) | 16 |  |
 | M5x50 SHCS | 4 | 4 | stepper towers | buy | Flux Electronix 24973 | 27 |  |
-| M5x60 SHCS | 12 | 12 | cut to 30 mm idler pins; need >=30 mm smooth shank | buy | Flux Electronix 24956 (2 packs) | 56 | check at counter |
+| Idler pins, option B (default): M5x60 SHCS, partially threaded | 12 | 12 | cut to 30 mm pins from the smooth shank; 10 pins + 2 spare | buy | Flux Electronix 24956 (2 packs) | 56 | options A/C below |
 | M5 spring T-nut | 130 | 130 | enclosure 70, Z 40, gantry 20 (buy 140) | buy | Flux Electronix B03D71 | 700 |  |
 | M5 steel washer | 2 | 2 | door catch | buy | counter |  |  |
 | M4x55 SHCS + M4 thumb nut (bed screws; springs reused) | 4 | - | bed levelling through the caps and X beams; thumb nut Ø30 mm max | buy | counter |  |  |
 | M3x55 + spring + thumb nut (200 mm bed) | - | 4 | thumb nuts up to 20 mm dia | buy | counter |  |  |
+
+### Idler pins: pick one option
+
+The gantry has **10 idler pins**, each 5 mm x 30 mm: front towers 2, stepper mounts 4 (single + double stack), X-joints 4 (F695 + 20T idler). Buy 12 (2 spare).
+
+**How the printed parts hold a pin (all options):** the pin drops into its bore from the top and sits on a ledge at the bottom, where the hole narrows. There is no nut and nothing to tighten; the bearing stack floats in its pocket. The 4 stepper-mount pins are capped by the motor, which sits on top of them, so they **must not be longer than 30.3 mm**. The 6 front-tower and X-joint pins end about 2 mm below an open top face and are held by the snug bore and the belt load; if one slides out freely, put a drop of CA glue or medium threadlocker at its top.
+
+| Option | What to buy | Fit | Cost | Notes |
+|---|---|---|---|---|
+| **A** | 12x 5 x 30 mm dowel pin (ISO 8734 / DIN 6325, hardened) | exact: ground 5 mm, what the Mercury One.1 kit uses | not priced (bearing / tool shop) | no cutting; check the length is 30 mm, not 30.5 |
+| **B (default)** | 2 packs M5x60 SHCS, partially threaded (Flux 24956) | good: bearings ride on the smooth shank | 56 (in totals) | needs >= 30 mm smooth shank; omar's bolts are smooth for 30 mm under the head. Cut steps below |
+| **C** | M5 fully threaded, 30 mm, headless: 30 mm pieces of M5 threaded rod (or M5x30 set screws) | slight play: the bearings sit on the threads (about 4.2-4.9 mm), so they rock a little and wear faster | cheapest, not priced | an M5x30 **bolt** does not fit: its head has no recess and would sit under the motor; cut the rod to 30 mm (lock 2 nuts past the mark, cut, back the nuts off to clean the thread) |
+
+**Cutting option B (M5x60 to 30 mm pins):**
+1. Mark 30 mm on the smooth shank, starting just below the rounded neck under the head.
+2. Clamp the shank in a vise between soft jaws (wood or aluminium). If the mark lands on the first threads, spin two nuts on past the mark and lock them against each other first.
+3. Cut the head off at the neck, then cut at the mark, with a hacksaw or a Dremel cut-off wheel (dip it in water between passes, it gets hot).
+4. File both ends square and chamfer them about 0.5 mm so the bearings and shims slide on; back off the nuts if you fitted them, which cleans the cut thread.
+5. Check each pin: 29.7-30.3 mm long, and an F695 slides on without catching.
 
 ## Toolhead
 

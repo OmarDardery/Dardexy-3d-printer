@@ -35,7 +35,9 @@ Fasteners,M5x10 SHCS,55,55,"enclosure 28, Z 24, Y bumpers 2, cable arm 1",buy,Fl
 Fasteners,M5x12 SHCS,25,25,"feet 8, X-joints 4, cable arm 1, Z bed beam cradles 8, bed-holder pinch 4",buy,Flux Electronix 24721 (3 packs),36,
 Fasteners,M5x20 SHCS,2,2,tension towers 2,buy,Flux Electronix 23588 (1 pack),16,
 Fasteners,M5x50 SHCS,4,4,stepper towers,buy,Flux Electronix 24973,27,
-Fasteners,M5x60 SHCS,12,12,cut to 30 mm idler pins; need >=30 mm smooth shank,buy,Flux Electronix 24956 (2 packs),56,check at counter
+Fasteners,"Idler pins, option B (default): M5x60 SHCS, partially threaded",12,12,"cut to 30 mm pins from the smooth shank (head and thread cut off); 10 pins + 2 spare",buy,Flux Electronix 24956 (2 packs),56,"needs >=30 mm smooth shank; pin <=30.3 mm; see BOM.md Idler pins"
+Fasteners,"Idler pins, option A: 5x30 mm dowel pin (ISO 8734)",12,12,"exact fit, no cutting; alternative to B",buy,bearing / tool shop,,"not in totals"
+Fasteners,"Idler pins, option C: M5 threaded rod cut to 30 mm (headless)",12,12,"cheapest; slight play, bearings ride on threads; alternative to B",buy,counter,,"not in totals; an M5x30 bolt head will not fit"
 Fasteners,M5 spring T-nut,130,130,"enclosure 70, Z 40, gantry 20 (buy 140)",buy,Flux Electronix B03D71,700,
 Fasteners,M5 steel washer,2,2,door catch,buy,counter,,
 Fasteners,M4x55 SHCS + M4 thumb nut (bed screws; springs reused),4,-,bed levelling through the caps and X beams; thumb nut 30 mm dia max,buy,counter,,

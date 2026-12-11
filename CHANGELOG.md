@@ -2,6 +2,10 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Idler pin options
+- **BOM, parts list, build kit and site** now offer three idler pins (10 needed, 30 mm; buy 12): **A** 5×30 mm dowel pins (exact fit, what the Mercury One.1 kit uses), **B** M5×60 partially threaded cut to 30 mm from the smooth shank (default, priced, totals unchanged) with cutting steps, **C** M5 threaded rod cut to 30 mm (cheapest, slight play on the threads). Old count of 12 was 10 pins + 2 spare.
+- **Retention (checked against the stock STLs):** each pin sits on a ledge where its bore narrows; nothing clamps it. The motor caps the 4 stepper-mount pins (pin ≤ 30.3 mm); the front-tower and X-joint bores are open at the top (CA or threadlocker if loose). An M5×30 bolt's head has no recess, so C must be headless. The old "tighten the pin" instruction is removed.
+
 ## Bed holder v4: X beams, top caps, knob recess
 - **Layout (omar's):** the two 2020 bed beams now run along **X** under the front and rear bed holes (Y ±120; 200 build ±104.5), each spanning both holders, so they ride with the bed. Each holder has a 45° web from each LM8LUU tower to a cradle: the beam drops in and is clamped by 1× M5×12 + T-nut per cheek into its side slots. The bed screw goes down through the beam and the cradle floor into a thumb nut in a **recess under the cradle**; side walls round the recess make its roof print as a bridge, so the holder still needs no supports. `z_bed_spacer` and the M5 washers are gone.
 - **Top cap (`z_bed_cap`, new):** a 3 mm printed cap on the beam at each bed screw; its key drops into the open top slot and the spring sits on it. The bed top sits 16 mm above the beam top (`ARM_RISE` 10.5, `BED_ABOVE_ARM` 16), so Z travel is unchanged (286 / 206).
