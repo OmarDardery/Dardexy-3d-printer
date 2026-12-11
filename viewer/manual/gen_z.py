@@ -186,8 +186,8 @@ def side_block(s):
         screw(f"{P}_bh_m316{q}", s, (uu, yy, -66.5), (0, 0, 1), ZC, "M3×20", sc, 9 + q, dist=30)
         nut(f"{P}_bh_m316n{q}", s, (uu, yy, -57.0), (0, 0, -1), ZC, sc, 9 + q)
     # --- bed rail
-    sc = scene(f"Z8.{P}", f"Bed rail, {nm}", f"Cut the 2020 bed rail to {Z.RAIL_L:.0f} mm and drill 2 × Ø4.5 mm through both walls, {Z.ROD_DY:.0f} mm either side of the centre, for the bed screws. "
-               "Drop 8 spring T-nuts into the rail's two side slots, sit the rail on both rail blocks (y = ±70), and clamp it from both sides: "
+    sc = scene(f"Z8.{P}", f"Bed rail, {nm}", f"Cut the 2020 bed rail to {Z.RAIL_L:.0f} mm and drill 2 × Ø4.5 mm vertically on the centre line, {Z.ROD_DY:.0f} mm either side of the centre, for the bed screws. The 6.2 mm slot opening takes the bit through the top and bottom faces; only the core ligament above and below the centre bore is drilled (pilot 3 mm first). "
+               f"Drop 8 spring T-nuts into the rail's two side slots, sit the rail on both rail blocks (y = ±{Z.YOKE_Y:.0f}), and clamp it from both sides: "
                "each block takes 4 × M5×12 with an M5 washer under each head, 2 through its outer wall and 2 through its inner wall.",
                camp(Z.RAIL_U1 + 6, 0, 0, [s * 160, -260, 120]), L2W(s, Z.BED_HOLE_U, 0, -20, ZC), "Rail on all four ribs, both walls tight.")
     stl(f"{P}_rail", "bed_rail", s, (0, 0), ZC, [dict(scene=sc, order=0, type="in", frm=V(0, 0, 80))])

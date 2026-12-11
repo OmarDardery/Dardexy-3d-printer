@@ -9,6 +9,11 @@ Current state: [README](README.md). Verification numbers for the current revisio
 - **Hardware:** the brass nut now sits under the 12 mm bar, so its 4 screws are **M3×20** (were M3×16): M3×16 20 → 12, M3×20 31 → 39.
 - **Numbers:** 280 cm³ per holder (200 build 249), 220 × 220 mm at 45°. Sliced (X1C, PETG HS, 40 % infill): holder alone 8h 45m / 195 g, Z plate 20h 02m / 457 g. Clearance check passes (3.2 mm to the top rod clamp). Batch 11 is back to feet only (about 11 h 07 m, 264 g); totals about 81.3 h and 1.88 kg.
 
+## Bed holder: knob clearance and drilling fixes
+- **200 build:** the rail blocks sat at y = ±70, only 21.5 mm from the bed-screw axis, so a Ø60 knob under each bed hole would have hit them (Ø43 max). They now sit at y = ±55 (36.5 mm clear, Ø73 max). The 300 build is unchanged (37 mm, Ø74 max).
+- **Drilling:** a 2020 has a 6.2 mm slot opening in the middle of its top and bottom faces, so a Ø4.5 mm hole on the centre line only cuts the core ligament above and below the centre bore. BUILD_KIT, the site and the manual now say so; M4 washer under each spring.
+- **Print:** the holder goes on its own plate (one per plate, two plates), the other Z parts (4 rod holders, motor mount, top holder, 2 feet) on two more plates: holder plate 8h 45m / 195 g, parts plate 11h 22m / 263 g.
+
 ## Aluminium Z bed rails
 - **Z bed (`cad/z_axis.py`):** the 4 printed `z_bed_arm`s and the big holder blocks are gone. Each side now has a **2020 bed rail** (270 mm; 200 build: 240) along Y under the bed's M4 holes, held at y = ±70 by two rail blocks on `z_bed_holder` that clamp it on both faces (8× M5×12 + T-nut per rail). The bed bolts straight into the rail (drill 4× Ø4.5 mm), so no PETG sits under the heated bed. Z travel, rod/screw spacing, bed position and Klipper config are unchanged.
 - **Cut list:** the spare 500 gives one rail; **one more 2020 stick is needed** for the second (200 build: both rails fit in the spare 500).
