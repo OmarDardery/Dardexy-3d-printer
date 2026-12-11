@@ -40,8 +40,8 @@ Fasteners,"Idler pins, option A: 5x30 mm dowel pin (ISO 8734)",12,12,"exact fit,
 Fasteners,"Idler pins, option C: M5 threaded rod cut to 30 mm (headless)",12,12,"cheapest; slight play, bearings ride on threads; alternative to B",buy,counter,,"not in totals; an M5x30 bolt head will not fit"
 Fasteners,M5 spring T-nut,130,130,"enclosure 70, Z 40, gantry 20 (buy 140)",buy,Flux Electronix B03D71,700,
 Fasteners,M5 steel washer,2,2,door catch,buy,counter,,
-Fasteners,M4x55 SHCS + M4 thumb nut (bed screws; springs reused),4,-,bed levelling through the caps and X beams; thumb nut 30 mm dia max,buy,counter,,
-Fasteners,M3x55 + spring + thumb nut (200 mm bed),-,4,thumb nuts up to 20 mm dia,buy,counter,,
+Fasteners,M4x40 SHCS + M4 thumb nut (bed screws; springs reused),4,-,bed levelling through the caps and X beams; thumb nut 30 mm dia max,buy,counter,,
+Fasteners,M3x40 + spring + thumb nut (200 mm bed),-,4,thumb nuts up to 18 mm dia,buy,counter,,
 Toolhead,"Own 4-part toolhead: plate, shroud, probe mount, duct",4,4,"stl/toolhead_own/ (draft, not yet printed)",print,,,Rev 3; not yet printed or test-fitted
 Toolhead,E34M1 belt grabber (print),2,2,"stl/toolhead/e34m1/print/e34m1_belt_grabber.stl, CC BY-NC-SA 4.0",print,,,"held by plate notches, no screws"
 Toolhead,M3x20 + washer (5015 to duct),1,1,5015 mounts on the stock Rear Inlet part of the duct,buy,counted in M3x20 above,,

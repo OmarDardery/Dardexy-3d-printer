@@ -27,7 +27,7 @@ FY_IN = (V.BASE["frame_y_out"] - v["dy"] - 40.0) / 2.0   # frame inner half-leng
 YC = Z.Y_BED_CENTER
 BED = v["bed_plate_mm"][0]
 KNOB_D = Z.KNOB_D
-SCREW_L = 55.0                            # M4x55 (200 build: M3x55)
+SCREW_L = Z.BED_SCREW_L                   # M4x40 (200 build: M3x40)
 cfg = open(os.path.join(ROOT, v["klipper_cfg"])).read()
 ZMAX = float(re.search(r"\[stepper_z\][^\[]*?position_max:\s*([\d.]+)", cfg, re.S).group(1))
 
@@ -49,8 +49,8 @@ def side_parts(s):
         hw += [Z.bed_cap().translate([Z.BED_HOLE_U, dy, rt])]                                          # cap on the beam
         hw += [Z.zcyl(Z.BED_HOLE_U, dy, rt + Z.CAP_T, rt + Z.CAP_T + 10.0, 9.0)]                      # spring
         hw += [Z.zcyl(Z.BED_HOLE_U, dy, rt + Z.BED_ABOVE_ARM - SCREW_L, rt + Z.BED_ABOVE_ARM - 3, 4.0)]  # screw shank below the bed
-        fl = rt - Z.RAIL_W - Z.HB_PAD_T                                                                # cradle floor underside
-        hw += [Z.zcyl(Z.BED_HOLE_U, dy, fl - 10.0, fl - 0.5, KNOB_D)]                                  # thumb-nut in the recess
+        fl = rt - Z.RAIL_W                                                                             # beam underside
+        hw += [Z.zcyl(Z.BED_HOLE_U, dy, fl - Z.KNOB_H, fl - 0.3, KNOB_D)]                              # thumb nut on the beam
     mov["bed hardware (caps, springs, screws, knobs)"] = m3.Manifold.batch_boolean(hw, m3.OpType.Add)
     nut = Z.zcyl(A, 0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE, zc + Z.HB_NUT_Z, 22.0)          # flange (the body is inside the holder)
     for k in range(4):

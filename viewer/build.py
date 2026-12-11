@@ -294,10 +294,10 @@ def printer_parts(meshes):
             groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, dy, zb - 52.0, zt - 6.5, Z.ROD_D, 24)), s))
             u_hole = Z.X_INNER - Z.BED_HOLE / 2
             pad = zc + Z.ARM_RISE
-            fl = zc + Z.RAIL_Z[0] - Z.HB_PAD_T          # underside of the cradle floor (knob recess roof)
+            fl = zc + Z.RAIL_Z[0]                       # beam underside (thumb nut bears on it)
             hw = (Z.zcyl(u_hole, dy, pad + Z.CAP_T, pad + Z.CAP_T + 10.0, 9.0, 16)        # spring on the bed cap
-                  + Z.zcyl(u_hole, dy, pad + Z.BED_ABOVE_ARM - 55.0, pad + Z.BED_ABOVE_ARM, 4.0, 12)   # M4x55
-                  + Z.zcyl(u_hole, dy, fl - 10.0, fl - 0.5, Z.KNOB_D, 24))      # thumb nut in the recess
+                  + Z.zcyl(u_hole, dy, pad + Z.BED_ABOVE_ARM - Z.BED_SCREW_L, pad + Z.BED_ABOVE_ARM, 4.0, 12)   # M4x40
+                  + Z.zcyl(u_hole, dy, fl - Z.KNOB_H, fl, Z.KNOB_D, 24))      # thumb nut on the beam
             groups["PZCarriage"].append(side(tm(Z.bed_cap().translate([u_hole, dy, pad])), s))
             groups["PZCarHw"].append(side(tm(hw.translate([0, 0, 0])), s))
         groups["PZPrinted"].append(side(tm(Z.screw_top_holder().translate([0, 0, zt])), s))

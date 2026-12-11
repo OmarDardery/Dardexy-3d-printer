@@ -60,8 +60,8 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | Idler pins, option B (default): M5x60 SHCS, partially threaded | 12 | 12 | cut to 30 mm pins from the smooth shank; 10 pins + 2 spare | buy | Flux Electronix 24956 (2 packs) | 56 | options A/C below |
 | M5 spring T-nut | 130 | 130 | enclosure 70, Z 40, gantry 20 (buy 140) | buy | Flux Electronix B03D71 | 700 |  |
 | M5 steel washer | 2 | 2 | door catch | buy | counter |  |  |
-| M4x55 SHCS + M4 thumb nut (bed screws; springs reused) | 4 | - | bed levelling through the caps and X beams; thumb nut Ø30 mm max | buy | counter |  |  |
-| M3x55 + spring + thumb nut (200 mm bed) | - | 4 | thumb nuts up to 20 mm dia | buy | counter |  |  |
+| M4x40 SHCS + M4 thumb nut (bed screws; springs reused) | 4 | - | bed levelling through the caps and X beams; thumb nut Ø30 mm max | buy | counter |  |  |
+| M3x40 + spring + thumb nut (200 mm bed) | - | 4 | thumb nuts up to 18 mm dia | buy | counter |  |  |
 
 ### Idler pins: pick one option
 

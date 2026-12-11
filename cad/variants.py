@@ -80,9 +80,9 @@ def derived(n):
 
 # Klipper limits per variant (printer.cfg / printer_200.cfg); 200 numbers come from sim/report_200.json
 KLIPPER = {
-    "300": {"x_position": [-6.25, 305.0], "y_position": [0.0, 294.5], "z_position": [-2.0, 285.0],
+    "300": {"x_position": [-6.25, 305.0], "y_position": [0.0, 294.5], "z_position": [-2.0, 320.0],
             "mesh_min": [10, 10], "mesh_max": [274, 276], "bed_center": [150, 150]},
-    "200": {"x_position": [-6.25, 205.0], "y_position": [0.0, 194.5], "z_position": [-2.0, 205.0],
+    "200": {"x_position": [-6.25, 205.0], "y_position": [0.0, 194.5], "z_position": [-2.0, 240.0],
             "mesh_min": [10, 10], "mesh_max": [174, 176], "bed_center": [100, 100]},
 }
 # Printed parts that differ from the 300 build (everything else prints identically)

@@ -42,7 +42,7 @@ Frame coordinates: (0, 0) is the centre of the 420 × 400 mm internal frame, and
 
 | Parameter | Value | Notes |
 |---|---|---|
-| Frame (Rev 20.6) | 2020, top: **2× 440 Y running through the corners** + 2× 420 X between; bottom: 2× 420 X + 2× 400 Y between the uprights; **4× 400 mm** full-height uprights; outer 460 × 440 × 420 (X sized so the nozzle spans the 310 mm bed plate) | Z motors hang below the frame on 65 mm feet: **Z travel ≈ 286 mm** |
+| Frame (Rev 20.6) | 2020, top: **2× 440 Y running through the corners** + 2× 420 X between; bottom: 2× 420 X + 2× 400 Y between the uprights; **4× 400 mm** full-height uprights; outer 460 × 440 × 420 (X sized so the nozzle spans the 310 mm bed plate) | Z motors hang below the frame on 65 mm feet: **Z travel ≈ 321 mm** |
 | X beam | 2020, **420 mm** (internal width; shorter and the X-joint T-nuts lose engagement) | Bottom face 19.85 mm above the frame top |
 | Rails | 1× 375 mm X (15 holes), 2× 350 mm Y (MGN12H) | Y rails at Y **−160..+190** (Rev 19: 4.5 mm forward so the Rear Inlet clears the rear stepper mounts) |
 | Belt plane | Y −20.89, belt A at Z +5, belt B at Z +15 | GT2, 6 teeth per end clamped |
@@ -84,7 +84,7 @@ homing_retract_dist: 0
 [stepper_z]
 endstop_pin: probe:z_virtual_endstop
 position_min: -2.0           # allows PROBE_CALIBRATE / TESTZ
-position_max: 285            # Rev 21: ~286 mm of bed travel (cad/z_axis.py)
+position_max: 320            # ~321 mm of bed travel (bed holder v5, cad/z_fit_sim.py)
 
 [safe_z_home]
 home_xy_position: 178.5, 164.66  # puts the M12 probe (-28.5, -14.66) at the bed centre (150, 150); klipper/printer.cfg does the same move in its _HOME_Z macro
