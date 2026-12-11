@@ -2,6 +2,13 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Bed holder: review fixes (pinch ears, wider blocks)
+- **Bug:** in the plain redesign the 28 mm bearing blocks buried the LM8LUU pinch screws and nut traps (the hole only spans 16 mm), so the screws could not go in. Each bearing now has a round housing with 14 mm pinch ears (hole runs right through), and the bar starts at u 21.5 so the screw head and nut have room. Checked against the mesh on both builds.
+- **Rail blocks:** 30 mm wide (were 26), so the washer recess keeps 2.8 mm to the edge (was 0.8). Knob clearance still Ø69+ on both builds.
+- **608ZZ top pocket:** 22.05 mm (was 22.1) so the bearing doesn't fall out during assembly.
+- **Notes:** BUILD_KIT: use a flexible 5×8 coupler, turn the M3 nuts flat-side to the brass boss, check motor current with both Z motors on one driver.
+- **Numbers:** holder 266 cm³ (200 build 236); sliced holder 8h 01m / 186 g, parts plate unchanged (11h 22m / 263 g). Totals about 79.8 h and 1.86 kg.
+
 ## Bed holder: plain redesign (option A)
 - **Why:** the critique-fix holder (ribs, pocket, slots, teardrops, jig) was overkill. `z_bed_holder` is now one plain solid part: a 12 mm flat bar, a solid block per LM8LUU, and two blocks at y = ±70 with 8 mm walls that clamp the 2020 rail on both faces. No ribs, pockets, cable slots, teardrop holes or drill jig.
 - **Kept fixes:** 20.5 mm rail opening (0.25 mm per side) and 5 mm of PETG under each bolt head (3 mm Ø10.4 washer counterbore; 16 M5 flat washers 10 × 0.9).
