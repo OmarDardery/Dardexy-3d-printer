@@ -48,7 +48,7 @@ B_X0 = 26.0
 B_YMAX = -22.6
 B_ZMIN = 0.0
 # probe: outboard of the 4010, in front of the X-joints (they reach Y -40.6 at the X stop)
-PRB_X, PRB_Y = -44.5, -51.0
+PRB_X, PRB_Y = -44.0, -51.0                   # ring outer at X -53: 1 mm off the front towers at the -X / front corner
 PRB_RING_Z = (-19.0, -11.0)                   # above the Y frame (Z -19.85) and under the fan (Z -10)
 DUCT_CUT_Y = -20.0
 MAN_Y = (DUCT_CUT_Y - 1.5, -11.0)             # manifold (outer) Y range behind the cut
@@ -143,7 +143,7 @@ def build_shroud():
                  [box(-21.0, 21.0, PLATE_Y0 - 4.0, PLATE_Y0 - 1.0, HS_Z[1], 43.0)])
     # probe clamp: ring around the M12 probe, arm under the 4010 into the left plenum's floor, pinch lugs toward -Y
     rz0, rz1 = PRB_RING_Z
-    ring = zcyl(PRB_X, PRB_Y, rz0, rz1, 19.0)
+    ring = zcyl(PRB_X, PRB_Y, rz0, rz1, 18.0)
     arm = union([hull([box(PRB_X, PRB_X + 1.0, PRB_Y - 5.0, PRB_Y + 5.0, rz0 + 1.0, -10.6),
                        box(-24.0, -15.0, PRB_Y - 5.0, PRB_Y + 5.0, -14.0, -10.6)]),
                  box(-25.3, -15.0, PRB_Y - 5.0, PRB_Y + 5.0, -14.0, -6.0)])
@@ -190,13 +190,15 @@ def build_duct():
     cz0, cz1 = mz0, -11.0                      # outboard channel outer Z (X-joints: free below Z -10 at the X stop)
     x0, x1, oy0, oy1, oz = blower_outlet()
     outer = [box(ox0, ox1, DUCT_CUT_Y - 1.5, rd_y[0], mz0, mz1),                           # front chamber
-             box(-10.6, cx1, fc_y[1], rd_y[1] + W, mz0, mz1),                                # crossover
-             hull([box(x0, min(x1, 40.5), oy0, oy1, oz - 2.0, oz), box(cx0, cx1, oy0 + 2.0, oy1, cz0 + 6.0, cz1)]),
+             box(-10.6, 37.5, fc_y[1], rd_y[1] + W, mz0, mz1),                               # crossover (X-joints at 39
+             box(34.0, cx1, fc_y[1], rd_y[1] + W, mz0, cz1),                                 #  above Z -10 at the X stop)
+             hull([box(x0, min(x1, 40.5), oy0, oy1, oz - 2.0, oz), box(cx0, 41.0, oy0 + 2.0, oy1, cz0 + 6.0, cz1)]),
              box(cx0, cx1, oy0 + 2.0, rd_y[1] + W, cz0, cz1)]
     inner = [box(ox0 + W, ox1 - W, fc_y[0], fc_y[1], mz0 + W, mz1 - W),
-             box(-9.0, cx1 - W, rd_y[0], rd_y[1], mz0 + W, mz1 - W),
+             box(-9.0, 37.5 - W, rd_y[0], rd_y[1], mz0 + W, mz1 - W),
+             box(34.0, cx1 - W, rd_y[0], rd_y[1], mz0 + W, cz1 - W),
              hull([box(x0 + W, min(x1, 40.5) - W, oy0 + W, oy1 - W, oz - 2.5, oz + 0.5),
-                   box(cx0 + W, cx1 - W, oy0 + 2.0 + W, oy1 - W, cz0 + 6.0 + W, cz1 - W)]),
+                   box(cx0 + W, 41.0 - W, oy0 + 2.0 + W, oy1 - W, cz0 + 6.0 + W, cz1 - W)]),
              box(cx0 + W, cx1 - W, oy0 + 2.0 + W, rd_y[1], cz0 + W, cz1 - W),
              box(-8.0, 8.0, fc_y[1] - 0.1, rd_y[0] + 0.1, mz0 + 3.0, mz1 - 3.0)]           # centre window: crossover -> chamber
     # 2 screw columns (M3x30 from below into the plate's inserts), sealed through the chamber, in front of the centre
