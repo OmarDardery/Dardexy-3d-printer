@@ -1,0 +1,65 @@
+{
+ "side_plate": {
+  "vol_cm3": 41.01,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -22.0,
+    -28.64,
+    -1.2
+   ],
+   [
+    22.0,
+    16.6,
+    43.0
+   ]
+  ],
+  "print_extents": [
+   44.2,
+   45.2,
+   44.0
+  ]
+ },
+ "side_shroud": {
+  "vol_cm3": 20.91,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -54.0,
+    -75.71,
+    -19.0
+   ],
+   [
+    39.0,
+    -28.94,
+    51.06
+   ]
+  ],
+  "print_extents": [
+   93.0,
+   70.1,
+   46.8
+  ]
+ },
+ "side_duct": {
+  "vol_cm3": 16.89,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -34.5,
+    -42.6,
+    -29.54
+   ],
+   [
+    44.0,
+    -1.4,
+    0.0
+   ]
+  ],
+  "print_extents": [
+   78.5,
+   41.2,
+   29.5
+  ]
+ }
+}
