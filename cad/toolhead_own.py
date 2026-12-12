@@ -136,8 +136,8 @@ def build_shroud():
         m3.Manifold.batch_hull([ycyl(NX, P.FAN_Z_CTR, fy0 - 1.0, fy0 + 0.5, 37.0),
                                 box(-hw, hw, HS_FRONT - 0.3, HS_FRONT - 0.2, 3.4, 23.0)]),              # funnel
         # side exhaust windows (full fin height); the left one stops short of the probe rib
-        box(hw - 0.5, hw + wall + 0.5, -36.0, PLATE_Y0 - 0.5, 3.0, 22.0),          # exhaust only at the REAR half of the fins,
-        box(-(hw + wall + 0.5), -(hw - 0.5), -36.0, PLATE_Y0 - 0.5, 3.0, 22.0),     # so the 4010's air crosses the whole fin stack
+        box(hw - 0.5, hw + wall + 0.5, -36.0, PLATE_Y0 + 0.5, 3.0, 22.0),          # exhaust only at the REAR half of the fins,
+        box(-(hw + wall + 0.5), -(hw - 0.5), -36.0, PLATE_Y0 + 0.5, 3.0, 22.0),     # so the 4010's air crosses the whole fin stack
     ]
     for x, z in P.fan_holes:                                                                           # 4010 inserts
         cuts += [ycyl(x, z, fy0 - 1.0, fy0 + INS_DEPTH, INS_D), ycyl(x, z, fy0 + INS_DEPTH - 0.1, fy0 + 6.01, TIP_D)]

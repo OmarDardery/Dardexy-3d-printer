@@ -203,7 +203,7 @@ def plates_table():
         for n, name, f, t, g, desc in D.PLATES)
     bundles = "".join(f'<a class="btn btn-sm" href="{D.RAW}{p}" download>{ICON["download"]}{E(name)} <span class="muted">{E(size)}</span></a>'
                       for name, p, size, _ in D.BUNDLES)
-    return f"""<details class="plates-box"><summary>Print plates · Bambu X1C, PETG-HS, no supports · {len(D.PLATES)} plates · {T['hours']:.0f} h · {T['grams'] / 1000:.2f} kg</summary>
+    return f"""<details class="plates-box"><summary>Print plates · Bambu X1C, PETG-HS, supports only where noted · {len(D.PLATES)} plates · {T['hours']:.0f} h · {T['grams'] / 1000:.2f} kg</summary>
   <div class="bundle-row">{bundles}</div>
   <div class="table-wrap"><table class="plain-table"><thead><tr><th>#</th><th>Plate</th><th>Time</th><th>Filament</th></tr></thead><tbody>{rows}</tbody></table></div>
 </details>"""
@@ -362,7 +362,7 @@ def home():
   <div class="panel"><h3>Guide phases</h3><ol class="timeline">{phases}</ol></div>
   <div style="display:grid;gap:20px">
     <div class="panel"><h3>Tools you need</h3><ul class="tools-list">{tools}</ul><p class="muted" style="font-size:14px">Plus a printer that can print PETG (the first plates build the rest) and a soldering iron for heat-set inserts.</p></div>
-    <div class="panel"><h3>Which size?</h3><p style="color:var(--fg-2);font-size:15px">The <b>300 mm</b> build is the reference. The <b>200 mm</b> option uses a 214 mm bed and a frame 100 mm smaller in X and Y; only the Z bed holder and bed arm STLs differ.</p>
+    <div class="panel"><h3>Which size?</h3><p style="color:var(--fg-2);font-size:15px">The <b>300 mm</b> build is the reference. The <b>200 mm</b> option uses a 214 mm bed and a frame 100 mm smaller in X and Y; only the three Z holder STLs differ (bed, bottom and top holder) and the 2020 X beams are cut shorter.</p>
     <p style="font-size:14px"><a style="color:var(--accent);text-decoration:underline" href="{other_href}">Switch to {other} mm</a> · <a style="color:var(--accent);text-decoration:underline" href="{D.BLOB}{cfg}">{cfg}</a></p></div>
     <div class="panel"><h3>Questions or mistakes?</h3><p style="color:var(--fg-2);font-size:15px">Open an issue on <a style="color:var(--accent);text-decoration:underline" href="{D.REPO}">GitHub</a>. Press ⌘K / Ctrl+K to search parts and steps.</p></div>
   </div>

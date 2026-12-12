@@ -7,9 +7,9 @@ Select the variant with `DARDEXY_VARIANT=200` (CAD scripts and sim).
 ## Printed parts
 | Change | Part |
 |---|---|
-| **New** (replaces `z_bed_holder.stl`, print 2×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): rods 209 mm apart instead of 240 |
-| **New** (replace the 300 Z holders, print 2× each) | [`z_bottom_holder_200.stl`](stl/z_axis/z_bottom_holder_200.stl), [`z_top_holder_200.stl`](stl/z_axis/z_top_holder_200.stl): 235 mm long instead of 266 (two fit one plate side by side: bottom pair 8h 01m / 204 g, top pair 9h 43m / 246 g; bed holder plate 4h 36m / 97 g ×2) |
-| **New** (not printed) | 2× 2020 X beam, **224 mm** (was 324), both from the spare 500; drill 2× Ø4.5 vertically on the centre line **7.5 mm from each end** (209 mm apart). Reference model: `stl/z_axis/z_bed_rail_200.stl` |
+| **New** (replaces `z_bed_holder.stl` in batch 8, print 2×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): rods 209 mm apart instead of 240 |
+| **New** (replace the 300 Z holders, print 2× each) | [`z_bottom_holder_200.stl`](stl/z_axis/z_bottom_holder_200.stl), [`z_top_holder_200.stl`](stl/z_axis/z_top_holder_200.stl): 235 mm long instead of 266 (two fit one plate side by side, so batches 9 and 10 print once: bottom pair 8h 48m / 225 g, top pair 10h 56m / 278 g; batch 8 with the 200 bed holder 4h 38m / 97 g ×2). Print total 70.7 h, 1.71 kg, 15 plates; sliced plates in the project's `final_plates/200/` |
+| **New** (not printed) | 2× 2020 X beam, **224 mm** (was 324), both from the spare 500; drill 2× Ø4.5 vertically on the centre line **7.5 mm from each end** (209 mm apart). Reference model (not printed, not in the zip): `stl/z_axis/z_bed_rail_200.stl` |
 | Unchanged | all other STLs: toolhead, X-joints, stops, bumpers, bed caps, feet, 13 enclosure parts (`python3 cad/variant_check.py` proves it) |
 
 The thumb nut bears on the beam's underside: Ø18 mm max.

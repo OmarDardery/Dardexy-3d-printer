@@ -2,6 +2,14 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Final audit: every STL checked, all plates sliced (2026-12-12)
+- **Z bottom + top holder lip (defect):** the zigzag openings ran under the clip lip, so the lip joined the block on only about 25 % of its length and its first layers bridged 30–40 mm over air. A solid strip under the lip now joins it along its full length. Bottom 125 → 143 cm³, top 152 → 180 (200: 116 → 131, 140 → 164). Z fit and clearance checks unchanged (PASS).
+- **Shroud:** the side vents stopped 0.5 mm short of the plate face and left a loose 0.5 mm flap; they now cut through (9.46 → 9.40 cm³).
+- **Orca profiles (Dardexy machine):** printable height 280 → 295 (300) and 280 → 215 (200 build, whose Z max is 218).
+- **All 14 batches sliced** (OrcaSlicer 2.3.1, X1C 0.4 with Bambu's start G-code, PETG HS, Textured PEI 70 °C, 40 % infill; feet and enclosure 20 %): 300 build 73.5 h / 1.77 kg / 17 plates, 200 build 70.7 h / 1.71 kg / 15 plates. Batch 7 is only the split-loom arm (49m / 17 g). 200 build keeps the batch numbers (8 takes the 200 bed holder; 9 and 10 hold both 200 holders on one plate).
+- **Cleanup:** superseded E34M1-era toolhead STLs moved to `stl/legacy/`; legacy nozzle-brush text removed from BUILD_KIT, BOM and the site; parts-list fixes (F695 at Al Hutaib, 4 M5 nuts for the bed-holder pinch, M3 nuts Z 8, 14 toolhead inserts, T-nut note); zip rebuilt by `cad/build_zip.py` without the unused X-joint/tower variants, tapped tension plates and aluminium beam models; Klipper smoke test now moves Z to each build's own limit (both configs pass).
+- **Checked and OK:** every printable STL is watertight, one body and fits the X1C plate; overhangs only where supports are planned (bed holder spine, duct, shroud tabs); duct walls 0.5–0.9 mm are inherited from E34M1's Dual Horns.
+
 ## Z holders v6: two zigzag blocks per side, 370 mm rods, raised bed bearings
 - **Two blocks per side (omar):** `z_bottom_holder` + `z_top_holder` replace the 4 rod holders, motor mount and lead-screw top holder on each side (3 printed Z parts per side with the bed holder). Each is a rectangle: the bottom one (12 mm) sits on **top** of the bottom side 2020 with 3× M5×12 + T-nut from the top, 2 blind rod pockets and the NEMA17 under it in a 3 mm recess (4× M3×10); the top one (18 mm) sits under the top side 2020 with the same layout and a 608ZZ pocket (3× M5×12 up from below, because the Y rail is on the 2020's top face). A 5 mm lip with a 5.6 mm key clips each block onto the 2020's inner face.
 - **Rods 370 mm (200: 290) = H − 10:** each rod is captured between a pocket floor (bottom) and roof (top), 10 mm in each, so no pinch screws. Lead screws ≈ 351 (271). The motor now hangs inside the frame, 25 mm below it (feet unchanged).

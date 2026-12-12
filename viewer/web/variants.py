@@ -97,19 +97,13 @@ def rules(v):
         ("Then the 375 X rail", f"Then the {v['rail_x']} X rail"),
         ("2020 420 beam", f"2020 {top_x} beam"),
         ("MGN12 375", f"MGN12 {v['rail_x']}"),
-        # plates: 15 replaces 8 (Z bed holder), 16 replaces 11 (feet)
-        ("17 plates (batches 8–10 ×2)", "15 plates (batch 15 ×2)"),
-        ("Batches 1–11", "Batches 1–7, 9, 10, 15, 16"),
-        ("Batches 8–10 (Z bed holder, bottom holder, top holder) print twice.", "Batch 15 (200 mm Z bed holder) prints twice and replaces batch 8; batches 9 and 10 hold both 200 mm holders on one plate; batch 16 replaces batch 11."),
+        # plates: batch 8 takes the 200 bed holder (still ×2); 9 and 10 hold both 200 holders on one plate
+        ("73.5 h · 1.77 kg · 17 plates (batches 8–10 ×2)", "70.7 h · 1.71 kg · 15 plates (batch 8 ×2)"),
+        ("Batches 8–10 (Z bed holder, bottom holder, top holder) print twice.", "Batch 8 (200 mm Z bed holder) prints twice; batches 9 and 10 hold both 200 mm holders on one plate."),
         ("Batch 9 ×2", "Batch 9"),
         ("Batch 10 ×2", "Batch 10"),
-        ("Batch 11 feet", "Batch 16 feet"),
-        ("Batch 8 ×2", "Batch 15 ×2"),
         # enclosure
         ("484 × 496 × 573 mm", f"{v['fx'] + 24} × {v['fy'] + 56} × {v['pan_h'] + 3 + 0} mm"),
-        # nozzle brush warning refers to the 300 bed offset
-        (" (−1.25 on a 310 mm bed)", ""),
-        ("460 mm frame", f"{v['fx']} mm frame"),
         # klipper reference config
         ("position_max: 305.0          # 1.27 mm shy of the +X stop (frame X +156.27)",
          f"position_max: {v['xmax']:.1f}          # stay ~1 mm shy of your measured +X stop"),
@@ -205,12 +199,10 @@ def apply(key, data):
             if it["name"].startswith("Acrylic panel, "):
                 w, h = panel[it["name"].split(", ", 1)[1]]
                 it.update(spec=f"{w} × {h} mm, 3 mm clear", file=it["file"].replace("dxf/enclosure/", "dxf/enclosure_200/"))
-    # 200 mm plates 15/16 replace 8/11; 9 and 10 hold both (shorter) holders on one plate. Sliced (OrcaSlicer 2.3.1, X1C).
-    pend = " · time and filament are the 300 mm plate's"
-    swap = {8: (15, "Z bed holder ×2 (200 mm)", "Replaces batch 8 · print twice · sliced", "4h 36m", 97),
-            9: (9, "Z bottom (200 mm)", "Both bottom holders on one plate · sliced", "8h 01m", 204),
-            10: (10, "Z top (200 mm)", "Both top holders on one plate · sliced", "9h 43m", 246),
-            11: (16, "Feet (200 mm build)", "Replaces batch 11 · feet ×4" + pend, None, None)}
+    # 200 mm: batch 8 takes the 200 bed holder (×2); 9 and 10 hold both (shorter) holders on one plate. Sliced (OrcaSlicer 2.3.1, X1C).
+    swap = {8: (8, "Z bed holder ×2 (200 mm)", "Print twice · each plate: 1 holder + 2 bed caps · supports under the spine", "4h 38m", 97),
+            9: (9, "Z bottom (200 mm)", "Both bottom holders on one plate", "8h 48m", 225),
+            10: (10, "Z top (200 mm)", "Both top holders on one plate", "10h 56m", 278)}
     plates = [p for p in plates if p[0] not in swap] + [(swap[p[0]][0], swap[p[0]][1], "", swap[p[0]][3] or p[3], swap[p[0]][4] or p[4], swap[p[0]][2])
                                                         for p in data.PLATES if p[0] in swap]
     plates.sort(key=lambda p: p[0])

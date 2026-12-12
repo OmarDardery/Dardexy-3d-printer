@@ -125,7 +125,8 @@ def _truss_cut(u0, u1, pads, z0, z1):
     yl = list(_holder_screw_y())
     ys = [-(ye - TRUSS_RIM)] + [v for a, b in zip(yl, yl[1:]) for v in (a, (a + b) / 2)] + [yl[-1], ye - TRUSS_RIM]
     pts = [(ub, ys[0])] + [((ua + 3 if k % 2 == 0 else ub), y) for k, y in enumerate(ys[1:-1])] + [(ub, ys[-1])]
-    keep = [_seg2(p, q, TRUSS_RIB) for p, q in zip(pts, pts[1:])] + pads
+    keep = [_seg2(p, q, TRUSS_RIB) for p, q in zip(pts, pts[1:])] + pads + \
+        [_rect(-1.0, LIP_T + 1.0, -ye, ye)]   # solid band under the clip lip: the lip joins the block along its full length
     k = keep[0]
     for c in keep[1:]:
         k = k + c

@@ -23,7 +23,7 @@ REFERENCE = [
     ("Klipper limits", "X −6.25 … 305 · Y 0 … 294.5 · Z 298"),
     ("Probe offset", "x −26.5 · y −12.36"),
     ("Printing", "PETG-HS · 0.20 mm · 4 walls · 40 % gyroid · 245 °C / 70 °C"),
-    ("Print time", "≈ 81.6 h · ≈ 1.90 kg · 17 plates (batches 8–10 ×2)"),
+    ("Print time", "73.5 h · 1.77 kg · 17 plates (batches 8–10 ×2)"),
 ]
 
 KLIPPER_CFG = """# Dardexy reference config (Rev 20.6), bed option B (shifted 17.8 mm forward)
@@ -109,13 +109,13 @@ BOM = [
         item("TR8x8 brass nut", "2", "Pitch 8", "buy", FLUX, "B02D67S1", 30, 60),
         item("608ZZ bearing", "2", "Lead-screw top", "buy", FLUX, "B02D60S1", 15, 30),
         item("Flexible coupler", "2", "5 × 8 mm", "buy", FLUX, "B03D33", 50, 100),
-        item("Brass wire brush", "1", "Nozzle brush head", "buy", FLUX, "26721", None, None, buy="Mini brush set", note="Skip: legacy 480 mm frame only"),
     ]},
     {"id": "fasteners", "title": "Fasteners", "items": [
         item("M3×8 SHCS", "64", "", "buy", FLUX, "25340", 12, 72, buy="6 packs", used="Rails 43 · X-joints 8 · toolhead 11 (carriage 4, shroud tabs 4, probe 2, probe clamp 1) · door catches 2", note="Add 1–2 M3 washers on X-joint carriage bolts"),
         item("M3×10 button head", "72", "", "buy", "Counter", buy="72", used="Enclosure panels 72", tag=ENC),
         item("M3×12 SHCS", "4", "", "buy", FLUX, "25683", 12, 12, buy="1 pack", used="Handles 4"),
         item("M3×10 SHCS", "8", "", "buy", "Counter", used="Z motors 8 (from the top of the bottom holder)"),
+        item("M5 hex nut", "4", "", "buy", "Counter", used="Z bed-holder bearing pinch, 1 per tower"),
         item("M3×16 SHCS", "12", "", "buy", "Ampere / LampaTronics", buy="2 packs", used="4010 fan 4 · lid corners 4 · heatsink 2 · tension towers 2"),
         item("M3×20 SHCS", "15", "", "buy", FLUX, "25151", 14, 28, buy="2 packs", used="Z brass nuts 8 · stepper towers 6 · 5015 1"),
         item("M3×30 SHCS", "8", "", "buy", FLUX, "24966", 18, 18, buy="1 pack", used="X-joint tops 6 · toolhead duct to plate 2"),
@@ -130,10 +130,10 @@ BOM = [
         item("Idler pins · A: 5×30 mm dowel pin", "12", "ISO 8734 hardened, exact fit, no cutting", "buy", "Bearing / tool shop", used="10 pins + 2 spare", note="Alternative to B (Mercury One.1 kit part); not in the total"),
         item("Idler pins · C: M5 threaded rod, 30 mm", "12", "Headless pieces cut from M5 rod (or M5×30 set screws)", "buy", "Counter", used="10 pins + 2 spare", note="Cheapest, but slight play: the bearings ride on the threads. An M5×30 bolt's head won't fit. Not in the total"),
         item("M4×40 SHCS", "4", "Bed screws + M4 thumb nuts (springs reused)", "buy", "Counter", note="Thumb nut Ø30 mm max, tightens on the beam's underside"),
-        item("M3 spring T-nut", "45", "", "buy", FLUX, "27186", 5, 250, buy="50", used="Rails 43 · brush 2 (opt)"),
+        item("M3 spring T-nut", "43", "", "buy", FLUX, "27186", 5, 250, buy="50", used="Rails 43"),
         item("M5 spring T-nut", "118", "", "buy", FLUX, "B03D71", 5, 700, buy="140", used="Enclosure 70 · Z 28 · gantry 20"),
-        item("M3 hex nut", "106", "", "buy", FLUX, "24566", 5, 75, buy="15 packs", used="Enclosure 85 · Z 16 · gantry + toolhead + brush 5"),
-        item("M3 flat washer", "21–37", "", "buy", FLUX, "25386", 3, 12, buy="4 packs", used="Toolhead + brush 13 · X-joints 8–16 · Z motors 8 (opt)"),
+        item("M3 hex nut", "99", "", "buy", FLUX, "24566", 5, 75, buy="15 packs", used="Enclosure 85 · Z 8 · gantry + toolhead 6"),
+        item("M3 flat washer", "21–37", "", "buy", FLUX, "25386", 3, 12, buy="4 packs", used="Toolhead · X-joints 8–16 · Z motors 8 (opt)"),
         item("Steel M5 flat washer", "2", "Magnet strike", "buy", "Counter", used="Door catch 2", tag=ENC),
         item("Bed insulation mat", "1", "3 mm cork or silicone, 310 × 310", "buy", "Counter", note="Under the heated bed; the X beams sit 13 mm below it"),
         item("M3 heat-set insert", "22", "4.25 OD × 4 mm", "buy", FLUX, "25583", 4, 120, buy="30", used="Toolhead 14 · X-joints 6 · front towers 2"),
@@ -209,7 +209,7 @@ BOM = [
         printed("Magnet catch", 2, EN + "enc_magnet_catch.stl", 14, "Enclosure", ENC),
         printed("PC4 grommet", 1, EN + "enc_pc4_grommet.stl", 14, "Enclosure", ENC),
         printed("Cable grommet", 1, EN + "enc_cable_grommet.stl", 14, "Enclosure", ENC),
-        item("PETG-HS filament", "1.90 kg", "", "buy", "Any", buy="2 kg"),
+        item("PETG-HS filament", "1.77 kg", "", "buy", "Any", buy="2 kg"),
     ]},
     {"id": "enclosure", "title": "Enclosure (optional)", "items": [
         item("Acrylic panel, left side", "1", "496 × 570 mm, 3 mm clear", "make", "Laser-cut shop", file="dxf/enclosure/panel_side_left.dxf", tag=ENC),
@@ -229,7 +229,7 @@ TOOLS = ["Hex keys 1.5–4 mm", "Soldering iron (inserts)", "Saw + file (2020)",
 # each step: title, body (HTML), optional tip / warn, parts list
 GUIDE = [
     {"id": "prepare", "title": "Prepare", "time": "1 week", "summary": "Print the plates, buy the parts and check the critical ones at the counter.", "steps": [
-        {"title": "Print the batches in order", "body": "Slice each batch's STLs for your printer with your own PETG-HS profile (see <code>orca/</code>) and print. Every batch holds the parts for the next stage, so you can start building while the rest prints.", "parts": ["Batches 1–11", "2 kg PETG-HS"], "tip": "Batches 8–10 (Z bed holder, bottom holder, top holder) print twice. Batches 12–14 are only for the enclosure."},
+        {"title": "Print the batches in order", "body": "Print the sliced plates (Bambu X1C, PETG-HS, Textured PEI at 70 °C) or slice each batch's STLs yourself with 4 walls, 5 top/bottom layers and 40 % infill (20 % for the feet and the enclosure). The <code>orca/</code> profiles are for printing on the finished Dardexy. Every batch holds the parts for the next stage, so you can start building while the rest prints.", "parts": ["Batches 1–11", "2 kg PETG-HS"], "tip": "Batches 8–10 (Z bed holder, bottom holder, top holder) print twice. Batches 12–14 are only for the enclosure."},
         {"title": "Buy the hardware", "body": "Almost everything comes from Flux Electronix, so order it in one go to share shipping. The belt, shim washers and LM8LUU bearings come from 3duino and Uge-One.", "parts": ["BOM: Motion", "BOM: Fasteners"]},
         {"title": "Check at the counter", "body": "<ul><li><b>Idler pins</b> (pick one): <b>A</b> 5×30 mm dowel pins, exact fit; <b>B</b> (default) M5×60 with ≥ 30 mm smooth shank, 8.8 grade (12.9 is very hard to cut), ≥ 12 bolts total; <b>C</b> M5 threaded rod cut to 30 mm, cheapest but with slight play on the threads.</li><li><b>20T idler</b>: confirm 20 teeth and an internal bearing.</li><li><b>Shim washers</b>: 0.9–1.0 mm thick.</li><li><b>Belt</b>: rubber GT2, not the PU steel-core belt.</li></ul>", "warn": "Flux's M5 washers (25384) are 1.25 mm and won't fit the idler pockets."},
     ]},
@@ -260,7 +260,7 @@ GUIDE = [
         {"title": "Stops", "body": "Y homing bumpers on the Y members, braced on the stepper towers' front face (Y +195). X stop blocks on the <b>front face of the X beam</b>, 1× M5×8 + T-nut each, outer end 3.5 mm in from the X-joint.", "parts": ["Batch 6"], "warn": "Don't use M5×10 on the stop blocks: it runs 7 mm into the slot and may bottom."},
     ]},
     {"id": "toolhead", "title": "Toolhead", "time": "3 h", "summary": "Own 4-part toolhead: carrier plate, heatsink shroud (boxes the heatsink in, no top cap), probe mount and fan duct, with the CR-10 + Volcano hotend.", "steps": [
-        {"title": "Inserts first", "body": "Press <b>14 M3 heat-set inserts</b> into the printed pockets with the iron, square to the face: carrier plate (heatsink bolts, shroud tabs, duct screws), shroud (4010 face, probe rib) and the duct. The nut pocket in the probe clamp takes an M3 nut. <a href=\"https://github.com/OmarDardery/Dardexy-3d-printer/blob/main/docs/toolhead_own.md\">docs/toolhead_own.md</a> lists every part.", "parts": ["Batch 5", "Inserts ×14", "M3 nut ×1"]},
+        {"title": "Inserts first", "body": "Press <b>14 M3 heat-set inserts</b> into the printed pockets with the iron, square to the face: carrier plate (heatsink bolts, shroud tabs, duct screws) and shroud (4010 face, probe rib). The nut pocket in the probe clamp takes an M3 nut. <a href=\"https://github.com/OmarDardery/Dardexy-3d-printer/blob/main/docs/toolhead_own.md\">docs/toolhead_own.md</a> lists every part.", "parts": ["Batch 5", "Inserts ×14", "M3 nut ×1"]},
         {"title": "Plate onto the carriage and belt grabbers", "body": "Carrier plate onto the X MGN12H carriage (4× M3×8, heads sit in the plate's bores). Stock E34M1 belt grabbers go into the plate's notches; the fit is 0.3 mm, so check they hold the belts.", "parts": ["Carrier plate", "Belt grabbers ×2"], "tip": "Confirm the MGN12H thread depth fits the M3×8 before tightening all four."},
         {"title": "Hotend and shroud", "body": "Heatsink onto the plate's front with 2× M3×16 into the inserts; <b>clock the asymmetric Volcano block with its cartridge/thermistor end facing forward (−Y)</b> (fit the silicone sock). Slide the shroud onto the heatsink and fix its tabs to the plate (M3×8 along +Y), then the 4010 on the shroud face (4× M3×16, cable top-right).", "parts": ["CR-10 hotend", "4010", "Shroud"]},
         {"title": "Duct and 5015", "body": "5015 blower on the duct, then the duct onto the back of the plate with 2× <b>M3×30</b> from the rear. The duct is printed with supports; clear them from the horn outlets first.", "parts": ["5015", "M3×30 ×2", "Fan duct"]},
@@ -293,7 +293,6 @@ GUIDE = [
         {"title": "Cooling", "body": "Print a small overhang / bridge coupon at 0 / 90 / 180 / 270° with a fixed fan speed."},
         {"title": "Stiffness", "body": "Dial gauge on the nozzle tip, fixed sideways load in X and Y: cold, hot (250 °C, 10 min) and after refitting the hotend. Repeat within ±0.02 mm."},
         {"title": "Heat check", "body": "Measure the nozzle-to-duct gap and the probe tip height cold and after <b>1 h at 250 °C with the part fan off</b>. The nozzle tip must stay below the duct outlets and the duct must not droop.", "warn": "If the duct droops, reprint it in ASA."},
-        {"title": "Nozzle brush (optional)", "body": "Legacy 480 mm frame setup: brush on the left of the bed (bed X −15 … −1, wipes along Y), bristle tips flush with the bed. Enable <code>[respond]</code> in <code>printer.cfg</code>, include <code>clean_nozzle.cfg</code>, set <code>position_min: -1.0</code> on Z and call <code>CLEAN_NOZZLE</code> in PRINT_START.", "parts": ["Batch 7", "Brass brush"], "warn": "Rev 20.6's narrower 460 mm frame puts the −X stop at bed X −6.25 (−1.25 on a 310 mm bed), leaving no room left of the bed for this bracket: skip Batch 7's brush parts unless you have a legacy 480 mm frame or relocate the brush inside reachable XY."},
     ]},
     {"id": "enclosure", "title": "Enclosure", "time": "4 h", "optional": True, "summary": "Optional acrylic box: 484 × 496 × 573 mm, door on the left, lift-off lid.", "steps": [
         {"title": "Gussets and standoffs", "body": "With the frame square, poke out the 0.2 mm sacrificial bridges in the standoffs and gussets, fit the 14 gussets (8 side with 4× M5×8 each, 4 rear + 2 front with 4× M5×10 each) and the standoffs (side M5×8, rear M5×10). They lock the frame square and carry the panels.", "parts": ["Batches 12–14"]},
@@ -312,29 +311,28 @@ GUIDE = [
 
 # --------------------------------------------------------------------------- files
 PLATES = [
-    (1, "Alignment tools", "", "39m", 12, "Rail tool ×2, pulley tools, front tower tool"),
-    (2, "Rear stepper mounts", "", "3h 58m", 83, "Bottom L/R + top L/R"),
-    (3, "Front towers", "", "2h 06m", 50, "Towers L/R + tension plates"),
-    (4, "X-joints", "", "3h 04m", 59, "Bottom / top L/R, spacers"),
-    (5, "Toolhead", "", "4h 58m", 83, "Own toolhead (plate, shroud, probe mount, duct), belt grabbers · tree supports, build plate only"),
-    (6, "Stops", "", "1h 00m", 21, "Y bumpers, X stop blocks"),
-    (7, "Extras", "", "2h 10m", 50, "Split-loom arm"),
-    (8, "Z bed holder ×2", "", "4h 40m", 97, "Print twice · each plate: 1 holder + 2 bed caps · upright, 45°, supports under the spine"),
-    (9, "Z bottom ×2", "", "4h 30m", 112, "Print twice · one bottom holder per plate, diagonal, top face down"),
-    (10, "Z top ×2", "", "5h 25m", 135, "Print twice · one top holder per plate, diagonal, underside down"),
-    (11, "Feet", "", "11h 07m", 264, "Feet ×4 (65 mm) · estimated"),
-    (12, "Enclosure A", "", "8h 51m", 233, "Side + front gussets"),
-    (13, "Enclosure B", "", "10h 02m", 252, "Rear gussets, hinges, handles"),
-    (14, "Enclosure C", "", "4h 29m", 105, "Standoffs, brackets, catches"),
+    (1, "Alignment tools", "", "38m", 12, "Rail tool ×2, pulley tools, front tower tool"),
+    (2, "Rear stepper mounts", "", "4h 07m", 83, "Bottom L/R + top L/R"),
+    (3, "Front towers", "", "2h 06m", 49, "Towers L/R + tension plates"),
+    (4, "X-joints", "", "3h 05m", 58, "Bottom / top L/R, spacers"),
+    (5, "Toolhead", "", "4h 52m", 82, "Own toolhead (plate, shroud, probe mount, duct), belt grabbers · tree supports, build plate only"),
+    (6, "Stops", "", "59m", 20, "Y bumpers, X stop blocks"),
+    (7, "Extras", "", "49m", 17, "Split-loom arm"),
+    (8, "Z bed holder ×2", "", "4h 42m", 98, "Print twice · each plate: 1 holder + 2 bed caps · upright, 45°, supports under the spine"),
+    (9, "Z bottom ×2", "", "5h 00m", 126, "Print twice · one bottom holder per plate, diagonal, top face down"),
+    (10, "Z top ×2", "", "6h 12m", 155, "Print twice · one top holder per plate, diagonal, underside down"),
+    (11, "Feet", "", "7h 06m", 192, "Feet ×4 (65 mm) · 20 % infill"),
+    (12, "Enclosure A", "", "6h 19m", 189, "Side + front gussets · 20 % infill"),
+    (13, "Enclosure B", "", "7h 43m", 214, "Rear gussets, hinges, handles · 20 % infill"),
+    (14, "Enclosure C", "", "3h 52m", 94, "Standoffs, brackets, catches · 20 % infill"),
 ]
 
 BUNDLES = [
-    ("All STLs", "dist/hypercube_300v2_mercury_one1_stls.zip", "9.3 MB", "Print-oriented STLs + acrylic DXFs"),
+    ("All STLs", "dist/hypercube_300v2_mercury_one1_stls.zip", "9.1 MB", "Print-oriented STLs + acrylic DXFs"),
 ]
 
 OTHER_FILES = [
     ("Acrylic panels (DXF)", TREE + "dxf/enclosure", "5 panels, one 1220 × 2440 sheet"),
-    ("Nozzle brush macro", BLOB + "klipper/clean_nozzle.cfg", "Klipper CLEAN_NOZZLE"),
     ("Reference config", "../files/dardexy_reference.cfg", "Klipper starting point"),
     ("Sim report", BLOB + "sim/report.json", "Every verification number"),
     ("CAD source", TREE + "cad", "Python CAD + simulation"),

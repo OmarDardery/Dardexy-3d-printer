@@ -10,7 +10,7 @@ Rev 2b changes vs the first draft: heater / thermistor / 4010 / probe leads run 
 
 | # | Part | Notes |
 |---|---|---|
-| 1 | `own_plate` | MGN12H deck (4x M3x8, 20 x 20), front plate for the CR-10 heatsink (2x M3x16 into inserts), notches for the stock E34M1 belt grabbers, X-stop faces at X ±22 as before, 3 rear vent slots, 2 rear inserts for the duct |
+| 1 | `own_plate` | MGN12H deck (4x M3x8, 20 x 20), front plate for the CR-10 heatsink (2x M3x16 into inserts), notches for the stock E34M1 belt grabbers, X-stop faces at X ±22 as before, 2 rear inserts for the duct |
 | 2 | `own_shroud` | heatsink cradle, 4010 face + funnel, rear-half exhaust windows, left rib for the probe mount, two closed lead tunnels (right: heater, thermistor, 4010; left: probe) |
 | 3 | `own_cover` | roof cover with the PTFE clamp boss (replaces the Bowden cap) |
 | 4 | `own_probe_mount` | compact M12 C-clamp (12 mm tall), screws into the shroud's left rib |
