@@ -1,7 +1,6 @@
 """Z-axis clearance check for the bed holder + aluminium bed beams vs the top Z parts, both variants.
 
-With the bed at the nozzle (highest position) the holder and the rail are closest to the top rod clamp and the lead-screw
-top holder. Reports the minimum surface distance (sampled points, ~0.5 mm resolution) per pair; PASS needs >= 2.5 mm.
+With the bed at the nozzle (highest position) the holder and the rail are closest to the top holder (v6). Reports the minimum surface distance (sampled points, ~0.5 mm resolution) per pair; PASS needs >= 2.5 mm.
 Usage: for v in 300 200; do DARDEXY_VARIANT=$v python3 cad/z_clearance.py; done
 """
 import os, sys
@@ -20,7 +19,7 @@ def pts(name, fn, n=120000, ys=(0.0,)):
 
 
 moving = {"bed holder": pts("z_bed_holder", Z.bed_holder), "bed beams": pts("z_bed_rail", Z.bed_beams)}
-fixed = {"top rod clamp": pts("z_rod_holder", Z.rod_holder, ys=(-Z.ROD_DY, Z.ROD_DY)), "lead-screw top holder": pts("z_screw_top_holder", Z.screw_top_holder)}
+fixed = {"top holder": pts("z_top_holder", Z.top_holder)}
 print(f"variant {variants.name()}: X beams at y +-{Z.ROD_DY}, u {Z.RAIL_U0:.2f}..{Z.RAIL_U1:.2f} (cut {Z.RAIL_L:.0f}), top at holder z {Z.RAIL_TOP}")
 ok = True
 for mn, mp in moving.items():

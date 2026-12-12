@@ -6,27 +6,26 @@ bed's 240 x 240 mounting-hole spacing), screw in the middle. All on the inner fa
 (Y-direction) 2020s, 30 mm in from that face (X = +-180; the 310 bed edge is at +-155).
 
 Printed parts (one side; x2 for both sides):
-  z_rod_holder      x4  rod clamp (2 top + 2 bottom, all the same way up: the bottom ones' clamp blocks hang
-                        below the bottom 2020), 2x M5x10 + T-nut, 2x M3x20 + nut pinch
-  z_motor_mount     x1  Rev 20: shelf at the underside of the bottom 2020, NEMA17 hangs below the frame (shaft up),
-                        2x M5x10 + T-nut, 4x M3x12 into the motor
-  z_screw_top_holder x1 608ZZ pocket for the lead screw's top end, 2x M5x10 + T-nut
-  z_bed_holder      x1  bed holder v4: two LM8LUU towers on a 10 mm spine (TR8x8 brass nut under it, 4x M3x20 upward);
-                        each tower has an arm on a 45 deg web that reaches inward to a cradle under that bearing's X beam
-                        (1x M5x12 + T-nut through each cheek into the beam's side slots; M5x12 + nut pinch per tower)
+  z_bottom_holder   x1  v6: 12 mm block on top of the bottom side 2020 (rectangle outline, zigzag truss inside), clip lip +
+                        key on the 2020's inner face, 3x M5x12 + T-nut from the top, 2 blind rod pockets, NEMA17 under it
+                        in a 3 mm recess (4x M3x10 from the top; the motor hangs inside the frame, shaft up)
+  z_top_holder      x1  v6: 18 mm block under the top side 2020, same layout with the 608ZZ pocket instead of the motor;
+                        3x M5x12 + T-nut from below. The rods (370 mm / 200 build 290) are captured between the pockets
+  z_bed_holder      x1  bed holder v6: two LM8LUU towers joined at the top by a 10 mm spine (TR8x8 brass nut under it,
+                        4x M3x20 upward), towers 13 mm higher than v5; each tower has a web to a cradle under that
+                        bearing's X beam (1x M5x12 + T-nut through each cheek; M5x12 + nut pinch per tower)
   z_bed_rail        x1  (reference, not printed) 2020 bed beam along X at y = +-ROD_DY: one per bearing line, 2 per
                         printer, shared by both holders: 324 mm (200 build: 224), 2x 4.5 mm holes for the bed screws
-  z_bed_cap         x2  3 mm cap on the beam's top slot under each bed spring (the spring sits on a flat face, not
-                        the open slot); M4x55 down through bed, spring, cap, beam, arm into a Ø30 thumb-nut in the arm's
-                        underside recess (200: M3x55, Ø20)
-  frame_foot        x4  (whole frame) L-foot under each bottom corner, 2x M5x12 + T-nut, 65 mm high (Rev 20:
-                        the Z motors and bottom rod clamps hang below the frame)
+  z_bed_cap         x2  1.5 mm cap on the beam's top slot under each bed spring; M4x40 (200: M3x40) down through bed,
+                        spring, cap and beam into a thumb nut under the beam
+  frame_foot        x4  (whole frame) L-foot under each bottom corner, 2x M5x12 + T-nut, 65 mm high (the Z motors
+                        hang 25 mm below the frame)
 
 Local coordinates per part: u = distance inward from the frame's inner face (X = 210 - u on the right),
 y along the frame side, z up. Top parts: z = 0 at the underside of the top 2020 (world Z = -39.85 in the
 gantry model). Bottom parts: z = 0 at the top of the bottom 2020 (that 2020 spans z -20 .. 0).
-Everything at the top that protrudes inward past u = 6 stays below z = -6.5 (world Z = -46.35): the
-toolhead never goes below Z = -30.5 (Rev 19.1) and reaches u = 21 (left) / 36 (right) at its X limits.
+The top holder stays below the top 2020's underside (the toolhead never goes below Z = -30.5) and within u <= 44
+(the bed holder's beam cradles start at u = 47.5).
 """
 import math
 import os
@@ -54,12 +53,20 @@ X_INNER = (_variants.BASE["frame_x_out"] - _V["dx"] - 40.0) / 2.0   # 210 / 160 
 Z_TOP_UNDERSIDE = -39.85
 UPRIGHT_L = _V["upright_mm"]   # Rev 21: full-height uprights (400 / 320 mm), floor to the underside of the top 2020
 H_FRAME = UPRIGHT_L - 20.0     # underside of the top side 2020 to the top of the bottom side 2020 (380 / 300)
-MOTOR_SHELF = (-27.0, -20.0)   # motor shelf (bottom-local z): its top flush with the underside of the bottom 2020
-NEMA_L = 48.0          # longest Z motor body that fits above the feet
-COUPLER_TOP = 6.0      # 5x8 coupler (25 mm) top: sits 1 mm over the shelf, 16 mm on the motor shaft
+NEMA_L = 48.0          # longest Z motor body (hangs under the bottom holder, inside the frame)
+# v6 holders: one bottom + one top block per side (rectangle outline, zigzag truss inside)
+HB_TB, HB_TT = 12.0, 18.0      # bottom / top holder thickness
+ROD_FLOOR, ROD_ROOF = 2.0, 3.0 # rod pocket floor (bottom holder) / roof (top holder)
+ROD_L = H_FRAME - 10.0         #: H_FRAME - 10 (370 / 290), rods captured between the pockets (0.5 mm play)
+LIP_T, LIP_H = 5.0, 20.0       # clip lip on the 2020's inner face
+KEY_W, KEY_D = 5.6, 1.6        # key into the 2020's inner slot
+HOLDER_U1_BOT, HOLDER_U1_TOP = 55.0, 44.0   # inner edges (bottom carries the motor; top stays <= 44 for the bed cradles)
+TRUSS_RIM, TRUSS_RIB = 6.0, 6.0
+NEMA_SQ = 42.6
+MOTOR_FACE = 3.0       # motor face (bottom-local z): the motor sits 3 mm up in the bottom holder's recess
+COUPLER_TOP = MOTOR_FACE + 1.0 + 25.0   # 5x8 coupler (25 mm), 1 mm over the motor face
 NUT_FLANGE = 3.5       # TR8 brass-nut flange under the bed holder's tab
-FOOT_H = 65.0          # frame feet: motor bottom (z -75) is 55 below the frame, + 10 mm floor clearance
-CLEAR_Z = -6.5         # inward protrusions of top parts stay below this (local z)
+FOOT_H = 65.0          # frame feet (v6: the Z motor bottom is 25 mm below the frame, 40 mm over the floor)
 CAP_T = 1.5            # z_bed_cap on the beam under each spring (thin: the bed screws are 40 mm)
 BED_ABOVE_ARM = 13.0 + CAP_T   # bed top above the beam top: cap + 10 mm compressed spring (worst case) + 3 mm plate
 BED_SCREW_L = 40.0     # M4x40 (200 build: M3x40): bed 3 + spring 10 + cap 1.5 + beam 20 = 34.5, 5.5 mm left for the thumb nut
@@ -98,60 +105,95 @@ def zhex(u, y, z0, z1, af):
     return m3.Manifold.cylinder(z1 - z0, af / math.sqrt(3), af / math.sqrt(3), 6).translate([u, y, z0])
 
 
-def tri_u(u0, u1, y0, y1, z_top, z_bot):
-    """Gusset in the UZ plane: full height at u0 (z_bot..z_top), zero at u1 (z_top)."""
-    cs = m3.CrossSection([[[u0, z_bot], [u1, z_top], [u0, z_top]]])
-    return m3.Manifold.extrude(cs, y1 - y0).rotate([90, 0, 0]).translate([0, y1, 0])
+HOLDER_YE = None   # set after ROD_DY is known (below)
 
 
-def frame_screws(m, ys, z=10.0, u1=7.0):
-    for y in ys:
-        m -= ucyl(-1, u1, y, z, M5)
-    return m
+def _seg2(p, q, w):
+    return m3.CrossSection.batch_hull([m3.CrossSection.circle(w / 2, 32).translate(list(x)) for x in (p, q)])
 
 
-# --------------------------------------------------------------------------- parts
-def rod_holder():
-    """Top orientation: z 0..20 against the 2020, clamp block below (z -32 .. -6.5)."""
-    m = box(0, 6, -18, 18, -32, 20) + box(0, 44, -11, 11, -32, CLEAR_Z)
-    m = frame_screws(m, (-11, 11))
-    m -= zcyl(AXIS_U, 0, -33, 0, ROD_D + 0.15)
-    m -= box(AXIS_U, 45, -0.75, 0.75, -33, CLEAR_Z + 1)            # clamp slot
-    for z in (-25.0, -13.5):
-        m -= ycyl(38.5, -12, 12, z, M3)                             # pinch screw
-        m -= ycyl(38.5, 6.5, 12, z, 6.2)                            # M3x20 head counterbore (+y side)
-        m -= yhex(38.5, -12, -8.6, z, M3_NUT_AF)                    # nut trap (-y side)
-    return m
+def _holder_screw_y():
+    return (-(ROD_DY - 30.0), 0.0, ROD_DY - 30.0)
 
 
-def screw_top_holder():
-    m = box(0, 6, -18, 18, -20, 20) + box(0, 30, -15, 15, -20, CLEAR_Z) + zcyl(AXIS_U, 0, -20, CLEAR_Z, 30)
-    m = frame_screws(m, (-11, 11))
-    m -= zcyl(AXIS_U, 0, -21, -20 + B608_T + 0.2, B608_D + 0.05)   # 608ZZ pocket, open downward
-    m -= zcyl(AXIS_U, 0, -20 + B608_T + 0.4, 0, 10.0)               # 0.2 mm sacrificial bridge + screw end clearance
-    return m
+def _truss_cut(u0, u1, pads, z0, z1):
+    """Through-openings of a zigzag (Warren) truss inside a rectangle: a full-thickness rim, a pad round every hole and
+    6 mm diagonals that alternate between the two long rims, with the outer nodes on the M5 pads. Openings under
+    100 mm2 stay solid. Returns the solid to subtract."""
+    ye = HOLDER_YE
+    ua, ub = u0 + TRUSS_RIM, u1 - TRUSS_RIM
+    yl = list(_holder_screw_y())
+    ys = [-(ye - TRUSS_RIM)] + [v for a, b in zip(yl, yl[1:]) for v in (a, (a + b) / 2)] + [yl[-1], ye - TRUSS_RIM]
+    pts = [(ub, ys[0])] + [((ua + 3 if k % 2 == 0 else ub), y) for k, y in enumerate(ys[1:-1])] + [(ub, ys[-1])]
+    keep = [_seg2(p, q, TRUSS_RIB) for p, q in zip(pts, pts[1:])] + pads
+    k = keep[0]
+    for c in keep[1:]:
+        k = k + c
+    hole = _smooth(_rect(ua, ub, -ye + TRUSS_RIM, ye - TRUSS_RIM) - k, 2.0, 0.0)
+    big = [c for c in hole.decompose() if c.area() > 100.0]
+    out = big[0]
+    for c in big[1:]:
+        out = out + c
+    return _ext_z(out, z0 - 1, z1 + 1)
 
 
-def gusset_up(u0, u1, y0, y1, z0, h):
-    """Gusset standing on a shelf top (z0): full height h at u0, zero at u1."""
-    cs = m3.CrossSection([[[u0, z0], [u1, z0], [u0, z0 + h]]])
-    return m3.Manifold.extrude(cs, y1 - y0).rotate([90, 0, 0]).translate([0, y1, 0])
+def _clip_lip(z0, z1, zkey):
+    """Lip on the 2020's inner face (u 0..5) with a 5.6 x 1.6 mm key into its inner slot."""
+    ye = HOLDER_YE
+    return box(0, LIP_T, -ye + 5, ye - 5, z0, z1) + box(-KEY_D, 0.01, -ye + 15, ye - 15, zkey - KEY_W / 2, zkey + KEY_W / 2)
 
 
-def motor_mount():
-    """Bottom-local (z = 0 at the top of the bottom 2020, which spans z -20 .. 0): back plate on the 2020's inner
-    face, shelf flush with the 2020's underside (z -27 .. -20), motor hangs below the frame, shaft up.
-    Gussets stand on the shelf up to z 0, so nothing rises above the 2020."""
-    z0, zs = MOTOR_SHELF
-    m = box(0, 6, -36, 36, z0, 0) + box(0, 55, -26, 26, z0, zs)
-    for y0, y1 in ((22.2, 26.0), (-26.0, -22.2)):
-        m += gusset_up(5.9, 50.0, y0, y1, zs - 0.01, -zs)
-    m = frame_screws(m, (-31, 31), z=-10.0)
-    m -= zcyl(AXIS_U, 0, z0 - 1, zs + 1, NEMA_BOSS + 1.0)
+def bottom_holder():
+    """Bottom-local (z = 0 on top of the bottom side 2020, which spans u -20..0, z -20..0). One 12 mm block per side on
+    top of the 2020: 3x M5x12 down into T-nuts, the clip lip down the 2020's inner face, 2 blind rod pockets (2 mm
+    floor), and the NEMA17 hanging under it in a 3 mm recess (4x M3x10 from the top). Zigzag truss inside the
+    rectangle. Prints top face down (lip up)."""
+    A, R, ye, T = AXIS_U, ROD_DY, HOLDER_YE, HB_TB
+    m = _ext_z(_smooth(_rect(-20, HOLDER_U1_BOT, -ye, ye), 5.0, 0), 0, T) + _clip_lip(-LIP_H, 0.01, -10.0)
+    pads = [_circ(-10, y, 18) for y in _holder_screw_y()] + [_circ(A, y, 22) for y in (-R, R)] + \
+        [_smooth(_rect(A - NEMA_SQ / 2 - 4, HOLDER_U1_BOT, -NEMA_SQ / 2 - 4, NEMA_SQ / 2 + 4), 4, 0)]
+    m -= _truss_cut(-20, HOLDER_U1_BOT, pads, 0, T)
+    for y in _holder_screw_y():
+        m -= zcyl(-10, y, -1, T + 1, M5)
+        m -= zcyl(-10, y, 6.0, T + 1, 10.0)                        # M5x12 head, 6 mm of block under it
+    for y in (-R, R):
+        m -= zcyl(A, y, ROD_FLOOR, T + 1, ROD_D + 0.1)              # blind rod pocket
+    m -= box(A - NEMA_SQ / 2, A + NEMA_SQ / 2, -NEMA_SQ / 2, NEMA_SQ / 2, -1, MOTOR_FACE)   # motor recess
+    m -= zcyl(A, 0, -1, T + 1, 24.0)                                # coupler passes up through
     for du in (-1, 1):
         for dy in (-1, 1):
-            m -= zcyl(AXIS_U + du * NEMA_HOLE / 2, dy * NEMA_HOLE / 2, z0 - 1, zs + 1, M3)
+            u, y = A + du * NEMA_HOLE / 2, dy * NEMA_HOLE / 2
+            m -= zcyl(u, y, -1, T + 1, M3)
+            m -= zcyl(u, y, MOTOR_FACE + 5.0, T + 1, 6.2)           # M3x10 head, 5 mm under it
     return m
+
+
+def top_holder():
+    """Top-local (z = 0 at the underside of the top side 2020, which spans u -20..0, z 0..20). One 18 mm block per side
+    under the 2020: 3x M5x12 up into T-nuts (inserted from below), the clip lip up the 2020's inner face, 2 blind rod
+    pockets (3 mm roof) and the 608ZZ pocket (opens downward). Zigzag truss inside. Prints underside down (lip up)."""
+    A, R, ye, T = AXIS_U, ROD_DY, HOLDER_YE, HB_TT
+    m = _ext_z(_smooth(_rect(-20, HOLDER_U1_TOP, -ye, ye), 5.0, 0), -T, 0) + _clip_lip(-0.01, LIP_H, 10.0)
+    pads = [_circ(-10, y, 18) for y in _holder_screw_y()] + [_circ(A, y, 22) for y in (-R, R)] + [_circ(A, 0, 34)]
+    m -= _truss_cut(-20, HOLDER_U1_TOP, pads, -T, 0)
+    for y in _holder_screw_y():
+        m -= zcyl(-10, y, -T - 1, 1, M5)
+        m -= zcyl(-10, y, -T - 1, -6.0, 10.0)                      # M5x12 from below, 6 mm of block under the head
+    for y in (-R, R):
+        m -= zcyl(A, y, -T - 1, -ROD_ROOF, ROD_D + 0.1)
+    m -= zcyl(A, 0, -T - 1, -T + B608_T + 0.2, B608_D + 0.05)       # 608ZZ
+    m -= zcyl(A, 0, -T + B608_T, -ROD_ROOF, 12.0)                    # screw end clearance over the 608
+    return m
+
+
+def z_rod():
+    """Rod (bottom-local): from the bottom pocket's floor, 0.5 mm short of the top pocket's roof."""
+    return ROD_FLOOR, ROD_FLOOR + ROD_L
+
+
+def lead_screw():
+    """Lead screw (bottom-local): 12 mm into the coupler .. 6 mm into the 608."""
+    return COUPLER_TOP - 12.0, H_FRAME - HB_TT + 6.0
 
 
 RAIL_W = 20.0                # 2020 bed beams: along X, one per bearing line (y = +-ROD_DY), shared by both holders
@@ -164,7 +206,7 @@ RAIL_L = math.floor(2 * (X_INNER - HB_U_FREE - HB_GAP))      # beam cut length: 
 RAIL_U0 = X_INNER - RAIL_L / 2.0                            # beam end, in this side's u (the beam runs to the other side)
 RAIL_U1 = X_INNER + RAIL_L / 2.0
 YOKE_Y = ROD_DY              # beams sit on the bearing lines (= the bed-hole lines)
-HB_ZB = -63.0                # holder bottom = LM8LUU bottom
+HB_ZB = -50.0                # holder bottom = LM8LUU bottom (v6: towers 13 mm higher, tops 3.5 mm under the top holder at Z 0)
 HB_ZH = HB_ZB + LM8LUU_L     # -18: tower tops
 HB_SPINE_T, HB_SPINE_W = 10.0, 16.0
 HB_HOUS_D = LM8LUU_D + 8.0   # 23 mm towers (4 mm wall)
@@ -173,6 +215,7 @@ HB_CHEEK_T = 6.0
 HB_WEB_W = 16.0              # 45 deg web under each cradle
 HB_NUT_Z = HB_ZH - HB_SPINE_T  # TR8 brass-nut flange face: under the spine, which now sits on top of the towers (v5)
 HB_PINCH_U = AXIS_U - 14.5
+HOLDER_YE = ROD_DY + 13.0    # v6 holders' half-length along y
 HB_BEAM_BOLT_Z = RAIL_Z[0] + RAIL_W / 2
 BED_SCREW = "M4" if BED_HOLE > 220 else "M3"                # 310 bed: M4 holes; 214 MK2b: M3
 KNOB_D = 30.0 if BED_SCREW == "M4" else 18.0             # levelling thumb nut, straight under the beam (max diameter)
@@ -256,8 +299,9 @@ def bed_holder():
         ear = _smooth(_rect(A - 19, A, y - 8, y + 8), 2.0, 0)
         side = _smooth(_cs([[A - 19, zm - 9], [A - 4, zm - 24], [A, zb], [A, zh], [A - 4, zm + 24], [A - 19, zm + 9]]), 2.0, 0)
         m += _ext_z(ear, zb, zh) ^ _ext_y(side, y - 9, y + 9)
+        zw = zh - 2 if HB_C0 < BED_HOLE_U else min(zh - 2, RAIL_Z[0] - KNOB_H - 4.0)   # 200: web stays under the thumb nut
         web = _smooth(_cs([[A, zb], [A + HB_HOUS_D / 2, zb], [c1, zp0], [c1, zp1], [c0, zp1],
-                           [c0, zh - 2], [A, zh - 2]]), 2.0, 6.0)
+                           [c0, zw], [A, zw]]), 2.0, 6.0)
         m += _ext_y(web, y - HB_WEB_W / 2, y + HB_WEB_W / 2)
         box_ = _smooth(_cs([[c0, zp0], [c1, zp0], [c1, RAIL_Z[0] + 17.0], [c0, RAIL_Z[0] + 17.0]]), 2.0, 0)
         cradle = _ext_y(box_, y - hw, y + hw) - box(c0 - 1, c1 + 1, y - RAIL_W / 2 - HB_GAP, y + RAIL_W / 2 + HB_GAP, RAIL_Z[0], 40)
@@ -333,9 +377,8 @@ def drop(t):
 
 
 PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
-    "z_rod_holder": (rod_holder, [0, 0, 0]),             # block down, bore vertical
-    "z_screw_top_holder": (screw_top_holder, [0, 0, 0]),  # bearing pocket opens onto the bed
-    "z_motor_mount": (motor_mount, [0, 0, 0]),            # Rev 20: shelf on the bed, gussets point up
+    "z_bottom_holder": (bottom_holder, [180, 0, 0]),     # top face on the bed, lip up
+    "z_top_holder": (top_holder, [0, 0, 0]),              # underside on the bed (608 + rod pockets open onto it), lip up
     "z_bed_holder": (bed_holder, [0, 0, 45]),             # upright, towers on the bed (support under the spine); 45 deg fits the 256 mm X1C plate
     "z_bed_cap": (bed_cap, [180, 0, 0]),                  # flat top on the bed, key up
     "frame_foot": (frame_foot, [0, 0, 0]),
@@ -356,15 +399,12 @@ def placement():
     about the screw). Part edges are the printed parts' outer faces along Y."""
     fy_in = (_variants.BASE["frame_y_out"] - _V["dy"] - 40.0) / 2.0
     scr_f, scr_r = fy_in + Y_BED_CENTER, fy_in - Y_BED_CENTER        # lead screw from the front / rear inner face
-    half = {n: (f().bounding_box()[4] - f().bounding_box()[1]) / 2 for n, f in
-            (("rod", rod_holder), ("top", screw_top_holder), ("motor", motor_mount))}
     bed = _V["bed_plate_mm"][0] / 2.0
     return dict(
         axis_from_side=AXIS_U,
         screw_from_front=scr_f, screw_from_rear=scr_r,
         front_rod_from_front=scr_f - ROD_DY, rear_rod_from_rear=scr_r - ROD_DY,
-        front_rod_holder_edge=scr_f - ROD_DY - half["rod"], rear_rod_holder_edge=scr_r - ROD_DY - half["rod"],
-        motor_mount_front_edge=scr_f - half["motor"], top_holder_front_edge=scr_f - half["top"],
+        holder_front_edge=scr_f - HOLDER_YE, holder_rear_edge=scr_r - HOLDER_YE,   # bottom + top holder (same length)
         beam_end_from_side=X_INNER - RAIL_L / 2.0,
         bed_from_side=X_INNER - bed, bed_from_front=scr_f - bed, bed_from_rear=scr_r - bed,
     )
@@ -373,8 +413,8 @@ def placement():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for name, (fn, rot) in PRINT.items():
-        if _variants.name() != "300" and name not in ("z_bed_holder",):
-            continue   # every other part prints identically in the 200 variant (stl/z_axis/*.stl)
+        if _variants.name() != "300" and name not in ("z_bed_holder", "z_bottom_holder", "z_top_holder"):
+            continue   # caps and feet print identically in the 200 variant (stl/z_axis/*.stl)
         t = drop(tm(fn().rotate(rot)))
         assert t.is_watertight and t.is_volume and len(t.split()) == 1, name
         t.export(os.path.join(OUT, name + _variants.suffix() + ".stl"))
@@ -384,14 +424,8 @@ if __name__ == "__main__":
     rail.apply_translation(-rail.bounds[0])
     rail.export(os.path.join(OUT, "z_bed_rail" + _variants.suffix() + ".stl"))
     print(f"z_bed_rail (aluminium, do not print) {rail.extents.round(1)} mm")
-    z_bot_top = Z_TOP_UNDERSIDE - H_FRAME
-    holder_at_z0 = NOZZLE_Z - BED_ABOVE_ARM - ARM_RISE              # bed holder z = 0 with the bed at the nozzle
-    nut_head = 3.0                                                  # M3x20 SHCS heads below the brass flange (inserted upward)
-    holder_lowest = z_bot_top + COUPLER_TOP + 1.0 + NUT_FLANGE + nut_head - HB_NUT_Z      # M3 heads 1 mm over the coupler
-    rod_l = H_FRAME - 6.5 + 52.0          # top clamp block top (z -6.5 under the top 2020) .. bottom block bottom (z -52)
-    screw_l = (H_FRAME - 14.0) - (COUPLER_TOP - 12.0)   # 6 mm into the top 608 .. 12 mm into the coupler
-    motor_bottom = MOTOR_SHELF[0] - NEMA_L
-    print(f"Z travel (bed top at the nozzle -> lowest): {holder_at_z0 - holder_lowest:.1f} mm "
-          f"(uprights {UPRIGHT_L:.0f} full height; rods {rod_l:.0f}, lead screw ~{screw_l:.0f}; "
-          f"motor bottom {-motor_bottom - 20:.0f} below the frame, feet {FOOT_H:.0f})")
+    r0, r1 = z_rod()
+    s0, s1 = lead_screw()
+    print(f"rods {ROD_L:.0f} (z {r0:.0f}..{r1:.0f} over the bottom 2020, 10 mm in each pocket), lead screw ~{s1 - s0:.0f}; "
+          f"motor bottom {NEMA_L - MOTOR_FACE - 20:.0f} below the frame, feet {FOOT_H:.0f}. Z travel: run cad/z_fit_sim.py")
     print("Placement from the frame inner faces (mm):", {k: round(v, 1) for k, v in placement().items()})

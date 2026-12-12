@@ -1,17 +1,18 @@
 # Parts list — 200 mm bed variant (diff against [PARTS_LIST.md](PARTS_LIST.md))
 
-Everything in the 300 list stays, except the lines below. Z axis: motors and feet are unchanged; the uprights, Z rods and lead screws are shorter (Z travel ≈ 241 mm).
+Everything in the 300 list stays, except the lines below. Z axis: motors and feet are unchanged; the uprights, Z rods and lead screws are shorter (Z travel ≈ 221 mm, `position_max: 218`).
 Numbers come from [`cad/variants.py`](cad/variants.py) / [`sim/variants.json`](sim/variants.json); the sim audit is [`sim/report_200.json`](sim/report_200.json) (`all_clear: true`).
 Select the variant with `DARDEXY_VARIANT=200` (CAD scripts and sim).
 
 ## Printed parts
 | Change | Part |
 |---|---|
-| **New** (replaces `z_bed_holder.stl`, print 1×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): rods 209 mm apart instead of 240 |
+| **New** (replaces `z_bed_holder.stl`, print 2×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): rods 209 mm apart instead of 240 |
+| **New** (replace the 300 Z holders, print 2× each) | [`z_bottom_holder_200.stl`](stl/z_axis/z_bottom_holder_200.stl), [`z_top_holder_200.stl`](stl/z_axis/z_top_holder_200.stl): 235 mm long instead of 266 (two fit one plate side by side: bottom pair 8h 01m / 204 g, top pair 9h 43m / 246 g; bed holder plate 4h 36m / 97 g ×2) |
 | **New** (not printed) | 2× 2020 X beam, **224 mm** (was 324), both from the spare 500; drill 2× Ø4.5 vertically on the centre line **7.5 mm from each end** (209 mm apart). Reference model: `stl/z_axis/z_bed_rail_200.stl` |
-| Unchanged | all other STLs: toolhead, X-joints, stops, bumpers, Z parts, 13 enclosure parts (`python3 cad/variant_check.py` proves it) |
+| Unchanged | all other STLs: toolhead, X-joints, stops, bumpers, bed caps, feet, 13 enclosure parts (`python3 cad/variant_check.py` proves it) |
 
-The thumb nut bears on the beam's underside: Ø18 mm max (2.5 mm clear of the top rod clamp).
+The thumb nut bears on the beam's underside: Ø18 mm max.
 
 ## Bed
 | Qty | Item |
@@ -32,7 +33,7 @@ The thumb nut bears on the beam's underside: Ø18 mm max (2.5 mm clear of the to
 | MGN12 X rail (1×) | 375 | **275** |
 | MGN12 Y rails (2×) | 350 | **250** (a 500 mm rail can't give 2 × 250 after the cut-off disc kerf, so keep the 3 × 500 mm rails of the 300 list: X 275 + 225 spare, 250 + 250 spare, 250 + 250 spare) |
 | Belt per loop | 1.90 m | **1.50 m** (path 1.383 m + grabbers + trim) |
-| Z rods / lead screws | 426 / ≈ 372 | **346 / ≈ 292** |
+| Z rods / lead screws | 370 / ≈ 351 | **290 / ≈ 271** |
 
 ## Quantity changes in the 300 list
 | Item | 300 | 200 |
@@ -50,8 +51,8 @@ The thumb nut bears on the beam's underside: Ø18 mm max (2.5 mm clear of the to
 Sides 396 × 490, rear 378 × 490, door 377 × 488, lid 384 × 396 (300: 496 × 570, 478 × 570, 477 × 568, 484 × 496).
 
 ## Klipper
-Use [`klipper/printer_200.cfg`](klipper/printer_200.cfg) with the same `macros.cfg`: X −6.25..205, Y 0..194.5, Z unchanged, mesh 10,10 .. 174,176, bed centre 100,100.
+Use [`klipper/printer_200.cfg`](klipper/printer_200.cfg) with the same `macros.cfg`: X −6.25..205, Y 0..194.5, Z 0..218, mesh 10,10 .. 174,176, bed centre 100,100.
 Gantry reach from the sim: nozzle X ±105.25, Y −117.89..76.21 (210.5 × 194.1 mm), so about 200 × 194 mm of printable area; the M12 probe reaches X ≤ 178.8, Y ≤ 181.7 in bed coordinates.
 
 ## Z clearance
-`DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): the holder clears the top rod clamp by 3.2 mm and the X beams by 4.0 mm (same on the 300 build). `cad/z_fit_sim.py`: no contact from Z 0 to 240, first contact at 243. Passes.
+`DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): the bed holder clears the top holder by 4.2 mm and the X beams by 4.0 mm (300 build: 3.5 / 4.0). `cad/z_fit_sim.py`: no contact from Z 0 to 218, first contact at 221. Passes.

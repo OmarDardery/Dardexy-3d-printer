@@ -18,9 +18,9 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 5 | Toolhead (rev 3): plate, shroud, probe mount, duct (own, `stl/toolhead_own/`) + 2 E34M1 belt grabbers (`stl/toolhead/e34m1/print/e34m1_belt_grabber.stl`) | tree, build plate only | 4h 58m (sliced) | 83 g | 
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none, brim | 1h 00m | 21 g |
 | 7 | Rear split-loom arm (1). The legacy nozzle brush STLs are no longer in `stl/` (not usable on Rev 20.6); the time and filament shown still include them, so the real figure is lower | none | 2h 10m | 50 g |
-| 8 | Z bed holder (1) + bed caps (2) — **print twice, each on its own plate** (upright, 45°; v5 holder, sliced) | normal (snug) under the spine, brim | 4h 40m ×2 | 113 g ×2 |
-| 9 | Z rod holder (4), Z motor mount (2, motor below the frame) | none | 5h 56m | 146 g |
-| 10 | Z rod holder (4), lead-screw top holder (2) | none | 5h 27m | 128 g |
+| 8 | Z bed holder (1) + bed caps (2) — **print twice, each on its own plate** (upright, 45°; v6 holder, sliced) | normal (snug) under the spine, brim | 4h 40m ×2 | 97 g ×2 |
+| 9 | Z bottom holder (1) — **print twice, one per plate** (266 mm long: lay it diagonally; top face down, lip up; sliced) | none | 4h 30m ×2 | 112 g ×2 |
+| 10 | Z top holder (1) — **print twice, one per plate** (diagonal; underside down, lip up; sliced) | none | 5h 25m ×2 | 135 g ×2 |
 | 11 | Frame foot (4, 65 mm tall) | none | ≈ 11h 07m (est.) | ≈ 264 g |
 | 12 *(optional, phase 2)* | Enclosure side gusset (8), front gusset (2) | none | 8h 51m | 233 g |
 | 13 *(optional, phase 2)* | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2) | none, brim | 10h 02m | 252 g |
@@ -28,9 +28,9 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 
 **Batches 12–14 are the enclosure (about 23 h, 590 g, a third of the total). PETG does not need it, so print it later, once the printer runs.**
 
-**Total ≈ 73.2 h and ≈ 1.71 kg PETG-HS** (batch 8 counted twice; batches 5 and 8 are sliced, batch 11 is an estimate)
+**Total ≈ 81.6 h and ≈ 1.90 kg PETG-HS** (batches 8–10 counted twice; batches 5 and 8–10 are sliced, batch 11 is an estimate)
 
-**One-side Z plate (alternative to batches 8–11):** holder + 2 caps + 4 rod holders + motor mount + lead-screw top holder + 2 feet fit one 256 mm plate; print it twice (sliced file in the project files)
+**Z holders v6:** one bottom + one top block per side replace the 4 rod holders, motor mount and lead-screw top holder. They are a rectangle with a zigzag truss inside; the 266 mm length only fits the 256 mm X1C plate diagonally, one per plate (200 build: 235 mm, two fit side by side).
 
 **Material:**
 - All parts are PETG-HS. Fit the silicone sock on the Volcano block and do the BUILD_KIT 7a heat check. If the duct's outlets droop, reprint it in ASA.
@@ -39,7 +39,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 
 **Settings** (use these in your slicer): 0.20 mm layers, 0.40 mm line width, 4 walls, 5 top/bottom layers, 40 % infill.
 
-**Infill by batch** (not sliced to confirm the savings, roughly 25–35 % less filament and time on these batches): keep 40 % for batches 1–7 and 9–10 (gantry, toolhead, Z clamps). Use **20 %** (still 4 walls) for batch 11 (frame feet) and batches 12–14 (enclosure). These are mostly walls and bolt bosses, not mass.
+**Infill by batch** (not sliced to confirm the savings, roughly 25–35 % less filament and time on these batches): keep 40 % for batches 1–7 and 9–10 (gantry, toolhead, Z holders). Use **20 %** (still 4 walls) for batch 11 (frame feet) and batches 12–14 (enclosure). These are mostly walls and bolt bosses, not mass.
 
 **Batch 4 spacers:** it holds all three idler spacer sizes. Keep the set that matches your 20T idler's height: 1 dot = 8.5 mm, 2 dots = 9 mm, 3 dots = 10 mm.
 
@@ -82,8 +82,8 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 3 | MGN12**H** bearing block | B02D14 | 550 | 1,650 |
 | 22 | F695ZZ flanged bearing 5×13×4 (20 + 2 spare) | B02D36 | 30 | 660 |
 | 2 | 20T GT2 idler, 6 mm, 5 mm bore (confirm 20 teeth) | B01D32S1 | 35 | 70 |
-| 2 | 8 mm chrome rod 1 m (cut to 4 Z rods, 426 mm) | 22926 | 285 | 570 |
-| 1 | TR8x8 lead screw 1.5 m (cut to 2, ≈ 372 mm) | 24562 | 375 | 375 |
+| 2 | 8 mm chrome rod 1 m (cut to 4 Z rods, 370 mm) | 22926 | 285 | 570 |
+| 1 | TR8x8 lead screw 1.5 m (cut to 2, ≈ 351 mm) | 24562 | 375 | 375 |
 | 2 | TR8x8 brass nut, **pitch 8** (not the 3duino pitch-2 nuts) | B02D67S1 | 30 | 60 |
 | 2 | 608ZZ bearing | B02D60S1 | 15 | 30 |
 | 2 | 5×8 mm flexible coupler | B03D33 | 50 | 100 |
@@ -93,22 +93,22 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | Qty | Item | SKU | Unit | Total | Used for |
 |---:|---|---|---:|---:|---|
 | 50 | M3 spring T-nut | 27186 | 5 | 250 | rails 43 (50 per pack) |
-| 140 | M5 spring T-nut | B03D71 | 5 | 700 | gantry 20 (incl. X stop blocks 2, cable arm 2), Z 40, enclosure 70, spare 10 |
+| 140 | M5 spring T-nut | B03D71 | 5 | 700 | gantry 20 (incl. X stop blocks 2, cable arm 2), Z 28, enclosure 70, spare 22 |
 | 30 | M3 knurled insert 4.25 OD × 4 | 25583 | 4 | 120 | X-joints 6, front towers 2, own toolhead 18, buy 30 for spares |
 | 2 packs | M5×60 SHCS, partially threaded (cut 12× 30 mm idler pins: 10 + 2 spare) | 24956 | 28 | 56 | idler pins, option B (default); options A/C in [BOM.md](BOM.md#idler-pins-pick-one-option) |
 | 1 pack | M5×50 SHCS | 24973 | 27 | 27 | stepper towers |
 | 1 pack | M5×20 SHCS | 23588 | 16 | 16 | tension towers 2 |
-| 3 packs | M5×12 SHCS | 24721 | 12 | 36 | X-joints 4, frame feet 8, cable arm 1, Z beam cradles 8, bed-holder pinch 4 (25 needed) |
-| 6 packs | M5×10 SHCS | 24482 | 12 | 72 | Y bumpers 2, cable arm 1, Z holders 24, enclosure 28 (55 needed) |
+| 4 packs | M5×12 SHCS | 24721 | 12 | 48 | X-joints 4, frame feet 8, cable arm 1, Z holders 12, Z beam cradles 8, bed-holder pinch 4 (37 needed) |
+| 3 packs | M5×10 SHCS | 24482 | 12 | 36 | Y bumpers 2, cable arm 1, enclosure 28 (31 needed) |
 | 5 packs | M5×8 SHCS | 24164 | 12 | 60 | tension plates 4, X stop blocks 2, enclosure 42 (48 needed) |
 | 6 packs | M3×8 SHCS | 25340 | 12 | 72 | rails 43, X-joints 8 (+ washers), own toolhead 15, door catches 2 (68 needed; 200 mm: 5 packs) |
-| 2 packs | M3×12 SHCS | 25683 | 12 | 24 | Z motors 8, enclosure handles 4 (12 needed) |
-| 4 packs | M3×20 SHCS | 25151 | 14 | 56 | stepper towers, 5015, Z pinch/bearing |
+| 1 pack | M3×12 SHCS | 25683 | 12 | 12 | enclosure handles 4 |
+| 2 packs | M3×20 SHCS | 25151 | 14 | 28 | stepper towers 6, 5015 1, Z brass nuts 8 (15 needed) |
 | 1 pack | M3×30 SHCS | 24966 | 18 | 18 | X-joint tops 6, duct to plate 2 |
-| 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 6, Z 32, enclosure 85 (123 needed) |
+| 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 6, Z 16, enclosure 85 (107 needed) |
 | 4 packs | M3 flat washer | 25386 | 3 | 12 | toolhead, X-joint M3×8 washers 8–16, optional Z motors 8 |
 
-**Flux total ≈ 7,218 EGP**
+**Flux total ≈ 7,154 EGP**
 
 ### Other stores
 
@@ -118,6 +118,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 40 | M5 washer 5.4 × 10 × **0.9 mm** (idler shims) | Uge-One B4-8-M5 | ≈ 23 |
 | 4 | LM8LUU long linear bearing | Uge-One M11-2-LM8LUU-LONG | 400 |
 | 3 packs | M3×16 SHCS (12 needed: tension towers 2, heatsink 2, 4010 fan 4, lid corners 4) | Ampere / LampaTronics counter | — |
+| 8 | M3×10 SHCS (Z motors, from the top of the bottom holder) | counter | — |
 | 72 | M3×10 button head (enclosure, outside — door magnet strikes use M3×8) | counter | — |
 | 3 | M3×50 SHCS (hinge pins) | counter | — |
 | 1 | 3 mm cork or silicone insulation mat, 310 × 310 (under the heated bed) | counter | — |
@@ -127,7 +128,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 28 + 2 | M5×8 SHCS (2 per bracket) + M5×30 SHCS (2 top-rear tapped-end joints); 28 M5 T-nuts are in addition to the 124 above | counter / Flux | — |
 | 2 kg | PETG-HS | any | — |
 
-**Grand total ≈ 7,866 EGP** + acrylic + counter items + filament.
+**Grand total ≈ 7,802 EGP** + acrylic + counter items + filament.
 
 ### Check at the counter
 - **Idler pins (10 + 2 spare, 30 mm):** pick one option ([BOM.md](BOM.md#idler-pins-pick-one-option)): **A** 5×30 mm dowel pins (exact fit), **B** M5×60 cut down (default), or **C** M5 threaded rod cut to 30 mm (cheapest, slight play on the threads; an M5×30 bolt's head won't fit).
