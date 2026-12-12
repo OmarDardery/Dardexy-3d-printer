@@ -245,11 +245,11 @@ def build_all(write=True):
     if not write:
         return parts
     os.makedirs(OUT, exist_ok=True)
-    rot = {"side_plate": [0, 90, 0], "side_shroud": [90, 0, 0], "side_duct": [0, 0, 0]}
+    rot = {"side_plate": [0, 90, 0], "side_shroud": [90, 0, 0], "side_duct": [-90, 0, 0]}   # duct: on its flat rear face (1332 mm2 on the bed)
     info = {}
     for n, M in parts.items():
-        M = M.simplify(1e-3)
-        ti = _tm(M); ti.export(os.path.join(OUT, f"{n}_installed.stl"))
+        M = M.simplify(0.1 if n == "side_duct" else 1e-3)   # duct: weld the E34M1 horns' near-duplicate vertices so the
+        ti = _tm(M)                                          # float32 STL stays watertight (volume unchanged to 0.001 cm3); ti.export(os.path.join(OUT, f"{n}_installed.stl"))
         tp = _tm(drop_to_bed(M.rotate(rot[n]))); tp.export(os.path.join(OUT, f"{n}.stl"))
         info[n] = {"vol_cm3": round(M.volume() / 1000, 2), "watertight": bool(tp.is_watertight),
                    "installed_bounds": ti.bounds.round(2).tolist(), "print_extents": tp.extents.round(1).tolist()}

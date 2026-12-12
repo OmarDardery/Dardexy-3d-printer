@@ -68,5 +68,5 @@ Duct v1 (manifold fed from its right end) gave more air at the nozzle but the le
 - Not printed, not sliced, not test-fitted.
 - The CFD forces the blower's flow; it does not model the 5015's fan curve. The outboard channel is narrower than the blower outlet (about 86 vs 190 mm²), so the real blower may deliver somewhat less than in the CFD.
 - 5015 screw mounting not designed yet (see Fasteners).
-- The shroud is one large print with internal plenums: it prints standing on its flat grille front, with supports inside the plenums.
+- The shroud is one large print with internal plenums: it prints standing on its flat grille front, with supports inside the plenums. The duct prints on its flat rear face (the horns need supports, as the stock Dual Horns do).
 - The duct's bottom is at Z -28 behind the nozzle (2.5 mm above the tip; the horns themselves go to 1 mm above the tip as today).
