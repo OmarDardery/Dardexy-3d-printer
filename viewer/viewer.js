@@ -76,15 +76,14 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
       return mesh;
     }
     attach('OwnPlate','main',head,'OwnPlate',[0,0,25]);
-    attach('OwnShroud','clamp',head,'OwnShroud',[0,-45,0]);
+    attach('OwnShroud','clamp',head,'OwnShroud',[0,-50,0]);
     attach('OwnDuct','shroud',head,'OwnDuct',[0,0,-30]);
     attach('e34m1_belt_grabbers','plastic',head,'e34m1',[0,10,0]);
-    attach('ProbeMount','duct',head,'ProbeMount',[-30,0,0]);
     attach('Hotend','metal',head,'hotend',[0,-45,-45]);
     attach('M12_probe','probe',head,'probe',[-30,0,-40]);
-    attach('Fan_4010','plastic',head,'fan',[0,-80,0]);
-    attach('FanRotor','metal',head,'fan',[0,-80,0]);
-    attach('Blower_5015','plastic',head,'blower',[0,30,0]);
+    attach('Fan_4010','plastic',head,'fan',[0,-90,0]);
+    attach('FanRotor','metal',head,'fan',[0,-90,0]);
+    attach('Blower_5015','plastic',head,'blower',[40,0,0]);
     attach('MGN12H_carriage','metal',head,'rail',[0,16,-18]);
     attach('StopL','duct',shop); attach('StopR','duct',shop);
     attach('XStopL','duct',beam); attach('XStopR','duct',beam);   // X stop blocks ride on the X beam

@@ -17,6 +17,7 @@ sys.path.insert(0, str(REPO / "cad"))
 
 from mercury_simulate import build_toolhead_hardware, load_real_stock_xjoints
 from toolhead_own import PP
+import toolhead_box as BOX
 from mercury_toolhead import E34M1_DIR, E34M1_PARTS, ToolheadParams, box, to_trimesh, union, ycyl, zcyl
 
 X_OUT_HALF = ToolheadParams.FRAME_X_OUT / 2.0     # 230 (Rev 20.6: 460 mm outer X)
@@ -345,7 +346,7 @@ def printer_parts(meshes):
 
 
 def build(destination):
-    params = PP   # toolhead params with the compact probe mount (only the probe fields differ)
+    params = PP   # rev 3 params; the box overrides its own hardware below (fan, blower, probe)
     hardware = build_toolhead_hardware(params)
     meshes = {}
 
@@ -355,25 +356,20 @@ def build(destination):
             mesh.apply_translation([-X_YRAIL if name == "StopL" else X_YRAIL, 0, -19.85])
         meshes[name] = pack(mesh)
 
-    for name, stem in (("OwnPlate", "own_plate"), ("OwnShroud", "own_shroud"),
-                       ("OwnDuct", "own_duct"), ("ProbeMount", "own_probe_mount")):   # own 4-part toolhead (docs/toolhead_own.md); the duct derives from the E34M1
-        meshes[name] = pack(trimesh.load_mesh(REPO / "stl" / "toolhead_own" / f"{stem}_installed.stl"))
+    for name, stem in (("OwnPlate", "box_plate"), ("OwnShroud", "box_cover"), ("OwnDuct", "box_duct")):
+        # box toolhead (docs/toolhead_box.md): plate, cover, duct; the duct's horn outlets derive from the E34M1
+        meshes[name] = pack(trimesh.load_mesh(REPO / "stl" / "toolhead_box" / f"{stem}_installed.stl"))
     for name in ("e34m1_belt_grabbers",):   # stock E34M1 belt grabbers (Jonathan Harper, CC BY-NC-SA 4.0), placed
         meshes[name] = pack(trimesh.load_mesh(Path(E34M1_DIR) / "installed" / f"{name}.stl"))
 
-    fan_y, fan_z = params.FRONT_Y0, params.FAN_Z_CTR
-    hardware["Fan_4010"] -= ycyl(0, fan_z, fan_y - 11, fan_y + 1, 36, 64)
-    hardware["FanRotor"] = ycyl(0, fan_z, fan_y - 9, fan_y - 1, 14, 48) + box(
-        -19, 19, fan_y - 2, fan_y - 1, fan_z - 1.3, fan_z + 1.3
-    )
-    hardware["Inserts"] = union([hardware[k] for k in ("Inserts_fan", "Inserts_heatsink", "Inserts_side")])
-    hardware["Screws"] = union([hardware[k] for k in ("SHCS_side", "SHCS_fan", "SHCS_heatsink_M3x16", "SHCS_ABL_M3x8",
-                                                      "SHCS_probe_clamp_M3x8")])   # no top cap (2026-12-11): no cap / PTFE pinch screws
-    hardware["Nuts"] = hardware["Nut_pinch"]
-    for name in (
-        "Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe", "MGN12H_carriage",
-        "Screws", "Nuts", "Inserts",
-    ):
+    # fans and probe where the box toolhead holds them (the hotend and carriage are unchanged)
+    fy, fz = BOX.Y_F, BOX.FAN_ZC
+    hardware["Fan_4010"] = box(-20, 20, fy - 10, fy, fz - 20, fz + 20) - ycyl(0, fz, fy - 11, fy + 1, 36, 64)
+    hardware["FanRotor"] = ycyl(0, fz, fy - 9, fy - 1, 14, 48) + box(-19, 19, fy - 9, fy - 8, fz - 1.3, fz + 1.3)
+    hardware["Blower_5015"] = BOX.blower()
+    tip = params.NOZZLE_TIP_Z + params.PROBE_TIP_ABOVE_NOZZLE
+    hardware["M12_probe"] = zcyl(BOX.PRB_X, BOX.PRB_Y, tip, tip + params.PROBE_BODY_L, 12.0, 48)
+    for name in ("Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe", "MGN12H_carriage"):
         meshes[name] = pack(to_trimesh(hardware[name]))
     for name, solid in load_real_stock_xjoints(bottom_suffix="_flux425").items():
         meshes[name] = pack(to_trimesh(solid))

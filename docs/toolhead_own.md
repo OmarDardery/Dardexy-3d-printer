@@ -1,3 +1,5 @@
+> **Superseded (2026-12-12):** the box toolhead ([toolhead_box.md](toolhead_box.md), `cad/toolhead_box.py`, `stl/toolhead_box/`) is now the build toolhead. Rev 3's STLs moved to `stl/legacy/rev3_toolhead/`; `cad/toolhead_own.py` stays because the box generator reuses its helpers. Do not print these parts.
+
 # Own 4-part toolhead, rev 3 (draft, not printed yet)
 
 **Rev 3 (simplification, omar's request):** the two closed lead tunnels with their towers, pillars and web are gone (leads are zip-tied through slots in the shroud ribs), the cover is gone and **there is no cap on top** (2026-12-11, omar): the shroud roof sits 0.2 mm over the heatsink and, with the 2× M3×16 heatsink screws, boxes it in; the PTFE goes through a 16 mm roof bore into the heatsink's own push-fit coupler (no pinch screw), and the 3 rear plate vent slots are dropped. Parts: plate, shroud, probe mount, duct (+ stock belt grabbers). Overlap check is clean. **CFD not re-run for rev 3**: the 2b numbers below are for the old shroud; removing the rear vent is the only change that can move heatsink airflow (rev 2b heatsink shell 4.41 vs stock 2.73 m/s leaves margin).

@@ -571,7 +571,7 @@ def _clean(t):
 
 
 # --------------------------------------------------------------------------- Build All
-LEGACY = ("toolhead_hotend_mount", "toolhead_probe_mount", "toolhead_bowden_cap")   # replaced by stl/toolhead_own/
+LEGACY = ("toolhead_hotend_mount", "toolhead_probe_mount", "toolhead_bowden_cap")   # replaced by stl/toolhead_box/ (rev 3 own toolhead: stl/legacy/rev3_toolhead/)
 
 
 def build_all(out_dir=None, P=None):

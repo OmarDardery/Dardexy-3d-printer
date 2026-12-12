@@ -11,7 +11,7 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(f).pipe(res);
 });
 server.listen(0, async () => {
-  const url = `http://127.0.0.1:${server.address().port}/#tool`;
+  const url = `http://127.0.0.1:${server.address().port}/viewer/#tool`;
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: 2 });
   const errors = [];

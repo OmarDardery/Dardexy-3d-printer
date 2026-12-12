@@ -2,6 +2,12 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Box toolhead is the build toolhead (2026-12-12)
+- **Toolhead:** the 3-part box toolhead (`cad/toolhead_box.py`, [docs/toolhead_box.md](docs/toolhead_box.md); plate, 3-face cover, duct) replaces rev 3 in the guide, BOM, parts list, site, 3D viewer, manual, zip and print plates. Rev 3's STLs moved to `stl/legacy/rev3_toolhead/`; `docs/toolhead_own.md` is marked superseded.
+- **Klipper (both configs):** probe `x_offset: -28.0`, `y_offset: -20.36` (were -26.5 / -12.36); `safe_z_home` 178, 170.36 (200: 128, 120.36); `mesh_max` 274, 271 (200: 174, 171).
+- **Hardware:** M3×8 64 → 61 (200: 52 → 49), M3×16 12 → 11, M3×20 15 → 16 (5015 now 2 screws, no washer), duct screws 2× M3×30 → 2× M3×25, inserts 22 → 20 (toolhead 12).
+- **Batch 5 re-sliced:** 4h 34m / 92 g (was 4h 52m / 82 g); overnight plate n1 8h 26m / 178 g.
+
 ## Final audit: every STL checked, all plates sliced (2026-12-12)
 - **Z bottom + top holder lip (defect):** the zigzag openings ran under the clip lip, so the lip joined the block on only about 25 % of its length and its first layers bridged 30–40 mm over air. A solid strip under the lip now joins it along its full length. Bottom 125 → 143 cm³, top 152 → 180 (200: 116 → 131, 140 → 164). Z fit and clearance checks unchanged (PASS).
 - **Shroud:** the side vents stopped 0.5 mm short of the plate face and left a loose 0.5 mm flap; they now cut through (9.46 → 9.40 cm³).
