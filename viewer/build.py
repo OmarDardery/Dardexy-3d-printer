@@ -166,6 +166,9 @@ def front_tensioner(side, meshes):
     return {"origin": [X_YRAIL * sign, -ToolheadParams.FRAME_Y_OUT / 2, -19.85], "parts": parts}
 
 
+MOTOR_ANGLE = 33.2   # deg, stock ZeroG stepper-mount hole pattern vs the frame
+
+
 def stepper_mount(side, meshes):
     """Position the actual stock ZeroG rear stepper mounts (bottom + top STLs), NEMA17 motor,
     20T motor pulley, and front/rear F695 idler stacks from exact Mercury 235 STEP datums.
@@ -198,13 +201,16 @@ def stepper_mount(side, meshes):
         top.apply_transform([[0, -1, 0, 91.0], [-1, 0, 0, 151.0], [0, 0, -1, 45.50], [0, 0, 0, 1]])
     add("Top", top, "mount", "clamp", [0, 0, 28])
 
-    # NEMA17 48 mm stepper motor (body Z_loc = 45.5..93.5, shaft extends down to Z_loc = 21.5)
+    # NEMA17 48 mm stepper motor (body Z_loc = 45.5..93.5, shaft extends down to Z_loc = 21.5).
+    # The stock top caps hold the motor at an angle: their 4 M3 holes (31 mm square) are turned
+    # MOTOR_ANGLE (measured from the STLs) - left counter-clockwise, right clockwise seen from above.
+    # Body: 42.3 mm square with chamfered corners (53.6 mm across corners).
     mx, my = -30.0 * sign, 33.0
     nema_body = union([
-        box(mx - 21.15, mx + 21.15, my - 21.15, my + 21.15, 45.5, 93.5),
-        zcyl(mx, my, 43.5, 45.5, 22.0, 36),
-        zcyl(mx, my, 21.5, 45.5, 5.0, 24),
-    ])
+        box(-21.15, 21.15, -21.15, 21.15, 45.5, 93.5) ^ zcyl(0, 0, 45.5, 93.5, 53.6, 72),
+        zcyl(0, 0, 43.5, 45.5, 22.0, 36),
+        zcyl(0, 0, 21.5, 45.5, 5.0, 24),
+    ]).rotate([0, 0, -MOTOR_ANGLE * sign]).translate([mx, my, 0])
     add("Nema17", to_trimesh(nema_body), "motor", "plastic", [0, 0, 62])
 
     # 20T GT2 motor pulley centered at (0, 0, z) with explicit pivot so JS rotates it live!

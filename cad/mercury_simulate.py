@@ -87,6 +87,17 @@ def load_real_stock_xjoints(X_YRAIL=ToolheadParams.FRAME_X_OUT / 2.0 - 10.0, Z_F
     return out
 
 
+MOTOR_ANGLE = 33.2   # deg: the stock ZeroG stepper-mount top caps hold the NEMA17 turned by this (left CCW, right CW)
+
+
+def stepper_body(sign, x_motor, y_motor, d=0.0, z0=25.65, z1=73.65):
+    """NEMA17 body (42.3 mm square, chamfered to 53.6 mm across corners) grown by d, turned MOTOR_ANGLE
+    about its shaft at (sign * x_motor, y_motor)."""
+    h = 21.15 + d
+    body = box(-h, h, -h, h, z0 - d, z1 + d) ^ zcyl(0.0, 0.0, z0 - d, z1 + d, 53.6 + 2.0 * d, 72)
+    return body.rotate([0.0, 0.0, -MOTOR_ANGLE * sign]).translate([sign * x_motor, y_motor, 0.0])
+
+
 def load_real_stepper_mounts(X_OUT=ToolheadParams.FRAME_X_OUT, Y_OUT=480.0, Z_FRAME_TOP=-19.85):
     """Load the official stock ZeroG rear stepper mount STLs (bottom & top, left & right)
     placed at their exact STEP-verified positions on the HyperCube 300 V2 rear corners.
@@ -670,8 +681,9 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints, toolhead_sol
         "y_bumper_L":    yb_L_w,
         "y_bumper_R":    yb_R_w,
         # Rev 10: NEMA17 bodies on the rear mounts (the rear blower must pass in front of / beside them)
-        "Stepper_body_L": box(-x_motor - 21.0, -x_motor + 21.0, Y_OUT / 2 - 13.0, Y_OUT / 2 + 29.0, 25.65, 73.65),
-        "Stepper_body_R": box(x_motor - 21.0, x_motor + 21.0, Y_OUT / 2 - 13.0, Y_OUT / 2 + 29.0, 25.65, 73.65),
+        # 2026-12-12: turned MOTOR_ANGLE about the shaft to match the stock top caps' hole pattern
+        "Stepper_body_L": stepper_body(-1, x_motor, y_rear_motor),
+        "Stepper_body_R": stepper_body(1, x_motor, y_rear_motor),
     }
 
     th_below_frame = toolhead_solid ^ box(-100, 100, -100, 100, -100, Z_FRAME_TOP + 0.5)
@@ -698,10 +710,9 @@ def simulate_gantry(P: ToolheadParams, toolhead_parts, hw, xjoints, toolhead_sol
         and the NEMA17 body box grown by d on every side."""
         x_end = x_max if sign > 0 else x_min
         th = toolhead_solid.translate([float(x_end), float(y_beam_max), 0.0])
-        x0, x1 = (x_motor - 21.0, x_motor + 21.0) if sign > 0 else (-x_motor - 21.0, -x_motor + 21.0)
         gap = -1.0
         for d in np.arange(0.0, 5.01, 0.25):
-            grown = box(x0 - d, x1 + d, Y_OUT / 2 - 13.0 - d, Y_OUT / 2 + 29.0 + d, 25.65 - d, 73.65 + d)
+            grown = stepper_body(sign, x_motor, y_rear_motor, d)
             if float((th ^ grown).volume()) > 0.01:
                 break
             gap = float(d)
