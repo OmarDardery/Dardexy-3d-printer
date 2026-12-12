@@ -15,11 +15,11 @@ Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 ×
 
 **[Build site: 3D model, guide, BOM](https://omardardery.github.io/Dardexy-3d-printer/)** · [Guide](https://omardardery.github.io/Dardexy-3d-printer/guide/) · [BOM](https://omardardery.github.io/Dardexy-3d-printer/bom/) · [Exploded motor mounts](https://omardardery.github.io/Dardexy-3d-printer/#motors) · [Exploded front tensioners](https://omardardery.github.io/Dardexy-3d-printer/#tensioners)
 
-The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). The **Printer** tab shows the whole Rev 20.6 machine: frame, both Z sides (real printed STLs, motors under the bottom holders), 65 mm feet and the 310 mm bed on its arms, with a **Bed Z** slider (0–300 mm). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
+The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). The **Printer** tab shows the whole Rev 20.6 machine: frame, both Z sides (real printed STLs, motors under the bottom holders), 65 mm feet and the 310 mm bed on its two 2020 X beams, with a **Bed Z** slider (0–300 mm). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 
-## Toolhead (own design, rev 2b)
+## Toolhead (own design, rev 3)
 
 The build toolhead (it replaces the earlier E34M1-based one); report with checks and CFD: [`docs/toolhead_own.md`](docs/toolhead_own.md), generator `cad/toolhead_own.py`, STLs `stl/toolhead_own/`. **Not yet printed or test-fitted.** Keeps the nozzle (X0, Y −34.64) and probe (−26.5, −12.36), so the Klipper offsets are unchanged. The duct and belt grabbers come from [E34M1](https://github.com/jon-harper/E34M1) by Jonathan Harper (CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)); the own parts use the same license.
 
@@ -116,8 +116,9 @@ A smaller build (214 mm MK2b-style bed, 360 × 340 frame) shares every printed p
 
 | Path | Contents |
 |---|---|
-| [`stl/toolhead_own/`](stl/toolhead_own/) | Build toolhead (rev 2b): print-oriented `*.stl`, plus `*_installed.stl` in assembly coordinates |
-| [`stl/toolhead/`](stl/toolhead/) | X/Y stops, shims, and the superseded E34M1-based mounts (not printed in the final build) |
+| [`stl/toolhead_own/`](stl/toolhead_own/) | Build toolhead (rev 3): print-oriented `*.stl`, plus `*_installed.stl` in assembly coordinates |
+| [`stl/toolhead/`](stl/toolhead/) | X/Y stops, optional shims and bushings, E34M1 belt grabbers |
+| [`stl/legacy/`](stl/legacy/) | Superseded E34M1-based toolhead parts (reference only, do not print) |
 | [`stl/toolhead/e34m1/`](stl/toolhead/e34m1/) | E34M1 parts (CC BY-NC-SA 4.0, © 2023 Jonathan Harper); only the belt grabber is used in the build. `LICENSE` |
 | [`stl/zerog_m1_1/`](stl/zerog_m1_1/) | Stock ZeroG Mercury One.1 parts (front towers and X-joint bottoms in Flux-insert versions) |
 | [`stl/z_axis/`](stl/z_axis/), [`stl/enclosure/`](stl/enclosure/), [`dxf/enclosure/`](dxf/enclosure/) | Z axis, enclosure prints, laser-cut panels |

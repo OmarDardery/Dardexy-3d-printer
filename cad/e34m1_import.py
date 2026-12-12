@@ -134,7 +134,10 @@ def main(src):
     os.makedirs(os.path.join(OUT, "installed"), exist_ok=True)
     os.makedirs(os.path.join(OUT, "print"), exist_ok=True)
     for name, (stl, keys) in PARTS.items():
-        dst = os.path.join(OUT, "print", "e34m1_" + os.path.basename(stl))
+        keep = name == "e34m1_belt_grabbers"     # the only E34M1 part the build prints; the rest are superseded
+        dst = os.path.join(OUT, "print", "e34m1_" + os.path.basename(stl)) if keep else \
+            os.path.join(ROOT, "stl", "legacy", "e34m1_toolhead", "e34m1_" + os.path.basename(stl))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy(os.path.join(src, stl), dst)
         if os.path.basename(stl) in INSERT_HOLES:
             print(f"  remixed {remix_inserts(dst, INSERT_HOLES[os.path.basename(stl)])} insert holes -> Ø{INSERT_D}")

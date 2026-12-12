@@ -1,11 +1,11 @@
 ; Offline smoke test: homing, limits, macros, adaptive mesh, purge, pause/resume, filament.
-; MAXX / MAXY are replaced by run_klippy_check.sh for the variant under test.
+; MAXX / MAXY / MAXZ are replaced by run_klippy_check.sh for the variant under test.
 SET_PRINT_STATS_INFO TOTAL_LAYER=10
 EXCLUDE_OBJECT_DEFINE NAME=cube CENTER=60,60 POLYGON=[[40,40],[80,40],[80,80],[40,80]]
 START_PRINT BED_TEMP=80 EXTRUDER_TEMP=245
 G1 X10 Y10 F6000
 G1 X{MAXX} Y{MAXY} F12000
-G1 Z270 F900
+G1 Z{MAXZ} F900
 M204 S7000
 SET_VELOCITY_LIMIT ACCEL=7000
 SMOOTH_MODE

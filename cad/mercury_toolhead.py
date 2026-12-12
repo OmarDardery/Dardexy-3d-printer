@@ -571,9 +571,13 @@ def _clean(t):
 
 
 # --------------------------------------------------------------------------- Build All
+LEGACY = ("toolhead_hotend_mount", "toolhead_probe_mount", "toolhead_bowden_cap")   # replaced by stl/toolhead_own/
+
+
 def build_all(out_dir=None, P=None):
     P = P or ToolheadParams()
     out_dir = out_dir or os.path.join(ROOT, "stl", "toolhead")
+    legacy_dir = os.path.join(ROOT, "stl", "legacy", "e34m1_toolhead")
     os.makedirs(out_dir, exist_ok=True)
 
     front = load_e34m1("e34m1_front")
@@ -604,11 +608,13 @@ def build_all(out_dir=None, P=None):
     for name, M in installed.items():
         ti = _clean(to_trimesh(M))
         tp = _clean(to_trimesh(printed[name]))
-        ti.export(os.path.join(out_dir, f"{name}_installed.stl"))
-        tp.export(os.path.join(out_dir, f"{name}.stl"))
+        d = legacy_dir if name in LEGACY else out_dir      # superseded E34M1-era parts: stl/legacy/ (do not print)
+        os.makedirs(d, exist_ok=True)
+        ti.export(os.path.join(d, f"{name}_installed.stl"))
+        tp.export(os.path.join(d, f"{name}.stl"))
         info["parts"][name] = {
             "volume_cm3": round(M.volume() / 1000.0, 2),
-            "watertight": bool(trimesh.load(os.path.join(out_dir, f"{name}.stl")).is_watertight),
+            "watertight": bool(tp.is_watertight),
             "genus": int(M.genus()),
             "bounds_installed_min": [round(float(v), 2) for v in ti.bounds[0]],
             "bounds_installed_max": [round(float(v), 2) for v in ti.bounds[1]],
