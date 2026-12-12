@@ -139,9 +139,9 @@ def totals():
     spend = sum(i["total"] or 0 for i in buy)
     n = {s: sum(1 for i in items if i["source"] == s) for s in ("buy", "reuse", "print", "make")}
     pcs = sum(int(i["qty"]) for i in items if i["source"] == "print" and i["qty"].isdigit()) + 3  # + 3 idler spacer sets
-    twice = next(p for p in D.PLATES if p[0] in (8, 15))  # Z bed holder plate prints twice
-    h = sum(hours(p[3]) for p in D.PLATES) + hours(twice[3])
-    grams = sum(p[4] for p in D.PLATES) + twice[4]
+    k = [2 if "×2" in p[1] else 1 for p in D.PLATES]     # plates named "×2" print twice (Z bed holder, 300 mm Z holders)
+    h = sum(n_ * hours(p[3]) for n_, p in zip(k, D.PLATES))
+    grams = sum(n_ * p[4] for n_, p in zip(k, D.PLATES))
     return dict(spend=spend, n=n, pcs=pcs, hours=h, grams=grams)
 
 

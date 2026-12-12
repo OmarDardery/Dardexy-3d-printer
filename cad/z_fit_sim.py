@@ -1,8 +1,8 @@
 """Z fit simulation: sweeps the bed through its whole travel and checks every moving Z part against everything fixed.
 
 Moving (rides with the bed): both bed holders, LM8LUU, brass nuts + M3 heads, 2020 bed beams (along X), bed caps, springs,
-knobs, bed screws, bed plate. Fixed: rods, lead screws, top and bottom rod holders, lead-screw top holders, couplers,
-motor mounts + motors, the frame's 2020s (side, front/back, uprights). Pairs that are meant to touch (rod in LM8LUU,
+knobs, bed screws, bed plate. Fixed: rods, lead screws, the v6 top and bottom holders, couplers,
+motors, the frame's 2020s (side, front/back, uprights). Pairs that are meant to touch (rod in LM8LUU,
 lead screw in the brass nut) are skipped; the rod and lead screw are checked against the printed holder instead.
 
 For each Z (0 = bed top at the nozzle, every 2 mm to Klipper's position_max, then on to the first contact) it reports
@@ -58,14 +58,15 @@ def side_parts(s):
         nut += Z.zcyl(A + 8 * np.cos(a), 8 * np.sin(a), zc + Z.HB_NUT_Z - Z.NUT_FLANGE - 3.0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE, 5.5)
     mov["brass nut + M3 heads"] = nut
     # fixed
+    fix["top holder"] = Z.top_holder().translate([0, 0, ZT])
+    fix["bottom holder"] = Z.bottom_holder().translate([0, 0, ZBOT])
+    r0, r1 = Z.z_rod()
     for dy in (-R, R):
-        fix[f"top rod holder y{dy:+.0f}"] = Z.rod_holder().translate([0, dy, ZT])
-        fix[f"bottom rod holder y{dy:+.0f}"] = Z.rod_holder().translate([0, dy, ZBOT - 20.0])
-        fix[f"rod y{dy:+.0f}"] = Z.zcyl(A, dy, ZBOT - 52.0, ZT - 6.5, Z.ROD_D)
-    fix["lead-screw top holder"] = Z.screw_top_holder().translate([0, 0, ZT])
-    fix["lead screw"] = Z.zcyl(A, 0, ZBOT + Z.COUPLER_TOP - 12.0, ZT - 14.0, 8.0)
-    fix["coupler"] = Z.zcyl(A, 0, ZBOT - 19.0, ZBOT + Z.COUPLER_TOP, 19.0)
-    fix["motor mount + motor"] = Z.motor_mount().translate([0, 0, ZBOT]) + Z.box(A - 21.15, A + 21.15, -21.15, 21.15, ZBOT + Z.MOTOR_SHELF[0] - Z.NEMA_L, ZBOT + Z.MOTOR_SHELF[0])
+        fix[f"rod y{dy:+.0f}"] = Z.zcyl(A, dy, ZBOT + r0, ZBOT + r1, Z.ROD_D)
+    s0, s1 = Z.lead_screw()
+    fix["lead screw"] = Z.zcyl(A, 0, ZBOT + s0, ZBOT + s1, 8.0)
+    fix["coupler"] = Z.zcyl(A, 0, ZBOT + Z.MOTOR_FACE + 1.0, ZBOT + Z.COUPLER_TOP, 19.0)
+    fix["motor"] = Z.box(A - 21.15, A + 21.15, -21.15, 21.15, ZBOT + Z.MOTOR_FACE - Z.NEMA_L, ZBOT + Z.MOTOR_FACE)
     yf0, yf1 = -FY_IN - YC, FY_IN - YC                    # local y of the front / rear inner faces
     fr = [Z.box(-20, 0, yf0 - 20, yf1 + 20, ZT, ZT + 20), Z.box(-20, 0, yf0, yf1, ZBOT - 20, ZBOT)]   # side 2020s, top + bottom
     for y0 in (yf0 - 20, yf1):

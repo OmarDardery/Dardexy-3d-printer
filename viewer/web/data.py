@@ -13,17 +13,17 @@ REV = "Rev 20.6"
 # --------------------------------------------------------------------------- key numbers (guide header)
 REFERENCE = [
     ("Frame", "460 × 440 × 420 mm + 65 mm feet"),
-    ("Print volume", "300 × 294 × 321 mm"),
+    ("Print volume", "300 × 294 × 301 mm"),
     ("Kinematics", "CoreXY, ZeroG Mercury One.1, 3× MGN12H"),
     ("Rails", "X 375 mm · Y 2× 350 mm at Y −160 … +190"),
     ("Belts", "2 loops × 1.90 m (path 1782.6 mm), A at Z +5, B at Z +15"),
-    ("Z", "Rod–screw–rod per side · rods 4× 426 mm · screws 2× 372 mm"),
+    ("Z", "Rod–screw–rod per side, 2 printed holders · rods 4× 370 mm · screws 2× 351 mm"),
     ("Bed", "310 × 310, 240 × 240 holes, centred 17.8 mm forward"),
     ("Toolhead", "Own 4-part · CR-10 + Volcano · 5015 · M12 probe"),
-    ("Klipper limits", "X −6.25 … 305 · Y 0 … 294.5 · Z 320"),
+    ("Klipper limits", "X −6.25 … 305 · Y 0 … 294.5 · Z 298"),
     ("Probe offset", "x −26.5 · y −12.36"),
     ("Printing", "PETG-HS · 0.20 mm · 4 walls · 40 % gyroid · 245 °C / 70 °C"),
-    ("Print time", "≈ 73.2 h · ≈ 1.71 kg · 14 plates (batch 8 ×2)"),
+    ("Print time", "≈ 81.6 h · ≈ 1.90 kg · 17 plates (batches 8–10 ×2)"),
 ]
 
 KLIPPER_CFG = """# Dardexy reference config (Rev 20.6), bed option B (shifted 17.8 mm forward)
@@ -44,7 +44,7 @@ homing_retract_dist: 0
 [stepper_z]
 endstop_pin: probe:z_virtual_endstop
 position_min: -2.0           # probe Z-offset calibration
-position_max: 320            # ~321 mm of bed travel
+position_max: 298            # ~301 mm of bed travel
 
 [safe_z_home]
 home_xy_position: 176.5, 162.36   # centres M12 probe (-26.5, -12.36) at X 150, Y 150; klipper/printer.cfg does the same move in its _HOME_Z macro
@@ -103,9 +103,9 @@ BOM = [
         item("GT2 20T idler, toothed", "2", "6 mm belt, 5 mm bore", "buy", FLUX, "B01D32S1", 35, 70, note="Confirm 20 teeth + internal bearing"),
         item("GT2 belt, rubber", "2 × 1.90 m", "6 mm open", "buy", "3duino.com", "", 45, 225, buy="5 m", note="Not PU / steel core"),
         item("M5 washer (idler shims)", "40", "5.4 × 10 × 0.9 mm", "buy", "Uge-One", "B4-8-M5", None, 23, note="0.9–1.0 mm only"),
-        item("8 mm chrome rod", "4", "426 mm (Z rods)", "buy", FLUX, "22926", 285, 570, buy="2× 1 m"),
+        item("8 mm chrome rod", "4", "370 mm (Z rods)", "buy", FLUX, "22926", 285, 570, buy="2× 1 m"),
         item("LM8LUU long linear bearing", "4", "8 mm", "buy", "Uge-One", "M11-2-LM8LUU-LONG", 100, 400),
-        item("TR8x8 lead screw", "2", "≈ 372 mm", "buy", FLUX, "24562", 375, 375, buy="1× 1.5 m"),
+        item("TR8x8 lead screw", "2", "≈ 351 mm", "buy", FLUX, "24562", 375, 375, buy="1× 1.5 m"),
         item("TR8x8 brass nut", "2", "Pitch 8", "buy", FLUX, "B02D67S1", 30, 60),
         item("608ZZ bearing", "2", "Lead-screw top", "buy", FLUX, "B02D60S1", 15, 30),
         item("Flexible coupler", "2", "5 × 8 mm", "buy", FLUX, "B03D33", 50, 100),
@@ -114,15 +114,16 @@ BOM = [
     {"id": "fasteners", "title": "Fasteners", "items": [
         item("M3×8 SHCS", "64", "", "buy", FLUX, "25340", 12, 72, buy="6 packs", used="Rails 43 · X-joints 8 · toolhead 11 (carriage 4, shroud tabs 4, probe 2, probe clamp 1) · door catches 2", note="Add 1–2 M3 washers on X-joint carriage bolts"),
         item("M3×10 button head", "72", "", "buy", "Counter", buy="72", used="Enclosure panels 72", tag=ENC),
-        item("M3×12 SHCS", "12", "", "buy", FLUX, "25683", 12, 24, buy="2 packs", used="Z motors 8 · handles 4 (12 needed)"),
+        item("M3×12 SHCS", "4", "", "buy", FLUX, "25683", 12, 12, buy="1 pack", used="Handles 4"),
+        item("M3×10 SHCS", "8", "", "buy", "Counter", used="Z motors 8 (from the top of the bottom holder)"),
         item("M3×16 SHCS", "12", "", "buy", "Ampere / LampaTronics", buy="2 packs", used="4010 fan 4 · lid corners 4 · heatsink 2 · tension towers 2"),
-        item("M3×20 SHCS", "31", "", "buy", FLUX, "25151", 14, 56, buy="4 packs", used="Z rod pinch 16 · Z brass nuts 8 · stepper towers 6 · 5015 1"),
+        item("M3×20 SHCS", "15", "", "buy", FLUX, "25151", 14, 28, buy="2 packs", used="Z brass nuts 8 · stepper towers 6 · 5015 1"),
         item("M3×30 SHCS", "8", "", "buy", FLUX, "24966", 18, 18, buy="1 pack", used="X-joint tops 6 · toolhead duct to plate 2"),
         item("M3×40 SHCS", "0", "", "buy", FLUX, "25236", note="300 mm: not needed (200 mm bed screws only)"),
         item("M3×50 SHCS", "3", "", "buy", "Counter", used="Hinge pins 3", tag=ENC),
         item("M5×8 SHCS", "48", "", "buy", FLUX, "24164", 12, 60, buy="5 packs", used="Enclosure 42 · tension plates 4 · X stop blocks 2"),
-        item("M5×10 SHCS", "55", "", "buy", FLUX, "24482", 12, 72, buy="6 packs", used="Enclosure 28 · Z holders 24 · Y bumpers 2 · cable arm 1"),
-        item("M5×12 SHCS", "25", "", "buy", FLUX, "24721", 12, 36, buy="3 packs", used="Frame feet 8 · X-joints 4 · cable arm 1 · Z beam cradles 8 · bed-holder pinch 4"),
+        item("M5×10 SHCS", "31", "", "buy", FLUX, "24482", 12, 36, buy="3 packs", used="Enclosure 28 · Y bumpers 2 · cable arm 1"),
+        item("M5×12 SHCS", "37", "", "buy", FLUX, "24721", 12, 48, buy="4 packs", used="Frame feet 8 · X-joints 4 · cable arm 1 · Z holders 12 · Z beam cradles 8 · bed-holder pinch 4"),
         item("M5×20 SHCS", "2", "", "buy", FLUX, "23588", 16, 16, buy="1 pack", used="Tension towers 2"),
         item("M5×50 SHCS", "4", "", "buy", FLUX, "24973", 27, 27, buy="1 pack", used="Stepper towers 4"),
         item("Idler pins · B (default): M5×60 SHCS", "12", "Partially threaded; cut to 30 mm pins from the smooth shank", "buy", FLUX, "24956", 28, 56, buy="2 packs", used="10 pins + 2 spare", note="≥ 30 mm smooth shank, 8.8 grade; pin ≤ 30.3 mm. Cutting steps in Guide → Gantry → Idler pins"),
@@ -130,8 +131,8 @@ BOM = [
         item("Idler pins · C: M5 threaded rod, 30 mm", "12", "Headless pieces cut from M5 rod (or M5×30 set screws)", "buy", "Counter", used="10 pins + 2 spare", note="Cheapest, but slight play: the bearings ride on the threads. An M5×30 bolt's head won't fit. Not in the total"),
         item("M4×40 SHCS", "4", "Bed screws + M4 thumb nuts (springs reused)", "buy", "Counter", note="Thumb nut Ø30 mm max, tightens on the beam's underside"),
         item("M3 spring T-nut", "45", "", "buy", FLUX, "27186", 5, 250, buy="50", used="Rails 43 · brush 2 (opt)"),
-        item("M5 spring T-nut", "130", "", "buy", FLUX, "B03D71", 5, 700, buy="140", used="Enclosure 70 · Z 40 · gantry 20"),
-        item("M3 hex nut", "122", "", "buy", FLUX, "24566", 5, 75, buy="15 packs", used="Enclosure 85 · Z 32 · gantry + toolhead + brush 5"),
+        item("M5 spring T-nut", "118", "", "buy", FLUX, "B03D71", 5, 700, buy="140", used="Enclosure 70 · Z 28 · gantry 20"),
+        item("M3 hex nut", "106", "", "buy", FLUX, "24566", 5, 75, buy="15 packs", used="Enclosure 85 · Z 16 · gantry + toolhead + brush 5"),
         item("M3 flat washer", "21–37", "", "buy", FLUX, "25386", 3, 12, buy="4 packs", used="Toolhead + brush 13 · X-joints 8–16 · Z motors 8 (opt)"),
         item("Steel M5 flat washer", "2", "Magnet strike", "buy", "Counter", used="Door catch 2", tag=ENC),
         item("Bed insulation mat", "1", "3 mm cork or silicone, 310 × 310", "buy", "Counter", note="Under the heated bed; the X beams sit 13 mm below it"),
@@ -192,9 +193,8 @@ BOM = [
         printed("Rear split-loom arm", 1, ZG + "RearSplitloomArm_V1-1-0.stl", 7, "Wiring"),
         printed("Z bed holder", 2, ZA + "z_bed_holder.stl", 8, "Z · plate printed twice · cradles the 2 X beams"),
         printed("Z bed cap", 4, ZA + "z_bed_cap.stl", 8, "Z · 2 on each batch 8 plate · on the beam under each bed spring"),
-        printed("Z rod holder", 8, ZA + "z_rod_holder.stl", "9, 10", "Z · 4 bottom + 4 top"),
-        printed("Z motor mount", 2, ZA + "z_motor_mount.stl", 9, "Z"),
-        printed("Z lead-screw top holder", 2, ZA + "z_screw_top_holder.stl", 10, "Z"),
+        printed("Z bottom holder", 2, ZA + "z_bottom_holder.stl", 9, "Z · one per plate, diagonal · rods + motor"),
+        printed("Z top holder", 2, ZA + "z_top_holder.stl", 10, "Z · one per plate, diagonal · rods + 608"),
         printed("Frame foot, 65 mm", 4, ZA + "frame_foot.stl", 11, "Frame"),
         printed("Enclosure side gusset", 8, EN + "enc_gusset_side.stl", 12, "Enclosure", ENC),
         printed("Enclosure front gusset", 2, EN + "enc_gusset_front.stl", 12, "Enclosure", ENC),
@@ -209,7 +209,7 @@ BOM = [
         printed("Magnet catch", 2, EN + "enc_magnet_catch.stl", 14, "Enclosure", ENC),
         printed("PC4 grommet", 1, EN + "enc_pc4_grommet.stl", 14, "Enclosure", ENC),
         printed("Cable grommet", 1, EN + "enc_cable_grommet.stl", 14, "Enclosure", ENC),
-        item("PETG-HS filament", "1.71 kg", "", "buy", "Any", buy="2 kg"),
+        item("PETG-HS filament", "1.90 kg", "", "buy", "Any", buy="2 kg"),
     ]},
     {"id": "enclosure", "title": "Enclosure (optional)", "items": [
         item("Acrylic panel, left side", "1", "496 × 570 mm, 3 mm clear", "make", "Laser-cut shop", file="dxf/enclosure/panel_side_left.dxf", tag=ENC),
@@ -229,7 +229,7 @@ TOOLS = ["Hex keys 1.5–4 mm", "Soldering iron (inserts)", "Saw + file (2020)",
 # each step: title, body (HTML), optional tip / warn, parts list
 GUIDE = [
     {"id": "prepare", "title": "Prepare", "time": "1 week", "summary": "Print the plates, buy the parts and check the critical ones at the counter.", "steps": [
-        {"title": "Print the batches in order", "body": "Slice each batch's STLs for your printer with your own PETG-HS profile (see <code>orca/</code>) and print. Every batch holds the parts for the next stage, so you can start building while the rest prints.", "parts": ["Batches 1–11", "2 kg PETG-HS"], "tip": "Batch 8 (Z bed holder) prints twice. Batches 12–14 are only for the enclosure."},
+        {"title": "Print the batches in order", "body": "Slice each batch's STLs for your printer with your own PETG-HS profile (see <code>orca/</code>) and print. Every batch holds the parts for the next stage, so you can start building while the rest prints.", "parts": ["Batches 1–11", "2 kg PETG-HS"], "tip": "Batches 8–10 (Z bed holder, bottom holder, top holder) print twice. Batches 12–14 are only for the enclosure."},
         {"title": "Buy the hardware", "body": "Almost everything comes from Flux Electronix, so order it in one go to share shipping. The belt, shim washers and LM8LUU bearings come from 3duino and Uge-One.", "parts": ["BOM: Motion", "BOM: Fasteners"]},
         {"title": "Check at the counter", "body": "<ul><li><b>Idler pins</b> (pick one): <b>A</b> 5×30 mm dowel pins, exact fit; <b>B</b> (default) M5×60 with ≥ 30 mm smooth shank, 8.8 grade (12.9 is very hard to cut), ≥ 12 bolts total; <b>C</b> M5 threaded rod cut to 30 mm, cheapest but with slight play on the threads.</li><li><b>20T idler</b>: confirm 20 teeth and an internal bearing.</li><li><b>Shim washers</b>: 0.9–1.0 mm thick.</li><li><b>Belt</b>: rubber GT2, not the PU steel-core belt.</li></ul>", "warn": "Flux's M5 washers (25384) are 1.25 mm and won't fit the idler pockets."},
     ]},
@@ -239,14 +239,14 @@ GUIDE = [
         {"title": "Bottom layer — between the uprights", "body": "The two <b>420 X members</b> and the two 400 Y members fit between the uprights (stand the uprights on the floor first). Same 460 × 440 outside.", "parts": ["2020: 420 ×2", "2020: 400 ×2"]},
         {"title": "Uprights", "body": "The 4× 400 uprights run full height, from the floor to the underside of the top Y members (frame 420 tall). Square everything: equal diagonals on every face before fitting anything else.", "parts": ["2020: 400 ×4"]},
     ]},
-    {"id": "z", "title": "Z axis", "time": "3 h", "summary": "Two rod–screw–rod sides with the motors hanging below the frame.", "steps": [
+    {"id": "z", "title": "Z axis", "time": "3 h", "summary": "Two rod–screw–rod sides, each held by one bottom and one top holder.", "steps": [
         {"title": "Measure the bed", "body": "Check the bed's hole spacing with calipers (expected 240 × 240 on a 310 bed, M4 holes). <code>BED_HOLE</code> in <code>cad/z_axis.py</code> changes the bearing spacing if yours differs."},
-        {"title": "Cut rods and lead screws", "body": "Rods: <b>4× 426 mm</b> from the two 1 m rods. Lead screws: <b>2× ≈ 372 mm</b> from the 1.5 m TR8x8.", "parts": ["8 mm rod ×2", "TR8x8 1.5 m"]},
-        {"title": "Mark where the Z parts go", "body": "No jigs: measure along each side 2020 from the frame's <b>inner</b> faces (front = door side). Both sides are the same, and each top part sits straight above its bottom part; every holder bolts flat against the side 2020, so X needs no measuring.<ul><li>Front rod holders: front edge <b>44.2 mm</b> from the front inner face</li><li>Motor mount: front edge <b>146.2 mm</b> from the front inner face</li><li>Lead-screw top holder: front edge <b>164.2 mm</b> from the front inner face</li><li>Rear rod holders: rear edge <b>79.8 mm</b> from the rear inner face</li></ul>", "tip": "Checks: lead screw centre 182.2 mm from the front face, rods 62.2 mm from the front and 97.8 mm from the rear, X beam ends 48 mm from each side, bed edge 55 mm from the sides and 27.2 mm from the front."},
-        {"title": "Feet, bottom holders and motors", "body": "Poke out the 0.2 mm sacrificial bridges in the 4 frame feet (65 mm) and bolt with 2× M5×12 each (needs a ≥ 65 mm long 4 mm hex key through the bottom clearance bore). Then fit the bottom rod holders (clamp block <b>below</b> the 2020; +y counterbored for M3×20 pinch screws) and the motor mounts; the motor goes in from below with 4× M3×12 (add M3 washers if taps are shallow), shaft up.", "parts": ["Batch 11 feet", "Batch 9", "NEMA17 ×2"]},
+        {"title": "Cut rods and lead screws", "body": "Rods: <b>4× 370 mm</b> from the two 1 m rods. Lead screws: <b>2× ≈ 351 mm</b> from the 1.5 m TR8x8.", "parts": ["8 mm rod ×2", "TR8x8 1.5 m"]},
+        {"title": "Mark where the Z parts go", "body": "No jigs: measure along each side 2020 from the frame's <b>inner</b> faces (front = door side). Both sides are the same, and the top holder sits straight above the bottom one; each holder clips onto the side 2020's inner face, so X needs no measuring.<ul><li>Bottom and top holders: front edge <b>49.2 mm</b> from the front inner face</li><li>Check: their rear edge <b>84.8 mm</b> from the rear inner face</li></ul>", "tip": "Checks: lead screw centre 182.2 mm from the front face, rods 62.2 mm from the front and 97.8 mm from the rear, X beam ends 48 mm from each side, bed edge 55 mm from the sides and 27.2 mm from the front."},
+        {"title": "Feet, bottom holders and motors", "body": "Poke out the 0.2 mm sacrificial bridges in the 4 frame feet (65 mm) and bolt with 2× M5×12 each (needs a ≥ 65 mm long 4 mm hex key through the bottom clearance bore). Then fit the bottom holders: 3 T-nuts in the bottom side 2020's top slot, hook the lip over its inner face and bolt 3× M5×12 from the top. Push each motor up into its recess from below, shaft up, and fit 4× M3×10 from the top.", "parts": ["Batch 11 feet", "Batch 9 ×2", "NEMA17 ×2"]},
         {"title": "Bed holders and X beams", "body": "Slide each bed holder onto its rods (2× LM8LUU each, 1× M5×12 + nut pinch per bearing from the side) and fit the brass nut under the spine (on top of the towers) with <b>4× M3×20 inserted upward from below</b>, nuts on top. Cut the two 2020 X beams to 324 mm and drill 2× Ø4.5 vertically on the centre line, 42 mm from each end (through the slot openings and the core ligaments). Slide 2 T-nuts into each side slot, drop each beam into its two cradles (one on each holder) and fit 1× M5×12 through each cheek, finger-tight for now.", "parts": ["Batch 8 ×2", "LM8LUU ×4", "Brass nut ×2", "2020: 324 ×2"]},
-        {"title": "Top holders, align, bed on", "body": "Poke out the 0.2 mm sacrificial bridges in the 608 lead-screw top holders, fit them with the top rod holders, line everything up, then tighten the pinch screws. The bed bolts to the 2 X beams: M4×40 down through the bed, spring, a printed cap on the beam and the beam, with a thumb nut (Ø30 max) on the beam's underside. Tighten the cradle M5s once the bed is on.", "parts": ["Batch 10", "608ZZ ×2"]},
-        {"title": "Level the two sides", "body": "Both Z motors share one driver. With them unpowered, turn each lead screw by hand until the bed is level side to side, then power on. Re-check after any crash.", "tip": "Bed at its highest (nozzle on the bed): the holder clears the top rod clamps by 3.2 mm and the X beams by 4 mm. Total travel ≈ 321 mm (Klipper <code>position_max: 320</code>)."},
+        {"title": "Top holders, align, bed on", "body": "Set the rods in the bottom holders' pockets and press a 608ZZ into each top holder. Slide 3 T-nuts into the top side 2020's bottom slot, lift the top holder over the rod ends and the lead screw, hook the lip over the inner face and bolt 3× M5×12 from below. The rods are captured between the pockets (no pinch screws). The bed bolts to the 2 X beams: M4×40 down through the bed, spring, a printed cap on the beam and the beam, with a thumb nut (Ø30 max) on the beam's underside. Tighten the cradle M5s once the bed is on.", "parts": ["Batch 10 ×2", "608ZZ ×2"]},
+        {"title": "Level the two sides", "body": "Both Z motors share one driver. With them unpowered, turn each lead screw by hand until the bed is level side to side, then power on. Re-check after any crash.", "tip": "Bed at its highest (nozzle on the bed): the bed holder clears the top holder by 3.5 mm and the X beams by 4 mm. Total travel ≈ 301 mm (Klipper <code>position_max: 298</code>)."},
     ]},
     {"id": "gantry", "title": "Gantry", "time": "4 h", "summary": "Rails, stepper mounts, front towers, X-joints and the X beam.", "steps": [
         {"title": "Cut the rails", "body": "Cut 500 → 375 (1×, 15 holes) and 500 → 350 (2×, 14 holes) with a cut-off disc, carriage off the rail. Deburr and clean with IPA. The 25 mm hole pitch leaves 12.5 mm at each end.", "parts": ["MGN12 500 ×3"]},
@@ -283,7 +283,7 @@ GUIDE = [
         {"title": "Home and PROBE_CALIBRATE", "body": "Tune <code>driver_SGTHRS</code> on X and Y, home Z, run <code>PROBE_CALIBRATE</code> (tip 1.5–2.0 mm above the nozzle beforehand), <code>SAVE_CONFIG</code>, delete the temporary <code>z_offset</code>, then PID for the extruder and bed and a bed mesh."},
     ]},
     {"id": "klipper", "title": "Klipper & tuning", "time": "2 h", "summary": "Config, homing, PID, probe offset and the bed mesh.", "steps": [
-        {"title": "Load the reference config", "body": "Start from the <a href=\"#klipper-config\">reference config</a> (below): X −6.25 … 305, Y 0 … 294.5, Z max 320 (<code>probe:z_virtual_endstop</code> + <code>[safe_z_home]</code> at <code>176.5, 162.36</code>), probe offset (−26.5, −12.36), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
+        {"title": "Load the reference config", "body": "Start from the <a href=\"#klipper-config\">reference config</a> (below): X −6.25 … 305, Y 0 … 294.5, Z max 298 (<code>probe:z_virtual_endstop</code> + <code>[safe_z_home]</code> at <code>176.5, 162.36</code>), probe offset (−26.5, −12.36), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
         {"title": "Sensorless homing", "body": "Tune StallGuard on X and Y so each axis stops cleanly on its printed stop (the X stop blocks and Y bumpers). <code>homing_retract_dist: 0</code>."},
         {"title": "Hotend", "body": "<code>sensor_type: Generic 3950</code>, then <code>PID_CALIBRATE HEATER=extruder TARGET=250</code>. Start PETG-HS at 18–20 mm³/s and raise it after a flow test."},
         {"title": "Probe and mesh", "body": "<code>PROBE_CALIBRATE</code>, then a 5 × 5 mesh (10,10 → 276,278). The probe can't reach the right ≈ 21 mm or rear ≈ 18 mm, so the mesh extrapolates there."},
@@ -319,9 +319,9 @@ PLATES = [
     (5, "Toolhead", "", "4h 58m", 83, "Own toolhead (plate, shroud, probe mount, duct), belt grabbers · tree supports, build plate only"),
     (6, "Stops", "", "1h 00m", 21, "Y bumpers, X stop blocks"),
     (7, "Extras", "", "2h 10m", 50, "Split-loom arm"),
-    (8, "Z bed holder ×2", "", "4h 40m", 113, "Print twice · each plate: 1 holder + 2 bed caps · upright, 45°, supports under the spine"),
-    (9, "Z bottom", "", "5h 56m", 146, "Rod holders ×4, motor mounts ×2"),
-    (10, "Z top", "", "5h 27m", 128, "Rod holders ×4, screw top holders ×2"),
+    (8, "Z bed holder ×2", "", "4h 40m", 97, "Print twice · each plate: 1 holder + 2 bed caps · upright, 45°, supports under the spine"),
+    (9, "Z bottom ×2", "", "4h 30m", 112, "Print twice · one bottom holder per plate, diagonal, top face down"),
+    (10, "Z top ×2", "", "5h 25m", 135, "Print twice · one top holder per plate, diagonal, underside down"),
     (11, "Feet", "", "11h 07m", 264, "Feet ×4 (65 mm) · estimated"),
     (12, "Enclosure A", "", "8h 51m", 233, "Side + front gussets"),
     (13, "Enclosure B", "", "10h 02m", 252, "Rear gussets, hinges, handles"),
@@ -329,7 +329,7 @@ PLATES = [
 ]
 
 BUNDLES = [
-    ("All STLs", "dist/hypercube_300v2_mercury_one1_stls.zip", "8.5 MB", "Print-oriented STLs + acrylic DXFs"),
+    ("All STLs", "dist/hypercube_300v2_mercury_one1_stls.zip", "9.3 MB", "Print-oriented STLs + acrylic DXFs"),
 ]
 
 OTHER_FILES = [

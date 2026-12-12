@@ -295,9 +295,8 @@ def printer_parts(meshes):
     groups = {"PZPrinted": [], "PZCarriage": [], "PZMetal": [], "PZMotors": [], "PZCarHw": [], "PZCarMetal": [], "PZFeet": [], "PZBed": []}
     for s in (-1.0, 1.0):
         for dy in (-Z.ROD_DY, Z.ROD_DY):
-            groups["PZPrinted"].append(side(tm(Z.rod_holder().translate([0, dy, zt])), s))            # top, block down
-            groups["PZPrinted"].append(side(tm(Z.rod_holder().translate([0, dy, zb - 20.0])), s))     # bottom, block below
-            groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, dy, zb - 52.0, zt - 6.5, Z.ROD_D, 24)), s))
+            r0, r1 = Z.z_rod()
+            groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, dy, zb + r0, zb + r1, Z.ROD_D, 24)), s))
             u_hole = Z.X_INNER - Z.BED_HOLE / 2
             pad = zc + Z.ARM_RISE
             fl = zc + Z.RAIL_Z[0]                       # beam underside (thumb nut bears on it)
@@ -306,14 +305,15 @@ def printer_parts(meshes):
                   + Z.zcyl(u_hole, dy, fl - Z.KNOB_H, fl, Z.KNOB_D, 24))      # thumb nut on the beam
             groups["PZCarriage"].append(side(tm(Z.bed_cap().translate([u_hole, dy, pad])), s))
             groups["PZCarHw"].append(side(tm(hw.translate([0, 0, 0])), s))
-        groups["PZPrinted"].append(side(tm(Z.screw_top_holder().translate([0, 0, zt])), s))
-        groups["PZPrinted"].append(side(tm(Z.motor_mount().translate([0, 0, zb])), s))
+        groups["PZPrinted"].append(side(tm(Z.top_holder().translate([0, 0, zt])), s))       # v6: one block under the top 2020
+        groups["PZPrinted"].append(side(tm(Z.bottom_holder().translate([0, 0, zb])), s))    # v6: one block on the bottom 2020
         groups["PZCarriage"].append(side(tm(Z.bed_holder().translate([0, 0, zc])), s))
         if s > 0:                               # the 2 X beams span both sides: add them once; they ride with the bed
             groups["PZCarMetal"].append(side(tm(Z.bed_beams().translate([0, 0, zc])), s))
-        groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, 0, zb + Z.COUPLER_TOP - 12.0, zt - 14.0, 8.0, 24)
-                                         + Z.zcyl(Z.AXIS_U, 0, zb - 19.0, zb + Z.COUPLER_TOP, 19.0, 32)), s))
-        nema = Z.box(Z.AXIS_U - 21.15, Z.AXIS_U + 21.15, -21.15, 21.15, zb + Z.MOTOR_SHELF[0] - Z.NEMA_L, zb + Z.MOTOR_SHELF[0] - 0.05)
+        s0, s1 = Z.lead_screw()
+        groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, 0, zb + s0, zb + s1, 8.0, 24)
+                                         + Z.zcyl(Z.AXIS_U, 0, zb + Z.MOTOR_FACE + 1.0, zb + Z.COUPLER_TOP, 19.0, 32)), s))
+        nema = Z.box(Z.AXIS_U - 21.15, Z.AXIS_U + 21.15, -21.15, 21.15, zb + Z.MOTOR_FACE - Z.NEMA_L, zb + Z.MOTOR_FACE - 0.05)
         groups["PZMotors"].append(side(tm(nema), s))
         zn = zc + Z.HB_NUT_Z                    # brass-nut flange face under the holder's plate
         nut = Z.zcyl(Z.AXIS_U, 0, zn - Z.NUT_FLANGE, zn, 22.0, 32) + Z.zcyl(Z.AXIS_U, 0, zn, zn + 11.5, 10.2, 24)

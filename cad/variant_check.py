@@ -1,4 +1,4 @@
-"""Asserts the 200 variant prints identically to the 300 build except z_bed_holder (the aluminium rail is cut to length, not printed).
+"""Asserts the 200 variant prints identically to the 300 build except z_bed_holder, z_bottom_holder and z_top_holder (the aluminium rail is cut to length, not printed).
 
 Builds every frame/toolhead/Z-axis part in both variants (in memory / temp dirs, nothing in stl/ is touched) and
 compares volume and extents. Enclosure printed parts are checked by cad/enclosure.py's own output (same lines).
@@ -41,5 +41,5 @@ if __name__ == "__main__":
     a, b = probe("300"), probe("200")
     diff = sorted(k for k in a if a[k] != b[k])
     print("parts that differ in the 200 variant:", diff)
-    assert diff == ["z_axis/z_bed_holder"], diff
-    print("OK: only the bed holder changes.")
+    assert diff == ["z_axis/z_bed_holder", "z_axis/z_bottom_holder", "z_axis/z_top_holder"], diff
+    print("OK: only the bed holder and the two Z holders change.")

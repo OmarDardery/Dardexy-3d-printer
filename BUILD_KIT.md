@@ -66,19 +66,18 @@ Per side, in one line along Y on the inner face of the left/right 2020s: **8 mm 
 
 | Part (`stl/z_axis/`) | Per side | Total | Hardware each |
 |---|---:|---:|---|
-| `z_rod_holder` (top and bottom, all the same way up: the bottom ones' clamp blocks hang **below** the bottom 2020) | 4 | 8 | 2× M5×10 + T-nut, 2× M3×20 + nut (pinch, +y counterbored) |
-| `z_motor_mount` (shelf flush with the underside of the bottom 2020; the motor hangs **below the frame**, shaft up) | 1 | 2 | 2× M5×10 + T-nut, 4× M3×12 into the motor |
-| `z_screw_top_holder` (608ZZ pocket, opens downward) | 1 | 2 | 2× M5×10 + T-nut (poke out the 0.2 mm print bridge) |
-| `z_bed_holder` (v5: two LM8LUU towers joined at the top by a 10 mm spine with the brass nut under it; from the foot of each tower a web rises to a cradle beside the bed screw that holds that side's X beam. Printed upright at 45°, with supports under the spine) | 1 | 2 | 2× M5×12 + M5 nut (bearing pinch, 1 per tower, from the side), 4× M5×12 + T-nut (1 per cradle cheek, into the beam's side slots), 4× M3×20 + nut (brass nut, upward from below) |
+| `z_bottom_holder` (v6: 12 mm block on **top** of the bottom side 2020, a rectangle with a zigzag truss inside; a lip with a key clips onto the 2020's inner face; 2 blind rod pockets; the NEMA17 hangs **under** it, inside the frame, in a 3 mm recess) | 1 | 2 | 3× M5×12 + T-nut (down into the 2020's top slot), 4× M3×10 into the motor (from the top) |
+| `z_top_holder` (v6: 18 mm block **under** the top side 2020, same layout with a 608ZZ pocket instead of the motor; pockets open downward) | 1 | 2 | 3× M5×12 + T-nut (up into the 2020's bottom slot, from below) |
+| `z_bed_holder` (v6: two LM8LUU towers joined at the top by a 10 mm spine with the brass nut under it; from the foot of each tower a web rises to a cradle beside the bed screw that holds that side's X beam. Printed upright at 45°, with supports under the spine) | 1 | 2 | 2× M5×12 + M5 nut (bearing pinch, 1 per tower, from the side), 4× M5×12 + T-nut (1 per cradle cheek, into the beam's side slots), 4× M3×20 + nut (brass nut, upward from below) |
 | `z_bed_cap` (1.5 mm cap on the beam's top face at each bed screw: its key drops into the open slot, the spring sits on it) | 2 | 4 | — |
 | **2020 X beam**, 324 mm (200 build: 224), not printed: 2 per printer, along X at Y ±120 (200 build: ±104.5), each one spans both holders and rides with the bed; drill 2× Ø4.5 mm vertically on the centre line **42 mm from each end** (200 build: 7.5 mm), i.e. 240 mm apart (209), see step 2 of the Z section | — | 2 | 2× M5 T-nut in each side slot (for the cradle M5s); 2× (M4×40 + cap + spring + thumb nut) |
-| `frame_foot` (**65 mm** tall L-foot: the motors hang 55 mm below the frame) | — | 4 | 2× M5×12 + T-nut (58 mm deep counterbore from below; poke out the 0.2 mm print bridge; needs a ≥ 65 mm long 4 mm hex key) |
+| `frame_foot` (**65 mm** tall L-foot: the Z motors hang 25 mm below the frame) | — | 4 | 2× M5×12 + T-nut (58 mm deep counterbore from below; poke out the 0.2 mm print bridge; needs a ≥ 65 mm long 4 mm hex key) |
 
-Prints: batches 8–11 in [PARTS_LIST](PARTS_LIST.md) (print batch 8 twice; each plate holds one holder and two caps). Or print one side's Z parts on one plate, twice (see PARTS_LIST).
+Prints: batches 8–11 in [PARTS_LIST](PARTS_LIST.md) (batches 8–10 twice: one bed holder + two caps, one bottom holder, one top holder per plate).
 
-**Checked:** only the holder's spine needs supports. With the bed at its highest point (nozzle on the bed), the bed holder clears the top rod clamps by 3.2 mm and the X beams by 4.0 mm (`python3 cad/z_clearance.py`; `ARM_RISE = 12.0` is the beam top). `python3 cad/z_fit_sim.py` sweeps the bed, beams, caps, springs, screws and knobs through the whole travel on both builds (every 2 mm, exact mesh booleans) against the rods, lead screw, rod and screw holders, coupler, motor mount and frame: no contact, 3 mm spare above `position_max` (`sim/z_fit.json`, `sim/z_fit_200.json`). Everything at the top that sticks inward past the 2020 stays below Z −46.35; the toolhead never goes lower than −30.5.
+**Checked:** only the bed holder's spine needs supports. With the bed at its highest point (nozzle on the bed), the bed holder clears the top holder by 3.5 mm (200 build 4.2) and the X beams clear it by 4.0 mm (`python3 cad/z_clearance.py`; `ARM_RISE = 12.0` is the beam top). `python3 cad/z_fit_sim.py` sweeps the bed, beams, caps, springs, screws and knobs through the whole travel on both builds (every 2 mm, exact mesh booleans) against the rods, lead screw, top and bottom holders, coupler, motor and frame: no contact, 3 mm spare above `position_max` (`sim/z_fit.json`, `sim/z_fit_200.json`). The top holder stays under the top 2020; the toolhead never goes lower than −30.5.
 
-Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-store). Reused: your 2 Z NEMA17s (anything up to 48 mm long fits above the floor on the 65 mm feet) and your bed's springs (the screws are 4× **M4×40** with a thumb nut of Ø30 mm or less under the beam). The two 324 mm X beams need the spare 500 plus **one more 2020 stick** (cut 324 from each; the 176 mm leftovers are spare).
+Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-store). Reused: your 2 Z NEMA17s (anything up to 48 mm long; it ends 25 mm below the frame, 40 mm over the floor on the 65 mm feet) and your bed's springs (the screws are 4× **M4×40** with a thumb nut of Ø30 mm or less under the beam). The two 324 mm X beams need the spare 500 plus **one more 2020 stick** (cut 324 from each; the 176 mm leftovers are spare).
 
 ### Where each Z part goes (measure, no jigs)
 
@@ -86,16 +85,14 @@ Every distance is from the frame's **inner** faces (the faces that look into the
 
 | Part (both sides, top and bottom) | Measure | 300 build | 200 build |
 |---|---|---:|---:|
-| Front rod holder (top + bottom) | its **front** edge from the **front** inner face | **44.2** | **9.7** |
-| Motor mount (bottom) | its **front** edge from the **front** inner face | **146.2** | **96.2** |
-| Lead-screw top holder (top) | its **front** edge from the **front** inner face | **164.2** | **114.2** |
-| Rear rod holder (top + bottom) | its **rear** edge from the **rear** inner face | **79.8** | **45.3** |
+| Bottom + top holder | its **front** edge from the **front** inner face | **49.2** | **14.7** |
+| Check: bottom + top holder | its **rear** edge from the **rear** inner face | 84.8 | 50.3 |
 | Check: lead screw centre | from front / rear inner face | 182.2 / 217.8 | 132.2 / 167.8 |
 | Check: rod centres | front rod from front / rear rod from rear | 62.2 / 97.8 | 27.7 / 63.3 |
 | Check: X beam ends (centred) | from each side inner face | 48 | 48 |
 | Check: bed plate edge | from side / front / rear inner face | 55 / 27.2 / 62.8 | 53 / 25.2 / 60.8 |
 
-Fix the bottom parts first, drop a rod in and use it to line up the top holder (a square against the rod also works), then tighten. The rods and bed edges are checks: if they are off by more than about 1 mm, re-measure before tightening the pinch screws.
+Fix the bottom holder first, set the rods in its pockets and use them to line up the top holder (a square against a rod also works), then tighten. The rods and bed edges are checks: if they are off by more than about 1 mm, re-measure before tightening.
 
 ### Build notes (Z axis)
 1. **Measure first:** the 240 mm bed-hole spacing comes from seller listings for the common 310 × 310 bed, so check yours with calipers. `BED_HOLE` in `cad/z_axis.py` changes the bearing spacing.
@@ -109,13 +106,13 @@ Fix the bottom parts first, drop a rod in and use it to line up the top holder (
 
    **Drilling:** a 2020 has a 6.2 mm slot opening in the middle of its top and bottom faces, so a hole on the centre line only cuts the core's solid ligament above and below the centre bore. Mark the hole from each end on the centre line, clamp the beam, pilot with 3 mm through the slot opening and both ligaments, then open to 4.5 mm and deburr. Keep the drill vertical (drill stand or a square block as a guide). Cut square and deburr the ends. **Heat:** the beams sit 13 mm under the bed; put a 3 mm cork or silicone insulation mat under the heated bed and, on the first long print, check that the holders stay cool enough to touch (about 50 °C); if they get hot, reprint them in ASA. **Printing the holder:** upright, rotated 45°, with the two caps on the same plate, brim 5–8 mm, normal (snug) supports under the spine, on textured PEI with the door closed.
    **Z drive notes:** use a *flexible* 5×8 coupler (the top 608 also locates the screw, so a rigid one over-constrains it). Both Z motors share one driver (wired in parallel, same direction): check the motors and the driver for heat on the first long print (`run_current` is for the driver, split between the two motors).
-3. **Cut lengths:** for `H` = 380 mm (the vertical distance from the underside of the top side 2020 to the top of the bottom side 2020, with motors and bottom rod clamps hanging below the frame): **rods 426 mm** (from the bottom of the lower clamp block, 52 mm under the bottom 2020's top, to the top of the upper one) and **lead screws ≈ 372 mm** (12 mm into the coupler, 6 mm into the 608). Poke out the 0.2 mm sacrificial bridge layers in `z_screw_top_holder` and `frame_foot`. Z travel ≈ 321 mm (`position_max: 320`; the fit simulation finds the first contact at 323). The spine on top of the towers is what buys the extra 35 mm: the brass nut now rides 35 mm higher on the holder.
+3. **Cut lengths:** for `H` = 380 mm (the vertical distance from the underside of the top side 2020 to the top of the bottom side 2020): **rods 370 mm** (= H − 10; each rod sits on the 2 mm floor of a bottom-holder pocket and reaches 10 mm into the top holder, 0.5 mm short of its 3 mm roof, so it is captured with no pinch screws) and **lead screws ≈ 351 mm** (12 mm into the coupler, 6 mm into the 608). Poke out the 0.2 mm sacrificial bridge in `frame_foot`. Z travel ≈ 301 mm (`position_max: 298`; the fit simulation finds the first contact at 301, bearings on the bottom holder). The bed holder's towers sit 13 mm higher than v5, as high as they go: at Z 0 they stop 3.5 mm under the top holder. 200 build: rods 290, screws ≈ 271, `position_max: 218`.
 4. **Order:**
-   - Fit the frame feet first (the motor and bottom rod clamps hang below the frame; needs a ≥ 65 mm long 4 mm hex key), then the bottom rod holders (clamp block down, below the 2020) and the motor mount, then the motor from below (4× M3×12 down through the shelf; add a washer if your NEMA17 taps are ≤ 4.5 mm deep).
+   - Fit the frame feet first (needs a ≥ 65 mm long 4 mm hex key), then the bottom holder: slide 3 T-nuts into the bottom side 2020's top slot, hook the lip and key over its inner face and fit 3× M5×12 from the top. Push the motor up into the recess from below (shaft up) and fit 4× M3×10 from the top (5 mm of thread in the motor).
    - Fit the bed holder on the rods (an LM8LUU in each tower, pinched with 1× M5×12 + nut from the side), and bolt the brass nut under the plate with 4× **M3×20 upward from below** (nuts on top of the plate).
    - Cut and drill the 2 X beams, slide 2 spring T-nuts into each side slot of each beam (4 per beam), drop the beams into the four cradles and fit 1× M5×12 through each cheek (8 in all). The bed's 4 screws line the beams up, so leave these finger-tight until the bed is on. Then set the bed on the beams: M4×40 down through the bed, spring, cap and beam, thumb nut underneath on the beam.
-   - Fit the top rod holders and the 608 holder last.
-   - Line everything up with the rods, then tighten the pinch screws.
+   - Set the rods in the bottom pockets and the 608 in the top holder, slide 3 T-nuts into the top side 2020's bottom slot, lift the top holder over the rod ends and the lead screw and fit 3× M5×12 from below.
+   - Line everything up with the rods, then tighten.
 5. **Keeping both sides level (one driver):** with both motors unpowered, turn each lead screw by hand until the bed is level side to side, then power on. Re-check after any crash.
 6. **Nozzle brush conflict:** on the Rev 20.6 `460 mm` frame, the −X stop is at `bed X −6.25` (300 mm bed) / `−1.25` (310 mm bed), leaving no room on the left for the 14 mm brush bracket (`bed X −15..−1`) — skip Batch 7's brush parts unless the brush is mounted elsewhere inside reachable XY.
 
@@ -208,11 +205,11 @@ Numbers from [`cad/variants.py`](cad/variants.py) and [`sim/report_200.json`](si
 | X stop block outer end (step 8) | frame X ±192 | **±142**; the carriage hits it at nozzle X ±106.25 (300: ±156.25), same 1.0 mm and 3.5 mm margins |
 | Y bumpers / stepper-tower front face | Y +199.85 / +195 | **Y +149.85 / +145** (everything at the rear moves 50 mm forward; the Y-plus stop contact is at beam Y 111.35) |
 | Belt (step 9) | 1.90 m per loop | **1.50 m** per loop (path 1.383 m); both loops use 3.0 m of the 5 m |
-| Z rods / lead screws (Z section) | 426 / ≈ 372 | **346 / ≈ 292**; Z travel ≈ 241 mm (`position_max: 240`) |
+| Z rods / lead screws (Z section) | 370 / ≈ 351 | **290 / ≈ 271**; Z travel ≈ 221 mm (`position_max: 218`) |
 | Printed Z parts | `z_bed_holder` ×2 | **`z_bed_holder_200` ×2** (plates 15 and 16 replace 8 and 11) |
 | Z X beams (2020) | 2× 324 mm, holes 42 mm from the ends | **2× 224 mm**, holes 7.5 mm from the ends, both from the spare 500 |
 | Bed | 310 × 310 plate, M4 × 40 screws, 240 mm holes, thumb nuts up to Ø 30 mm | 214 × 214 plate, **M3 × 40 screws**, 209 mm holes, thumb nuts up to Ø 18 mm |
 | Acrylic | `dxf/enclosure/` | `dxf/enclosure_200/` (sides 396 × 490, rear 378 × 490, door 377 × 488, lid 384 × 396) |
 | Klipper | `printer.cfg` | `printer_200.cfg`: X −6.25..205, Y 0..194.5, bed centre 100,100, mesh 10,10 .. 174,176 |
 
-Printable area is about 200 × 194 mm (nozzle Y reach −117.89..+76.21 against a 214 mm plate). The Z clearance is checked by `cad/z_clearance.py`: with the bed at the nozzle, the holder clears the top rod clamp by 3.2 mm and the X beams by 4.0 mm on both builds.
+Printable area is about 200 × 194 mm (nozzle Y reach −117.89..+76.21 against a 214 mm plate). The Z clearance is checked by `cad/z_clearance.py`: with the bed at the nozzle, the bed holder clears the top holder by 4.2 mm (300 build 3.5) and the X beams by 4.0 mm.
