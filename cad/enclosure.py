@@ -5,7 +5,7 @@ World coordinates = the gantry model (README): frame 460 x 440 outer (Rev 20.6: 
 full-height uprights), 2020 tops at Z = -19.85, bottom at Z = -439.85 (300) / -359.85 (200). Measured protrusions of the Mercury parts (cad/mercury_simulate.py loaders):
   X-joints reach X = +-233.5 (Z -6.8..26.9)          -> side panels' inner faces at X = +-239 (5.5 mm clear)
   rear stepper mounts reach Y = 252 (Z up to 25.6),
-  XY motors sit on top (Y 207..249, Z 25.65..~74)    -> rear panel's inner face at Y = 256 (4 mm clear)
+  XY motors sit on top, turned 33.2 deg (Y ~201..255, Z 25.65..~74) -> rear panel inner face at Y = 256 (~1.2 mm clear)
   front tension plates reach Y = -224 (Z -71.6..-9.6) -> door's inner face at Y = -234 (10 mm clear)
   V6 top at Z = 45 (+ PC4 collet), motors ~74        -> lid underside at Z = +130.15 (150 mm above the frame)
 
