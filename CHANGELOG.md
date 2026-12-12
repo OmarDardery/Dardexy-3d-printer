@@ -2,6 +2,11 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Z part placement measurements and optional upgrades
+- **Placement without jigs (omar):** new `placement()` in `cad/z_axis.py` gives every Z part's position from the frame's inner faces (300 / 200): front rod holders' front edge 44.2 / 9.7 mm from the front face, motor mount 146.2 / 96.2, lead-screw top holder 164.2 / 114.2, rear rod holders' rear edge 79.8 / 45.3 mm from the rear face, plus checks (screw, rods, X beam ends, bed edges). Table in BUILD_KIT §3, a new "Mark where the Z parts go" guide step on the site, and the numbers in the manual's rod holder, motor mount and top holder steps.
+- **Z travel unchanged (omar: keep the sizes):** 300 build ≈ 321 mm (`position_max: 320`), 200 build ≈ 241 mm (`240`). The bed can't go lower: the brass-nut M3 heads end 2.4 mm over the coupler and the bearings 5 mm over the bottom rod holders (`cad/z_fit_sim.py`). Fixed stale Z numbers on the site (guide tip said 306 / `position_max: 305`, reference and Klipper step said Z 285).
+- **Optional upgrades (not part of the base build):** accelerometer + input shaper, bed thermal cutoff, filament runout sensor, separate Z drivers + `Z_TILT_ADJUST`, direct drive. BUILD_KIT section, README pointer and an optional site guide phase.
+
 ## CoreXY motors turned to match the stock mounts
 - **Viewer fix (omar):** the stock Mercury stepper-mount top caps hold the NEMA17 at an angle: their 4 M3 holes (31 mm square) are turned **33.2°** (left counter-clockwise, right clockwise, seen from above; measured from the STLs). The viewer drew the motors square to the frame, so the motor holes missed the cap holes. The motors are now turned about the shaft to match, with chamfered corners (53.6 mm across). No printed part changes. Both sizes use the same code.
 - **Clearances:** `mercury_simulate.py` and `toolhead_own_gantry.py` use the turned body (ALL CLEAR, 300 and 200; toolhead still at least 5 mm from the motors). The motor corners now come within about 1.2 mm of the enclosure rear panel (was 7 mm), kept as is (omar); manual and guide text updated.

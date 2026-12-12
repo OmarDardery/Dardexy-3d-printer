@@ -80,6 +80,23 @@ Prints: batches 8–11 in [PARTS_LIST](PARTS_LIST.md) (print batch 8 twice; each
 
 Hardware to buy is in [PARTS_LIST §3](PARTS_LIST.md#3-buy--consolidated-by-store). Reused: your 2 Z NEMA17s (anything up to 48 mm long fits above the floor on the 65 mm feet) and your bed's springs (the screws are 4× **M4×40** with a thumb nut of Ø30 mm or less under the beam). The two 324 mm X beams need the spare 500 plus **one more 2020 stick** (cut 324 from each; the 176 mm leftovers are spare).
 
+### Where each Z part goes (measure, no jigs)
+
+Every distance is from the frame's **inner** faces (the faces that look into the printer), measured along the 2020 with a ruler or calipers. Front is the side with the door. Both sides are identical, and each top part sits straight above its bottom part. In X nothing needs measuring: every holder bolts flat against the side 2020, which puts the rods and screw 30 mm in from it. Numbers come from `placement()` in `cad/z_axis.py` (printed by `python3 cad/z_axis.py`).
+
+| Part (both sides, top and bottom) | Measure | 300 build | 200 build |
+|---|---|---:|---:|
+| Front rod holder (top + bottom) | its **front** edge from the **front** inner face | **44.2** | **9.7** |
+| Motor mount (bottom) | its **front** edge from the **front** inner face | **146.2** | **96.2** |
+| Lead-screw top holder (top) | its **front** edge from the **front** inner face | **164.2** | **114.2** |
+| Rear rod holder (top + bottom) | its **rear** edge from the **rear** inner face | **79.8** | **45.3** |
+| Check: lead screw centre | from front / rear inner face | 182.2 / 217.8 | 132.2 / 167.8 |
+| Check: rod centres | front rod from front / rear rod from rear | 62.2 / 97.8 | 27.7 / 63.3 |
+| Check: X beam ends (centred) | from each side inner face | 48 | 48 |
+| Check: bed plate edge | from side / front / rear inner face | 55 / 27.2 / 62.8 | 53 / 25.2 / 60.8 |
+
+Fix the bottom parts first, drop a rod in and use it to line up the top holder (a square against the rod also works), then tighten. The rods and bed edges are checks: if they are off by more than about 1 mm, re-measure before tightening the pinch screws.
+
 ### Build notes (Z axis)
 1. **Measure first:** the 240 mm bed-hole spacing comes from seller listings for the common 310 × 310 bed, so check yours with calipers. `BED_HOLE` in `cad/z_axis.py` changes the bearing spacing.
 2. **Aluminium X beams (no printed arms):** two 2020 beams run along X, one under the front bed holes and one under the rear ones (Y ±120), and each spans both holders, so they move up and down with the bed. Each holder has a cradle under each beam, beside the bed screw: the beam drops in from above and is clamped by 2× M5×12, one through each cheek into a T-nut in the beam's side slot. Each M4×40 goes down through a bed corner hole, a spring, a printed 1.5 mm `z_bed_cap` (its key sits in the beam's open top slot so the spring can't drop into it) and the beam, into a thumb nut that bears straight on the beam's underside; turn it to level. That stack (3 + 10 + 1.5 + 20 mm) leaves 5.5 mm of thread for the nut. The checks assume the bed top sits 14.5 mm above the beam top (3 mm plate + 10 mm compressed spring + 1.5 mm cap); if yours sits higher, set `BED_ABOVE_ARM` to match. Check that your bed's holes are M4.
@@ -111,6 +128,18 @@ Do these in order, with the PSU switched off until step 3 is done.
 3. **Measure the bed resistance** with a multimeter, cold, leads disconnected: power is 24² / R = 576 / R. It must stay under the MOSFET (25 A, 600 W at 24 V) and the PSU (300 mm: LRS-600-24, 25 A; 200 mm: LRS-350-24, 14.6 A, with about 5 A for everything else). If the 300 mm bed is above 500 W, upgrade the PSU and MOSFET first. Check the MOSFET input polarity, fuse the PSU feed, and confirm the 4010, 5015 and board fan are 24 V parts.
 4. **Dry checks, unpowered heaters:** every motor moves the correct way for X, Y and Z (flip `dir_pin` `!` if not; CoreXY A/B move X and Y together); belts tensioned equally; both Z screws level; thermistors read room temperature; probe triggers and releases; a manual hand on the PSU switch for the first homing.
 5. **`G28` and `PROBE_CALIBRATE`.** Tune sensorless `driver_SGTHRS` on X and Y until each axis stops on its printed stop, then home Z and run `PROBE_CALIBRATE` (probe tip 1.5-2.0 mm above the nozzle tip beforehand), `SAVE_CONFIG`, and delete the temporary `z_offset: 1.0`. Then `PID_CALIBRATE` for the extruder (250 °C) and bed, and `BED_MESH_CALIBRATE`.
+
+## Optional upgrades (not part of the base build)
+
+The base build is everything above this section and is complete as it is: print, buy, build and run it without any of these. Each upgrade can be added later without reprinting base parts unless noted.
+
+| Upgrade | Why | What it takes |
+|---|---|---|
+| **Accelerometer + input shaper** | Faster printing with less ringing; Klipper measures the resonances and picks the shaper | A USB accelerometer (ADXL345 on an RP2040 board, e.g. BTT ADXL345 V2, or a Pi Pico + ADXL345 module), because the homeserver host has no SPI header. Zip-tie it to the toolhead, add it as a second MCU, run `SHAPER_CALIBRATE`, then remove it |
+| **Bed thermal cutoff** | Hardware backup if the bed MOSFET fails on (Klipper can't switch it off then) | A normally-closed bimetal thermostat (KSD301 type, about 130 °C) on the bed underside, wired in the MOSFET module's **signal** line, not in the 24 V bed current |
+| **Filament runout sensor** | Pauses the print when the spool runs out | Switch-type sensor on the bowden path, into the board's free E0-STOP input (PC15), plus a `[filament_switch_sensor]` section |
+| **Separate Z drivers + `Z_TILT_ADJUST`** | Klipper levels the bed side to side by itself instead of by hand | A 5th stepper driver (the SKR Mini E3 V3 uses all four), e.g. a bigger board or a second MCU; config changes only, no printed parts |
+| **Direct-drive extruder** | Better for flexible filament and shorter retraction | BMG-style extruder + 34 mm pancake NEMA17; needs a new toolhead mount (**not designed yet**) |
 
 ## 4. Enclosure (new, `cad/enclosure.py`)
 

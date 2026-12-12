@@ -20,6 +20,9 @@ ZB = 20.0 + LIFT            # bottom-local z = 0
 XI, YC = Z.X_INNER, Z.Y_BED_CENTER
 ZC = 130.0 + ZB             # bed holder local z = 0 for the assembly shots
 ASSETS = HERE / "_assets" / "z"
+PL = Z.placement()           # where each part goes, from the frame's inner faces (no jigs)
+ROD_POS = (f"Position (from the frame's inner faces): front holders' front edge <b>{PL['front_rod_holder_edge']:.1f} mm</b> from the front face, "
+           f"rear holders' rear edge <b>{PL['rear_rod_holder_edge']:.1f} mm</b> from the rear face. ")
 objs, scenes, ORDER = [], [], []
 
 
@@ -134,7 +137,7 @@ def side_block(s):
     # --- bottom rod holders + motor mounts
     for k, dy in enumerate((-Z.ROD_DY, Z.ROD_DY)):
         sc = scene(f"Z4.{P}{k+1}", f"Bottom rod holder, {nm}, {'front' if dy < 0 else 'rear'}",
-                   "The clamp block hangs <b>below</b> the bottom 2020. 2 × M5×10 + T-nut into the 2020, then the rod pinch: 2 × M3×20 with a nut in the hex pocket.",
+                   ROD_POS + "The clamp block hangs <b>below</b> the bottom 2020. 2 × M5×10 + T-nut into the 2020, then the rod pinch: 2 × M3×20 with a nut in the hex pocket.",
                    camp(0, dy, 0, [-s * 160, -170 if dy < 0 else 170, -120]), L2W(s, 20, dy, -10, ZB), "Block hangs below the frame, rod bore in line.")
         stl(f"{P}_rhb{k}", "rod_holder", s, (dy, 0), ZB - 20.0, [dict(scene=sc, order=1, type="in", frm=V(0, 0, -60))])
         for q, yy in enumerate((-11, 11)):
@@ -143,7 +146,8 @@ def side_block(s):
         for q, zz in enumerate((-25.0, -13.5)):
             nut(f"{P}_rhb{k}_n{q}", s, (38.5, dy - 9.8, zz + 0 - 20), (0, 1, 0), ZB, sc, 4)
             screw(f"{P}_rhb{k}_m3{q}", s, (38.5, dy + 6.5, zz - 20), (0, -1, 0), ZB, "M3×20", sc, 5 + q)
-    sc = scene(f"Z5.{P}", f"Z motor and mount, {nm}", "The motor mount's shelf is flush with the underside of the bottom 2020. 2 × M5×10 + T-nut into the 2020, then the NEMA17 hangs <b>below</b> "
+    sc = scene(f"Z5.{P}", f"Z motor and mount, {nm}", f"Front edge <b>{PL['motor_mount_front_edge']:.1f} mm</b> from the front inner face. "
+               "The motor mount's shelf is flush with the underside of the bottom 2020. 2 × M5×10 + T-nut into the 2020, then the NEMA17 hangs <b>below</b> "
                "the shelf with 4 × M3×12 down through it (shaft up; add M3 washers if the motor taps are shallow).",
                camp(0, 0, 0, [-s * 220, -260, -140]), L2W(s, 40, 0, -45, ZB), "Motor bottom 55 mm below the frame.")
     stl(f"{P}_mm", "motor_mount", s, (0, 0), ZB - 20.0, [dict(scene=sc, order=1, type="in", frm=V(0, 0, -70))])
@@ -193,7 +197,7 @@ def side_block(s):
             q += 1
     # --- top holders
     for k, dy in enumerate((-Z.ROD_DY, Z.ROD_DY)):
-        sc = scene(f"Z9.{P}{k+1}", f"Top rod holder, {nm}, {'front' if dy < 0 else 'rear'}", "Fit the top rod holder with its clamp block hanging below the top 2020: 2 × M5×10 + T-nut, then the rod pinch (2 × M3×20 + nut). "
+        sc = scene(f"Z9.{P}{k+1}", f"Top rod holder, {nm}, {'front' if dy < 0 else 'rear'}", ROD_POS + "Straight above the bottom one. Fit the top rod holder with its clamp block hanging below the top 2020: 2 × M5×10 + T-nut, then the rod pinch (2 × M3×20 + nut). "
                    "Do not tighten the pinch yet.", camp(0, dy, 0, [-s * 160, -170 if dy < 0 else 170, 20]), L2W(s, 20, dy, -10, ZT),
                    "Rod bore in line with the bottom holder.")
         stl(f"{P}_rht{k}", "rod_holder", s, (dy, 0), ZT, [dict(scene=sc, order=1, type="in", frm=V(0, 0, 60))])
@@ -204,7 +208,7 @@ def side_block(s):
             nut(f"{P}_rht{k}_n{q}", s, (38.5, dy - 9.8, zz), (0, 1, 0), ZT, sc, 4)
             screw(f"{P}_rht{k}_m3{q}", s, (38.5, dy + 6.5, zz), (0, -1, 0), ZT, "M3×20", sc, 5 + q)
     sc = scene(f"Z9.{P}3", f"Lead-screw top holder and 608, {nm}", "The 608ZZ presses into the holder's pocket (it opens downward) and the screw's top end enters it. Poke out the 0.2 mm bridge over the screw holes first, "
-               "then 2 × M5×10 + T-nut.", camp(0, 0, 0, [-s * 200, -200, 40]), L2W(s, 30, 0, -10, ZT), "Screw spins freely in the 608.")
+               f"then 2 × M5×10 + T-nut, front edge <b>{PL['top_holder_front_edge']:.1f} mm</b> from the front inner face.", camp(0, 0, 0, [-s * 200, -200, 40]), L2W(s, 30, 0, -10, ZT), "Screw spins freely in the 608.")
     stl(f"{P}_sth", "screw_top_holder", s, (0, 0), ZT, [dict(scene=sc, order=1, type="in", frm=V(0, 0, 60))])
     cyl(f"{P}_608", V(ux, uy, ZT - 6.5 + 3.5 - 10), [[22, -3.5, 3.5]], 8, [dict(scene=sc, order=0, type="in", frm=V(0, 0, -50))], cls="steel")
     for q, yy in enumerate((-11, 11)):

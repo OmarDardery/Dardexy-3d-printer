@@ -105,6 +105,10 @@ probe_count: 5, 5
 
 Nozzle wipe macro: [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg) (setup in [BUILD_KIT](BUILD_KIT.md) step 10; Rev 20.6: the narrower frame leaves no reachable strip left of the bed, so the brush is unsupported).
 
+## Optional upgrades
+
+The base build is complete without them. Accelerometer + input shaper, bed thermal cutoff, filament runout sensor, separate Z drivers with `Z_TILT_ADJUST`, direct drive: see [BUILD_KIT § Optional upgrades](BUILD_KIT.md#optional-upgrades-not-part-of-the-base-build).
+
 ## 200 mm bed variant
 A smaller build (214 mm MK2b-style bed, 360 × 340 frame) shares every printed part except `z_bed_holder_200.stl`. Cut lengths and BOM diff: [PARTS_LIST_200.md](PARTS_LIST_200.md). Klipper: `klipper/printer_200.cfg`. CAD/sim: `DARDEXY_VARIANT=200 python3 cad/mercury_simulate.py`.
 

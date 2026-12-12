@@ -350,6 +350,26 @@ def world_right(name, m):
     return mir.translate([0, 0, Z_TOP_UNDERSIDE])
 
 
+def placement():
+    """Where to fix each Z part, measured from the frame's INNER faces (mm), so no positioning jigs are needed.
+    Front = -Y. Both sides are identical (the left side is the right side turned 180 deg; the rods sit symmetric
+    about the screw). Part edges are the printed parts' outer faces along Y."""
+    fy_in = (_variants.BASE["frame_y_out"] - _V["dy"] - 40.0) / 2.0
+    scr_f, scr_r = fy_in + Y_BED_CENTER, fy_in - Y_BED_CENTER        # lead screw from the front / rear inner face
+    half = {n: (f().bounding_box()[4] - f().bounding_box()[1]) / 2 for n, f in
+            (("rod", rod_holder), ("top", screw_top_holder), ("motor", motor_mount))}
+    bed = _V["bed_plate_mm"][0] / 2.0
+    return dict(
+        axis_from_side=AXIS_U,
+        screw_from_front=scr_f, screw_from_rear=scr_r,
+        front_rod_from_front=scr_f - ROD_DY, rear_rod_from_rear=scr_r - ROD_DY,
+        front_rod_holder_edge=scr_f - ROD_DY - half["rod"], rear_rod_holder_edge=scr_r - ROD_DY - half["rod"],
+        motor_mount_front_edge=scr_f - half["motor"], top_holder_front_edge=scr_f - half["top"],
+        beam_end_from_side=X_INNER - RAIL_L / 2.0,
+        bed_from_side=X_INNER - bed, bed_from_front=scr_f - bed, bed_from_rear=scr_r - bed,
+    )
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for name, (fn, rot) in PRINT.items():
@@ -374,3 +394,4 @@ if __name__ == "__main__":
     print(f"Z travel (bed top at the nozzle -> lowest): {holder_at_z0 - holder_lowest:.1f} mm "
           f"(uprights {UPRIGHT_L:.0f} full height; rods {rod_l:.0f}, lead screw ~{screw_l:.0f}; "
           f"motor bottom {-motor_bottom - 20:.0f} below the frame, feet {FOOT_H:.0f})")
+    print("Placement from the frame inner faces (mm):", {k: round(v, 1) for k, v in placement().items()})
