@@ -7,6 +7,10 @@ Current state: [README](README.md). Verification numbers for the current revisio
 - **Z travel unchanged (omar: keep the sizes):** 300 build ≈ 321 mm (`position_max: 320`), 200 build ≈ 241 mm (`240`). The bed can't go lower: the brass-nut M3 heads end 2.4 mm over the coupler and the bearings 5 mm over the bottom rod holders (`cad/z_fit_sim.py`). Fixed stale Z numbers on the site (guide tip said 306 / `position_max: 305`, reference and Klipper step said Z 285).
 - **Optional upgrades (not part of the base build):** accelerometer + input shaper, bed thermal cutoff, filament runout sensor, separate Z drivers + `Z_TILT_ADJUST`, direct drive. BUILD_KIT section, README pointer and an optional site guide phase.
 
+## CoreXY motors turned to match the stock mounts
+- **Viewer fix (omar):** the stock Mercury stepper-mount top caps hold the NEMA17 at an angle: their 4 M3 holes (31 mm square) are turned **33.2°** (left counter-clockwise, right clockwise, seen from above; measured from the STLs). The viewer drew the motors square to the frame, so the motor holes missed the cap holes. The motors are now turned about the shaft to match, with chamfered corners (53.6 mm across). No printed part changes. Both sizes use the same code.
+- **Clearances:** `mercury_simulate.py` and `toolhead_own_gantry.py` use the turned body (ALL CLEAR, 300 and 200; toolhead still at least 5 mm from the motors). The motor corners now come within about 1.2 mm of the enclosure rear panel (was 7 mm), kept as is (omar); manual and guide text updated.
+
 ## No top cap on the toolhead
 - **Cap removed (omar):** the raised PTFE clamp block on the shroud roof is gone. The roof sits 0.2 mm over the heatsink and, with the 2× M3×16 heatsink screws (kept, omar's choice), the shroud boxes the heatsink in on the front, sides and top. The PTFE goes through a 16 mm roof bore into the CR-10 heatsink's own push-fit coupler.
 - **Hardware:** M3×12 12 (was 13; still 2 packs), M3 nuts 122 (was 123). Shroud 11.9 → 9.5 cm³, top Z 44 → 38.5. Only the shroud changes. Overlap and gantry checks unchanged. Batch 5 re-sliced: 4h 58m / 83 g.

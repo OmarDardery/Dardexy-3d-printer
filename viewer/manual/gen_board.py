@@ -58,7 +58,7 @@ for k, x in enumerate((-30, -10)):
 def motor(oid, c, sc, order, dims=(42, 42, 48)):
     box(oid, c, list(dims), 0x8b95a3, sc, order, frm=V(0, 0, 0))
 sc = scene("E3", "Motor leads", "<b>X</b> (blue) to the left rear motor and <b>Y</b> (green) to the right rear motor (CoreXY A/B), <b>Z</b> (orange) to <b>both</b> Z motors in parallel, "
-           "<b>E</b> (purple) to the extruder motor. Point the rear JST plugs inward (±X) or forward (−Y) so they clear the rear panel (7 mm gap behind the motors).",
+           "<b>E</b> (purple) to the extruder motor. Point the rear JST plugs inward (±X) or forward (−Y) so they clear the rear panel (the angled motors come within about 1 mm of it).",
            V(0, 950, 600), V(0, 120, 300), "Each axis moves the right way later (flip dir_pin ! if not).")
 mz = 530.5 + 24
 motor("mA", V(-200, 228 - 0, mz), sc, 0); motor("mB", V(200, 228, mz), sc, 0)

@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import toolhead_own as O
 from toolhead_own import *
 from toolhead_own_check import build_parts, hardware
-from mercury_simulate import load_real_stock_xjoints, load_real_stepper_mounts
+from mercury_simulate import load_real_stock_xjoints, load_real_stepper_mounts, stepper_body
 
 X_YRAIL = T.ToolheadParams.FRAME_X_OUT / 2.0 - 10.0
 parts, hw = build_parts(), hardware()
@@ -26,13 +26,12 @@ for sgn in (-1, 1):
     print(f"X{sgn:+d}: first contact at nozzle X {sgn * x_hit if x_hit else None}, parts {hit}, on stop block {on_stop}, other parts touching after 1 mm overtravel {after}")
 # rear reach: toolhead vs NEMA17 bodies at the +Y soft limit, both X ends (same box model as mercury_simulate.py)
 y_beam_max = P.Y_BUMPER_STRIKE_Y - 14.0 - 0.5
-x_motor, Y_OUT = 200.0, 480.0
+x_motor, Y_OUT = X_YRAIL - 20.0, T.ToolheadParams.FRAME_Y_OUT   # was a stale 480 mm frame
 for sgn, x_end in ((1, 155.27), (-1, -155.25)):
     th = solid.translate([float(x_end), float(y_beam_max), 0.0])
-    x0, x1 = (x_motor - 21.0, x_motor + 21.0) if sgn > 0 else (-x_motor - 21.0, -x_motor + 21.0)
     gap = -1.0
     for d in np.arange(0.0, 5.01, 0.25):
-        grown = box(x0 - d, x1 + d, Y_OUT / 2 - 13.0 - d, Y_OUT / 2 + 29.0 + d, 25.65 - d, 73.65 + d)
+        grown = stepper_body(sgn, x_motor, Y_OUT / 2 + 8.0, d)   # turned to the stock caps' hole pattern
         if float((th ^ grown).volume()) > 0.01: break
         gap = float(d)
     print(f"rear motor gap at X {x_end:+.2f}: {gap} mm")
