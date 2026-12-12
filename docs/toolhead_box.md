@@ -1,6 +1,6 @@
-# Box toolhead (experiment, not the build toolhead)
+# Box toolhead (build toolhead)
 
-omar's request (2026-12-12): three printed parts. A **plate** bolts onto the MGN12H from the top, the CR-10 heatsink bolts to its front, and a **cover** with three faces closes the box: the **front** is the 4010's mount (a round hole and 2 diagonal inserts), the **right** carries the 5015, which pulls from inside the box, and the **left** has a hex grille with the probe clamp at its bottom. A **duct** completes the set. This supersedes the side-fan experiment (PR 48). The rev 3 toolhead (`toolhead_own.py`) stays the build toolhead.
+omar's request (2026-12-12): three printed parts. A **plate** bolts onto the MGN12H from the top, the CR-10 heatsink bolts to its front, and a **cover** with three faces closes the box: the **front** is the 4010's mount (a round hole and 2 diagonal inserts), the **right** carries the 5015, which pulls from inside the box, and the **left** has a hex grille with the probe clamp at its bottom. A **duct** completes the set. This supersedes the side-fan experiment (PR 48), and since 2026-12-12 it is the build toolhead: it replaces rev 3 (`toolhead_own.py`, STLs in `stl/legacy/rev3_toolhead/`).
 
 ![box toolhead](img/toolhead_box.png)
 
@@ -23,7 +23,7 @@ Why the right face sits 5.3 mm right of the 40 mm fan face: the belt grabbers re
 | Plate -> carriage | 4x M3x8 | MGN12H (as rev 3) |
 | Heatsink -> plate | 2x M3x16 from the front (through the fan hole, before the fan) | plate inserts |
 | Cover -> plate | 2x M3x8 down through the top flange, 2x M3x8 up through the bottom tabs | plate inserts |
-| 4010 -> cover | 2x M3x14, diagonal corners | cover inserts |
+| 4010 -> cover | 2x M3x16, diagonal corners | cover inserts |
 | 5015 -> cover | 2x M3x20 through its ears | cover inserts (right face) |
 | Duct -> cover | 2x M3x25 up through the posts | cover-floor inserts |
 | Probe clamp | 1x M3x16 + nut across the lugs | |
@@ -32,14 +32,15 @@ Why the right face sits 5.3 mm right of the 40 mm fan face: the belt grabbers re
 
 Assembly: hotend + heatsink onto the plate -> cover on (4 screws) -> duct on (2 screws from below) -> 4010 and 5015 -> probe.
 
-## Klipper changes (only if you build this one)
+## Klipper (in `klipper/printer.cfg` and `printer_200.cfg`)
 Probe at X -28.0, Y -55.0 (nozzle X 0, Y -34.64). Rev 3 is -26.5 / -12.36.
 
 | | 300 | 200 |
 |---|---|---|
 | `x_offset` / `y_offset` | -28.0 / -20.36 | -28.0 / -20.36 |
+| `safe_z_home` | 178, 170.36 | 128, 120.36 |
 | probe reach (bed X max / Y max) | 277.0 / 274.1 (rev 3: 278.5 / 282.1) | 177.0 / 174.1 (rev 3: 178.5 / 182.1) |
-| `mesh_max` | 275, 272 | 175, 172 |
+| `mesh_max` | 274, 271 | 174, 171 |
 
 The probe has to sit in front of the horns' tips (Y -42.5) and clear of the duct posts, so the probe can't reach the rearmost ~8 mm of the bed (the mesh extrapolates there).
 
@@ -50,7 +51,7 @@ The probe has to sit in front of the horns' tips (Y -42.5) and clear of the duct
 - Rear: the duct ends at Y +6 (rev 3: +16.7), so at the X ends the toolhead clears the rear motors up to beam Y 186.5 (300) / 136.5 (200). The Y bumpers still set the limit, so rear travel is unchanged.
 - Envelope X -37.2..40.6, Y -85.5..16.6, Z -29.5..51.1 (rev 3: X -39.3..33.4, Y -58.2..39.1, Z -29.5..44.7). The front face with its fan is 27 mm further forward, the top 6.4 mm higher.
 - Print check (`cad/printcheck.py`): cover 0 mm² of support from the bed (43 mm² of small spots that bridge); plate as rev 3; duct 374 mm² (today's duct 1691 mm²).
-- Sliced (OrcaSlicer 2.3.1, X1C, PETG HS, Textured PEI, tree supports, 40 % infill): all 3 parts on one plate, **4 h 29 m, 90.6 g**.
+- Sliced (OrcaSlicer 2.3.1, X1C, PETG HS, Textured PEI, tree supports, 40 % infill): batch 5 (the 3 parts + 2 belt grabbers) **4 h 34 m, 92 g**.
 
 ## CFD
 OpenFOAM kOmegaSST, about 0.9 M cells, 1000 iterations. The assumed fans are the same as before (5015 1.4 L/s, 4010 1.5 L/s), there is no heat transfer, and the results carry about ±10 %. Mesh settings match the rev 3 run. Scripts are in the project files (`box_toolhead/scripts/`).

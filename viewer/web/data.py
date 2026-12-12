@@ -19,9 +19,9 @@ REFERENCE = [
     ("Belts", "2 loops × 1.90 m (path 1782.6 mm), A at Z +5, B at Z +15"),
     ("Z", "Rod–screw–rod per side, 2 printed holders · rods 4× 370 mm · screws 2× 351 mm"),
     ("Bed", "310 × 310, 240 × 240 holes, centred 17.8 mm forward"),
-    ("Toolhead", "Own 4-part · CR-10 + Volcano · 5015 · M12 probe"),
+    ("Toolhead", "Own 3-part box · CR-10 + Volcano · 4010 front · 5015 right · M12 probe"),
     ("Klipper limits", "X −6.25 … 305 · Y 0 … 294.5 · Z 298"),
-    ("Probe offset", "x −26.5 · y −12.36"),
+    ("Probe offset", "x −28.0 · y −20.36"),
     ("Printing", "PETG-HS · 0.20 mm · 4 walls · 40 % gyroid · 245 °C / 70 °C"),
     ("Print time", "73.5 h · 1.77 kg · 17 plates (batches 8–10 ×2)"),
 ]
@@ -47,7 +47,7 @@ position_min: -2.0           # probe Z-offset calibration
 position_max: 298            # ~301 mm of bed travel
 
 [safe_z_home]
-home_xy_position: 176.5, 162.36   # centres M12 probe (-26.5, -12.36) at X 150, Y 150; klipper/printer.cfg does the same move in its _HOME_Z macro
+home_xy_position: 178, 170.36   # centres M12 probe (-28.0, -20.36) at X 150, Y 150; klipper/printer.cfg does the same move in its _HOME_Z macro
 speed: 100
 z_hop: 10
 z_hop_speed: 10
@@ -57,13 +57,13 @@ sensor_type: Generic 3950    # metal-cased NTC 100K
 # PID_CALIBRATE HEATER=extruder TARGET=250
 
 [probe]
-x_offset: -26.5
-y_offset: -12.36
+x_offset: -28.0
+y_offset: -20.36
 # PROBE_CALIBRATE; set the M12 tip ~1.5-2.0 mm above the nozzle tip
 
 [bed_mesh]
 mesh_min: 10, 10
-mesh_max: 276, 278           # probe reach: bed X <= 278.8, Y <= 281.7
+mesh_max: 274, 271           # probe reach: bed X <= 277.0, Y <= 274.1
 probe_count: 5, 5
 """
 
@@ -111,14 +111,15 @@ BOM = [
         item("Flexible coupler", "2", "5 × 8 mm", "buy", FLUX, "B03D33", 50, 100),
     ]},
     {"id": "fasteners", "title": "Fasteners", "items": [
-        item("M3×8 SHCS", "64", "", "buy", FLUX, "25340", 12, 72, buy="6 packs", used="Rails 43 · X-joints 8 · toolhead 11 (carriage 4, shroud tabs 4, probe 2, probe clamp 1) · door catches 2", note="Add 1–2 M3 washers on X-joint carriage bolts"),
+        item("M3×8 SHCS", "61", "", "buy", FLUX, "25340", 12, 72, buy="6 packs", used="Rails 43 · X-joints 8 · toolhead 8 (carriage 4, cover 4) · door catches 2", note="Add 1–2 M3 washers on X-joint carriage bolts"),
         item("M3×10 button head", "72", "", "buy", "Counter", buy="72", used="Enclosure panels 72", tag=ENC),
         item("M3×12 SHCS", "4", "", "buy", FLUX, "25683", 12, 12, buy="1 pack", used="Handles 4"),
         item("M3×10 SHCS", "8", "", "buy", "Counter", used="Z motors 8 (from the top of the bottom holder)"),
         item("M5 hex nut", "4", "", "buy", "Counter", used="Z bed-holder bearing pinch, 1 per tower"),
-        item("M3×16 SHCS", "12", "", "buy", "Ampere / LampaTronics", buy="2 packs", used="4010 fan 4 · lid corners 4 · heatsink 2 · tension towers 2"),
-        item("M3×20 SHCS", "15", "", "buy", FLUX, "25151", 14, 28, buy="2 packs", used="Z brass nuts 8 · stepper towers 6 · 5015 1"),
-        item("M3×30 SHCS", "8", "", "buy", FLUX, "24966", 18, 18, buy="1 pack", used="X-joint tops 6 · toolhead duct to plate 2"),
+        item("M3×16 SHCS", "11", "", "buy", "Ampere / LampaTronics", buy="2 packs", used="4010 fan 2 · probe clamp 1 · lid corners 4 · heatsink 2 · tension towers 2"),
+        item("M3×20 SHCS", "16", "", "buy", FLUX, "25151", 14, 28, buy="2 packs", used="Z brass nuts 8 · stepper towers 6 · 5015 2"),
+        item("M3×30 SHCS", "6", "", "buy", FLUX, "24966", 18, 18, buy="1 pack", used="X-joint tops 6"),
+        item("M3×25 SHCS", "2", "", "buy", "Counter", used="Toolhead duct to cover 2", note="Or cut 2 spare M3×30 to 25 mm"),
         item("M3×40 SHCS", "0", "", "buy", FLUX, "25236", note="300 mm: not needed (200 mm bed screws only)"),
         item("M3×50 SHCS", "3", "", "buy", "Counter", used="Hinge pins 3", tag=ENC),
         item("M5×8 SHCS", "48", "", "buy", FLUX, "24164", 12, 60, buy="5 packs", used="Enclosure 42 · tension plates 4 · X stop blocks 2"),
@@ -136,7 +137,7 @@ BOM = [
         item("M3 flat washer", "21–37", "", "buy", FLUX, "25386", 3, 12, buy="4 packs", used="Toolhead · X-joints 8–16 · Z motors 8 (opt)"),
         item("Steel M5 flat washer", "2", "Magnet strike", "buy", "Counter", used="Door catch 2", tag=ENC),
         item("Bed insulation mat", "1", "3 mm cork or silicone, 310 × 310", "buy", "Counter", note="Under the heated bed; the X beams sit 13 mm below it"),
-        item("M3 heat-set insert", "22", "4.25 OD × 4 mm", "buy", FLUX, "25583", 4, 120, buy="30", used="Toolhead 14 · X-joints 6 · front towers 2"),
+        item("M3 heat-set insert", "20", "4.25 OD × 4 mm", "buy", FLUX, "25583", 4, 120, buy="30", used="Toolhead 12 · X-joints 6 · front towers 2"),
     ]},
     {"id": "electronics", "title": "Motors & electronics", "items": [
         item("NEMA17 stepper (A / B)", "2", "+ 20T GT2 pulley, 5 mm bore", "reuse"),
@@ -181,10 +182,9 @@ BOM = [
         printed("X-joint top, right", 1, ZG + "XJoint_right_top.stl", 4, "Gantry"),
         printed("X-joint idler spacers, 8 / 9 / 10 mm", "3 sets", ZG + "a_Xjoint_9mm_Idler_Spacers.stl", 4, "Gantry · keep the set matching your idler"),
         printed("Flange spacer pair", 1, ZG + "a_FlangeSpacer_pair.stl", 4, "Gantry"),
-        printed("Carrier plate (own)", 1, "stl/toolhead_own/own_plate.stl", 5, "Toolhead"),
-        printed("Heatsink shroud (own)", 1, "stl/toolhead_own/own_shroud.stl", 5, "Toolhead"),
-        printed("Probe mount (M12)", 1, "stl/toolhead_own/own_probe_mount.stl", 5, "Toolhead"),
-        printed("Fan duct (E34M1 Dual Horns + inlet)", 1, "stl/toolhead_own/own_duct.stl", 5, "Toolhead · needs supports"),
+        printed("Carrier plate (box)", 1, "stl/toolhead_box/box_plate.stl", 5, "Toolhead"),
+        printed("Cover: 4010 front, 5015 right, probe clamp left (box)", 1, "stl/toolhead_box/box_cover.stl", 5, "Toolhead · no supports"),
+        printed("Fan duct (E34M1 Dual Horns, box)", 1, "stl/toolhead_box/box_duct.stl", 5, "Toolhead · small supports"),
         printed("E34M1 belt grabber", 2, E3 + "e34m1_belt_grabber.stl", 5, "Toolhead"),
         printed("Y homing bumper, left", 1, TH + "y_homing_bumper_left.stl", 6, "Gantry"),
         printed("Y homing bumper, right", 1, TH + "y_homing_bumper_right.stl", 6, "Gantry"),
@@ -259,12 +259,12 @@ GUIDE = [
         {"title": "X-joints and X beam", "body": "X-joint bottoms on the Y carriages (8× M3×8 with <b>1–2 M3 flat washers under each head</b> so screws clamp without bottoming in 3.5 mm blind MGN12H holes), the 420 beam into the joints (M5×12), tops with M3×30. Then the 375 X rail on the beam (M3×8 + T-nuts) and its carriage.", "parts": ["Batch 4", "2020 420 beam", "MGN12 375"]},
         {"title": "Stops", "body": "Y homing bumpers on the Y members, braced on the stepper towers' front face (Y +195). X stop blocks on the <b>front face of the X beam</b>, 1× M5×8 + T-nut each, outer end 3.5 mm in from the X-joint.", "parts": ["Batch 6"], "warn": "Don't use M5×10 on the stop blocks: it runs 7 mm into the slot and may bottom."},
     ]},
-    {"id": "toolhead", "title": "Toolhead", "time": "3 h", "summary": "Own 4-part toolhead: carrier plate, heatsink shroud (boxes the heatsink in, no top cap), probe mount and fan duct, with the CR-10 + Volcano hotend.", "steps": [
-        {"title": "Inserts first", "body": "Press <b>14 M3 heat-set inserts</b> into the printed pockets with the iron, square to the face: carrier plate (heatsink bolts, shroud tabs, duct screws) and shroud (4010 face, probe rib). The nut pocket in the probe clamp takes an M3 nut. <a href=\"https://github.com/OmarDardery/Dardexy-3d-printer/blob/main/docs/toolhead_own.md\">docs/toolhead_own.md</a> lists every part.", "parts": ["Batch 5", "Inserts ×14", "M3 nut ×1"]},
+    {"id": "toolhead", "title": "Toolhead", "time": "3 h", "summary": "Own 3-part box toolhead: carrier plate, a 3-face cover (4010 on the front, 5015 on the right breathing from inside, hex grille and M12 clamp on the left) and the fan duct, with the CR-10 + Volcano hotend.", "steps": [
+        {"title": "Inserts first", "body": "Press <b>12 M3 heat-set inserts</b> into the printed pockets with the iron, square to the face: carrier plate 6 (heatsink 2, cover 4) and cover 6 (4010 2, 5015 2, duct 2 in the floor). <a href=\"https://github.com/OmarDardery/Dardexy-3d-printer/blob/main/docs/toolhead_box.md\">docs/toolhead_box.md</a> lists every part.", "parts": ["Batch 5", "Inserts ×12", "M3 nut ×1"]},
         {"title": "Plate onto the carriage and belt grabbers", "body": "Carrier plate onto the X MGN12H carriage (4× M3×8, heads sit in the plate's bores). Stock E34M1 belt grabbers go into the plate's notches; the fit is 0.3 mm, so check they hold the belts.", "parts": ["Carrier plate", "Belt grabbers ×2"], "tip": "Confirm the MGN12H thread depth fits the M3×8 before tightening all four."},
-        {"title": "Hotend and shroud", "body": "Heatsink onto the plate's front with 2× M3×16 into the inserts; <b>clock the asymmetric Volcano block with its cartridge/thermistor end facing forward (−Y)</b> (fit the silicone sock). Slide the shroud onto the heatsink and fix its tabs to the plate (M3×8 along +Y), then the 4010 on the shroud face (4× M3×16, cable top-right).", "parts": ["CR-10 hotend", "4010", "Shroud"]},
-        {"title": "Duct and 5015", "body": "5015 blower on the duct, then the duct onto the back of the plate with 2× <b>M3×30</b> from the rear. The duct is printed with supports; clear them from the horn outlets first.", "parts": ["5015", "M3×30 ×2", "Fan duct"]},
-        {"title": "Probe and PTFE", "body": "Probe mount on the shroud's left rib (M3×8 along X); push the M12 up through its C-clamp, set the tip 1.5–2.0 mm above the nozzle (feeler gauge) and snug the radial M3×8 gently. Zip-tie the probe lead to the left rib slots, then push the PTFE down through the shroud roof fully into the heatsink's push-fit coupler (fit the collet clip) so it cannot be pulled out.", "parts": ["M12 probe", "PTFE"]},
+        {"title": "Hotend and cover", "body": "Heatsink onto the plate's front with 2× M3×16 into the inserts; <b>clock the asymmetric Volcano block with its cartridge/thermistor end facing forward (−Y)</b> (fit the silicone sock). Put the cover over the heatsink: 2× M3×8 down through its top flange and 2× M3×8 up through its bottom tabs into the plate.", "parts": ["CR-10 hotend", "Cover"]},
+        {"title": "Duct and fans", "body": "Duct up under the cover with 2× <b>M3×25</b> into the floor inserts (clear the small supports from the horn outlets first). 4010 on the front face (2× M3×16, diagonal corners), 5015 on the right face with 2× M3×20 through its ears, intake facing in.", "parts": ["Fan duct", "4010", "5015", "M3×25 ×2"]},
+        {"title": "Probe and PTFE", "body": "Push the M12 up through the clamp under the left face's hex grille, set the tip 1.5–2.0 mm above the nozzle (feeler gauge) and snug the M3×16 + nut across the lugs gently. Push the PTFE down through the plate's top fully into the heatsink's push-fit coupler (fit the collet clip) so it cannot be pulled out.", "parts": ["M12 probe", "PTFE"]},
     ]},
     {"id": "belts", "title": "Belts", "time": "1 h", "summary": "Two 1.90 m loops, routed and tensioned.", "steps": [
         {"title": "Cut and route", "body": "Cut each belt to <b>1.90 m</b>: 1782.6 mm path between the grabbers + ≈ 30 mm in each grabber + ≈ 30 mm spare per end. Fit one end, route belt A at Z +5 and belt B at Z +15, then the other end.", "parts": ["GT2 5 m"]},
@@ -272,7 +272,7 @@ GUIDE = [
     ]},
     {"id": "electronics", "title": "Electronics", "time": "2 h", "summary": "Mainboard, drivers, wiring and the umbilical.", "steps": [
         {"title": "Drivers", "body": "TMC2209 / 2226 in UART mode with <b>DIAG wired</b> on X and Y for sensorless homing. Both Z motors on one driver, in parallel."},
-        {"title": "Toolhead wiring", "body": "Leave the heater-cartridge and thermistor leads long enough for the full X and Y travel, zip-tie them with the 4010 wire to the slots in the shroud's right rib and the probe lead to the left rib, then back to the rear split-loom arm (batch 7), mounted with <b>1× M5×10</b> (rear tab) + <b>1× M5×12</b> (top tab) + <b>2× M5 T-nuts</b> offset ~30–50 mm from the top-rear <code>enc_standoff_rear</code>. Leave a service loop so nothing pulls on the heater or thermistor.", "parts": ["Batch 7"]},
+        {"title": "Toolhead wiring", "body": "Leave the heater-cartridge and thermistor leads long enough for the full X and Y travel, run them out under the cover's rear edge with the probe lead, bundle them and the 4010 and 5015 leads with the PTFE above the plate, then back to the rear split-loom arm (batch 7), mounted with <b>1× M5×10</b> (rear tab) + <b>1× M5×12</b> (top tab) + <b>2× M5 T-nuts</b> offset ~30–50 mm from the top-rear <code>enc_standoff_rear</code>. Leave a service loop so nothing pulls on the heater or thermistor.", "parts": ["Batch 7"]},
         {"title": "Power", "body": "Mount the board flat on the rear 2020s. Keep the PSU outside or under the printer."},
     ]},
     {"id": "powerup", "title": "Before first power-up", "time": "1 h", "summary": "Fresh Klipper deploy, probe voltage divider, bed resistance and PROBE_CALIBRATE.", "steps": [
@@ -283,13 +283,13 @@ GUIDE = [
         {"title": "Home and PROBE_CALIBRATE", "body": "Tune <code>driver_SGTHRS</code> on X and Y, home Z, run <code>PROBE_CALIBRATE</code> (tip 1.5–2.0 mm above the nozzle beforehand), <code>SAVE_CONFIG</code>, delete the temporary <code>z_offset</code>, then PID for the extruder and bed and a bed mesh."},
     ]},
     {"id": "klipper", "title": "Klipper & tuning", "time": "2 h", "summary": "Config, homing, PID, probe offset and the bed mesh.", "steps": [
-        {"title": "Load the reference config", "body": "Start from the <a href=\"#klipper-config\">reference config</a> (below): X −6.25 … 305, Y 0 … 294.5, Z max 298 (<code>probe:z_virtual_endstop</code> + <code>[safe_z_home]</code> at <code>176.5, 162.36</code>), probe offset (−26.5, −12.36), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
+        {"title": "Load the reference config", "body": "Start from the <a href=\"#klipper-config\">reference config</a> (below): X −6.25 … 305, Y 0 … 294.5, Z max 298 (<code>probe:z_virtual_endstop</code> + <code>[safe_z_home]</code> at <code>178, 170.36</code>), probe offset (−28.0, −20.36), 5 × 5 mesh.", "tip": "Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges."},
         {"title": "Sensorless homing", "body": "Tune StallGuard on X and Y so each axis stops cleanly on its printed stop (the X stop blocks and Y bumpers). <code>homing_retract_dist: 0</code>."},
         {"title": "Hotend", "body": "<code>sensor_type: Generic 3950</code>, then <code>PID_CALIBRATE HEATER=extruder TARGET=250</code>. Start PETG-HS at 18–20 mm³/s and raise it after a flow test."},
-        {"title": "Probe and mesh", "body": "<code>PROBE_CALIBRATE</code>, then a 5 × 5 mesh (10,10 → 276,278). The probe can't reach the right ≈ 21 mm or rear ≈ 18 mm, so the mesh extrapolates there."},
+        {"title": "Probe and mesh", "body": "<code>PROBE_CALIBRATE</code>, then a 5 × 5 mesh (10,10 → 274,271). The probe can't reach the right ≈ 23 mm or rear ≈ 26 mm, so the mesh extrapolates there."},
     ]},
     {"id": "verify", "title": "Acceptance tests", "time": "2 h", "summary": "Prove the toolhead before relying on it.", "steps": [
-        {"title": "Prototype fit", "body": "Every screw clamps tight without bottoming, the shroud and duct seat on the plate without forcing, and the toolhead clears the beam over the full X travel."},
+        {"title": "Prototype fit", "body": "Every screw clamps tight without bottoming, the cover and duct seat without forcing, and the toolhead clears the beam over the full X travel."},
         {"title": "Cooling", "body": "Print a small overhang / bridge coupon at 0 / 90 / 180 / 270° with a fixed fan speed."},
         {"title": "Stiffness", "body": "Dial gauge on the nozzle tip, fixed sideways load in X and Y: cold, hot (250 °C, 10 min) and after refitting the hotend. Repeat within ±0.02 mm."},
         {"title": "Heat check", "body": "Measure the nozzle-to-duct gap and the probe tip height cold and after <b>1 h at 250 °C with the part fan off</b>. The nozzle tip must stay below the duct outlets and the duct must not droop.", "warn": "If the duct droops, reprint it in ASA."},
@@ -315,7 +315,7 @@ PLATES = [
     (2, "Rear stepper mounts", "", "4h 07m", 83, "Bottom L/R + top L/R"),
     (3, "Front towers", "", "2h 06m", 49, "Towers L/R + tension plates"),
     (4, "X-joints", "", "3h 05m", 58, "Bottom / top L/R, spacers"),
-    (5, "Toolhead", "", "4h 52m", 82, "Own toolhead (plate, shroud, probe mount, duct), belt grabbers · tree supports, build plate only"),
+    (5, "Toolhead", "", "4h 34m", 92, "Box toolhead (plate, cover, duct), belt grabbers · tree supports, build plate only"),
     (6, "Stops", "", "59m", 20, "Y bumpers, X stop blocks"),
     (7, "Extras", "", "49m", 17, "Split-loom arm"),
     (8, "Z bed holder ×2", "", "4h 42m", 98, "Print twice · each plate: 1 holder + 2 bed caps · upright, 45°, supports under the spine"),

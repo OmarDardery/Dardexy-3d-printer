@@ -18,7 +18,7 @@ Parts (all CC BY-NC-SA 4.0; the duct is derived from E34M1 / EVA 3 by Jonathan H
   5. own_duct.stl    E34M1 Dual Horns + Rear Inlet merged into one part, 5015 mounts straight on it
 Belt grabbers: stock E34M1 grabbers reused unchanged (press into the plate notches).
 
-Usage: python3 cad/toolhead_own.py  ->  stl/toolhead_own/
+Usage: python3 cad/toolhead_own.py  ->  stl/legacy/rev3_toolhead/   (SUPERSEDED by cad/toolhead_box.py)
 """
 import dataclasses
 import json
@@ -34,7 +34,7 @@ import mercury_toolhead as T
 from mercury_toolhead import (box, xcyl, ycyl, zcyl, hex_prism_x, teardrop_y, prism_y, union, load_e34m1,
                               to_trimesh, drop_to_bed, _grow, _clean, ToolheadParams)
 
-OUT = os.path.join(T.ROOT, "stl", "toolhead_own")
+OUT = os.path.join(T.ROOT, "stl", "legacy", "rev3_toolhead")   # superseded by the box toolhead (toolhead_box.py)
 P = ToolheadParams()
 # Compact probe mount (2026-12-11, omar): probe 2.0 mm closer in X and 2.3 mm in Y than the E34M1 position
 # (the old side-screw key paths are gone; a sweep found 0.5 mm clear of the 4010, shroud and Dual Horns here),

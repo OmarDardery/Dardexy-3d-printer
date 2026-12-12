@@ -3,7 +3,7 @@
 Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 × 440 × 420 mm outer, Y through the top corners, 400 mm uprights running to the floor) from rods to a **ZeroG Mercury One.1 CoreXY** gantry:
 - 3× MGN12H rails and the stock ZeroG printed towers and X-joints.
 - Sensorless X/Y homing with auto-squaring hard stops.
-- An own 4-part toolhead (rev 3, below) for the existing **CR-10 heatsink + bimetal + Volcano** hotend (4010 on the shroud), an M12 probe and a single 5015 at the rear; Bowden.
+- An own 3-part box toolhead (below) for the existing **CR-10 heatsink + bimetal + Volcano** hotend: 4010 on the front, 5015 on the right breathing from inside the box, M12 probe on the left; Bowden.
 - A new two-sided Z axis and an acrylic enclosure.
 
 | Doc | Use it for |
@@ -19,24 +19,21 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 
-## Toolhead (own design, rev 3)
+## Toolhead (box, 3 printed parts)
 
-The build toolhead (it replaces the earlier E34M1-based one); report with checks and CFD: [`docs/toolhead_own.md`](docs/toolhead_own.md), generator `cad/toolhead_own.py`, STLs `stl/toolhead_own/`. **Not yet printed or test-fitted.** Keeps the nozzle (X0, Y −34.64) and probe (−26.5, −12.36), so the Klipper offsets are unchanged. The duct and belt grabbers come from [E34M1](https://github.com/jon-harper/E34M1) by Jonathan Harper (CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)); the own parts use the same license.
-
-Experiment (not the build toolhead): a 3-part box toolhead with the 4010 on the front, the 5015 on the right breathing from inside, and a hex-grille left face with the probe clamp. See [`docs/toolhead_box.md`](docs/toolhead_box.md), generator `cad/toolhead_box.py`, STLs `stl/toolhead_box/`.
+The build toolhead (it replaces rev 3, `cad/toolhead_own.py`, whose STLs are now in `stl/legacy/rev3_toolhead/`). Report with checks and CFD: [`docs/toolhead_box.md`](docs/toolhead_box.md), generator `cad/toolhead_box.py`, STLs `stl/toolhead_box/`. **Not yet printed or test-fitted.** The nozzle stays at (X0, Y −34.64); the probe moves to (−28.0, −55.0), so the Klipper offsets are `x_offset: -28.0`, `y_offset: -20.36`. The duct horns and belt grabbers come from [E34M1](https://github.com/jon-harper/E34M1) by Jonathan Harper (CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)); the own parts use the same license.
 
 | Part | Role |
 |---|---|
-| `own_plate` | MGN12H deck (4× M3×8), front plate for the CR-10 heatsink (2× M3×16), notches for the stock E34M1 belt grabbers (belts clamp from the front), X-stop faces, rear vent slots |
-| `own_shroud` | Holds the heatsink to the plate, carries the 4010 (4× M3×16), roof over the heatsink with a bore for the heatsink's own PTFE coupler (no cap on top), zip-tie slots on both ribs for the leads |
-| `own_probe_mount` | M12 probe C-clamp (radial M3×8 + nut) on the shroud's left rib |
-| `own_duct` | E34M1 Dual Horns + Rear Inlet merged; 5015 at the rear; 2× M3×30 into the plate |
+| `box_plate` | MGN12H deck (4× M3×8), front plate for the CR-10 heatsink (2× M3×16), notches for the stock E34M1 belt grabbers, X-stop faces; 6 inserts |
+| `box_cover` | 3-face box: front = 4010 (round hole, 2× M3×16 diagonal), right = 5015 (2× M3×20, pulls from inside), left = hex grille + M12 clamp (M3×16 + nut); 2× M3×8 down + 2× M3×8 up into the plate; 6 inserts |
+| `box_duct` | E34M1 Dual Horns + a chamber fed from the 5015 outlet; 2× M3×25 up into the cover floor |
 | E34M1 belt grabbers (2) | Stock parts, held by the plate notches (no screws) |
 
-- **Checks:** 0 mm³ interference between parts and hardware; X-stop contact only on the plate; rear stepper gap ≥ 5 mm.
-- **Part cooling (CFD, ±10 %):** bed 6.75 m/s vs 5.19 stock; heatsink fins 6.09 vs 4.31.
-- **Material:** PETG-HS; duct needs supports.
-- **Open test-fit risks:** MGN12H thread depth for M3×8, M3×30 is not a stocked length yet, belt grabbers are held by the plate notch only, lead routing is open zip-tie slots (no tunnels).
+- **Checks:** 0 mm³ interference between parts and hardware; X-stop contact only on the plate (both builds, same stops as rev 3).
+- **Part cooling (CFD, ±10 %, vs rev 3):** bed r 1–5 mm 6.02 vs 6.56 m/s, r 5–10 mm 7.18 vs 6.71; heatsink fins 5.37 vs 3.10.
+- **Material:** PETG-HS; cover prints without supports, the duct needs a little.
+- **Open test-fit risks:** MGN12H thread depth for M3×8, M3×25 source, belt grabbers are held by the plate notch only; the toolhead is 27 mm longer at the front.
 
 ## Key numbers
 
@@ -50,10 +47,10 @@ Frame coordinates: (0, 0) is the centre of the 420 × 400 mm internal frame, and
 | Belt plane | Y −20.89, belt A at Z +5, belt B at Z +15 | GT2, 6 teeth per end clamped |
 | Nozzle reach | X −155.25..+155.27, Y −167.89..+126.21 (**310.5 × 294.1 mm**) | Hard stops at X ±156.25 (X stop blocks, 8.55 mm of X rail left) and Y_nozzle +126.71 |
 | Nozzle datum (toolhead frame) | X 0, Y −34.64, Z −30.5 (Volcano tip) | 10.65 mm below the frame top |
-| M12 probe offset | `x_offset: -26.5`, `y_offset: -12.36` | Probe reach X −181.75..+128.77, Y −180.25..+113.85 |
-| Part cooling | Own duct (E34M1 Dual Horns + Rear Inlet merged, single 5015) | Nozzle tip 0.96 mm below the duct outlets |
+| M12 probe offset | `x_offset: -28.0`, `y_offset: -20.36` | Probe reach X −183.25..+127.27, Y −188.25..+105.85 |
+| Part cooling | Box duct (E34M1 Dual Horns + a chamber fed by the 5015 on the right) | Nozzle tip 0.96 mm below the duct outlets |
 | Belt length change across the workspace | ±0.0039 mm | 25 poses |
-| Sim audits | **0 / 406** collision pairs · **0 / 18** blocked fasteners · **27 / 27** screw lengths · insertion sweeps clear · X/Y stop contact order OK · **0 / 25** gantry poses | Gantry audit of the earlier E34M1 toolhead ([`sim/report.json`](sim/report.json)); the own toolhead's checks are in [`docs/toolhead_own.md`](docs/toolhead_own.md) |
+| Sim audits | **0 / 406** collision pairs · **0 / 18** blocked fasteners · **27 / 27** screw lengths · insertion sweeps clear · X/Y stop contact order OK · **0 / 25** gantry poses | Gantry audit of the earlier E34M1 toolhead ([`sim/report.json`](sim/report.json)); the box toolhead's checks are in [`docs/toolhead_box.md`](docs/toolhead_box.md) |
 
 ### Bed placement (300 × 300 bed)
 
@@ -89,19 +86,19 @@ position_min: -2.0           # allows PROBE_CALIBRATE / TESTZ
 position_max: 298            # ~301 mm of bed travel (Z holders + bed holder v6, cad/z_fit_sim.py)
 
 [safe_z_home]
-home_xy_position: 176.5, 162.36  # puts the M12 probe (-26.5, -12.36) at the bed centre (150, 150); klipper/printer.cfg does the same move in its _HOME_Z macro
+home_xy_position: 178, 170.36  # puts the M12 probe (-28.0, -20.36) at the bed centre (150, 150); klipper/printer.cfg does the same move in its _HOME_Z macro
 speed: 100
 z_hop: 10
 z_hop_speed: 10
 
 [probe]
-x_offset: -26.5
-y_offset: -12.36
+x_offset: -28.0
+y_offset: -20.36
 # PROBE_CALIBRATE; set the M12 tip ~1.5-2.0 mm above the nozzle tip
 
 [bed_mesh]
 mesh_min: 10, 10
-mesh_max: 276, 278           # probe reach: bed X <= 278.8, Y <= 281.7
+mesh_max: 274, 271           # probe reach: bed X <= 277.0, Y <= 274.1
 probe_count: 5, 5
 ```
 
@@ -118,9 +115,9 @@ A smaller build (214 mm MK2b-style bed, 360 × 340 frame) shares every printed p
 
 | Path | Contents |
 |---|---|
-| [`stl/toolhead_own/`](stl/toolhead_own/) | Build toolhead (rev 3): print-oriented `*.stl`, plus `*_installed.stl` in assembly coordinates |
+| [`stl/toolhead_box/`](stl/toolhead_box/) | Build toolhead (box): print-oriented `*.stl`, plus `*_installed.stl` in assembly coordinates |
 | [`stl/toolhead/`](stl/toolhead/) | X/Y stops, optional shims and bushings, E34M1 belt grabbers |
-| [`stl/legacy/`](stl/legacy/) | Superseded E34M1-based toolhead parts (reference only, do not print) |
+| [`stl/legacy/`](stl/legacy/) | Superseded toolheads: E34M1-based parts and rev 3 (`rev3_toolhead/`); reference only, do not print |
 | [`stl/toolhead/e34m1/`](stl/toolhead/e34m1/) | E34M1 parts (CC BY-NC-SA 4.0, © 2023 Jonathan Harper); only the belt grabber is used in the build. `LICENSE` |
 | [`stl/zerog_m1_1/`](stl/zerog_m1_1/) | Stock ZeroG Mercury One.1 parts (front towers and X-joint bottoms in Flux-insert versions) |
 | [`stl/z_axis/`](stl/z_axis/), [`stl/enclosure/`](stl/enclosure/), [`dxf/enclosure/`](dxf/enclosure/) | Z axis, enclosure prints, laser-cut panels |

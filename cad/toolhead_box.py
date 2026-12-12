@@ -1,4 +1,4 @@
-"""EXPERIMENT (omar, 2026-12-12): 3-part "box" toolhead. It does NOT replace the build toolhead (rev 3, toolhead_own.py).
+"""BUILD TOOLHEAD (omar, 2026-12-12): 3-part "box" toolhead. It replaced rev 3 (toolhead_own.py, STLs now in stl/legacy/rev3_toolhead/).
 
   front : the 4010 (heatsink fan) on a plain front face: one round hole and 2 diagonal heat-set inserts.
           A funnel inside the box takes its air to the CR-10 heatsink's front face; the air leaves the fins at their rear half.

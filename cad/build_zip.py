@@ -17,8 +17,8 @@ ZG = ["rail_alignment_tool", "left_pulley_alignment_tool", "right_pulley_alignme
       "a_Xjoint_8mm_Idler_Spacers", "a_Xjoint_9mm_Idler_Spacers", "a_Xjoint_10mm_Idler_Spacers", "a_FlangeSpacer_pair",
       "RearSplitloomArm_V1-1-0", "y_endstop"]
 STL = ([f"stl/zerog_m1_1/{n}.stl" for n in ZG] +
-       [f"stl/toolhead_own/{n}.stl" for n in ("own_plate", "own_shroud", "own_probe_mount", "own_duct")] +
-       ["stl/toolhead_own/build_info.json", "stl/toolhead/e34m1/print/e34m1_belt_grabber.stl", "stl/toolhead/e34m1/LICENSE"] +
+       [f"stl/toolhead_box/{n}.stl" for n in ("box_plate", "box_cover", "box_duct")] +
+       ["stl/toolhead_box/build_info.json", "stl/toolhead/e34m1/print/e34m1_belt_grabber.stl", "stl/toolhead/e34m1/LICENSE"] +
        [f"stl/toolhead/{n}.stl" for n in ("y_homing_bumper_left", "y_homing_bumper_right", "x_stop_block_left",
                                           "x_stop_block_right", "m5_idler_shims_x32", "idler_bushing_5to3_30mm_x8")] +
        [f"stl/z_axis/{n}.stl" for n in ("z_bed_holder", "z_bed_holder_200", "z_bed_cap", "z_bottom_holder",
