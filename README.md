@@ -23,6 +23,8 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 
 The build toolhead (it replaces the earlier E34M1-based one); report with checks and CFD: [`docs/toolhead_own.md`](docs/toolhead_own.md), generator `cad/toolhead_own.py`, STLs `stl/toolhead_own/`. **Not yet printed or test-fitted.** Keeps the nozzle (X0, Y −34.64) and probe (−26.5, −12.36), so the Klipper offsets are unchanged. The duct and belt grabbers come from [E34M1](https://github.com/jon-harper/E34M1) by Jonathan Harper (CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)); the own parts use the same license.
 
+Experiment (not the build toolhead): a 3-part box toolhead with the 4010 on the front, the 5015 on the right breathing from inside, and a hex-grille left face with the probe clamp. See [`docs/toolhead_box.md`](docs/toolhead_box.md), generator `cad/toolhead_box.py`, STLs `stl/toolhead_box/`.
+
 | Part | Role |
 |---|---|
 | `own_plate` | MGN12H deck (4× M3×8), front plate for the CR-10 heatsink (2× M3×16), notches for the stock E34M1 belt grabbers (belts clamp from the front), X-stop faces, rear vent slots |
