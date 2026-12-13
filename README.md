@@ -15,7 +15,7 @@ Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 ×
 
 **[Build site: 3D model, guide, BOM](https://omardardery.github.io/Dardexy-3d-printer/)** · [Guide](https://omardardery.github.io/Dardexy-3d-printer/guide/) · [BOM](https://omardardery.github.io/Dardexy-3d-printer/bom/) · [Exploded motor mounts](https://omardardery.github.io/Dardexy-3d-printer/#motors) · [Exploded front tensioners](https://omardardery.github.io/Dardexy-3d-printer/#tensioners)
 
-The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). The **Printer** tab shows the whole Rev 20.6 machine: frame, both Z sides (real printed STLs, motors under the bottom holders), 65 mm feet and the 310 mm bed on its two 2020 X beams, with a **Bed Z** slider (0–294 mm). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
+The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). The **Printer** tab shows the whole Rev 20.6 machine: frame, both Z sides (real printed STLs, motors under the bottom holders), 65 mm feet and the 310 mm bed on its Flux steel Y-axis carriage plate, with a **Bed Z** slider (0–294 mm). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 

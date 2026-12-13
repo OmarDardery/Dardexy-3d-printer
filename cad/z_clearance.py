@@ -32,11 +32,11 @@ def brass_nut_assy():
 
 moving = {
     "bed holder": pts("z_bed_holder", Z.bed_holder),
-    "bed beams": pts("z_bed_rail", Z.bed_beams),
+    "steel carriage": pts("z_bed_carriage", Z.bed_carriage),
     "brass nut": pts("z_bed_holder", brass_nut_assy),
 }
 fixed = {"top holder": pts("z_top_holder", Z.top_holder)}
-print(f"variant {variants.name()}: X beams at y +-{Z.ROD_DY}, u {Z.RAIL_U0:.2f}..{Z.RAIL_U1:.2f} (cut {Z.RAIL_L:.0f}), top at holder z {Z.RAIL_TOP}")
+print(f"variant {variants.name()}: steel carriage plate (Flux {'26737' if Z.BED_HOLE > 220 else '26813'}), top at holder z {Z.PLATE_TOP}")
 ok = True
 for mn, mp in moving.items():
     tree = cKDTree(mp)

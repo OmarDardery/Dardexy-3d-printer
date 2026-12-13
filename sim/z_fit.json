@@ -9,15 +9,19 @@
  ],
  "gaps_z0": {
   "bed holder (R)": [
-   3.5,
+   6.2,
    "top holder (R)"
   ],
-  "bed beams (2020, along X) (R)": [
-   4.0,
+  "steel carriage plate (R)": [
+   35.0,
    "top holder (R)"
   ],
-  "bed hardware (caps, springs, screws, knobs) (R)": [
-   31.9,
+  "bed hardware (springs, screws, knobs) (R)": [
+   31.0,
+   "top holder (R)"
+  ],
+  "carriage bolts (M5x16 + washers + nuts) (R)": [
+   69.6,
    "top holder (R)"
   ],
   "brass nut + M3 heads (R)": [
@@ -34,13 +38,17 @@
    4.9,
    "bottom holder (R)"
   ],
-  "bed beams (2020, along X) (R)": [
-   14.0,
+  "steel carriage plate (R)": [
+   45.0,
    "rod y-120 (R)"
   ],
-  "bed hardware (caps, springs, screws, knobs) (R)": [
+  "bed hardware (springs, screws, knobs) (R)": [
    41.0,
    "rod y+120 (R)"
+  ],
+  "carriage bolts (M5x16 + washers + nuts) (R)": [
+   82.1,
+   "bottom holder (R)"
   ],
   "brass nut + M3 heads (R)": [
    5.4,
@@ -52,7 +60,8 @@
   ]
  },
  "riding_gaps_to_holder": {
-  "bed hardware (caps, springs, screws, knobs) (R)": 1.5,
-  "bed plate": 14.5
+  "bed hardware (springs, screws, knobs) (R)": 2.0,
+  "carriage bolts (M5x16 + washers + nuts) (R)": 0.2,
+  "bed plate": 13.0
  }
 }

@@ -13,14 +13,14 @@ Printed parts (one side; x2 for both sides):
   z_top_holder      x1  v6: 18 mm block under the top side 2020, same layout with the 608ZZ pocket (45-deg cone + Ø10.5
                         through-bore above so the screw never jams); 3x M5x12 + T-nut from below (0.2 mm bridges).
                         The rods (370 mm / 200 build 290) are captured between the pockets (1.0 mm axial play)
-  z_bed_holder      x1  bed holder v6: two LM8LUU towers joined at the top by a 10 mm spine (TR8x8 brass nut under it,
-                        4x M3x12 upward into deep nut traps so tips stay 1.5 mm below spine top), towers 11 mm higher
-                        than v5; each tower has a web to a cradle under that bearing's X beam (1x M5x12 + T-nut per
-                        cheek; M5x12 + nut pinch per tower)
-  z_bed_rail        x1  (reference, not printed) 2020 bed beam along X at y = +-ROD_DY: one per bearing line, 2 per
-                        printer, shared by both holders: 324 mm (200 build: 224), 2x 4.5 mm holes for the bed screws
-  z_bed_cap         x2  1.5 mm cap on the beam's top slot under each bed spring; M4x45 FHCS (200: M3x45 FHCS) down
-                        through bed, spring, cap and beam into a thumb nut under the beam
+  z_bed_holder      x1  bed holder v7 (steel carriage plate): two LM8LUU towers joined at the top by a 10 mm spine
+                        (TR8x8 brass nut under it, 4x M3x12 upward into deep nut traps); two simple gusseted arms
+                        rise from the towers to flat 45-deg slotted mounting pads under the steel Y-axis carriage
+                        plate's 4 diagonal arm slots (1x M5x16 + fender washer + M5 nut per corner, zero drilling).
+                        M5x12 + nut pinch per tower. Prints upright at 45 deg with snug supports under spine/arms.
+  z_bed_carriage    x1  (reference, not printed) Flux Electronix steel Y-axis carriage plate (SKU 26737 for 310x310 /
+                        SKU 26813 for 214x214), 3 mm steel X-plate with 4 bed-screw corners and 4 diagonal arm slots;
+                        M4x35 FHCS (200: M3x35 FHCS) down through bed, spring and plate into thumb nut underneath.
   frame_foot        x4  (whole frame) L-foot under each bottom corner, 2x M5x12 + T-nut, 65 mm high (the Z motors
                         hang 25 mm below the frame)
 
@@ -28,7 +28,7 @@ Local coordinates per part: u = distance inward from the frame's inner face (X =
 y along the frame side, z up. Top parts: z = 0 at the underside of the top 2020 (world Z = -39.85 in the
 gantry model). Bottom parts: z = 0 at the top of the bottom 2020 (that 2020 spans z -20 .. 0).
 The top holder stays below the top 2020's underside (the toolhead never goes below Z = -30.5) and within u <= 44
-(the bed holder's beam cradles start at u = 47.5).
+(the bed holder's arms above z = -7 stay at u >= 48.0).
 """
 import math
 import os
@@ -51,7 +51,7 @@ BED_HOLE = _V["bed_hole_spacing_mm"]   # 240 (300 mm bed) / 209 (200 mm bed, MK2
 ROD_DY = BED_HOLE / 2.0           # rod to screw (rod spacing = bed hole spacing)
 Y_BED_CENTER = -17.8   # bed Y -167.8 .. 132.2 (Rev 20.1, 440 mm outer Y): front edge at the nozzle's front reach (README)
 NOZZLE_Z = -30.5       # nozzle tip, gantry frame (Rev 19.1: E34M1, horns placed by their screw holes; Rev 18 was -44)
-ARM_RISE = 12.0        # bed-beam top above the holder's z = 0 (v5: ARM_RISE + BED_ABOVE_ARM = 26.5 keeps the beams where v4 had them)
+ARM_RISE = 13.5        # steel carriage plate top above holder z = 0 (ARM_RISE + BED_ABOVE_ARM = 26.5 -> unchanged ZC0)
 X_INNER = (_variants.BASE["frame_x_out"] - _V["dx"] - 40.0) / 2.0   # 210 / 160 (frame inner half-width)
 Z_TOP_UNDERSIDE = -39.85
 UPRIGHT_L = _V["upright_mm"]   # Rev 21: full-height uprights (400 / 320 mm), floor to the underside of the top 2020
@@ -63,17 +63,17 @@ ROD_FLOOR, ROD_ROOF = 4.0, 5.0 # rod pocket floor / roof (pocket span H_FRAME - 
 ROD_L = H_FRAME - 10.0         #: H_FRAME - 10 (370 / 290), captured between pockets (8 mm bottom, 13 mm top, 1.0 mm play)
 LIP_T, LIP_H = 5.0, 20.0       # clip lip on the 2020's inner face
 KEY_W, KEY_D = 5.6, 1.6        # key into the 2020's inner slot
-HOLDER_U1_BOT, HOLDER_U1_TOP = 55.0, 44.0   # inner edges (bottom carries the motor; top stays <= 44 for the bed cradles)
+HOLDER_U1_BOT, HOLDER_U1_TOP = 55.0, 44.0   # inner edges (bottom carries the motor; top stays <= 44 for the bed arms)
 TRUSS_RIM, TRUSS_RIB = 6.0, 6.0
 NEMA_SQ = 42.6
 MOTOR_FACE = 3.0       # motor face (bottom-local z): sits 3 mm up in the bottom holder's recess (24 mm shaft -> z=27)
 COUPLER_BOT = MOTOR_FACE + 12.0  # 5x8 coupler (25 mm) grips top 12 mm of the 24 mm motor shaft (z 15..40)
 COUPLER_TOP = COUPLER_BOT + 25.0 # 40.0 (lead screw starts at z=28 -> 12 mm in coupler; leave room for 5 mm ball)
-NUT_FLANGE = 3.5       # TR8 brass-nut flange under the bed holder's tab
+NUT_FLANGE = 3.5       # TR8 brass-nut flange under the bed holder's spine
 FOOT_H = 65.0          # frame feet (v6: the Z motor bottom is 25 mm below the frame, 40 mm over the floor)
-CAP_T = 1.5            # z_bed_cap on the beam under each spring
-BED_ABOVE_ARM = 13.0 + CAP_T   # bed top above the beam top: cap + 10 mm compressed spring (worst case) + 3 mm plate
-BED_SCREW_L = 45.0     # M4x45 FHCS (200: M3x45 FHCS): bed 3 + spring 10 + cap 1.5 + beam 20 = 34.5, 10.5 mm for 8 mm thumb nut
+PLATE_T = 3.0          # Flux steel Y-axis carriage plate thickness (2.5-3.0 mm steel; 3.0 mm conservative)
+BED_ABOVE_ARM = 13.0   # bed top above carriage plate top: 10 mm compressed spring (worst case) + 3 mm bed plate
+BED_SCREW_L = 35.0     # M4x35 FHCS (200: M3x35 FHCS): bed 3 + spring 10 + plate 3 = 16 mm, 19 mm spare for 8 mm thumb nut
 # ---- hardware
 ROD_D, LM8LUU_D, LM8LUU_L = 8.0, 15.0, 45.0
 B608_D, B608_T = 22.0, 7.0
@@ -207,38 +207,35 @@ def lead_screw():
     return COUPLER_TOP - 12.0, H_FRAME - HB_TT + 10.0
 
 
-RAIL_W = 20.0                # 2020 bed beams: along X, one per bearing line (y = +-ROD_DY), shared by both holders
-RAIL_TOP = ARM_RISE          # beam top (bed 14.5 mm above it: 1.5 mm cap + 10 mm spring + 3 mm plate)
-RAIL_Z = (RAIL_TOP - RAIL_W, RAIL_TOP)
-BED_HOLE_U = X_INNER - BED_HOLE / 2.0                       # bed screw, inward from the frame: 90 (300) / 55.5 (200)
-HB_U_FREE = 47.5             # cradle starts here: past the top rod clamp (u 44) + 2.5 mm + rounding
-HB_GAP = 0.25
-RAIL_L = math.floor(2 * (X_INNER - HB_U_FREE - HB_GAP))      # beam cut length: 324 (300) / 224 (200)
-RAIL_U0 = X_INNER - RAIL_L / 2.0                            # beam end, in this side's u (the beam runs to the other side)
-RAIL_U1 = X_INNER + RAIL_L / 2.0
-YOKE_Y = ROD_DY              # beams sit on the bearing lines (= the bed-hole lines)
-HB_ZB = -52.0                # holder bottom = LM8LUU bottom (v6: towers -7, tops 5.5 mm under the top holder at Z 0)
-HB_ZH = HB_ZB + LM8LUU_L     # -7: tower tops
+PLATE_TOP = ARM_RISE         # steel carriage plate top (bed 13.0 mm above it: 10 mm compressed spring + 3 mm bed plate)
+PLATE_Z = (PLATE_TOP - PLATE_T, PLATE_TOP)                  # 10.5 .. 13.5
+BED_HOLE_U = X_INNER - BED_HOLE / 2.0                       # bed screw, inward from the frame: 90.0 (300) / 55.5 (200)
+HB_ZB = -52.0                # holder bottom = LM8LUU bottom (towers -52..-7, 6.15 mm under top holder at Z 0)
+HB_ZH = HB_ZB + LM8LUU_L     # -7.0: tower tops
 HB_SPINE_T, HB_SPINE_W = 10.0, 16.0
 HB_HOUS_D = LM8LUU_D + 8.0   # 23 mm towers (4 mm wall)
-HB_PAD_T = 8.0               # cradle floor under the beam
-HB_CHEEK_T = 6.0
-HB_WEB_W = 16.0              # 45 deg web under each cradle
-HB_NUT_Z = HB_ZH - HB_SPINE_T  # TR8 brass-nut flange face: under the spine, which now sits on top of the towers (v5)
+HB_PAD_T = 8.0               # flat mounting pad thickness under the steel carriage plate (z 2.5..10.5)
+HB_PAD_W = 24.0              # pad width across the 45-deg diagonal arm
+HB_NUT_Z = HB_ZH - HB_SPINE_T  # -17.0: TR8 brass-nut flange face under the spine
 HB_PINCH_U = AXIS_U - 14.5
 HOLDER_YE = ROD_DY + 13.0    # v6 holders' half-length along y
-HB_BEAM_BOLT_Z = RAIL_Z[0] + RAIL_W / 2
 BED_SCREW = "M4" if BED_HOLE > 220 else "M3"                # 310 bed: M4 holes; 214 MK2b: M3
-KNOB_D = 30.0 if BED_SCREW == "M4" else 18.0             # levelling thumb nut, straight under the beam (max diameter)
-KNOB_H = 8.0                                               # thumb-nut height (checked in z_fit_sim)
-HB_CRADLE_L = 26.0
-_kc = KNOB_D / 2 + 1.5                                     # cradle stays clear of the thumb nut, on whichever side has room
-if BED_HOLE_U - _kc - HB_U_FREE >= HB_CRADLE_L:
-    HB_C0, HB_C1 = HB_U_FREE, BED_HOLE_U - _kc             # 300: cradle inboard of the bed screw (47.5..73.5)
-else:
-    HB_C0, HB_C1 = BED_HOLE_U + _kc, BED_HOLE_U + _kc + HB_CRADLE_L   # 200: cradle outboard of it (66.5..92.5)
-HB_ARM_U1 = HB_C1
+KNOB_D = 30.0 if BED_SCREW == "M4" else 18.0                # levelling thumb nut, straight under the steel plate
+KNOB_H = 8.0                                                # thumb-nut height (checked in z_fit_sim)
 M5_HEAD, M5_NUT_AF, M5_WASHER = 9.5, 8.1, 10.6
+
+# Diagonal mounting pad & slot along the 45-deg arm inward from each corner bed-leveling hole (BED_HOLE_U, +-ROD_DY)
+# toward bed center (X_INNER, 0). Clear of the leveling thumb nut and aligned with the Flux steel carriage arm slots.
+SLOT_D0, SLOT_D1 = (24.0, 68.0) if BED_HOLE > 220 else (20.0, 56.0)     # steel carriage diagonal slot span
+PAD_D0, PAD_D1 = (29.0, 59.0) if BED_HOLE > 220 else (23.0, 51.0)       # printed pad span along diagonal
+PAD_SLOT_D0, PAD_SLOT_D1 = PAD_D0 + 5.0, PAD_D1 - 5.0                   # M5 adjustment slot (20 / 18 mm travel)
+PAD_BOLT_D = (PAD_SLOT_D0 + PAD_SLOT_D1) / 2.0                          # nominal M5x16 bolt position along diagonal
+
+
+def diag_pt(d, s=1):
+    """Point at distance d inward along the 45-deg diagonal from corner hole (BED_HOLE_U, s*ROD_DY) toward (X_INNER, 0)."""
+    k = d / math.sqrt(2.0)
+    return BED_HOLE_U + k, s * (ROD_DY - k)
 
 
 # 2D helpers for the bed holder (rounded outlines)
@@ -283,42 +280,72 @@ def _tear_y(u, y0, y1, z, d, down=False):
     return _ext_y(_cs(pts).translate([u, z]), y0, y1)
 
 
-def _ext_u(cs, u0, u1):
-    """(y, z) outline extruded along u from u0 to u1."""
-    return m3.Manifold.extrude(cs, u1 - u0).rotate([90, 0, 0]).rotate([0, 0, 90]).translate([u0, 0, 0])
+def _hull(parts):
+    return m3.Manifold.batch_hull(parts)
+
+
+def _capsule_2d(p0, p1, w):
+    """2D rounded bar (capsule) of width w between (u0, y0) and (u1, y1)."""
+    return m3.CrossSection.batch_hull([_circ(p0[0], p0[1], w), _circ(p1[0], p1[1], w)])
 
 
 def bed_holder():
-    """Bed holder v5, one per side. Two LM8LUU towers (z -63..-18) joined at the TOP by a 10 mm spine (z -28..-18); the
-    TR8 brass nut hangs under the spine (4x M3x20 upward, nuts on top), so the holder can run 35 mm lower than v4. From
-    the foot of each tower a 16 mm web rises to a cradle under that bearing line's 2020 X beam: an 8 mm floor and two
-    6 mm cheeks (1x M5x12 + T-nut each, into the beam's side slots). The cradle sits beside the bed screw, so the
-    levelling thumb nut bears straight on the beam's underside (M4x40: bed, spring, z_bed_cap, beam, nut). One M5x12 +
-    nut pinches each tower from the side. Everything above z -18 stays at u >= 47.5 (top rod clamps). Prints upright;
-    the spine needs supports under it."""
+    """Bed holder v7 (from scratch for the Flux steel Y-axis carriage plate, SKU 26737 / 26813).
+
+    Dead-simple layout:
+    - Two LM8LUU towers (z -52..-7) at (AXIS_U, +-ROD_DY) with outboard M5x12 + nut pinch ears.
+    - One 10 mm spine (z -17..-7) joining the towers with the TR8x8 brass nut under it (4x M3x12 upward into deep traps).
+    - Two gusseted arms rising from each tower to a flat 8 mm thick, 45-deg slotted pad (z 2.5..10.5) under the steel
+      carriage plate's diagonal arm slots (1x M5x16 + fender washer + M5 nut per corner, zero drilling, ~20 mm radial
+      adjustment). Clears top holder (u <= 44) and leveling thumb nuts cleanly. Prints upright at 45 deg.
+    """
     A, R = AXIS_U, ROD_DY
     zb, zh = HB_ZB, HB_ZH
     zs = zh - HB_SPINE_T
-    zp0, zp1 = RAIL_Z[0] - HB_PAD_T, RAIL_Z[0]
-    c0, c1 = HB_C0, HB_C1
-    hw = RAIL_W / 2 + HB_GAP + HB_CHEEK_T
+    zp1 = PLATE_Z[0]                      # 10.5: top of printed pad (steel carriage plate rests directly on it)
+    zp0 = zp1 - HB_PAD_T                  # 2.5: bottom of printed pad
+    zm = (zb + zh) / 2.0
+
+    # 1. Central spine + TR8x8 boss
     m = _ext_z(_smooth(_rect(A - HB_SPINE_W / 2, A + HB_SPINE_W / 2, -R, R) + _circ(A, 0, 26), 0, 10.0), zs, zh)
-    zm = (zb + zh) / 2
+
+    # 2. LM8LUU towers + pinch ears + simple diagonal gusseted arms to the carriage-plate pads
     for s in (-1, 1):
         y = s * R
         m += zcyl(A, y, zb, zh, HB_HOUS_D)
         ear = _smooth(_rect(A - 19, A, y - 8, y + 8), 2.0, 0)
         side = _smooth(_cs([[A - 19, zm - 9], [A - 4, zm - 24], [A, zb], [A, zh], [A - 4, zm + 24], [A - 19, zm + 9]]), 2.0, 0)
         m += _ext_z(ear, zb, zh) ^ _ext_y(side, y - 9, y + 9)
-        zw = zh - 2 if HB_C0 < BED_HOLE_U else min(zh - 2, RAIL_Z[0] - KNOB_H - 4.0)   # 200: web stays under the thumb nut
-        web = _smooth(_cs([[A, zb], [A + HB_HOUS_D / 2, zb], [c1, zp0], [c1, zp1], [c0, zp1],
-                           [c0, zw], [A, zw]]), 2.0, 6.0)
-        m += _ext_y(web, y - HB_WEB_W / 2, y + HB_WEB_W / 2)
-        box_ = _smooth(_cs([[c0, zp0], [c1, zp0], [c1, RAIL_Z[0] + 17.0], [c0, RAIL_Z[0] + 17.0]]), 2.0, 0)
-        cradle = _ext_y(box_, y - hw, y + hw) - box(c0 - 1, c1 + 1, y - RAIL_W / 2 - HB_GAP, y + RAIL_W / 2 + HB_GAP, RAIL_Z[0], 40)
-        vee = _cs([[y - HB_WEB_W / 2, zp0], [y + HB_WEB_W / 2, zp0], [y + hw, zp0 + hw - HB_WEB_W / 2], [y + hw, 40],
-                   [y - hw, 40], [y - hw, zp0 + hw - HB_WEB_W / 2]])
-        m += cradle ^ _ext_u(vee, c0 - 1, c1 + 1)
+
+        # Flat 45-deg mounting pad directly under the steel carriage plate's diagonal slot
+        p0 = diag_pt(PAD_D0, s)
+        p1 = diag_pt(PAD_D1, s)
+        pad = _ext_z(_capsule_2d(p0, p1, HB_PAD_W), zp0, zp1)
+        m += pad
+
+        # Simple triangular gusset rib from the tower up to the inboard side of the pad (strictly u >= 48 above z=-7,
+        # and strictly clear of the leveling thumb nut and the open nut-landing under the M5 slot).
+        # Anchor the rib along the (-u, -s*y) side of the pad so the entire underside of the M5 slot stays open.
+        # Unit normal pointing toward smaller u and smaller |y| (inboard in y, toward tower in u): (-1/sqrt2, -s/sqrt2)
+        nu, ny_ = -1.0 / math.sqrt(2.0), -s / math.sqrt(2.0)
+        # Rib top meets the pad's side edge at z = zp0..zp1 (shifted 8.5 mm off slot centerline so M5 nut/washer fits cleanly)
+        r0 = (p0[0] + 7.5 * nu, p0[1] + 7.5 * ny_)
+        r1 = (p1[0] + 7.5 * nu, p1[1] + 7.5 * ny_)
+        # Lower knee at u = 49.0 (5 mm clear of top holder u <= 44.0) keeps everything above z=-7 at u >= 48
+        knee_y = s * (R - 18.0)
+        arm_low = _hull([
+            zcyl(A + 4.0, y, zb, zh - 2.0, 14.0),
+            zcyl(49.0, knee_y, zb + 14.0, zh - 2.0, 14.0),
+        ])
+        arm_up = _hull([
+            zcyl(49.0, knee_y, zb + 14.0, zh - 2.0, 14.0),
+            zcyl(r0[0], r0[1], zp0, zp1, 9.0),
+            zcyl(r1[0], r1[1], zp0, zp1, 9.0),
+        ])
+        # Second compact web under the outer end of the pad for torsional stiffness (stays clear of slot & thumb nut)
+        m += arm_low + arm_up
+
+    # 3. Cutouts: LM8LUU bores + pinch slots + M5 pinch hardware + TR8x8 nut holes + diagonal M5 mounting slots
     for s in (-1, 1):
         y = s * R
         m -= zcyl(A, y, zb - 1, zh + 1, LM8LUU_D + 0.15)                     # LM8LUU bore
@@ -327,40 +354,50 @@ def bed_holder():
         m -= _tear_y(HB_PINCH_U, y + 4, y + 9, zm, M5_HEAD)
         m -= m3.Manifold.cylinder(6, M5_NUT_AF / math.sqrt(3), M5_NUT_AF / math.sqrt(3), 6).rotate([0, 0, 30]) \
             .rotate([-90, 0, 0]).translate([HB_PINCH_U, y - 9, zm])           # nut trap (-y)
-        uc = (c0 + c1) / 2
-        for sy in (-1, 1):                                                  # beam clamp: 1x M5 per cheek, teardrop
-            y0, y1 = (y + RAIL_W / 2, y + hw + 1) if sy > 0 else (y - hw - 1, y - RAIL_W / 2)
-            m -= _tear_y(uc, y0, y1, HB_BEAM_BOLT_Z, M5)
+        # Diagonal M5 adjustment slot + open washer/nut clearance directly under the slot
+        s0 = diag_pt(PAD_SLOT_D0, s)
+        s1 = diag_pt(PAD_SLOT_D1, s)
+        m -= _ext_z(_capsule_2d(s0, s1, M5), zp0 - 1.0, zp1 + 1.0)
+        m -= _ext_z(_capsule_2d(s0, s1, 14.0), zp0 - 18.0, zp0)              # open underside for M5 washer + nut
+
     m -= zcyl(A, 0, zs - 1, zh + 1, NUT_HOLE_D)                               # TR8 nut body
     for k in range(4):
         a = math.radians(45 + 90 * k)
         u, yy = A + NUT_PCD / 2 * math.cos(a), NUT_PCD / 2 * math.sin(a)
         m -= zcyl(u, yy, zs - 1, zh + 1, M3)
-        m -= zhex(u, yy, zh - 4.0, zh + 1, M3_NUT_AF)                         # deep trap: M3x12 engages full nut & stays 1.5 mm below spine top
+        m -= zhex(u, yy, zh - 4.0, zh + 1, M3_NUT_AF)                         # deep trap: M3x12 engages full nut
     return m
 
 
-def bed_cap():
-    """1.5 mm cap on the beam's top face at each bed screw: the spring sits on it instead of the open slot. A 5.8 mm key
-    drops into the slot (keeps it square); 4.5 mm bore. Thin so an M4x45 FHCS (200: M3x45 FHCS) gives 10.5 mm for the thumb nut.
-    Local: centred on the screw, z = 0 on the beam."""
-    m = box(-7, 7, -RAIL_W / 2, RAIL_W / 2, 0, CAP_T) + box(-6, 6, -2.9, 2.9, -1.6, 0.01)   # 14 mm: clears the top rod clamp on the 200 build
-    return m - zcyl(0, 0, -2, CAP_T + 1, 4.5)
+def bed_carriage():
+    """Reference model (NOT printed) of the Flux Electronix steel Y-axis carriage plate (SKU 26737 / 26813).
 
+    3 mm black steel X-shaped plate centered at (u = X_INNER, y = 0), spanning z = PLATE_Z (10.5..13.5), with 4 corner
+    bed-leveling screw holes at (+-BED_HOLE/2, +-BED_HOLE/2) and 4 elongated diagonal arm slots.
+    """
+    cx = X_INNER
+    hub = 54.0 if BED_HOLE > 220 else 44.0
+    tip_r = 11.0 if BED_HOLE > 220 else 8.5
+    hole_d = 4.5 if BED_HOLE > 220 else 3.4
+    slot_w = 12.0 if BED_HOLE > 220 else 10.0
 
-def bed_rail():
-    """One 2020 bed beam (cut from stock, not printed), in this side's local frame: along u from RAIL_U0 to RAIL_U1 (it
-    crosses to the other side) at y = +ROD_DY, with the two 4.5 mm bed-screw holes drilled through both walls."""
-    m = box(RAIL_U0, RAIL_U1, ROD_DY - RAIL_W / 2, ROD_DY + RAIL_W / 2, RAIL_Z[0], RAIL_Z[1])
-    for u in (BED_HOLE_U, 2 * X_INNER - BED_HOLE_U):
-        m -= zcyl(u, ROD_DY, RAIL_Z[0] - 1, RAIL_Z[1] + 1, 4.5)
+    cs = _smooth(_rect(cx - hub, cx + hub, -hub, hub), 10.0, 0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cu, cy = cx + sx * (BED_HOLE / 2.0), sy * ROD_DY
+            arm = m3.CrossSection.batch_hull([_circ(cx, 0, hub * 1.15), _circ(cu, cy, tip_r * 2.0)])
+            cs = cs + arm
+    m = _ext_z(cs, PLATE_Z[0], PLATE_Z[1])
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cu, cy = cx + sx * (BED_HOLE / 2.0), sy * ROD_DY
+            m -= zcyl(cu, cy, PLATE_Z[0] - 1, PLATE_Z[1] + 1, hole_d)
+            # Diagonal cutout slot running from corner hole inward toward (cx, 0)
+            k0, k1 = SLOT_D0 / math.sqrt(2.0), SLOT_D1 / math.sqrt(2.0)
+            p0 = (cu - sx * k0, cy - sy * k0)
+            p1 = (cu - sx * k1, cy - sy * k1)
+            m -= _ext_z(_capsule_2d(p0, p1, slot_w), PLATE_Z[0] - 1, PLATE_Z[1] + 1)
     return m
-
-
-def bed_beams():
-    """Both beams (y = +-ROD_DY) in the right side's local frame."""
-    b = bed_rail()
-    return b + b.translate([0, -2 * ROD_DY, 0])
 
 
 def frame_foot():
@@ -390,8 +427,7 @@ def drop(t):
 PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
     "z_bottom_holder": (bottom_holder, [180, 0, 0]),     # top face on the bed, lip up
     "z_top_holder": (top_holder, [0, 0, 0]),              # underside on the bed (608 + rod pockets open onto it), lip up
-    "z_bed_holder": (bed_holder, [0, 0, 45]),             # upright, towers on the bed (support under the spine); 45 deg fits the 256 mm X1C plate
-    "z_bed_cap": (bed_cap, [180, 0, 0]),                  # flat top on the bed, key up
+    "z_bed_holder": (bed_holder, [0, 0, 45]),             # upright, towers on the bed (snug supports under spine/arms); 45 deg fits 256 mm X1C plate
     "frame_foot": (frame_foot, [0, 0, 0]),
 }
 
@@ -399,7 +435,7 @@ PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
 def world_right(name, m):
     """Installed pose on the right side (X = 210 - u), print-Z for the bed at the nozzle (Z = 0 print height)."""
     mir = m.scale([-1, 1, 1]).translate([X_INNER, Y_BED_CENTER, 0])
-    if name in ("z_bed_holder", "z_bed_rail"):
+    if name in ("z_bed_holder", "z_bed_carriage"):
         return mir.translate([0, 0, NOZZLE_Z - BED_ABOVE_ARM - ARM_RISE])
     return mir.translate([0, 0, Z_TOP_UNDERSIDE])
 
@@ -416,7 +452,6 @@ def placement():
         screw_from_front=scr_f, screw_from_rear=scr_r,
         front_rod_from_front=scr_f - ROD_DY, rear_rod_from_rear=scr_r - ROD_DY,
         holder_front_edge=scr_f - HOLDER_YE, holder_rear_edge=scr_r - HOLDER_YE,   # bottom + top holder (same length)
-        beam_end_from_side=X_INNER - RAIL_L / 2.0,
         bed_from_side=X_INNER - bed, bed_from_front=scr_f - bed, bed_from_rear=scr_r - bed,
     )
 
@@ -425,16 +460,16 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for name, (fn, rot) in PRINT.items():
         if _variants.name() != "300" and name not in ("z_bed_holder", "z_bottom_holder", "z_top_holder"):
-            continue   # caps and feet print identically in the 200 variant (stl/z_axis/*.stl)
+            continue   # feet print identically in the 200 variant (stl/z_axis/frame_foot.stl)
         t = drop(tm(fn().rotate(rot)))
         assert t.is_watertight and t.is_volume and len(t.split()) == 1, name
         t.export(os.path.join(OUT, name + _variants.suffix() + ".stl"))
         print(f"{name:20s} {t.extents.round(1)} mm  {t.volume / 1000:6.2f} cm3")
-    rail = tm(bed_rail())
-    assert rail.is_watertight, "bed rail"
-    rail.apply_translation(-rail.bounds[0])
-    rail.export(os.path.join(OUT, "z_bed_rail" + _variants.suffix() + ".stl"))
-    print(f"z_bed_rail (aluminium, do not print) {rail.extents.round(1)} mm")
+    car = tm(bed_carriage())
+    assert car.is_watertight, "bed carriage"
+    car.apply_translation(-car.bounds[0])
+    car.export(os.path.join(OUT, "z_bed_carriage" + _variants.suffix() + ".stl"))
+    print(f"z_bed_carriage (steel plate, do not print) {car.extents.round(1)} mm")
     r0, r1 = z_rod()
     s0, s1 = lead_screw()
     print(f"rods {ROD_L:.0f} (z {r0:.0f}..{r1:.0f} over the bottom 2020, 8 mm bottom / 13 mm top pocket, 1 mm play), lead screw ~{s1 - s0:.0f}; "

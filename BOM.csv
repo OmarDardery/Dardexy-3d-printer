@@ -1,6 +1,5 @@
 category,item,qty_300mm,qty_200mm,spec,source,store_sku,price_egp,notes
-Frame,2020 profile 500 mm,4,4,"HyperCube kit: 1x X beam, 2x bottom X (cut to 420), 1x Z bed X beam (324)",reuse,HyperCube kit,,200 mm: beam/bottom X cut to 320; both 224 mm bed X beams come from the spare 500
-Frame,"2020 profile 500 mm, extra",1,0,2nd Z bed X beam (324; any 2020 of 324 mm or more),buy,counter / Flux,,"not needed on 200 mm; drill 2x 4.5 mm per beam, 42 mm from each end (200: 7.5 mm)"
+Frame,2020 profile 500 mm,4,4,"HyperCube kit: 1x X beam, 2x bottom X (cut to 420), 1x spare",reuse,HyperCube kit,,200 mm: beam/bottom X cut to 320; 1x spare
 Frame,2020 profile 440 mm,4,4,"2x top Y (uncut), 2x top X (cut to 420)",reuse,HyperCube kit,,"200 mm: Y 340, X 320"
 Frame,2020 profile 400 mm,6,6,"4x uprights, 2x bottom Y",reuse,HyperCube kit,,"200 mm: uprights cut to 320, bottom Y 300"
 Frame,2020 corner joints + screws,1 set,1 set,kit set; top-rear corners must be tapped-end blind joints,reuse,HyperCube kit,,
@@ -9,8 +8,9 @@ Motion,MGN12H block (long),3,3,,buy,Flux Electronix B02D14,1650,
 Motion,F695ZZ flanged bearing 5x13x4,22,22,20 + 2 spare,buy,Al Hutaib (omar buying; Flux had none),,Flux SKU B02D36 was out of stock
 Motion,"GT2 idler 20T, 6 mm, 5 mm bore",2,2,confirm 20 teeth + internal bearing,buy,Flux Electronix B01D32S1,70,listing says teeth: 0
 Motion,GT2 belt 6 mm rubber,5 m,5 m,2 loops x 1.90 m (200 mm: 2 x 1.50 m); not PU/steel core,buy,3duino.com,225,
-Motion,M5 washer 5.4x10x0.9 mm,40,40,"idler shims, 32 used",buy,Uge-One B4-8-M5,~23,BOUGHT
+Motion,M5 washer 5.4x10x0.9 mm,40,40,"idler shims 32 + Z carriage nuts 4 = 36 used",buy,Uge-One B4-8-M5,~23,BOUGHT
 Motion,NEMA17 + 20T GT2 pulley 5 mm bore (A/B),2,2,CoreXY,reuse,HyperCube,,
+Z axis,Steel Y-axis carriage plate,1,1,"300 mm: 310x310 bed (240x240 holes); 200 mm: 214x214 bed (209x209 holes); bolts via 4 existing diagonal arm slots (zero drilling)",buy,"Flux Electronix 26737 (200 mm: 26813)",300,"200 mm: 200 EGP; replaces 2x 2020 bed X beams + 4x z_bed_cap"
 Z axis,8 mm rod,4,4,"370 mm (200 mm: 290), captured between the Z holders' pockets (1 mm play)",reuse (else buy),Flux Electronix 22926 (2x 1 m),570 if bought,HyperCube rods; confirm length
 Z axis,TR8x8 lead screw (pitch 8),2,2,≈ 344 mm (200 mm: ≈ 264),reuse (else buy),Flux Electronix 24562 (1.5 m),375 if bought,608 pocket through-bored so screw never jams
 Z axis,LM8LUU linear bearing,4,4,,reuse (else buy),Uge-One M11-2-LM8LUU-LONG,400 if bought,
@@ -32,16 +32,19 @@ Fasteners,M3 spring T-nut,43,31,rails (+2 brush optional),buy,Flux Electronix 27
 Fasteners,M3 insert 4.25 OD x 4,20,20,"X-joints 6, front towers 2, hex toolhead 12 (plate 5, clamp 2, cover 5: 4010 2, duct 2, 5015 1); buy 30",buy,Flux Electronix 25583,120,
 Fasteners,M5x8 SHCS,48,48,"enclosure 42, tension plates 4, X stops 2",buy,Flux Electronix 24164 (5 packs),60,
 Fasteners,M5x10 SHCS,31,31,"enclosure 28, Y bumpers 2, cable arm 1",buy,Flux Electronix 24482 (3 packs),36,
-Fasteners,M5x12 SHCS,37,37,"feet 8, X-joints 4, cable arm 1, Z holders 12, Z bed beam cradles 8, bed-holder pinch 4",buy,Flux Electronix 24721 (4 packs),48,
+Fasteners,M5x12 SHCS,29,29,"feet 8, X-joints 4, cable arm 1, Z holders 12, bed-holder pinch 4",buy,Flux Electronix 24721 (3 packs),36,
+Fasteners,M5x16 SHCS,4,4,"Z steel carriage plate to bed-holder diagonal pads (4 slots)",buy,counter,,
+Fasteners,M5 fender washer (~15 mm OD),4,4,"top of steel carriage plate diagonal arm slots under M5x16 heads",buy,counter,,
+Fasteners,M5 hex nut,8,8,"Z bed-holder bearing pinch 4, Z steel carriage plate 4",buy,counter,,
 Fasteners,M5x20 SHCS,2,2,tension towers 2,buy,Flux Electronix 23588 (1 pack),16,
 Fasteners,M5x50 SHCS,4,4,stepper towers,buy,Flux Electronix 24973,27,
 Fasteners,"Idler pins, option B (default): M5x60 SHCS, partially threaded",12,12,"cut to 30 mm pins from the smooth shank (head and thread cut off); 10 pins + 2 spare",buy,Flux Electronix 24956 (2 packs),56,"needs >=30 mm smooth shank; pin <=30.3 mm; see BOM.md Idler pins"
 Fasteners,"Idler pins, option A: 5x30 mm dowel pin (ISO 8734)",12,12,"exact fit, no cutting; alternative to B",buy,bearing / tool shop,,"not in totals"
 Fasteners,"Idler pins, option C: M5 threaded rod cut to 30 mm (headless)",12,12,"cheapest; slight play, bearings ride on threads; alternative to B",buy,counter,,"not in totals; an M5x30 bolt head will not fit"
-Fasteners,M5 spring T-nut,118,118,"enclosure 70, Z 28, gantry 20 (buy 140)",buy,Flux Electronix B03D71,700,
+Fasteners,M5 spring T-nut,110,110,"enclosure 70, Z 20, gantry 20 (buy 140)",buy,Flux Electronix B03D71,700,
 Fasteners,M5 steel washer,2,2,door catch,buy,counter,,
-Fasteners,M4x45 FHCS + M4 thumb nut (bed screws; springs reused),4,-,countersunk bed levelling through the caps and X beams; thumb nut 30 mm dia max,buy,counter,,
-Fasteners,M3x45 FHCS + spring + thumb nut (200 mm bed),-,4,countersunk bed levelling; thumb nuts up to 18 mm dia,buy,counter,,
+Fasteners,M4x35 FHCS + M4 thumb nut (bed screws; springs reused),4,-,countersunk bed levelling through springs and steel carriage plate; thumb nut 30 mm dia max,buy,counter,,"stock HyperCube M4x35/M4x40 also fits"
+Fasteners,M3x35 FHCS + spring + thumb nut (200 mm bed),-,4,countersunk bed levelling through springs and steel carriage plate; thumb nuts up to 18 mm dia,buy,counter,,
 Toolhead,"Hex-clamp toolhead: plate, clamp, cover, duct",4,4,stl/toolhead_hex/,print,,,replaces box toolhead (stl/legacy/box_toolhead/) and rev 3; no E34M1 parts printed
 Toolhead,M3x20 (5015 to cover),1,1,upper-rear 5015 ear on the cover's right face,buy,counted in M3x20 above,,
 Toolhead,"CR-10 heatsink + coupler, bimetal heatbreak, Volcano block + 0.4 CHT nozzle, silicone sock",1,1,,reuse,stock,,

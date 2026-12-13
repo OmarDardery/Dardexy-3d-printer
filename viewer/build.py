@@ -298,19 +298,24 @@ def printer_parts(meshes):
         for dy in (-Z.ROD_DY, Z.ROD_DY):
             r0, r1 = Z.z_rod()
             groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, dy, zb + r0, zb + r1, Z.ROD_D, 24)), s))
-            u_hole = Z.X_INNER - Z.BED_HOLE / 2
-            pad = zc + Z.ARM_RISE
-            fl = zc + Z.RAIL_Z[0]                       # beam underside (thumb nut bears on it)
-            hw = (Z.zcyl(u_hole, dy, pad + Z.CAP_T, pad + Z.CAP_T + 10.0, 9.0, 16)        # spring on the bed cap
-                  + Z.zcyl(u_hole, dy, pad + Z.BED_ABOVE_ARM - Z.BED_SCREW_L, pad + Z.BED_ABOVE_ARM, 4.0, 12)   # M4x45 FHCS
-                  + Z.zcyl(u_hole, dy, fl - Z.KNOB_H, fl, Z.KNOB_D, 24))      # thumb nut on the beam
-            groups["PZCarriage"].append(side(tm(Z.bed_cap().translate([u_hole, dy, pad])), s))
+            u_hole = Z.BED_HOLE_U
+            pad = zc + Z.PLATE_TOP
+            fl = zc + Z.PLATE_Z[0]                      # steel carriage underside (thumb nut bears on it)
+            bu, by = Z.diag_pt(Z.PAD_BOLT_D, -1 if dy < 0 else 1)
+            zp0 = fl - Z.HB_PAD_T
+            hw = (Z.zcyl(u_hole, dy, pad, pad + 10.0, 9.0, 16)                                                # spring on carriage plate
+                  + Z.zcyl(u_hole, dy, pad + Z.BED_ABOVE_ARM - Z.BED_SCREW_L, pad + Z.BED_ABOVE_ARM, 4.0, 12) # M4x35 FHCS
+                  + Z.zcyl(u_hole, dy, fl - Z.KNOB_H, fl, Z.KNOB_D, 24)                                       # thumb nut under steel plate
+                  + Z.zcyl(bu, by, pad + 1.2, pad + 6.2, 8.5, 16)                                             # M5x16 carriage bolt head
+                  + Z.zcyl(bu, by, pad, pad + 1.2, 15.0, 20)                                                  # M5 fender washer
+                  + Z.zcyl(bu, by, pad - 16.0, pad + 1.2, 5.0, 12)                                            # M5x16 shank
+                  + Z.zcyl(bu, by, zp0 - 5.2, zp0, 10.0, 12))                                                 # M5 washer + nut under pad
             groups["PZCarHw"].append(side(tm(hw.translate([0, 0, 0])), s))
         groups["PZPrinted"].append(side(tm(Z.top_holder().translate([0, 0, zt])), s))       # v6: one block under the top 2020
         groups["PZPrinted"].append(side(tm(Z.bottom_holder().translate([0, 0, zb])), s))    # v6: one block on the bottom 2020
         groups["PZCarriage"].append(side(tm(Z.bed_holder().translate([0, 0, zc])), s))
-        if s > 0:                               # the 2 X beams span both sides: add them once; they ride with the bed
-            groups["PZCarMetal"].append(side(tm(Z.bed_beams().translate([0, 0, zc])), s))
+        if s > 0:                               # the steel Y-axis carriage plate spans both sides: add it once; it rides with the bed
+            groups["PZCarMetal"].append(side(tm(Z.bed_carriage().translate([0, 0, zc])), s))
         s0, s1 = Z.lead_screw()
         groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, 0, zb + s0, zb + s1, 8.0, 24)
                                          + Z.zcyl(Z.AXIS_U, 0, zb + Z.COUPLER_BOT, zb + Z.COUPLER_TOP, 19.0, 32)), s))

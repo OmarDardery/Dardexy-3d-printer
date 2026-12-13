@@ -8,8 +8,8 @@ Both variants use full-height uprights: they run from the floor to the underside
 H (underside of the top 2020 to the top of the bottom 2020) = upright - 20. Printed parts that change:
   z_bed_holder_200.stl, z_bottom_holder_200.stl, z_top_holder_200.stl  (ROD_DY 120 -> 104.5: rods follow the bed's 209 mm
   hole spacing, so the holders are 31 mm shorter)
-  (the two 2020 X beams are cut to 224 mm instead of 324 mm; z_bed_rail_200.stl is a reference model, not printed)
-Every other printed STL (caps, feet) is identical to the 300 one (checked by `python3 cad/variants.py --check`).
+  (the heated bed sits on the Flux steel Y-axis carriage plate: SKU 26737 for 300, SKU 26813 for 200; z_bed_carriage[_200].stl is a reference model, not printed)
+Every other printed STL (feet, gantry, toolhead, enclosure) is identical to the 300 one (checked by `python3 cad/variant_check.py`).
 
 Usage:
   python3 cad/variants.py            # writes sim/variants.json
@@ -26,7 +26,7 @@ VARIANTS = {
         "label": "300 mm bed (Rev 20.6)",
         "dx": 0.0, "dy": 0.0,
         "bed_plate_mm": [310, 310], "bed_hole_spacing_mm": 240.0, "print_area_mm": [300, 300],
-        "bed_holder_stl": "stl/z_axis/z_bed_holder.stl", "bed_rail_stl": "stl/z_axis/z_bed_rail.stl",
+        "bed_holder_stl": "stl/z_axis/z_bed_holder.stl", "bed_carriage_stl": "stl/z_axis/z_bed_carriage.stl",
         "klipper_cfg": "klipper/printer.cfg",
         "upright_mm": 400.0,     # full-height uprights (floor to the underside of the top 2020): H = 380, Z travel ~299 (position_max 294)
     },
@@ -34,7 +34,7 @@ VARIANTS = {
         "label": "200 mm bed (214 mm MK2b-style plate, 209 mm holes)",
         "dx": 100.0, "dy": 100.0,
         "bed_plate_mm": [214, 214], "bed_hole_spacing_mm": 209.0, "print_area_mm": [200, 200],
-        "bed_holder_stl": "stl/z_axis/z_bed_holder_200.stl", "bed_rail_stl": "stl/z_axis/z_bed_rail_200.stl",
+        "bed_holder_stl": "stl/z_axis/z_bed_holder_200.stl", "bed_carriage_stl": "stl/z_axis/z_bed_carriage_200.stl",
         "klipper_cfg": "klipper/printer_200.cfg",
         "upright_mm": 320.0,     # H = 300, Z travel ~219 (position_max 214)
     },
