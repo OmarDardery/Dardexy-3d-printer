@@ -7,9 +7,11 @@ import os, zipfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "dist", "hypercube_300v2_mercury_one1_stls.zip")
 DOCS = ["README.md", "BUILD_KIT.md", "PARTS_LIST.md", "PARTS_LIST_200.md", "BOM.md", "BOM.csv",
+        "docs/toolhead_hex.md",
         "klipper/printer.cfg", "klipper/printer_200.cfg", "klipper/macros.cfg", "klipper/clean_nozzle.cfg",
         "klipper/test/run_klippy_check.sh", "klipper/test/smoke.gcode",
-        "sim/report.json", "sim/report_200.json", "sim/variants.json", "sim/flux425_prep_report.json"]
+        "sim/report.json", "sim/report_200.json", "sim/variants.json", "sim/flux425_prep_report.json",
+        "sim/z_fit.json", "sim/z_fit_200.json"]
 ZG = ["rail_alignment_tool", "left_pulley_alignment_tool", "right_pulley_alignment_tool", "front_tower_tool",
       "a_stepper_mount_bottom_left", "a_stepper_mount_bottom_right", "a_stepper_mount_top_left", "a_stepper_mount_top_right",
       "a_front_tower_left_flux425", "a_front_tower_right_flux425", "front_tension_plate_t-nut_1", "front_tension_plate_t-nut_2",
@@ -17,8 +19,8 @@ ZG = ["rail_alignment_tool", "left_pulley_alignment_tool", "right_pulley_alignme
       "a_Xjoint_8mm_Idler_Spacers", "a_Xjoint_9mm_Idler_Spacers", "a_Xjoint_10mm_Idler_Spacers", "a_FlangeSpacer_pair",
       "RearSplitloomArm_V1-1-0", "y_endstop"]
 STL = ([f"stl/zerog_m1_1/{n}.stl" for n in ZG] +
-       [f"stl/toolhead_box/{n}.stl" for n in ("box_plate", "box_cover", "box_duct")] +
-       ["stl/toolhead_box/build_info.json", "stl/toolhead/e34m1/print/e34m1_belt_grabber.stl", "stl/toolhead/e34m1/LICENSE"] +
+       [f"stl/toolhead_hex/{n}.stl" for n in ("hex_plate", "hex_clamp", "hex_cover", "hex_duct")] +
+       ["stl/toolhead_hex/build_info.json"] +
        [f"stl/toolhead/{n}.stl" for n in ("y_homing_bumper_left", "y_homing_bumper_right", "x_stop_block_left",
                                           "x_stop_block_right", "m5_idler_shims_x32", "idler_bushing_5to3_30mm_x8")] +
        [f"stl/z_axis/{n}.stl" for n in ("z_bed_holder", "z_bed_holder_200", "z_bed_cap", "z_bottom_holder",

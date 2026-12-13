@@ -18,7 +18,23 @@ def pts(name, fn, n=120000, ys=(0.0,)):
     return np.vstack([p + [0, y, 0] for y in ys])
 
 
-moving = {"bed holder": pts("z_bed_holder", Z.bed_holder), "bed beams": pts("z_bed_rail", Z.bed_beams)}
+def brass_nut_assy():
+    A = Z.AXIS_U
+    zn = Z.HB_NUT_Z
+    m = Z.zcyl(A, 0, zn - Z.NUT_FLANGE, zn, 22.0) + Z.zcyl(A, 0, zn, zn + 11.5, 10.2)
+    for k in range(4):
+        a = np.radians(45 + 90 * k)
+        u_s, y_s = A + (Z.NUT_PCD / 2) * np.cos(a), (Z.NUT_PCD / 2) * np.sin(a)
+        m += Z.zcyl(u_s, y_s, zn - Z.NUT_FLANGE - 3.0, zn - Z.NUT_FLANGE + 12.0, 3.0)
+        m += Z.zcyl(u_s, y_s, zn - Z.NUT_FLANGE - 3.0, zn - Z.NUT_FLANGE, 5.5)
+    return m
+
+
+moving = {
+    "bed holder": pts("z_bed_holder", Z.bed_holder),
+    "bed beams": pts("z_bed_rail", Z.bed_beams),
+    "brass nut": pts("z_bed_holder", brass_nut_assy),
+}
 fixed = {"top holder": pts("z_top_holder", Z.top_holder)}
 print(f"variant {variants.name()}: X beams at y +-{Z.ROD_DY}, u {Z.RAIL_U0:.2f}..{Z.RAIL_U1:.2f} (cut {Z.RAIL_L:.0f}), top at holder z {Z.RAIL_TOP}")
 ok = True

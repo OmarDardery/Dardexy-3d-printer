@@ -27,7 +27,7 @@ FY_IN = (V.BASE["frame_y_out"] - v["dy"] - 40.0) / 2.0   # frame inner half-leng
 YC = Z.Y_BED_CENTER
 BED = v["bed_plate_mm"][0]
 KNOB_D = Z.KNOB_D
-SCREW_L = Z.BED_SCREW_L                   # M4x40 (200 build: M3x40)
+SCREW_L = Z.BED_SCREW_L                   # M4x45 FHCS (200 build: M3x45 FHCS)
 cfg = open(os.path.join(ROOT, v["klipper_cfg"])).read()
 ZMAX = float(re.search(r"\[stepper_z\][^\[]*?position_max:\s*([\d.]+)", cfg, re.S).group(1))
 
@@ -52,10 +52,14 @@ def side_parts(s):
         fl = rt - Z.RAIL_W                                                                             # beam underside
         hw += [Z.zcyl(Z.BED_HOLE_U, dy, fl - Z.KNOB_H, fl - 0.3, KNOB_D)]                              # thumb nut on the beam
     mov["bed hardware (caps, springs, screws, knobs)"] = m3.Manifold.batch_boolean(hw, m3.OpType.Add)
-    nut = Z.zcyl(A, 0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE, zc + Z.HB_NUT_Z, 22.0)          # flange (the body is inside the holder)
+    nut = (Z.zcyl(A, 0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE, zc + Z.HB_NUT_Z, 22.0)                         # flange
+           + Z.zcyl(A, 0, zc + Z.HB_NUT_Z, zc + Z.HB_NUT_Z + 11.5, 10.2))                              # upper 11.5 mm barrel
     for k in range(4):
         a = np.radians(45 + 90 * k)
-        nut += Z.zcyl(A + 8 * np.cos(a), 8 * np.sin(a), zc + Z.HB_NUT_Z - Z.NUT_FLANGE - 3.0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE, 5.5)
+        u_s, y_s = A + (Z.NUT_PCD / 2) * np.cos(a), (Z.NUT_PCD / 2) * np.sin(a)
+        nut += Z.zcyl(u_s, y_s, zc + Z.HB_NUT_Z - Z.NUT_FLANGE - 3.0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE + 12.0, 5.5 if False else 3.0)
+        nut += Z.zcyl(u_s, y_s, zc + Z.HB_NUT_Z - Z.NUT_FLANGE - 3.0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE, 5.5)
+        nut += Z.zhex(u_s, y_s, zc + Z.HB_ZH - 4.0, zc + Z.HB_ZH - 1.6, Z.M3_NUT_AF)
     mov["brass nut + M3 heads"] = nut
     # fixed
     fix["top holder"] = Z.top_holder().translate([0, 0, ZT])
@@ -65,8 +69,9 @@ def side_parts(s):
         fix[f"rod y{dy:+.0f}"] = Z.zcyl(A, dy, ZBOT + r0, ZBOT + r1, Z.ROD_D)
     s0, s1 = Z.lead_screw()
     fix["lead screw"] = Z.zcyl(A, 0, ZBOT + s0, ZBOT + s1, 8.0)
-    fix["coupler"] = Z.zcyl(A, 0, ZBOT + Z.MOTOR_FACE + 1.0, ZBOT + Z.COUPLER_TOP, 19.0)
-    fix["motor"] = Z.box(A - 21.15, A + 21.15, -21.15, 21.15, ZBOT + Z.MOTOR_FACE - Z.NEMA_L, ZBOT + Z.MOTOR_FACE)
+    fix["coupler"] = Z.zcyl(A, 0, ZBOT + Z.COUPLER_BOT, ZBOT + Z.COUPLER_TOP, 19.0)
+    fix["motor"] = (Z.box(A - 21.15, A + 21.15, -21.15, 21.15, ZBOT + Z.MOTOR_FACE - Z.NEMA_L, ZBOT + Z.MOTOR_FACE)
+                    + Z.zcyl(A, 0, ZBOT + Z.MOTOR_FACE, ZBOT + Z.MOTOR_FACE + 24.0, 5.0))             # 24 mm motor shaft
     yf0, yf1 = -FY_IN - YC, FY_IN - YC                    # local y of the front / rear inner faces
     fr = [Z.box(-20, 0, yf0 - 20, yf1 + 20, ZT, ZT + 20), Z.box(-20, 0, yf0, yf1, ZBOT - 20, ZBOT)]   # side 2020s, top + bottom
     for y0 in (yf0 - 20, yf1):
@@ -120,12 +125,12 @@ bed_top0 = ZC0 + Z.RAIL_TOP + Z.BED_ABOVE_ARM
 print(f"variant {V.name()}: bed top at Z=0 is {bed_top0:.2f} (nozzle {Z.NOZZLE_Z}); Klipper position_max {ZMAX:g}")
 assert abs(bed_top0 - Z.NOZZLE_Z) < 1e-6, "bed does not reach the nozzle"
 bad = []
-zs = list(np.arange(0.0, ZMAX, 2.0)) + [ZMAX]
+zs = [-2.0] + list(np.arange(0.0, ZMAX, 2.0)) + [ZMAX]
 for dz in zs:
     h = overlaps(dz)
     if h:
         bad.append((dz, h))
-print(f"sweep 0..{ZMAX:g} mm in 2 mm steps ({len(zs)} positions): " + ("NO CONTACT" if not bad else f"CONTACT at {len(bad)} positions"))
+print(f"sweep -2..{ZMAX:g} mm ({len(zs)} positions): " + ("NO CONTACT" if not bad else f"CONTACT at {len(bad)} positions"))
 for dz, h in bad[:5]:
     print(f"  Z {dz:g}: {h}")
 # first contact below position_max

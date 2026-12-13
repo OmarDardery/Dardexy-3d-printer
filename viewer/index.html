@@ -35,10 +35,10 @@
     <label class="form-label" data-tool>Part
       <select class="form-select" data-control="part">
         <option value="">All toolhead parts</option>
-        <option value="OwnPlate">Carrier plate (box)</option>
-        <option value="OwnShroud">Cover: 4010 front, 5015 right, probe left (box)</option>
-        <option value="OwnDuct">Fan duct (E34M1 Dual Horns, box)</option>
-        <option value="e34m1">E34M1 belt grabbers</option>
+        <option value="OwnPlate">Carrier plate (hex-clamp)</option>
+        <option value="OwnClamp">Hex belt clamp</option>
+        <option value="OwnShroud">Cover: 4010 front, 5015 right, probe left</option>
+        <option value="OwnDuct">Fan duct (Bambu-style U-duct)</option>
         <option value="hotend">CR-10 + Volcano hotend</option>
         <option value="fan">4010 heatsink fan</option>
         <option value="blower">5015 blower</option>
@@ -92,7 +92,7 @@
       <input class="form-range" type="range" data-control="y" step="0.01" value="-34.64">
     </label>
     <label class="form-label" data-gantry hidden>Bed Z <output data-read="z"></output>
-      <input class="form-range" type="range" data-control="z" min="0" max="300" step="1" value="60">
+      <input class="form-range" type="range" data-control="z" min="0" max="294" step="1" value="60">
     </label>
     <label class="form-label" data-gantry hidden>CoreXY sim
       <button type="button" class="btn" data-control="play" aria-pressed="false" style="display:block;width:100%;margin-top:4px">Play path</button>

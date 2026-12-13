@@ -10,8 +10,8 @@ import copy
 BASE = dict(
     key="300", label="300 mm", fx=460, fy=440, bed=310, hole=240, vx=300, vy=294,
     rail_x=375, rail_y=350, belt_path=1782.6, belt_m=1.90,
-    zt=301, zmax=298, up=400, rod=370, screw=351, pan_h=570,
-    xmax=305.0, ymax=294.5, mesh_x=274, mesh_y=271, home_x=178, home_y=170.36,
+    zt=299, zmax=294, up=400, rod=370, screw=344, pan_h=570,
+    xmax=305.0, ymax=294.5, mesh_x=275, mesh_y=290, home_x=177, home_y=151,
 )
 
 # 200 mm bed (214 mm MK2b-style plate, 209 mm hole spacing). Option B (chosen by omar): frame shrinks 100 mm in X and Y
@@ -25,15 +25,15 @@ V200.update(
     vx=BASE["vx"] - _dx, vy=200,   # print area 200 x 200 (sim/variants.json)
     rail_x=BASE["rail_x"] - _dx, rail_y=BASE["rail_y"] - _dy,
     belt_path=round(BASE["belt_path"] - 2 * (_dx + _dy), 1), belt_m=1.50,
-    zt=221, zmax=218, up=320, rod=290, screw=271, pan_h=490,
+    zt=219, zmax=214, up=320, rod=290, screw=264, pan_h=490,
     xmax=BASE["xmax"] - _dx, ymax=BASE["ymax"] - _dy,
     mesh_x=BASE["mesh_x"] - _dx, mesh_y=BASE["mesh_y"] - _dy,
 )
-V200["home_x"] = round((V200["vx"] / 2) + 28.0, 2)
+V200["home_x"] = round((V200["vx"] / 2) + 27.0, 2)
 # Z part placement from the frame inner faces: cad/z_axis.py placement() (300 values are written into data.py)
 V200["pl"] = dict(holder_front_edge=14.7, holder_rear_edge=50.3,
                   screw_from_front=132.2, front_rod_from_front=27.7, rear_rod_from_rear=63.3, bed_from_side=53.0, bed_from_front=25.2)
-V200["home_y"] = round((V200["vy"] / 2) + 20.36, 2)
+V200["home_y"] = round((V200["vy"] / 2) + 1.0, 2)
 
 VARIANTS = {"300": BASE, "200": V200}
 SIZES = [("300", "300 mm"), ("200", "200 mm")]
@@ -50,19 +50,19 @@ def rules(v):
     r = [
         # key numbers + frame
         ("460 × 440 × 420 mm", f"{v['fx']} × {v['fy']} × {v['up'] + 20} mm"),
-        ("300 × 294 × 301 mm", f"{v['vx']} × {v['vy']} × {v['zt']} mm"),
-        ("rods 4× 370 mm · screws 2× 351 mm", f"rods 4× {v['rod']} mm · screws 2× {v['screw']} mm"),
+        ("300 × 294 × 294 mm", f"{v['vx']} × {v['vy']} × {v['zmax']} mm"),
+        ("rods 4× 370 mm · screws 2× 344 mm", f"rods 4× {v['rod']} mm · screws 2× {v['screw']} mm"),
         ("Rods: <b>4× 370 mm</b>", f"Rods: <b>4× {v['rod']} mm</b>"),
-        ("<b>2× ≈ 351 mm</b>", f"<b>2× ≈ {v['screw']} mm</b>"),
+        ("<b>2× ≈ 344 mm</b>", f"<b>2× ≈ {v['screw']} mm</b>"),
         ("X 375 mm · Y 2× 350 mm at Y −160 … +190", f"X {v['rail_x']} mm · Y 2× {v['rail_y']} mm at Y −160 … +{v['rail_y'] - 160}"),
         ("310 × 310, 240 × 240 holes", f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} holes"),
         (", centred 17.8 mm forward", ", centring to be confirmed"),
         ("expected 240 × 240 on a 310 bed", f"expected {v['hole']} × {v['hole']} on a {v['bed']} bed"),
-        ("X −6.25 … 305 · Y 0 … 294.5 · Z 298", f"X −6.25 … {n(v['xmax'])} · Y 0 … {n(v['ymax'])} · Z {v['zmax']}"),
-        ("X −6.25 … 305, Y 0 … 294.5, Z max 298", f"X −6.25 … {n(v['xmax'])}, Y 0 … {n(v['ymax'])}, Z max {v['zmax']}"),
-        ("178, 170.36</code>", f"{n(v['home_x'])}, {n(v['home_y'])}</code>"),
-        ("(10,10 → 274,271)", f"(10,10 → {v['mesh_x']},{v['mesh_y']})"),
-        ("Total travel ≈ 301 mm (Klipper <code>position_max: 298</code>)", f"Total travel ≈ {v['zt']} mm (Klipper <code>position_max: {v['zmax']}</code>)"),
+        ("X −6.25 … 305 · Y 0 … 294.5 · Z 294", f"X −6.25 … {n(v['xmax'])} · Y 0 … {n(v['ymax'])} · Z {v['zmax']}"),
+        ("X −6.25 … 305, Y 0 … 294.5, Z max 294", f"X −6.25 … {n(v['xmax'])}, Y 0 … {n(v['ymax'])}, Z max {v['zmax']}"),
+        ("177, 151</code>", f"{n(v['home_x'])}, {n(v['home_y'])}</code>"),
+        ("(10,10 → 275,290)", f"(10,10 → {v['mesh_x']},{v['mesh_y']})"),
+        ("Total travel ≈ 299 mm (Klipper <code>position_max: 294</code>)", f"Total travel ≈ {v['zt']} mm (Klipper <code>position_max: {v['zmax']}</code>)"),
         # Z part placement (cad/z_axis.py placement())
         ("front edge <b>49.2 mm</b>", f"front edge <b>{v['pl']['holder_front_edge']:.1f} mm</b>"),
         ("rear edge <b>84.8 mm</b>", f"rear edge <b>{v['pl']['holder_rear_edge']:.1f} mm</b>"),
@@ -98,22 +98,22 @@ def rules(v):
         ("2020 420 beam", f"2020 {top_x} beam"),
         ("MGN12 375", f"MGN12 {v['rail_x']}"),
         # plates: batch 8 takes the 200 bed holder (still ×2); 9 and 10 hold both 200 holders on one plate
-        ("73.5 h · 1.77 kg · 17 plates (batches 8–10 ×2)", "70.7 h · 1.71 kg · 15 plates (batch 8 ×2)"),
+        ("~72.5 h · ~1.74 kg · 17 plates (batches 8–10 ×2)", "~69.7 h · ~1.68 kg · 15 plates (batch 8 ×2)"),
         ("Batches 8–10 (Z bed holder, bottom holder, top holder) print twice.", "Batch 8 (200 mm Z bed holder) prints twice; batches 9 and 10 hold both 200 mm holders on one plate."),
         ("Batch 9 ×2", "Batch 9"),
         ("Batch 10 ×2", "Batch 10"),
         # enclosure
         ("484 × 496 × 573 mm", f"{v['fx'] + 24} × {v['fy'] + 56} × {v['pan_h'] + 3 + 0} mm"),
         # klipper reference config
-        ("position_max: 305.0          # 1.27 mm shy of the +X stop (frame X +156.27)",
+        ("position_max: 305.0          # ~1.5 mm shy of the +X stop (frame X +156.5)",
          f"position_max: {v['xmax']:.1f}          # stay ~1 mm shy of your measured +X stop"),
         ("position_endstop: 294.5      # +Y stop (frame Y_nozzle +126.71)",
          f"position_endstop: {v['ymax']}      # measure your +Y stop"),
         ("position_max: 294.5", f"position_max: {v['ymax']}"),
-        ("# -X stop (frame X -156.25) is 6.25 mm left of bed X 0", "# -X stop is 6.25 mm left of bed X 0 (measure to confirm)"),
-        ("home_xy_position: 178, 170.36", f"home_xy_position: {n(v['home_x'])}, {n(v['home_y'])}"),
-        ("mesh_max: 274, 271           # probe reach: bed X <= 277.0, Y <= 274.1",
-         f"mesh_max: {v['mesh_x']}, {v['mesh_y']}           # probe reach: bed X <= {v['xmax'] - 28.0:.1f}, Y <= {v['ymax'] - 20.36:.1f}"),
+        ("# -X stop (frame X -156.5) is 6.25 mm left of bed X 0", "# -X stop is 6.25 mm left of bed X 0 (measure to confirm)"),
+        ("home_xy_position: 177, 151", f"home_xy_position: {n(v['home_x'])}, {n(v['home_y'])}"),
+        ("mesh_max: 275, 290           # probe reach: bed X <= 278.0, Y <= 293.5",
+         f"mesh_max: {v['mesh_x']}, {v['mesh_y']}           # probe reach: bed X <= {v['xmax'] - 27.0:.1f}, Y <= {v['ymax'] - 1.0:.1f}"),
         ("# Dardexy reference config (Rev 20.6), bed option B (shifted 17.8 mm forward)",
          "# Dardexy reference config (Rev 20.6), 200 mm bed option, numbers from sim/variants.json. Verify every limit on the machine."),
     ]
@@ -145,15 +145,15 @@ def item_overrides(v):
         "MGN12 linear rail": dict(spec=f"1× {v['rail_x']} + 2× {v['rail_y']} mm"),
         "2020, Z bed X beams": dict(spec="224 mm", note="Both from the spare 500; drill 2× Ø4.5 per beam on the centre line, 7.5 mm from each end"),
         "2020 profile 500 mm, extra": dict(qty="0", note="Not needed: both 224 mm beams fit in the spare 500"),
-                "Frame foot, 65 mm": dict(batch=16),
+        "Frame foot, 65 mm": dict(batch=16),
         "Bed insulation mat": dict(spec="3 mm cork or silicone, 214 × 214", note="Under the heated bed; the X beams sit 13 mm below it"),
         "Z bed holder": dict(file="stl/z_axis/z_bed_holder_200.stl", used="Z · 200 mm holder, plate printed twice", batch=15),
         "Z bottom holder": dict(file="stl/z_axis/z_bottom_holder_200.stl", used="Z · 200 mm holder, both on one plate"),
         "Z top holder": dict(file="stl/z_axis/z_top_holder_200.stl", used="Z · 200 mm holder, both on one plate"),
-        "M3×8 SHCS": dict(qty="49", buy="5 packs", used="Rails 31 · X-joints 8 · toolhead 8 · door catches 2"),
-        "M3×40 SHCS": dict(qty="4", buy="1 pack", used="200 mm bed screws 4", note=""),
-        "M4×40 SHCS": dict(name="M3 thumb nut + spring", qty="4", source="buy", store="Counter", spec="Bed levelling, thumb nuts up to Ø18 mm", note="214 MK2b bed has M3 holes; the screws are the M3×40 above"),
-        "Heated bed": dict(spec=f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} M4 holes"),
+        "M3×8 SHCS": dict(qty="48", buy="5 packs", used="Rails 31 · X-joints 8 · hex toolhead 7 · door catches 2"),
+        "M4×45 FHCS": dict(name="M3×45 FHCS", qty="4", source="buy", store="Counter", spec="Countersunk bed screws + springs + M3 thumb nuts (≤ Ø18 mm)", note="214 MK2b bed has Ø3.2 M3 holes"),
+        "Heated bed": dict(spec=f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} M3 holes"),
+        "PETG-HS filament": dict(qty="1.68 kg", buy="2 kg"),
     }
 
 

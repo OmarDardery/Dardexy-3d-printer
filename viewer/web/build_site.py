@@ -347,15 +347,15 @@ def home():
 </section>
 <div class="wrap"><div class="kpis compact">
   <div class="kpi"><span>Bed</span><b class="mono">{v["bed"]} <small>mm</small></b></div>
-  <div class="kpi"><span>Print volume</span><b class="mono">{v["vx"]}×{v["vy"]}×{v["zt"]}</b></div>
+  <div class="kpi"><span>Print volume</span><b class="mono">{v["vx"]}×{v["vy"]}×{v["zmax"]}</b></div>
   <div class="kpi"><span>Buy lines</span><b class="mono">{T['n']['buy']}</b></div>
   <div class="kpi"><span>Printed parts</span><b class="mono">{T['pcs']} <small>pcs · {T['hours']:.0f} h · {T['grams'] / 1000:.1f} kg</small></b></div>
 </div></div>
-<div class="wrap"><div class="banner" role="note"><details><summary><b>Not yet test-printed.</b> The toolhead is verified in CAD and airflow simulation only; expect a fit iteration on the first print.</summary>
+<div class="wrap"><div class="banner" role="note"><details><summary><b>Not yet test-printed.</b> The toolhead is verified in CAD only; expect a fit iteration on the first print.</summary>
   <ul>
-    <li><b>Toolhead:</b> the own 3-part box toolhead (carrier plate, 3-face cover, fan duct) is the build toolhead in the guide, BOM and 3D model. Details and CFD results are in <a href="{D.BLOB}docs/toolhead_box.md">docs/toolhead_box.md</a>. It reuses the E34M1 belt grabbers and Dual Horns duct shapes (Jonathan Harper, CC BY-NC-SA 4.0).</li>
-    <li><b>Acceptance tests:</b> the last guide phase covers the fit check before real prints.</li>
-    <li><b>Verified in simulation:</b> collisions, screw lengths and belt length come from the CAD sim in the repo.</li>
+    <li><b>Toolhead:</b> the own 4-part hex-clamp toolhead (carrier plate, hex belt clamp, 3-sided box cover, Bambu-style U-duct) is the build toolhead in the guide, BOM and 3D model, with zero E34M1 parts printed. Details and checks are in <a href="{D.BLOB}docs/toolhead_hex.md">docs/toolhead_hex.md</a>.</li>
+    <li><b>Acceptance tests:</b> the last guide phase covers the fit check and open-cover cold-end check before real prints.</li>
+    <li><b>Verified in simulation:</b> 0 / 6 part pairs, 0 / 44 hardware pairs, 17 / 17 fastener corridors, airtight U-duct shells, and Z travel sweep come from the CAD sims in the repo.</li>
   </ul></details></div></div>
 <section class="wrap home-sec"><h2>How the build goes</h2><p class="sub">Four stages, in this order. Each one links to the page that does the work.</p><div class="path">{cards}</div></section>
 <section class="wrap home-sec two-col">
@@ -388,7 +388,7 @@ def viewer_page(dest):
         h = h.replace('src="./viewer.js"', f'src="{vdir}viewer.js"')
         h = h.replace("<title>3D viewer — Dardexy</title>", f"<title>3D model — Dardexy{'' if size == '300' else ' (200 mm bed)'}</title>")
         banner = "" if size == "300" else ('\n<div class="size-notice" role="status"><b>200 mm bed option.</b> The 3D model below is the 300 mm build. '
-                                           'The 200 mm variant is the same except for shorter X/Y and the redrawn Z bed holder and arm; its own model is not built yet.</div>')
+                                           'The 200 mm variant is the same except for shorter X/Y, 224 mm bed beams, and the three 200 mm Z holders; its own model is not built yet.</div>')
         h = h.replace("<body>", f'<body class="viewer" data-root="{pre}" data-size="{size}">\n' + header(pre, "viewer/").replace('href="#main"', 'href="#cad-viewer"') + banner)
         return h.replace("</body>", footer(pre) + "\n</body>")
 

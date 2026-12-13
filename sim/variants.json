@@ -36,7 +36,7 @@
       "y_rail_each": 350.0
     },
     "z_rod_cut_mm": 370.0,
-    "z_leadscrew_cut_mm": 351.0,
+    "z_leadscrew_cut_mm": 344.0,
     "z_h_frame_mm": 380.0,
     "belt_path_m": 1.783,
     "belt_cut_per_loop_m": 1.9,
@@ -51,15 +51,15 @@
       ],
       "z_position": [
         -2.0,
-        298.0
+        294.0
       ],
       "mesh_min": [
         10,
         10
       ],
       "mesh_max": [
-        274,
-        276
+        275,
+        290
       ],
       "bed_center": [
         150,
@@ -129,7 +129,7 @@
       "y_rail_each": 250.0
     },
     "z_rod_cut_mm": 290.0,
-    "z_leadscrew_cut_mm": 271.0,
+    "z_leadscrew_cut_mm": 264.0,
     "z_h_frame_mm": 300.0,
     "belt_path_m": 1.383,
     "belt_cut_per_loop_m": 1.5,
@@ -144,15 +144,15 @@
       ],
       "z_position": [
         -2.0,
-        218.0
+        214.0
       ],
       "mesh_min": [
         10,
         10
       ],
       "mesh_max": [
-        174,
-        176
+        175,
+        190
       ],
       "bed_center": [
         100,

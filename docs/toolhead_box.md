@@ -1,4 +1,6 @@
-# Box toolhead (build toolhead)
+> **Superseded (2026-12-12):** the 4-part hex-clamp toolhead ([toolhead_hex.md](toolhead_hex.md), `cad/toolhead_hex.py`, `stl/toolhead_hex/`) is now the build toolhead. The box toolhead STLs moved to `stl/legacy/box_toolhead/`. Do not print these parts.
+
+# Box toolhead (legacy)
 
 omar's request (2026-12-12): three printed parts. A **plate** bolts onto the MGN12H from the top, the CR-10 heatsink bolts to its front, and a **cover** with three faces closes the box: the **front** is the 4010's mount (a round hole and 2 diagonal inserts), the **right** carries the 5015, which pulls from inside the box, and the **left** has a hex grille with the probe clamp at its bottom. A **duct** completes the set. This supersedes the side-fan experiment (PR 48), and since 2026-12-12 it is the build toolhead: it replaces rev 3 (`toolhead_own.py`, STLs in `stl/legacy/rev3_toolhead/`).
 

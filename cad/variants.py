@@ -13,7 +13,7 @@ Every other printed STL (caps, feet) is identical to the 300 one (checked by `py
 
 Usage:
   python3 cad/variants.py            # writes sim/variants.json
-  python3 cad/variant_check.py       # asserts the 200 build prints identically to the 300 one except the bed holder
+  python3 cad/variant_check.py       # asserts the 200 build prints identically except z_bed_holder, z_bottom_holder and z_top_holder
 """
 import json
 import os
@@ -28,7 +28,7 @@ VARIANTS = {
         "bed_plate_mm": [310, 310], "bed_hole_spacing_mm": 240.0, "print_area_mm": [300, 300],
         "bed_holder_stl": "stl/z_axis/z_bed_holder.stl", "bed_rail_stl": "stl/z_axis/z_bed_rail.stl",
         "klipper_cfg": "klipper/printer.cfg",
-        "upright_mm": 400.0,     # full-height uprights (floor to the underside of the top 2020): H = 380, Z travel ~301 (position_max 298)
+        "upright_mm": 400.0,     # full-height uprights (floor to the underside of the top 2020): H = 380, Z travel ~299 (position_max 294)
     },
     "200": {
         "label": "200 mm bed (214 mm MK2b-style plate, 209 mm holes)",
@@ -36,7 +36,7 @@ VARIANTS = {
         "bed_plate_mm": [214, 214], "bed_hole_spacing_mm": 209.0, "print_area_mm": [200, 200],
         "bed_holder_stl": "stl/z_axis/z_bed_holder_200.stl", "bed_rail_stl": "stl/z_axis/z_bed_rail_200.stl",
         "klipper_cfg": "klipper/printer_200.cfg",
-        "upright_mm": 320.0,     # H = 300, Z travel ~221 (position_max 218)
+        "upright_mm": 320.0,     # H = 300, Z travel ~219 (position_max 214)
     },
 }
 BASE = {"frame_x_out": 460.0, "frame_y_out": 440.0, "x_rail": 375.0, "y_rail": 350.0, "x_beam": 420.0,
@@ -74,17 +74,17 @@ def derived(n):
             "bottom_X_between_uprights": fx - 40.0, "bottom_Y_between_uprights": fy - 40.0,
             "uprights_full_height": up, "x_beam": fx - 40.0},
         "mgn12_rail_cuts_mm": {"x_rail": BASE["x_rail"] - dx, "y_rail_each": BASE["y_rail"] - dy},
-        "z_rod_cut_mm": h - 10.0, "z_leadscrew_cut_mm": h - 29.0, "z_h_frame_mm": h,
+        "z_rod_cut_mm": h - 10.0, "z_leadscrew_cut_mm": h - 36.0, "z_h_frame_mm": h,
         "belt_path_m": round(belt_path, 3), "belt_cut_per_loop_m": round(BASE["belt_cut_m"] - 2 * (dx + dy) / 1000.0, 2),
     }
 
 
 # Klipper limits per variant (printer.cfg / printer_200.cfg); 200 numbers come from sim/report_200.json
 KLIPPER = {
-    "300": {"x_position": [-6.25, 305.0], "y_position": [0.0, 294.5], "z_position": [-2.0, 298.0],
-            "mesh_min": [10, 10], "mesh_max": [274, 276], "bed_center": [150, 150]},
-    "200": {"x_position": [-6.25, 205.0], "y_position": [0.0, 194.5], "z_position": [-2.0, 218.0],
-            "mesh_min": [10, 10], "mesh_max": [174, 176], "bed_center": [100, 100]},
+    "300": {"x_position": [-6.25, 305.0], "y_position": [0.0, 294.5], "z_position": [-2.0, 294.0],
+            "mesh_min": [10, 10], "mesh_max": [275, 290], "bed_center": [150, 150]},
+    "200": {"x_position": [-6.25, 205.0], "y_position": [0.0, 194.5], "z_position": [-2.0, 214.0],
+            "mesh_min": [10, 10], "mesh_max": [175, 190], "bed_center": [100, 100]},
 }
 # Printed parts that differ from the 300 build (everything else prints identically)
 CHANGED_STLS = {"300": [], "200": ["stl/z_axis/z_bed_holder_200.stl", "stl/z_axis/z_bottom_holder_200.stl", "stl/z_axis/z_top_holder_200.stl"]}
