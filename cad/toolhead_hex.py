@@ -209,11 +209,14 @@ def build_cover():
         ycyl(0.0, FAN_ZC, Y_F - 1.0, Y_F + W + 1.0, 37.0),                                   # 4010 fan aperture
         hull([box(-8.5, 8.5, Y_F - 1.0, Y_F + W + 1.0, Z_B - 0.5, -0.5),                     # Volcano front arch
               box(-6.5, 6.5, Y_F - 1.0, Y_F + W + 1.0, -0.5, 0.8)]),
-        tear_x(BLOWER_INTAKE[1], BLOWER_INTAKE[2], X_R - W - 1.0, X_R + 1.0, 32.0),          # 5015 right-wall intake (45 deg top)
         box(-22.0, 22.0, CLAMP_Y_FRONT, 20.0, -30.0, 44.0),                                  # rear face clear of hex_clamp (excl ear_boss Z>41.4)
     ]
-    # Left wall self-supporting vents (above probe block)
+    # Left & right wall self-supporting hex vents (matching honeycomb; right clears 5015 ear insert boss at ey, ez)
     cuts.append(union(hex_cuts_x(-47.5, Y_R - 1.5, 4.0, Z_T - 2.0, X_L - 1.0, X_L + W + 1.0)))
+    right_hex = [h for h in hex_cuts_x(-47.5, Y_R - 1.5, 4.0, Z_T - 2.0, X_R - W - 0.5, X_R + 1.0)
+                 if not (h.bounding_box()[4] > -35.5 and h.bounding_box()[5] > ez - 6.0)]
+    if right_hex:
+        cuts.append(union(right_hex))
     # Bottom corner driver-access notches through front wall only (Z=-2.0, clear below 4010 Z>=2)
     for sx in (-1, 1):
         cuts.append(ycyl(sx * 14.0, -2.0, Y_F - 1.0, Y_F + W + 1.0, 6.8))
