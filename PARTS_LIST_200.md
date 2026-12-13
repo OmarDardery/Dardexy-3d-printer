@@ -8,7 +8,7 @@ Select the variant with `DARDEXY_VARIANT=200` (CAD scripts and sim).
 | Change | Part |
 |---|---|
 | **New** (replaces `z_bed_holder.stl` in batch 8, print 2×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): v7 holder for the Flux 214×214 steel carriage plate (rods 209 mm apart instead of 240; no bed caps) |
-| **New** (replace the 300 Z holders, print 2× each) | [`z_bottom_holder_200.stl`](stl/z_axis/z_bottom_holder_200.stl), [`z_top_holder_200.stl`](stl/z_axis/z_top_holder_200.stl): 235 mm long instead of 266 (two fit one plate side by side, so batches 9 and 10 print once; re-slice for latest bridge/chamfer fixes). Print total ~69.7 h, ~1.68 kg, 15 plates |
+| **New** (replace the 300 Z holders, print 2× each) | [`z_bottom_holder_200.stl`](stl/z_axis/z_bottom_holder_200.stl), [`z_top_holder_200.stl`](stl/z_axis/z_top_holder_200.stl): 235 mm long instead of 266 (two fit one plate side by side, so batches 9 and 10 print once). Batch 8: 4h 52m / 134 g ×2; batch 9: 6h 53m / 230 g; batch 10: 8h 32m / 284 g. Print total ~64.5 h, ~1.76 kg, 15 plates |
 | **New** (purchased, not printed) | 1× **Flux steel Y-axis carriage plate** for 214×214 bed (`SKU 26813`, **200 EGP**; replaces `SKU 26737`, 300 EGP). Bolts to both bed holders via its 4 existing diagonal arm slots (4× M5×16 + M5 fender washers + M5 nuts, zero drilling). Reference model (not printed, not in the zip): `stl/z_axis/z_bed_carriage_200.stl` |
 | Unchanged | all other STLs: toolhead (`stl/toolhead_hex/`), X-joints, stops, bumpers, feet, 13 enclosure parts (`python3 cad/variant_check.py` proves it) |
 

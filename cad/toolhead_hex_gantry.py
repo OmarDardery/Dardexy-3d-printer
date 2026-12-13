@@ -42,15 +42,23 @@ ps_duct = {
     "out_r": box(10.3, 12.2, -41.5, -23.5, -29.2, -25.0),
     "out_b": box(-9.5, 9.5, -23.7, -21.8, -29.2, -25.0),
 }
-plugged = (parts["hex_duct"] + union(list(ps_duct.values()))).decompose()
-if len(plugged) != 2:
-    print(f"  FAIL duct not airtight (shells={len(plugged)})")
+
+
+def shells(m):
+    # Count connected surface shells with trimesh: manifold3d 4.x decompose() keeps an
+    # enclosed void inside its outer shell, so decompose() alone would see 1 shell here.
+    return len(to_trimesh(m).split(only_watertight=False))
+
+
+plugged = shells(parts["hex_duct"] + union(list(ps_duct.values())))
+if plugged != 2:
+    print(f"  FAIL duct not airtight (shells={plugged})")
     ok = False
 else:
     for omit in ps_duct:
-        rem = (parts["hex_duct"] + union([v for k, v in ps_duct.items() if k != omit])).decompose()
-        if len(rem) != 1:
-            print(f"  FAIL port {omit} disconnected (shells={len(rem)})")
+        rem = shells(parts["hex_duct"] + union([v for k, v in ps_duct.items() if k != omit]))
+        if rem != 1:
+            print(f"  FAIL port {omit} disconnected (shells={rem})")
             ok = False
     print("  OK (2 sealed shells when plugged; all 4 ports connected)")
 

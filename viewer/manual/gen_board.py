@@ -85,11 +85,11 @@ sc = scene("E5", "Fans", "Part-cooling 5015 on <b>FAN0 (PC6)</b>, hotend 4010 on
 for k, (nm, x, col) in enumerate((("FAN0", 25, 0x447eae), ("FAN1", 35, 0x35877d), ("FAN2", 45, 0x816ba5))):
     wire(f"w{nm}", [bp(x, -30, 10), bp(x, -40, 40), V(20 + 4 * k, 250, 380), V(40 + 3 * k, 228, 488)], col, sc, k, r=1.1)
 # ---- E6 probe
-sc = scene("E6", "M12 probe and voltage divider", "The probe runs from 24 V but <code>PC14</code> is 3.3 V logic. Measure the signal wire idle and triggered. If it can exceed 3.3 V put a divider between "
-           "the signal wire and PC14 (24 V: about 68 kΩ in series plus 10 kΩ to GND gives 3.1 V) and drop the <code>^</code> pull-up if the divider sets the level.",
-           V(80, 360, 300), bp(30, 0), "QUERY_PROBE reads open and triggered.")
-box("r68", bp(35, 0, 12), [10, 3, 3.5], 0xc9a227, sc, 0, frm=V(0, 40, 0))
-box("r10", bp(35, -8, 12), [10, 3, 3.5], 0xc9a227, sc, 1, frm=V(0, 40, 0))
+sc = scene("E6", "M12 probe and BAT85 diode", "The probe runs from 24 V but <code>PC14</code> is 3.3 V logic. Brown to 24 V, blue to the Z-PROBE header GND (pin 2), black through a <b>BAT85 diode</b> "
+           "(band toward the probe) to <code>PC14</code> (pin 1). Klipper's pull-up (<code>^!PC14</code>) holds the pin at 3.3 V; the probe pulls it low through the diode. Meter it first (BUILD_KIT: M12 probe wiring).",
+           V(80, 360, 300), bp(30, 0), "PC14 reads 3.3 V idle, below 0.8 V triggered; QUERY_PROBE reads open and triggered.")
+box("dBAT85", bp(35, -4, 12), [8, 2.5, 2.5], 0xc9a227, sc, 0, frm=V(0, 40, 0))
+box("dBand", bp(38.5, -4, 12), [1.2, 2.7, 2.7], 0x232a33, sc, 1, frm=V(0, 40, 0))
 wire("wPR", [bp(40, -12, 10), bp(42, -4, 30), V(40, 250, 420), V(-28.5, 228, 488)], 0xaa8a3f, sc, 2, r=1.1)
 # ---- E7 power
 sc = scene("E7", "Power: PSU and fuse", "LRS-600-24 (200 mm: LRS-350-24) lives <b>outside or under the printer</b>, not in the bay. Fuse the PSU feed, check the board's input polarity, and keep the PSU switched "
