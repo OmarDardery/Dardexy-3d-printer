@@ -81,12 +81,10 @@ for n in ("bottom_holder", "top_holder", "bed_holder", "bed_carriage", "frame_fo
 
 SIDES = {-1: "left", 1: "right"}
 S = {}
-S["Z1"] = scene("Z1", "Measure the bed first", (f"The bearings are spaced {2 * Z.ROD_DY:.1f} mm apart to line up with the steel carriage plate's bolts (the narrow ends of its outer slots); "
-                "the bed's 240 × 240 screws go through the plate's corner holes. Both figures come from seller drawings: check yours with calipers "
-                "(<code>CAR_BOLT</code>, <code>BED_HOLE</code> in <code>cad/z_axis.py</code>).") if Z.V8 else
-                ("The bearings are spaced 209 mm apart to match the bed's 209 × 209 mounting holes. That figure "
-                "comes from seller listings: check yours with calipers. <code>BED_HOLE</code> in <code>cad/z_axis.py</code> changes the spacing."),
-                V(0, -700, 700), V(0, 0, 250), f"Plate bolts {2 * Z.ROD_DY:.1f} mm apart, bed holes 240 × 240 mm (M4)." if Z.V8 else "Holes 209 × 209 mm, M3.")
+S["Z1"] = scene("Z1", "Measure the bed first", f"The bearings are spaced {2 * Z.ROD_DY:g} mm apart to line up with the steel carriage plate's bolts (the narrow ends of its outer slots); "
+                f"the bed's {Z.BED_HOLE:g} × {Z.BED_HOLE:g} screws go through the plate's corner holes. Both figures come from seller drawings: check yours with calipers "
+                "(<code>CAR_BOLT</code>, <code>BED_HOLE</code> in <code>cad/z_axis.py</code>).",
+                V(0, -700, 700), V(0, 0, 250), f"Plate bolts {2 * Z.ROD_DY:g} mm apart, bed holes {Z.BED_HOLE:g} × {Z.BED_HOLE:g} mm ({Z.BED_SCREW}).")
 S["Z2"] = scene("Z2", "Cut the rods and lead screws", f"From the two 1 m chrome rods cut <b>4 × {Z.ROD_L:.0f} mm</b>. From the 1.5 m TR8x8 screw cut <b>2 × ≈ {SCREW_L} mm</b>. "
                 "Deburr the ends.", V(500, -1300, 400), V(0, -750, 40), f"Rods {Z.ROD_L:.0f}, screws {SCREW_L}.")
 # bed ghost for Z1
@@ -190,7 +188,7 @@ def side_block(s):
     zp0 = Z.PLATE_Z[0] - Z.HB_PAD_T
     for q, s_y in enumerate((-1, 1)):
         bu, by = Z.bolt_pt(s_y)
-        screw(f"{P}_bh_cm5{q}", s, (bu, by, pt + 1.2), (0, 0, -1), ZC, "M5×16", "Z8", 2 + q)
+        screw(f"{P}_bh_cm5{q}", s, (bu, by, pt + 1.2), (0, 0, -1), ZC, Z.CAR_SCREW_SPEC.replace("x", "×"), "Z8", 2 + q)
         p_w = L2W(s, bu, by, pt + 0.6, ZC)
         cyl(f"{P}_bh_cfw{q}", p_w, [[15.0, -0.6, 0.6]], 5.3, [dict(scene="Z8", order=1, type="in", frm=V(0, 0, 40))], cls="steel")
         p_n = L2W(s, bu, by, zp0 - 2.0, ZC)
@@ -226,8 +224,9 @@ order += ["Z4.L", "Z5.L", "Z6.L", "Z7.L", "Z9.L"]
 order += ["Z4.R", "Z5.R", "Z6.R", "Z7.R", "Z9.R"]
 
 # the steel Y-axis carriage plate spans both holders
-scene("Z8", "Steel Y-axis carriage plate", "Set the Flux steel Y-axis carriage plate (SKU 26737; 200 mm: SKU 26813) directly onto the four flat pads of both bed holders — zero drilling required. "
-      "Drop 4 × M5×16 SHCS with large M5 fender washers down through the narrow ends of the plate's four outer slots (200 mm: the diagonal arm slots) and the printed pads, and fit an M5 washer + M5 hex nut underneath each pad. "
+CS, CM = Z.CAR_SCREW_SPEC.replace("x", "×"), Z.CAR_SCREW
+scene("Z8", "Steel Y-axis carriage plate", f"Set the Flux steel Y-axis carriage plate (SKU {Z.PLATE[Z.BIG]['sku']}) directly onto the four flat pads of both bed holders — zero drilling required. "
+      f"Drop 4 × {CS} SHCS with large {CM} fender washers down through the narrow ends of the plate's four outer slots and the printed pads, and fit an {CM} washer + {CM} hex nut underneath each pad. "
       "Leave finger-tight until the bed is aligned.",
       V(650, -650, ZC + 260), V(0, YC, ZC), "Plate sits flat on all four pads.")
 M = [[-1, 0, 0, XI], [0, 1, 0, YC], [0, 0, 1, ZC], [0, 0, 0, 1]]
@@ -238,8 +237,8 @@ order += ["Z8"]
 # bed on carriage plate, level, travel
 scene("Z10", "Align and tighten", "Line everything up with the rods, then tighten the holder M5s and the bearing pinch screws. Both bed holders must slide the full length without binding.", V(900, -900, 450), V(0, 0, 300), "Smooth travel, no binding.")
 sc = "Z11"
-scene("Z11", "Bed on the carriage plate", "Drop 4 × M4×35 FHCS countersunk (200 mm: M3×35 FHCS) down through the bed corner holes, springs and the steel carriage plate's corner holes, "
-      f"and fit a thumb nut (Ø{Z.KNOB_D:.0f} mm max) directly under the steel plate to set the level. Tighten the four M5×16 carriage bolts once the bed is centred. "
+scene("Z11", "Bed on the carriage plate", f"Drop 4 × {Z.BED_SCREW}×35 FHCS countersunk down through the bed corner holes, springs and the steel carriage plate's corner holes, "
+      f"and fit a thumb nut (Ø{Z.KNOB_D:.0f} mm max) directly under the steel plate to set the level. Tighten the four {CS} carriage bolts once the bed is centred. "
       f"The bed top sits {Z.BED_ABOVE_ARM:.1f} mm above the steel plate (3 mm bed + 10 mm spring).", V(700, -700, ZC + 220), V(0, YC, ZC + 20), f"Bed top {Z.BED_ABOVE_ARM:.1f} mm above the carriage plate.")
 bz = ZC + Z.PLATE_TOP + Z.BED_ABOVE_ARM
 obj("bed", "box", V(0, YC, bz - 1.5), [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [dict(scene="Z11", order=0, type="in", frm=V(0, 0, 120))], dims=[310, 310, 3], cls="dim")

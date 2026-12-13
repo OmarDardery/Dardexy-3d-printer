@@ -1,7 +1,7 @@
 """Z fit simulation: sweeps the bed through its whole travel and checks every moving Z part against everything fixed.
 
-Moving (rides with the bed): both bed holders, LM8LUU, brass nuts + M3 heads, steel Y-axis carriage plate, M5x16
-carriage bolts + washers + nuts, bed springs, knobs, bed screws, bed plate. Fixed: rods, lead screws, the v6 top
+Moving (rides with the bed): both bed holders, LM8LUU, brass nuts + M3 heads, steel Y-axis carriage plate, carriage
+bolts + washers + nuts, bed springs, knobs, bed screws, bed plate. Fixed: rods, lead screws, the v6 top
 and bottom holders, couplers, motors, the frame's 2020s (side, front/back, uprights). Pairs that are meant to touch
 (rod in LM8LUU, lead screw in the brass nut) are skipped; the rod and lead screw are checked against the printed
 holder instead.
@@ -56,12 +56,8 @@ def side_parts(s):
     zp0 = fl - Z.HB_PAD_T
     for s_y in (-1, 1):
         bu, by = Z.bolt_pt(s_y)
-        cb += [Z.zcyl(bu, by, pt + 1.2, pt + 6.2, 8.5),                                                # M5x16 SHCS head
-               Z.zcyl(bu, by, pt + 0.1, pt + 1.2, 15.0),                                               # M5 fender washer on top
-               Z.zcyl(bu, by, pt - 16.0, pt + 1.2, 5.0),                                               # M5x16 shank (in 5.4 slot)
-               Z.zcyl(bu, by, zp0 - 1.2, zp0 - 0.2, 10.0),                                             # M5 washer under pad
-               Z.zhex(bu, by, zp0 - 5.2, zp0 - 1.2, 8.0)]                                              # M5 hex nut under pad
-    mov["carriage bolts (M5x16 + washers + nuts)"] = m3.Manifold.batch_boolean(cb, m3.OpType.Add)
+        cb += Z.car_bolt_parts(bu, by, pt, zp0)
+    mov["carriage bolts (+ washers + nuts)"] = m3.Manifold.batch_boolean(cb, m3.OpType.Add)
     nut = (Z.zcyl(A, 0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE, zc + Z.HB_NUT_Z, 22.0)                         # flange
            + Z.zcyl(A, 0, zc + Z.HB_NUT_Z, zc + Z.HB_NUT_Z + 11.5, 10.2))                              # upper 11.5 mm barrel
     for k in range(4):
@@ -171,7 +167,7 @@ print(f"  rods / lead screw pass through the holder: radial gap {(Z.LM8LUU_D + 0
 ht = Z.tm(mov_R["bed holder (R)"])
 hp = cKDTree(trimesh.sample.sample_surface(ht, 80000, seed=3)[0])
 inner = {}
-for mn in ("bed hardware (springs, screws, knobs) (R)", "carriage bolts (M5x16 + washers + nuts) (R)", "bed plate"):
+for mn in ("bed hardware (springs, screws, knobs) (R)", "carriage bolts (+ washers + nuts) (R)", "bed plate"):
     iv = vol(mov_R[mn] ^ mov_R["bed holder (R)"])
     d = hp.query(trimesh.sample.sample_surface(Z.tm(mov_R[mn]), 80000, seed=4)[0])[0].min()
     inner[mn] = round(float(d), 1)

@@ -306,10 +306,7 @@ def printer_parts(meshes):
             hw = (Z.zcyl(u_hole, hy, pad, pad + 10.0, 9.0, 16)                                                # spring on carriage plate
                   + Z.zcyl(u_hole, hy, pad + Z.BED_ABOVE_ARM - Z.BED_SCREW_L, pad + Z.BED_ABOVE_ARM, 4.0, 12) # M4x35 FHCS
                   + Z.zcyl(u_hole, hy, fl - Z.KNOB_H, fl, Z.KNOB_D, 24)                                       # thumb nut under steel plate
-                  + Z.zcyl(bu, by, pad + 1.2, pad + 6.2, 8.5, 16)                                             # M5x16 carriage bolt head
-                  + Z.zcyl(bu, by, pad, pad + 1.2, 15.0, 20)                                                  # M5 fender washer
-                  + Z.zcyl(bu, by, pad - 16.0, pad + 1.2, 5.0, 12)                                            # M5x16 shank
-                  + Z.zcyl(bu, by, zp0 - 5.2, zp0, 10.0, 12))                                                 # M5 washer + nut under pad
+                  + sum(Z.car_bolt_parts(bu, by, pad, zp0, seg=16)[1:], Z.car_bolt_parts(bu, by, pad, zp0, seg=16)[0]))  # carriage bolt
             groups["PZCarHw"].append(side(tm(hw.translate([0, 0, 0])), s))
         groups["PZPrinted"].append(side(tm(Z.top_holder().translate([0, 0, zt])), s))       # v6: one block under the top 2020
         groups["PZPrinted"].append(side(tm(Z.bottom_holder().translate([0, 0, zb])), s))    # v6: one block on the bottom 2020

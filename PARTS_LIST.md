@@ -30,9 +30,9 @@ All batches are sliced in OrcaSlicer 2.3.1 (Bambu X1C 0.4 profile, PETG HS, Text
 
 **Batches 12–14 are the enclosure (about 17.9 h, 497 g). PETG does not need it, so print it later, once the printer runs.**
 
-**Total ≈ 65.5 h and ~1.74 kg PETG-HS, 17 plates** (batches 8–10 printed twice; without the enclosure ≈ 47.6 h and ~1.25 kg). 200 mm build: ~64.5 h, ~1.76 kg, 15 plates ([PARTS_LIST_200](PARTS_LIST_200.md)).
+**Total ≈ 65.5 h and ~1.74 kg PETG-HS, 17 plates** (batches 8–10 printed twice; without the enclosure ≈ 47.6 h and ~1.25 kg). 200 mm build: ~60.5 h, ~1.62 kg, 15 plates ([PARTS_LIST_200](PARTS_LIST_200.md)).
 
-**Z holders v6:** one bottom + one top block per side replace the 4 rod holders, motor mount and lead-screw top holder. They are a rectangle with a zigzag truss inside and 0.2 mm sacrificial print bridges; both builds are 235 mm long now (300 build: rods 209.4 mm apart since bed holder v8), one per plate on the 300 build, two side by side on the 200 build.
+**Z holders v6:** one bottom + one top block per side replace the 4 rod holders, motor mount and lead-screw top holder. They are a rectangle with a zigzag truss inside and 0.2 mm sacrificial print bridges; 235 mm long on the 300 build (rods 209.4 mm apart, bed holder v8), one per plate, and 197 mm on the 200 build (rods 177 mm apart), two side by side.
 
 **Material:**
 - All parts are PETG-HS. Fit the silicone sock on the Volcano block and do the BUILD_KIT 7a heat check. If the duct's outlets droop, reprint it in ASA.
@@ -123,7 +123,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 72 | M3×10 button head (enclosure, outside — door magnet strikes use M3×8) | counter | — |
 | 3 | M3×50 SHCS (hinge pins) | counter | — |
 | 4 | M4×35 FHCS countersunk + M4 thumb nut Ø22 mm max (bed screws; stock HyperCube M4×35/M4×40 fits; 200 build: M3×35 FHCS + M3 thumb nut Ø18 mm max) | counter | — |
-| 4 | M5×16 SHCS + 4× M5 fender washer (~15 mm OD, top of the steel carriage plate's slots) | counter | — |
+| 4 | M5×20 SHCS + 4× M5 fender washer (~15 mm OD, top of the steel carriage plate's slots; 200 build: M4×20 + M4 fender washer ~12 mm OD + M4 washer + M4 nut) | counter | — |
 | 1 | 3 mm cork or silicone insulation mat, 310 × 310 (under the heated bed; 200 build: 214 × 214) | counter | — |
 | 2 | 5–6 mm steel ball (one inside each 5×8 Z coupler to prevent spring windup) | counter / bearing shop | — |
 | 2 | 10 × 3 mm neodymium magnet (enclosure door) | Ampere / Uge-One counter | — |
