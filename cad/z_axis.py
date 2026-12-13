@@ -1,8 +1,8 @@
 """Z axis for the HyperCube 300 V2 + Mercury One.1: one side shown, the other side uses the same parts
 rotated 180 deg about Z (every part is symmetric in Y).
 
-Per side, in one line along Y: 8 mm rod - TR8x8 lead screw - 8 mm rod, rods 240 mm apart (= the 310 mm
-bed's 240 x 240 mounting-hole spacing), screw in the middle. All on the inner face of the left/right
+Per side, in one line along Y: 8 mm rod - TR8x8 lead screw - 8 mm rod, rods 209.4 mm apart (= the Flux 310 steel
+carriage plate's bolt points; 200 build: 209 = the bed's hole spacing), screw in the middle. All on the inner face of the left/right
 (Y-direction) 2020s, 30 mm in from that face (X = +-180; the 310 bed edge is at +-155).
 
 Printed parts (one side; x2 for both sides):
@@ -13,13 +13,14 @@ Printed parts (one side; x2 for both sides):
   z_top_holder      x1  v6: 18 mm block under the top side 2020, same layout with the 608ZZ pocket (45-deg cone + Ø10.5
                         through-bore above so the screw never jams); 3x M5x12 + T-nut from below (0.2 mm bridges).
                         The rods (370 mm / 200 build 290) are captured between the pockets (1.0 mm axial play)
-  z_bed_holder      x1  bed holder v7 (steel carriage plate): two LM8LUU towers joined at the top by a 10 mm spine
-                        (TR8x8 brass nut under it, 4x M3x12 upward into deep nut traps); two simple gusseted arms
-                        rise from the towers to flat 45-deg slotted mounting pads under the steel Y-axis carriage
-                        plate's 4 diagonal arm slots (1x M5x16 + fender washer + M5 nut per corner, zero drilling).
-                        M5x12 + nut pinch per tower. Prints upright at 45 deg with snug supports under spine/arms.
+  z_bed_holder      x1  300 build: bed holder v8. Two LM8LUU towers joined at the top by a 10 mm spine (TR8x8 brass
+                        nut under it, 4x M3x12 upward into deep nut traps); one arm per tower runs inward to a flat
+                        pad under the Flux 310 plate's carriage bolt at the narrow end of an outer slot (1x M5x16 +
+                        fender washer + M5 nut per corner, zero drilling). 200 build: v7 (45-deg slotted pads under
+                        the 214 plate's diagonal slots). M5x12 + nut pinch per tower. Prints upright at 45 deg with
+                        snug supports under spine/pads.
   z_bed_carriage    x1  (reference, not printed) Flux Electronix steel Y-axis carriage plate (SKU 26737 for 310x310 /
-                        SKU 26813 for 214x214), 3 mm steel X-plate with 4 bed-screw corners and 4 diagonal arm slots;
+                        SKU 26813 for 214x214), 2.5 mm (200: 3 mm assumed) steel X-plate with 4 bed-screw corners and slots;
                         M4x35 FHCS (200: M3x35 FHCS) down through bed, spring and plate into thumb nut underneath.
   frame_foot        x4  (whole frame) L-foot under each bottom corner, 2x M5x12 + T-nut, 65 mm high (the Z motors
                         hang 25 mm below the frame)
@@ -48,7 +49,10 @@ SEG = 72
 AXIS_U = 30.0          # rod / screw axis, inward from the frame's inner face
 _V = _variants.active()
 BED_HOLE = _V["bed_hole_spacing_mm"]   # 240 (300 mm bed) / 209 (200 mm bed, MK2b 214 mm plate)
-ROD_DY = BED_HOLE / 2.0           # rod to screw (rod spacing = bed hole spacing)
+BED_HOLE_Y = BED_HOLE / 2.0       # bed corner screws at y = +-BED_HOLE_Y from the lead screw
+V8 = BED_HOLE > 220               # 300 build: bed holder v8 (bolts at the Flux 310 plate's slot ends); 200 build: v7
+CAR_BOLT = 104.7                  # v8: M5 carriage bolts at (+-104.7, +-104.7) from the 310 plate's centre (outer slots' narrow ends)
+ROD_DY = CAR_BOLT if V8 else BED_HOLE / 2.0   # rod to screw: v8 rods line up with the carriage bolts (209.4 apart); v7 = bed holes
 Y_BED_CENTER = -17.8   # bed Y -167.8 .. 132.2 (Rev 20.1, 440 mm outer Y): front edge at the nozzle's front reach (README)
 NOZZLE_Z = -30.5       # nozzle tip, gantry frame (Rev 19.1: E34M1, horns placed by their screw holes; Rev 18 was -44)
 ARM_RISE = 13.5        # steel carriage plate top above holder z = 0 (ARM_RISE + BED_ABOVE_ARM = 26.5 -> unchanged ZC0)
@@ -71,7 +75,7 @@ COUPLER_BOT = MOTOR_FACE + 12.0  # 5x8 coupler (25 mm) grips top 12 mm of the 24
 COUPLER_TOP = COUPLER_BOT + 25.0 # 40.0 (lead screw starts at z=28 -> 12 mm in coupler; leave room for 5 mm ball)
 NUT_FLANGE = 3.5       # TR8 brass-nut flange under the bed holder's spine
 FOOT_H = 65.0          # frame feet (v6: the Z motor bottom is 25 mm below the frame, 40 mm over the floor)
-PLATE_T = 3.0          # Flux steel Y-axis carriage plate thickness (2.5-3.0 mm steel; 3.0 mm conservative)
+PLATE_T = 2.5 if V8 else 3.0   # Flux steel Y-axis carriage plate (310 plate drawing: 2.5 mm; 200 build keeps 3.0 until measured)
 BED_ABOVE_ARM = 13.0   # bed top above carriage plate top: 10 mm compressed spring (worst case) + 3 mm bed plate
 BED_SCREW_L = 35.0     # M4x35 FHCS (200: M3x35 FHCS): bed 3 + spring 10 + plate 3 = 16 mm, 19 mm spare for 8 mm thumb nut
 # ---- hardware
@@ -220,7 +224,7 @@ HB_NUT_Z = HB_ZH - HB_SPINE_T  # -17.0: TR8 brass-nut flange face under the spin
 HB_PINCH_U = AXIS_U - 14.5
 HOLDER_YE = ROD_DY + 13.0    # v6 holders' half-length along y
 BED_SCREW = "M4" if BED_HOLE > 220 else "M3"                # 310 bed: M4 holes; 214 MK2b: M3
-KNOB_D = 30.0 if BED_SCREW == "M4" else 18.0                # levelling thumb nut, straight under the steel plate
+KNOB_D = 22.0 if V8 else 18.0                                # levelling thumb nut, straight under the steel plate (v8: 2.6 mm to the pad)
 KNOB_H = 8.0                                                # thumb-nut height (checked in z_fit_sim)
 M5_HEAD, M5_NUT_AF, M5_WASHER = 9.5, 8.1, 10.6
 
@@ -233,9 +237,14 @@ PAD_BOLT_D = (PAD_SLOT_D0 + PAD_SLOT_D1) / 2.0                          # nomina
 
 
 def diag_pt(d, s=1):
-    """Point at distance d inward along the 45-deg diagonal from corner hole (BED_HOLE_U, s*ROD_DY) toward (X_INNER, 0)."""
+    """Point at distance d inward along the 45-deg diagonal from corner hole (BED_HOLE_U, s*BED_HOLE_Y) toward (X_INNER, 0)."""
     k = d / math.sqrt(2.0)
-    return BED_HOLE_U + k, s * (ROD_DY - k)
+    return BED_HOLE_U + k, s * (BED_HOLE_Y - k)
+
+
+def bolt_pt(s=1):
+    """Nominal M5 carriage bolt (u, y) on this side: v8 at the 310 plate's outer-slot narrow end, v7 mid-slot on the diagonal."""
+    return (X_INNER - CAR_BOLT, s * CAR_BOLT) if V8 else diag_pt(PAD_BOLT_D, s)
 
 
 # 2D helpers for the bed holder (rounded outlines)
@@ -289,7 +298,7 @@ def _capsule_2d(p0, p1, w):
     return m3.CrossSection.batch_hull([_circ(p0[0], p0[1], w), _circ(p1[0], p1[1], w)])
 
 
-def bed_holder():
+def _bed_holder_v7():
     """Bed holder v7 (from scratch for the Flux steel Y-axis carriage plate, SKU 26737 / 26813).
 
     Dead-simple layout:
@@ -369,7 +378,117 @@ def bed_holder():
     return m
 
 
+# ---- bed holder v8 (300 build): bolts straight to the Flux 310 plate (SKU 26737), measured from Flux's drawing
+V8_PAD_D = 16.0              # pad round the carriage bolt (2.6 mm to a Ø22 thumb nut, 21.6 mm away on the diagonal)
+V8_PAD_IN = 88.0             # the pad runs inward (toward the lead screw) to y = +-88, where the arm meets it
+V8_BOLT_PLAY = 1.5           # M5 slot along u in the pad (+-1.5 mm for the frame width); the plate's Ø7.6 hole adds +-1.1
+V8_ARM_W = 14.0
+V8_KNEE = (49.0, 96.0)       # arm knee (u, |y|): u >= 48 above the tower tops keeps 4 mm from the top holder (u <= 44)
+V8_ARM_END = (101.3, 88.0)   # arm top end under the pad, inboard of the M5 nut pocket
+
+
+def _bed_holder_v8():
+    """Bed holder v8 (300 build) for the Flux 310 steel carriage plate: the holes are where the plate needs them.
+
+    - Two LM8LUU towers (z -52..-7) at (AXIS_U, +-104.7): the rods line up with the plate's carriage bolts, which sit at
+      the narrow ends of its 4 outer teardrop slots, (+-104.7, +-104.7) from the plate centre (209.4 mm apart in Y;
+      the bed's own M4 screws stay at +-120 and go through the plate's corner holes as before). M5x12 + nut pinch ears.
+    - The same 10 mm spine and TR8x8 brass nut (4x M3x12 upward into deep traps) at y = 0.
+    - One arm per tower, straight inward in u to a flat 8 mm pad under the bolt (u = X_INNER - 104.7 = 105.3): 1x M5x16 +
+      fender washer down through the plate, M5 washer + nut under the pad in an open pocket. The pad's M5 hole is a
+      +-1.5 mm slot along u. The arm stays inboard (|y| <= 103) of the corner thumb nut (Ø22 max) and the bed screw.
+    """
+    A, R = AXIS_U, ROD_DY
+    zb, zh = HB_ZB, HB_ZH
+    zs = zh - HB_SPINE_T
+    zp1 = PLATE_Z[0]                      # 11.0: pad top = steel plate underside
+    zp0 = zp1 - HB_PAD_T                  # 3.0
+    zm = (zb + zh) / 2.0
+    bu = X_INNER - CAR_BOLT
+    w = V8_ARM_W
+
+    m = _ext_z(_smooth(_rect(A - HB_SPINE_W / 2, A + HB_SPINE_W / 2, -R, R) + _circ(A, 0, 26), 0, 10.0), zs, zh)
+    for s in (-1, 1):
+        y = s * R
+        m += zcyl(A, y, zb, zh, HB_HOUS_D)
+        ear = _smooth(_rect(A - 19, A, y - 8, y + 8), 2.0, 0)
+        side = _smooth(_cs([[A - 19, zm - 9], [A - 4, zm - 24], [A, zb], [A, zh], [A - 4, zm + 24], [A - 19, zm + 9]]), 2.0, 0)
+        m += _ext_z(ear, zb, zh) ^ _ext_y(side, y - 9, y + 9)
+
+        pad = m3.CrossSection.batch_hull([_circ(bu, y, V8_PAD_D), _circ(bu + V8_BOLT_PLAY, y, V8_PAD_D),
+                                          _circ(bu, s * V8_PAD_IN, V8_PAD_D)])
+        m += _ext_z(pad, zp0, zp1)
+        ku, ky = V8_KNEE[0], s * V8_KNEE[1]
+        eu, ey = V8_ARM_END[0], s * V8_ARM_END[1]
+        knee = zcyl(ku, ky, zb + 14.0, zh - 2.0, w)
+        m += _hull([zcyl(A + 4.0, y, zb, zh - 2.0, w), knee])
+        m += _hull([knee, zcyl(eu, ey, zp0 - 6.0, zp1, w)])
+
+    for s in (-1, 1):
+        y = s * R
+        m -= zcyl(A, y, zb - 1, zh + 1, LM8LUU_D + 0.15)                     # LM8LUU bore
+        m -= box(A - 25, A, y - 0.75, y + 0.75, zb - 1, zh + 1)              # pinch slot
+        m -= _tear_y(HB_PINCH_U, y - 9, y + 9, zm, M5)                       # M5x12 pinch
+        m -= _tear_y(HB_PINCH_U, y + 4, y + 9, zm, M5_HEAD)
+        m -= m3.Manifold.cylinder(6, M5_NUT_AF / math.sqrt(3), M5_NUT_AF / math.sqrt(3), 6).rotate([0, 0, 30]) \
+            .rotate([-90, 0, 0]).translate([HB_PINCH_U, y - 9, zm])           # nut trap (-y)
+        b0, b1 = (bu - V8_BOLT_PLAY, y), (bu + V8_BOLT_PLAY, y)
+        m -= _ext_z(_capsule_2d(b0, b1, M5), zp0 - 1.0, zp1 + 1.0)            # M5x16 carriage bolt
+        m -= _ext_z(_capsule_2d(b0, b1, 14.0), zp0 - 18.0, zp0)               # open pocket: M5 washer + nut, wrench
+
+    m -= zcyl(A, 0, zs - 1, zh + 1, NUT_HOLE_D)                               # TR8 nut body
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        u, yy = A + NUT_PCD / 2 * math.cos(a), NUT_PCD / 2 * math.sin(a)
+        m -= zcyl(u, yy, zs - 1, zh + 1, M3)
+        m -= zhex(u, yy, zh - 4.0, zh + 1, M3_NUT_AF)
+    return m
+
+
+def bed_holder():
+    return _bed_holder_v8() if V8 else _bed_holder_v7()
+
+
+def _bed_carriage_310():
+    """Reference model (NOT printed) of the Flux 310 steel Y-axis carriage plate (SKU 26737), from Flux's dimensioned
+    drawing (240 x 240 corner holes and 2.5 mm thickness dimensioned; the rest scaled, +-0.5 mm): 264 mm square X-plate,
+    R12 corners round the M4 corner holes, V-shaped edges (60 deg, R30 at the waist, 139 mm across), 8 teardrop slots
+    on the diagonals (outer: Ø15 at 106.5 to Ø7.6 at 148.1 from the centre; inner: mirrored about (60, 60)) and a grid
+    of lightening holes. Centered at (u = X_INNER, y = 0)."""
+    cx = X_INNER
+    h = BED_HOLE / 2.0
+    cs = m3.CrossSection.batch_hull([_circ(cx + a * h, b * h, 24.0) for a in (-1, 1) for b in (-1, 1)])
+    t = 0.575                                                                # edge: |x| = 65 + 0.575 |y| (30 deg)
+    for a in (-1, 1):
+        for q in ((1, 0), (0, 1)):                                          # notch on the +-u and +-y edges
+            pts = [(65.0, 0.0), (65.0 + t * 200, 200.0), (300.0, 200.0), (300.0, -200.0), (65.0 + t * 200, -200.0)]
+            pts = [[cx + a * x, a * yy] if q[0] else [cx + a * yy, a * x] for x, yy in pts]
+            if sum(p0[0] * p1[1] - p1[0] * p0[1] for p0, p1 in zip(pts, pts[1:] + pts[:1])) < 0:
+                pts = pts[::-1]
+            cs -= _cs(pts)
+    cs = _smooth(cs, 0, 30.0)
+    m = _ext_z(cs, PLATE_Z[0], PLATE_Z[1])
+    z0, z1 = PLATE_Z[0] - 1, PLATE_Z[1] + 1
+    for a in (-1, 1):
+        for b in (-1, 1):
+            m -= zcyl(cx + a * h, b * h, z0, z1, 4.5)                        # M4 bed screw
+            def dp(d):
+                return cx + a * d / math.sqrt(2.0), b * d / math.sqrt(2.0)
+            for (d0, w0), (d1, w1) in (((106.5, 15.0), (148.1, 7.6)), ((63.2, 15.0), (21.6, 7.6))):
+                m -= _ext_z(m3.CrossSection.batch_hull([_circ(*dp(d0), w0), _circ(*dp(d1), w1)]), z0, z1)
+            m -= zcyl(cx + a * 60, b * 60, z0, z1, 7.0)
+            m -= zcyl(cx + a * 60, b * 30, z0, z1, 5.0)
+            m -= zcyl(cx + a * 30, 0, z0, z1, 5.0) if b > 0 else m3.Manifold()
+        m -= zcyl(cx, a * 60, z0, z1, 7.0)
+        m -= zcyl(cx, a * 30, z0, z1, 5.0)
+    return m
+
+
 def bed_carriage():
+    return _bed_carriage_310() if V8 else _bed_carriage_v7()
+
+
+def _bed_carriage_v7():
     """Reference model (NOT printed) of the Flux Electronix steel Y-axis carriage plate (SKU 26737 / 26813).
 
     3 mm black steel X-shaped plate centered at (u = X_INNER, y = 0), spanning z = PLATE_Z (10.5..13.5), with 4 corner
@@ -384,13 +503,13 @@ def bed_carriage():
     cs = _smooth(_rect(cx - hub, cx + hub, -hub, hub), 10.0, 0)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            cu, cy = cx + sx * (BED_HOLE / 2.0), sy * ROD_DY
+            cu, cy = cx + sx * (BED_HOLE / 2.0), sy * BED_HOLE_Y
             arm = m3.CrossSection.batch_hull([_circ(cx, 0, hub * 1.15), _circ(cu, cy, tip_r * 2.0)])
             cs = cs + arm
     m = _ext_z(cs, PLATE_Z[0], PLATE_Z[1])
     for sx in (-1, 1):
         for sy in (-1, 1):
-            cu, cy = cx + sx * (BED_HOLE / 2.0), sy * ROD_DY
+            cu, cy = cx + sx * (BED_HOLE / 2.0), sy * BED_HOLE_Y
             m -= zcyl(cu, cy, PLATE_Z[0] - 1, PLATE_Z[1] + 1, hole_d)
             # Diagonal cutout slot running from corner hole inward toward (cx, 0)
             k0, k1 = SLOT_D0 / math.sqrt(2.0), SLOT_D1 / math.sqrt(2.0)

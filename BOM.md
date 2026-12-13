@@ -27,7 +27,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| Steel Y-axis carriage plate | 1 | 1 | 300 mm: 310x310 bed (240x240 holes); 200 mm: 214x214 bed (209x209 holes); bolts via 4 existing diagonal arm slots (zero drilling) | buy | Flux Electronix 26737 (200 mm: 26813) | 300 | 200 mm: 200 EGP; replaces 2x 2020 bed X beams + 4x z_bed_cap |
+| Steel Y-axis carriage plate | 1 | 1 | 300 mm: 310x310 bed (240x240 holes); 200 mm: 214x214 bed (209x209 holes); bolts through 4 existing slots (300: outer slots' narrow ends; 200: diagonal arm slots; zero drilling) | buy | Flux Electronix 26737 (200 mm: 26813) | 300 | 200 mm: 200 EGP; replaces 2x 2020 bed X beams + 4x z_bed_cap |
 | 8 mm rod | 4 | 4 | 370 mm (200 mm: 290), captured between the Z holders' pockets (1 mm play) | reuse (else buy) | Flux Electronix 22926 (2x 1 m) | 570 if bought | HyperCube rods; confirm length |
 | TR8x8 lead screw (pitch 8) | 2 | 2 | ≈ 344 mm (200 mm: ≈ 264) | reuse (else buy) | Flux Electronix 24562 (1.5 m) | 375 if bought | 608 pocket through-bored so screw never jams |
 | LM8LUU linear bearing | 4 | 4 |  | reuse (else buy) | Uge-One M11-2-LM8LUU-LONG | 400 if bought |  |
@@ -55,15 +55,15 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | M5x8 SHCS | 48 | 48 | enclosure 42, tension plates 4, X stops 2 | buy | Flux Electronix 24164 (5 packs) | 60 |  |
 | M5x10 SHCS | 31 | 31 | enclosure 28, Y bumpers 2, cable arm 1 | buy | Flux Electronix 24482 (3 packs) | 36 |  |
 | M5x12 SHCS | 29 | 29 | feet 8, X-joints 4, cable arm 1, Z holders 12, bed-holder pinch 4 | buy | Flux Electronix 24721 (3 packs) | 36 |  |
-| M5x16 SHCS | 4 | 4 | Z steel carriage plate to bed-holder diagonal pads (4 slots) | buy | counter |  |  |
-| M5 fender washer (~15 mm OD) | 4 | 4 | top of steel carriage plate diagonal arm slots under M5x16 heads | buy | counter |  |  |
+| M5x16 SHCS | 4 | 4 | Z steel carriage plate to the bed-holder pads (4 slots) | buy | counter |  |  |
+| M5 fender washer (~15 mm OD) | 4 | 4 | top of steel carriage plate slots under M5x16 heads | buy | counter |  |  |
 | M5 hex nut | 8 | 8 | Z bed-holder bearing pinch 4, Z steel carriage plate 4 | buy | counter |  |  |
 | M5x20 SHCS | 2 | 2 | tension towers 2 | buy | Flux Electronix 23588 (1 pack) | 16 |  |
 | M5x50 SHCS | 4 | 4 | stepper towers | buy | Flux Electronix 24973 | 27 |  |
 | Idler pins, option B (default): M5x60 SHCS, partially threaded | 12 | 12 | cut to 30 mm pins from the smooth shank (head and thread cut off); 10 pins + 2 spare | buy | Flux Electronix 24956 (2 packs) | 56 | options A/C below |
 | M5 spring T-nut | 110 | 110 | enclosure 70, Z 20, gantry 20 (buy 140) | buy | Flux Electronix B03D71 | 700 |  |
 | M5 steel washer | 2 | 2 | door catch | buy | counter |  |  |
-| M4x35 FHCS + M4 thumb nut (bed screws; springs reused) | 4 | - | countersunk bed levelling through springs and steel carriage plate; thumb nut Ø30 mm max | buy | counter |  | stock HyperCube M4x35/M4x40 also fits |
+| M4x35 FHCS + M4 thumb nut (bed screws; springs reused) | 4 | - | countersunk bed levelling through springs and steel carriage plate; thumb nut Ø22 mm max | buy | counter |  | stock HyperCube M4x35/M4x40 also fits |
 | M3x35 FHCS + spring + thumb nut (200 mm bed) | - | 4 | countersunk bed levelling through springs and steel carriage plate; thumb nuts up to 18 mm dia | buy | counter |  |  |
 
 ### Idler pins: pick one option
@@ -119,14 +119,14 @@ The gantry has **10 idler pins**, each 5 mm x 30 mm: front towers 2, stepper mou
 |---|---:|---:|---|---|---|---:|---|
 | Bed insulation mat, 3 mm cork or silicone | 1 | 1 | under the heated bed (300 mm: 310 x 310; 200 mm: 214 x 214) | buy | counter |  | no SKU |
 | Neodymium magnet 10x3 mm | 2 | 2 | door | buy | Ampere / Uge-One |  | enclosure optional |
-| PETG-HS filament | 2 kg | 2 kg | 1.88 kg sliced (200 mm: 1.76 kg) | buy | any |  |  |
+| PETG-HS filament | 2 kg | 2 kg | 1.74 kg sliced (200 mm: 1.76 kg) | buy | any |  |  |
 | Acrylic 3 mm clear 1220x2440 + laser cutting | 1 | 1 | 5 DXF panels in dxf/enclosure(_200) | buy | laser shop |  | enclosure optional |
 
 ## Print
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| 14 print batches (~69.0 h, 17 plates, ~1.88 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
+| 14 print batches (~65.5 h, 17 plates, ~1.74 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
 
 ## Totals (EGP, priced items only)
 

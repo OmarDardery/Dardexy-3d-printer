@@ -13,15 +13,15 @@
    "top holder (R)"
   ],
   "steel carriage plate (R)": [
-   35.0,
+   34.2,
    "top holder (R)"
   ],
   "bed hardware (springs, screws, knobs) (R)": [
-   31.0,
+   35.5,
    "top holder (R)"
   ],
   "carriage bolts (M5x16 + washers + nuts) (R)": [
-   69.6,
+   53.8,
    "top holder (R)"
   ],
   "brass nut + M3 heads (R)": [
@@ -29,7 +29,7 @@
    "top holder (R)"
   ],
   "bed plate": [
-   12.8,
+   12.7,
    "top holder (R)"
   ]
  },
@@ -39,16 +39,16 @@
    "bottom holder (R)"
   ],
   "steel carriage plate (R)": [
-   45.0,
-   "rod y-120 (R)"
+   45.5,
+   "rod y-105 (R)"
   ],
   "bed hardware (springs, screws, knobs) (R)": [
-   41.0,
-   "rod y+120 (R)"
+   46.9,
+   "rod y+105 (R)"
   ],
   "carriage bolts (M5x16 + washers + nuts) (R)": [
-   82.1,
-   "bottom holder (R)"
+   63.8,
+   "rod y+105 (R)"
   ],
   "brass nut + M3 heads (R)": [
    5.4,
@@ -56,12 +56,12 @@
   ],
   "bed plate": [
    21.0,
-   "rod y+120 (R)"
+   "rod y+105 (R)"
   ]
  },
  "riding_gaps_to_holder": {
-  "bed hardware (springs, screws, knobs) (R)": 2.0,
+  "bed hardware (springs, screws, knobs) (R)": 2.6,
   "carriage bolts (M5x16 + washers + nuts) (R)": 0.2,
-  "bed plate": 13.0
+  "bed plate": 12.5
  }
 }
