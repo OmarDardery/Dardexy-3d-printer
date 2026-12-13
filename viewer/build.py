@@ -298,14 +298,14 @@ def printer_parts(meshes):
         for dy in (-Z.ROD_DY, Z.ROD_DY):
             r0, r1 = Z.z_rod()
             groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, dy, zb + r0, zb + r1, Z.ROD_D, 24)), s))
-            u_hole = Z.BED_HOLE_U
+            u_hole, hy = Z.BED_HOLE_U, Z.BED_HOLE_Y * (1 if dy > 0 else -1)   # bed corner screw (v8: not on the rod line)
             pad = zc + Z.PLATE_TOP
             fl = zc + Z.PLATE_Z[0]                      # steel carriage underside (thumb nut bears on it)
-            bu, by = Z.diag_pt(Z.PAD_BOLT_D, -1 if dy < 0 else 1)
+            bu, by = Z.bolt_pt(-1 if dy < 0 else 1)
             zp0 = fl - Z.HB_PAD_T
-            hw = (Z.zcyl(u_hole, dy, pad, pad + 10.0, 9.0, 16)                                                # spring on carriage plate
-                  + Z.zcyl(u_hole, dy, pad + Z.BED_ABOVE_ARM - Z.BED_SCREW_L, pad + Z.BED_ABOVE_ARM, 4.0, 12) # M4x35 FHCS
-                  + Z.zcyl(u_hole, dy, fl - Z.KNOB_H, fl, Z.KNOB_D, 24)                                       # thumb nut under steel plate
+            hw = (Z.zcyl(u_hole, hy, pad, pad + 10.0, 9.0, 16)                                                # spring on carriage plate
+                  + Z.zcyl(u_hole, hy, pad + Z.BED_ABOVE_ARM - Z.BED_SCREW_L, pad + Z.BED_ABOVE_ARM, 4.0, 12) # M4x35 FHCS
+                  + Z.zcyl(u_hole, hy, fl - Z.KNOB_H, fl, Z.KNOB_D, 24)                                       # thumb nut under steel plate
                   + Z.zcyl(bu, by, pad + 1.2, pad + 6.2, 8.5, 16)                                             # M5x16 carriage bolt head
                   + Z.zcyl(bu, by, pad, pad + 1.2, 15.0, 20)                                                  # M5 fender washer
                   + Z.zcyl(bu, by, pad - 16.0, pad + 1.2, 5.0, 12)                                            # M5x16 shank

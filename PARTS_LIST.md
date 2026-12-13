@@ -18,9 +18,9 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 5 | **Toolhead (hex-clamp):** `hex_plate`, `hex_clamp`, `hex_cover`, `hex_duct` (`stl/toolhead_hex/`; no E34M1 parts) | none (auto brim) | 2h 37m | 54 g |
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none | 59m | 20 g |
 | 7 | Rear split-loom arm (1) | none | 49m | 17 g |
-| 8 | Z bed holder v7 (1, for steel carriage plate): **print twice** (upright, 45°; no bed caps) | normal (snug) under spine & pads | 6h 16m ×2 | 171 g ×2 |
-| 9 | Z bottom holder (1): **print twice** (266 mm long: diagonal; top face down, lip up) | none | 3h 53m ×2 | 126 g ×2 |
-| 10 | Z top holder (1): **print twice** (diagonal; underside down, lip up) | none | 4h 41m ×2 | 154 g ×2 |
+| 8 | Z bed holder v8 (1, bolts to the Flux 310 steel plate): **print twice** (upright, 45°) | normal (snug) under spine & pads | 4h 41m ×2 | 121 g ×2 |
+| 9 | Z bottom holder (1): **print twice** (235 mm long, straight; top face down, lip up) | none | 3h 47m ×2 | 116 g ×2 |
+| 10 | Z top holder (1): **print twice** (235 mm long, straight; underside down, lip up) | none | 4h 35m ×2 | 143 g ×2 |
 | 11 | Frame foot (4, 65 mm tall), 20 % infill | none | 7h 06m | 192 g |
 | 12 *(optional, phase 2)* | Enclosure side gusset (8), front gusset (2), 20 % infill | none | 6h 19m | 189 g |
 | 13 *(optional, phase 2)* | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2), 20 % infill | none | 7h 43m | 214 g |
@@ -30,9 +30,9 @@ All batches are sliced in OrcaSlicer 2.3.1 (Bambu X1C 0.4 profile, PETG HS, Text
 
 **Batches 12–14 are the enclosure (about 17.9 h, 497 g). PETG does not need it, so print it later, once the printer runs.**
 
-**Total ≈ 69.0 h and ~1.88 kg PETG-HS, 17 plates** (batches 8–10 printed twice; without the enclosure ≈ 51.1 h and ~1.39 kg). 200 mm build: ~64.5 h, ~1.76 kg, 15 plates ([PARTS_LIST_200](PARTS_LIST_200.md)).
+**Total ≈ 65.5 h and ~1.74 kg PETG-HS, 17 plates** (batches 8–10 printed twice; without the enclosure ≈ 47.6 h and ~1.25 kg). 200 mm build: ~64.5 h, ~1.76 kg, 15 plates ([PARTS_LIST_200](PARTS_LIST_200.md)).
 
-**Z holders v6:** one bottom + one top block per side replace the 4 rod holders, motor mount and lead-screw top holder. They are a rectangle with a zigzag truss inside and 0.2 mm sacrificial print bridges; the 266 mm length only fits the 256 mm X1C plate diagonally, one per plate (200 build: 235 mm, two fit side by side).
+**Z holders v6:** one bottom + one top block per side replace the 4 rod holders, motor mount and lead-screw top holder. They are a rectangle with a zigzag truss inside and 0.2 mm sacrificial print bridges; both builds are 235 mm long now (300 build: rods 209.4 mm apart since bed holder v8), one per plate on the 300 build, two side by side on the 200 build.
 
 **Material:**
 - All parts are PETG-HS. Fit the silicone sock on the Volcano block and do the BUILD_KIT 7a heat check. If the duct's outlets droop, reprint it in ASA.
@@ -122,8 +122,8 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 8 | M3×10 SHCS (Z motors, from the top of the bottom holder; 4 mm thread engagement) | counter | — |
 | 72 | M3×10 button head (enclosure, outside — door magnet strikes use M3×8) | counter | — |
 | 3 | M3×50 SHCS (hinge pins) | counter | — |
-| 4 | M4×35 FHCS countersunk + M4 thumb nut Ø30 mm max (bed screws; stock HyperCube M4×35/M4×40 fits; 200 build: M3×35 FHCS + M3 thumb nut Ø18 mm max) | counter | — |
-| 4 | M5×16 SHCS + 4× M5 fender washer (~15 mm OD, top of steel carriage diagonal arm slots) | counter | — |
+| 4 | M4×35 FHCS countersunk + M4 thumb nut Ø22 mm max (bed screws; stock HyperCube M4×35/M4×40 fits; 200 build: M3×35 FHCS + M3 thumb nut Ø18 mm max) | counter | — |
+| 4 | M5×16 SHCS + 4× M5 fender washer (~15 mm OD, top of the steel carriage plate's slots) | counter | — |
 | 1 | 3 mm cork or silicone insulation mat, 310 × 310 (under the heated bed; 200 build: 214 × 214) | counter | — |
 | 2 | 5–6 mm steel ball (one inside each 5×8 Z coupler to prevent spring windup) | counter / bearing shop | — |
 | 2 | 10 × 3 mm neodymium magnet (enclosure door) | Ampere / Uge-One counter | — |
@@ -157,7 +157,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | **CR-10S dual-gear Bowden extruder** (with its NEMA17 motor, 1.75 mm) | Mounted outside the enclosure at the back (BUILD_KIT enclosure step 5), on any bracket you like: there is no printed mount in this repo. Klipper `[extruder]` is already set up for it (`rotation_distance 22.96`, `max_extrude_only_distance 100`, `pressure_advance 0.65`, motor `run_current 0.65`): re-calibrate E-steps and PA |
 | **PTFE tube**, 4 mm OD / 2 mm ID, ≈ 450 mm (the `BOWDEN=450` default in `klipper/macros.cfg`) + the extruder's own PC4 fitting | The toolhead end pushes into the CR-10 heatsink's own push-fit coupler through the open cover top; the tube passes the rear panel through the 12 mm PC4 grommet. Measure extruder outlet → grommet → cap with a slack loop and set `BOWDEN=` to that length (same length for the 200 mm build ± 50 mm) |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
-| Bed 310 × 310 + springs | check the 240 mm hole spacing; uses 4× M4×35 FHCS (or stock HyperCube M4×35/M4×40) + M4 thumb nut Ø ≤ 30 mm directly under the steel carriage plate |
+| Bed 310 × 310 + springs | check the 240 mm hole spacing; uses 4× M4×35 FHCS (or stock HyperCube M4×35/M4×40) + M4 thumb nut Ø ≤ 22 mm directly under the steel carriage plate |
 | HyperCube 2020 frame | Rev 20.6, all from the original kit (5 cuts). Top (Y through the corners): 2× 440 Y + **2× 440 cut to 420** X between. Bottom (between the full-height uprights): **2× 500 cut to 420** X + 2× 400 Y. 4× 400 uprights run from the floor to the top Y members. **1× 500 cut to 420 → X beam**; 1× 500 spare. Frame 460 × 440 × 420. No extra 2020 needed (the bed rides on the Flux steel Y-axis carriage plate). |
 
 Not reused: the old belts (2× 1,778 mm is too short for the 1,783 mm path + clamp ends).

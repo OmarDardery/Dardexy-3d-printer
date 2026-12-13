@@ -16,8 +16,8 @@ BASE = dict(
 
 # 200 mm bed (214 mm MK2b-style plate, 209 mm hole spacing). Option B (chosen by omar): frame shrinks 100 mm in X and Y
 # with a redrawn bed arm. Belt path shrinks by 2 x (dX + dY).
-BASE["pl"] = dict(holder_front_edge=49.2, holder_rear_edge=84.8,
-                  screw_from_front=182.2, front_rod_from_front=62.2, rear_rod_from_rear=97.8, bed_from_side=55.0, bed_from_front=27.2)
+BASE["pl"] = dict(holder_front_edge=64.5, holder_rear_edge=100.1,
+                  screw_from_front=182.2, front_rod_from_front=77.5, rear_rod_from_rear=113.1, bed_from_side=55.0, bed_from_front=27.2)
 V200 = dict(BASE, key="200", label="200 mm")
 _dx, _dy = 100, 100
 V200.update(
@@ -64,9 +64,9 @@ def rules(v):
         ("(10,10 → 275,290)", f"(10,10 → {v['mesh_x']},{v['mesh_y']})"),
         ("Total travel ≈ 299 mm (Klipper <code>position_max: 294</code>)", f"Total travel ≈ {v['zt']} mm (Klipper <code>position_max: {v['zmax']}</code>)"),
         # Z part placement (cad/z_axis.py placement())
-        ("front edge <b>49.2 mm</b>", f"front edge <b>{v['pl']['holder_front_edge']:.1f} mm</b>"),
-        ("rear edge <b>84.8 mm</b>", f"rear edge <b>{v['pl']['holder_rear_edge']:.1f} mm</b>"),
-        ("Checks: lead screw centre 182.2 mm from the front face, rods 62.2 mm from the front and 97.8 mm from the rear, bed edge 55 mm from the sides and 27.2 mm from the front.",
+        ("front edge <b>64.5 mm</b>", f"front edge <b>{v['pl']['holder_front_edge']:.1f} mm</b>"),
+        ("rear edge <b>100.1 mm</b>", f"rear edge <b>{v['pl']['holder_rear_edge']:.1f} mm</b>"),
+        ("Checks: lead screw centre 182.2 mm from the front face, rods 77.5 mm from the front and 113.1 mm from the rear, bed edge 55 mm from the sides and 27.2 mm from the front.",
          f"Checks: lead screw centre {v['pl']['screw_from_front']:.1f} mm from the front face, rods {v['pl']['front_rod_from_front']:.1f} mm from the front and "
          f"{v['pl']['rear_rod_from_rear']:.1f} mm from the rear, bed edge {v['pl']['bed_from_side']:.0f} mm from the sides and {v['pl']['bed_from_front']:.1f} mm from the front."),
         # belts
@@ -98,7 +98,7 @@ def rules(v):
         ("2020 420 beam", f"2020 {top_x} beam"),
         ("MGN12 375", f"MGN12 {v['rail_x']}"),
         # plates: batch 8 takes the 200 bed holder (still ×2); 9 and 10 hold both 200 holders on one plate
-        ("~69.0 h · ~1.88 kg · 17 plates (batches 8–10 ×2)", "~64.5 h · ~1.76 kg · 15 plates (batch 8 ×2)"),
+        ("~65.5 h · ~1.74 kg · 17 plates (batches 8–10 ×2)", "~64.5 h · ~1.76 kg · 15 plates (batch 8 ×2)"),
         ("Batches 8–10 (Z bed holder, bottom holder, top holder) print twice.", "Batch 8 (200 mm Z bed holder) prints twice; batches 9 and 10 hold both 200 mm holders on one plate."),
         ("Batch 9 ×2", "Batch 9"),
         ("Batch 10 ×2", "Batch 10"),

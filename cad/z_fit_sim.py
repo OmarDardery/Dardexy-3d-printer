@@ -47,7 +47,7 @@ def side_parts(s):
     pt = zc + Z.PLATE_TOP                                                                              # carriage top
     fl = zc + Z.PLATE_Z[0]                                                                             # carriage underside
     hw = []
-    for dy in (-R, R):
+    for dy in (-Z.BED_HOLE_Y, Z.BED_HOLE_Y):
         hw += [Z.zcyl(Z.BED_HOLE_U, dy, pt + 0.1, pt + 10.0, 9.0)]                                     # spring
         hw += [Z.zcyl(Z.BED_HOLE_U, dy, pt + Z.BED_ABOVE_ARM - SCREW_L, pt + Z.BED_ABOVE_ARM - 3, 4.0)]  # screw shank below bed
         hw += [Z.zcyl(Z.BED_HOLE_U, dy, fl - Z.KNOB_H, fl - 0.3, KNOB_D)]                              # thumb nut under plate
@@ -55,7 +55,7 @@ def side_parts(s):
     cb = []
     zp0 = fl - Z.HB_PAD_T
     for s_y in (-1, 1):
-        bu, by = Z.diag_pt(Z.PAD_BOLT_D, s_y)
+        bu, by = Z.bolt_pt(s_y)
         cb += [Z.zcyl(bu, by, pt + 1.2, pt + 6.2, 8.5),                                                # M5x16 SHCS head
                Z.zcyl(bu, by, pt + 0.1, pt + 1.2, 15.0),                                               # M5 fender washer on top
                Z.zcyl(bu, by, pt - 16.0, pt + 1.2, 5.0),                                               # M5x16 shank (in 5.4 slot)
