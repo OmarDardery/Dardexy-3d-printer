@@ -20,7 +20,7 @@ Parts (CC BY-NC-SA 4.0; the horn outlets are from E34M1 / EVA 3 by Jonathan Harp
   box_plate  MGN12H top deck + front plate (heatsink, cover inserts, belt-grabber notches)
   box_cover  fan face + left hex face + right blower face + top + floor + funnel + probe clamp
   box_duct   blower channel + crossover + centre-fed chamber + Dual Horns cut at Y -20
-Usage: python3 cad/toolhead_box.py -> stl/toolhead_box/
+Usage: python3 cad/toolhead_box.py -> stl/legacy/box_toolhead/   (SUPERSEDED by cad/toolhead_hex.py)
 """
 import json
 import math
@@ -37,7 +37,7 @@ from toolhead_own import (T, P, NX, NY, HS_FRONT, HS_BACK, PLATE_Y0, FIT, box, x
                           to_trimesh, drop_to_bed, _clean, insert_y, insert_z, check_single)
 from mercury_toolhead import from_trimesh
 
-OUT = os.path.join(T.ROOT, "stl", "toolhead_box")
+OUT = os.path.join(T.ROOT, "stl", "legacy", "box_toolhead")
 hull = m3.Manifold.batch_hull
 W = 1.6                                       # wall
 INS_D, INS_DEPTH, TIP_D = P.M3_INSERT_D, P.M3_INSERT_DEPTH, P.M3_TIP_D

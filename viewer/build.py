@@ -17,8 +17,8 @@ sys.path.insert(0, str(REPO / "cad"))
 
 from mercury_simulate import build_toolhead_hardware, load_real_stock_xjoints
 from toolhead_own import PP
-import toolhead_box as BOX
-from mercury_toolhead import E34M1_DIR, E34M1_PARTS, ToolheadParams, box, to_trimesh, union, ycyl, zcyl
+import toolhead_hex as HEX
+from mercury_toolhead import ToolheadParams, box, to_trimesh, union, ycyl, zcyl
 
 X_OUT_HALF = ToolheadParams.FRAME_X_OUT / 2.0     # 230 (Rev 20.6: 460 mm outer X)
 X_YRAIL = X_OUT_HALF - 10.0                       # 220: Y-rail / side 2020 centre line
@@ -302,7 +302,7 @@ def printer_parts(meshes):
             pad = zc + Z.ARM_RISE
             fl = zc + Z.RAIL_Z[0]                       # beam underside (thumb nut bears on it)
             hw = (Z.zcyl(u_hole, dy, pad + Z.CAP_T, pad + Z.CAP_T + 10.0, 9.0, 16)        # spring on the bed cap
-                  + Z.zcyl(u_hole, dy, pad + Z.BED_ABOVE_ARM - Z.BED_SCREW_L, pad + Z.BED_ABOVE_ARM, 4.0, 12)   # M4x40
+                  + Z.zcyl(u_hole, dy, pad + Z.BED_ABOVE_ARM - Z.BED_SCREW_L, pad + Z.BED_ABOVE_ARM, 4.0, 12)   # M4x45 FHCS
                   + Z.zcyl(u_hole, dy, fl - Z.KNOB_H, fl, Z.KNOB_D, 24))      # thumb nut on the beam
             groups["PZCarriage"].append(side(tm(Z.bed_cap().translate([u_hole, dy, pad])), s))
             groups["PZCarHw"].append(side(tm(hw.translate([0, 0, 0])), s))
@@ -313,7 +313,7 @@ def printer_parts(meshes):
             groups["PZCarMetal"].append(side(tm(Z.bed_beams().translate([0, 0, zc])), s))
         s0, s1 = Z.lead_screw()
         groups["PZMetal"].append(side(tm(Z.zcyl(Z.AXIS_U, 0, zb + s0, zb + s1, 8.0, 24)
-                                         + Z.zcyl(Z.AXIS_U, 0, zb + Z.MOTOR_FACE + 1.0, zb + Z.COUPLER_TOP, 19.0, 32)), s))
+                                         + Z.zcyl(Z.AXIS_U, 0, zb + Z.COUPLER_BOT, zb + Z.COUPLER_TOP, 19.0, 32)), s))
         nema = Z.box(Z.AXIS_U - 21.15, Z.AXIS_U + 21.15, -21.15, 21.15, zb + Z.MOTOR_FACE - Z.NEMA_L, zb + Z.MOTOR_FACE - 0.05)
         groups["PZMotors"].append(side(tm(nema), s))
         zn = zc + Z.HB_NUT_Z                    # brass-nut flange face under the holder's plate
@@ -340,13 +340,13 @@ def printer_parts(meshes):
         meshes[key] = pack(mesh)
         out.append({"mesh": key, "material": material[key], "pos": centre.tolist(),
                     "moving": key in ("PZCarriage", "PZCarHw", "PZCarMetal", "PZBed")})
-    info = {"parts": out, "z_max": float(Z.H_FRAME) - 95.0, "frame_h": Z.H_FRAME + 40.0, "foot_h": Z.FOOT_H,
+    info = {"parts": out, "z_max": 294.0, "frame_h": Z.H_FRAME + 40.0, "foot_h": Z.FOOT_H,
             "z_top_underside": zt, "bed_center_y": yc}
     return info
 
 
 def build(destination):
-    params = PP   # rev 3 params; the box overrides its own hardware below (fan, blower, probe)
+    params = PP   # rev 3 params; the hex-clamp toolhead overrides its own hardware below (fan, blower, probe)
     hardware = build_toolhead_hardware(params)
     meshes = {}
 
@@ -356,19 +356,17 @@ def build(destination):
             mesh.apply_translation([-X_YRAIL if name == "StopL" else X_YRAIL, 0, -19.85])
         meshes[name] = pack(mesh)
 
-    for name, stem in (("OwnPlate", "box_plate"), ("OwnShroud", "box_cover"), ("OwnDuct", "box_duct")):
-        # box toolhead (docs/toolhead_box.md): plate, cover, duct; the duct's horn outlets derive from the E34M1
-        meshes[name] = pack(trimesh.load_mesh(REPO / "stl" / "toolhead_box" / f"{stem}_installed.stl"))
-    for name in ("e34m1_belt_grabbers",):   # stock E34M1 belt grabbers (Jonathan Harper, CC BY-NC-SA 4.0), placed
-        meshes[name] = pack(trimesh.load_mesh(Path(E34M1_DIR) / "installed" / f"{name}.stl"))
+    for name, stem in (("OwnPlate", "hex_plate"), ("OwnClamp", "hex_clamp"), ("OwnShroud", "hex_cover"), ("OwnDuct", "hex_duct")):
+        # hex-clamp 4-part toolhead (docs/toolhead_hex.md): zero E34M1 parts printed
+        meshes[name] = pack(trimesh.load_mesh(REPO / "stl" / "toolhead_hex" / f"{stem}_installed.stl"))
 
-    # fans and probe where the box toolhead holds them (the hotend and carriage are unchanged)
-    fy, fz = BOX.Y_F, BOX.FAN_ZC
+    # fans and probe where the hex-clamp toolhead holds them (the hotend and carriage are unchanged)
+    fy, fz = HEX.Y_F, HEX.FAN_ZC
     hardware["Fan_4010"] = box(-20, 20, fy - 10, fy, fz - 20, fz + 20) - ycyl(0, fz, fy - 11, fy + 1, 36, 64)
     hardware["FanRotor"] = ycyl(0, fz, fy - 9, fy - 1, 14, 48) + box(-19, 19, fy - 9, fy - 8, fz - 1.3, fz + 1.3)
-    hardware["Blower_5015"] = BOX.blower()
+    hardware["Blower_5015"] = HEX.blower()
     tip = params.NOZZLE_TIP_Z + params.PROBE_TIP_ABOVE_NOZZLE
-    hardware["M12_probe"] = zcyl(BOX.PRB_X, BOX.PRB_Y, tip, tip + params.PROBE_BODY_L, 12.0, 48)
+    hardware["M12_probe"] = zcyl(HEX.PRB_X, HEX.PRB_Y, tip, tip + params.PROBE_BODY_L, 12.0, 48)
     for name in ("Hotend", "Fan_4010", "FanRotor", "Blower_5015", "M12_probe", "MGN12H_carriage"):
         meshes[name] = pack(to_trimesh(hardware[name]))
     for name, solid in load_real_stock_xjoints(bottom_suffix="_flux425").items():
@@ -393,7 +391,7 @@ def build(destination):
         "z_belt_B": params.Z_BELT_B,
         "belt_width": params.BELT_W,
         "belt_thick": params.BELT_T,
-        "clamp_half_x": params.GRABBER_X,
+        "clamp_half_x": 22.0,
         "r_toothed": 6.366,
         "r_f695": 7.190,
         "axes": report["belt_pulley_axes_mm"],

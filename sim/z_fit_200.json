@@ -1,15 +1,15 @@
 {
  "variant": "200",
- "position_max": 218.0,
+ "position_max": 214.0,
  "contact_free_sweep": true,
- "first_contact_z": 221.0,
+ "first_contact_z": 219.0,
  "first_contact": [
   "bed holder (R)",
   "bottom holder (R)"
  ],
  "gaps_z0": {
   "bed holder (R)": [
-   4.2,
+   6.2,
    "top holder (R)"
   ],
   "bed beams (2020, along X) (R)": [
@@ -21,7 +21,7 @@
    "top holder (R)"
   ],
   "brass nut + M3 heads (R)": [
-   14.2,
+   7.5,
    "top holder (R)"
   ],
   "bed plate": [
@@ -31,19 +31,19 @@
  },
  "gaps_zmax": {
   "bed holder (R)": [
-   2.9,
+   4.9,
    "bottom holder (R)"
   ],
   "bed beams (2020, along X) (R)": [
    14.0,
-   "rod y+104 (R)"
+   "rod y-104 (R)"
   ],
   "bed hardware (caps, springs, screws, knobs) (R)": [
    12.5,
-   "rod y+104 (R)"
+   "rod y-104 (R)"
   ],
   "brass nut + M3 heads (R)": [
-   14.4,
+   5.4,
    "coupler (R)"
   ],
   "bed plate": [

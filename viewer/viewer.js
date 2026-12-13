@@ -75,15 +75,15 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
       if (group === head) tracked.push({mesh, select, spread:vec(...spread)});
       return mesh;
     }
-    attach('OwnPlate','main',head,'OwnPlate',[0,0,25]);
-    attach('OwnShroud','clamp',head,'OwnShroud',[0,-50,0]);
-    attach('OwnDuct','shroud',head,'OwnDuct',[0,0,-30]);
-    attach('e34m1_belt_grabbers','plastic',head,'e34m1',[0,10,0]);
-    attach('Hotend','metal',head,'hotend',[0,-45,-45]);
-    attach('M12_probe','probe',head,'probe',[-30,0,-40]);
-    attach('Fan_4010','plastic',head,'fan',[0,-90,0]);
-    attach('FanRotor','metal',head,'fan',[0,-90,0]);
-    attach('Blower_5015','plastic',head,'blower',[40,0,0]);
+    attach('OwnPlate','main',head,'OwnPlate',[0,20,25]);
+    attach('OwnClamp','clamp',head,'OwnClamp',[0,-22,0]);
+    attach('OwnShroud','shroud',head,'OwnShroud',[0,-65,0]);
+    attach('OwnDuct','duct',head,'OwnDuct',[28,0,-35]);
+    attach('Hotend','metal',head,'hotend',[0,-42,-45]);
+    attach('M12_probe','probe',head,'probe',[-35,0,-35]);
+    attach('Fan_4010','plastic',head,'fan',[0,-105,0]);
+    attach('FanRotor','metal',head,'fan',[0,-105,0]);
+    attach('Blower_5015','plastic',head,'blower',[55,0,10]);
     attach('MGN12H_carriage','metal',head,'rail',[0,16,-18]);
     attach('StopL','duct',shop); attach('StopR','duct',shop);
     attach('XStopL','duct',beam); attach('XStopR','duct',beam);   // X stop blocks ride on the X beam

@@ -3,7 +3,7 @@
 Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 × 440 × 420 mm outer, Y through the top corners, 400 mm uprights running to the floor) from rods to a **ZeroG Mercury One.1 CoreXY** gantry:
 - 3× MGN12H rails and the stock ZeroG printed towers and X-joints.
 - Sensorless X/Y homing with auto-squaring hard stops.
-- An own 3-part box toolhead (below) for the existing **CR-10 heatsink + bimetal + Volcano** hotend: 4010 on the front, 5015 on the right breathing from inside the box, M12 probe on the left; Bowden.
+- An own 4-part hex-clamp toolhead (below) for the existing **CR-10 heatsink + bimetal + Volcano** hotend: 4010 on the front, 5015 on the right feeding a Bambu-style U-duct, flush M12 probe clamp on the left; Bowden.
 - A new two-sided Z axis and an acrylic enclosure.
 
 | Doc | Use it for |
@@ -15,25 +15,26 @@ Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 ×
 
 **[Build site: 3D model, guide, BOM](https://omardardery.github.io/Dardexy-3d-printer/)** · [Guide](https://omardardery.github.io/Dardexy-3d-printer/guide/) · [BOM](https://omardardery.github.io/Dardexy-3d-printer/bom/) · [Exploded motor mounts](https://omardardery.github.io/Dardexy-3d-printer/#motors) · [Exploded front tensioners](https://omardardery.github.io/Dardexy-3d-printer/#tensioners)
 
-The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). The **Printer** tab shows the whole Rev 20.6 machine: frame, both Z sides (real printed STLs, motors under the bottom holders), 65 mm feet and the 310 mm bed on its two 2020 X beams, with a **Bed Z** slider (0–300 mm). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
+The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). The **Printer** tab shows the whole Rev 20.6 machine: frame, both Z sides (real printed STLs, motors under the bottom holders), 65 mm feet and the 310 mm bed on its two 2020 X beams, with a **Bed Z** slider (0–294 mm). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
 
 ![gantry overview](docs/img/mercury_gantry_overview.png)
 
-## Toolhead (box, 3 printed parts)
+## Toolhead (hex-clamp, 4 printed parts)
 
-The build toolhead (it replaces rev 3, `cad/toolhead_own.py`, whose STLs are now in `stl/legacy/rev3_toolhead/`). Report with checks and CFD: [`docs/toolhead_box.md`](docs/toolhead_box.md), generator `cad/toolhead_box.py`, STLs `stl/toolhead_box/`. **Not yet printed or test-fitted.** The nozzle stays at (X0, Y −34.64); the probe moves to (−28.0, −55.0), so the Klipper offsets are `x_offset: -28.0`, `y_offset: -20.36`. The duct horns and belt grabbers come from [E34M1](https://github.com/jon-harper/E34M1) by Jonathan Harper (CC BY-NC-SA 4.0, see [`stl/toolhead/e34m1/LICENSE`](stl/toolhead/e34m1/LICENSE)); the own parts use the same license.
+The build toolhead (it replaces the box toolhead, now in `stl/legacy/box_toolhead/`, and rev 3 in `stl/legacy/rev3_toolhead/`). Details and CAD checks: [`docs/toolhead_hex.md`](docs/toolhead_hex.md), generator [`cad/toolhead_hex.py`](cad/toolhead_hex.py), gantry check [`cad/toolhead_hex_gantry.py`](cad/toolhead_hex_gantry.py), STLs [`stl/toolhead_hex/`](stl/toolhead_hex/). **Zero E34M1 printed parts required; not yet printed or test-fitted.** The nozzle stays at `(0, -34.64, -30.5)`; the probe moves to `(-27.0, -35.64)`, so Klipper offsets are `x_offset: -27.0`, `y_offset: -1.0`.
+
+![hex-clamp toolhead](docs/img/toolhead_hex.png)
 
 | Part | Role |
 |---|---|
-| `box_plate` | MGN12H deck (4× M3×8), front plate for the CR-10 heatsink (2× M3×16), notches for the stock E34M1 belt grabbers, X-stop faces; 6 inserts |
-| `box_cover` | 3-face box: front = 4010 (round hole, 2× M3×16 diagonal), right = 5015 (2× M3×20, pulls from inside), left = hex grille + M12 clamp (M3×16 + nut); 2× M3×8 down + 2× M3×8 up into the plate; 6 inserts |
-| `box_duct` | E34M1 Dual Horns + a chamber fed from the 5015 outlet; 2× M3×25 up into the cover floor |
-| E34M1 belt grabbers (2) | Stock parts, held by the plate notches (no screws) |
+| `hex_plate` | MGN12H deck (`4× M3×8` in raised `Z=38.0` Ø7.4 bores), belt tracks on front wall (`Y -20.20`), X-stop faces (`X ±22`), **5 inserts** (4 corners + center); `26.28 cm³`, **0 mm²** support |
+| `hex_clamp` | Hexagonal clamp over the belts (`X ±19.8`) with interlocking GT2 teeth, recessed center `M3×8`, **2 heatsink inserts** (`±7, 19.5`); `8.90 cm³`, **0 mm²** support |
+| `hex_cover` | Plain `40×50` 3-sided box (open top & bottom, no internal shroud): `4010` front (`2× M3×16` diagonal), `5015` right (`1× M3×20`), flush `M12` probe left (`1× M3×16 + nut`), `hex_duct` mount (`2× M3×8`), shares 4 clamp corner `M3×16`s; **5 inserts**; `13.48 cm³`, `2.2 / 8.6 mm²` support |
+| `hex_duct` | Bambu-style hollow U-duct (`2× M3×8` right face) with top 5015 collar and gabled U-plenum around the Volcano + sock (`0.96 mm` above nozzle); `7.75 cm³`, **0 mm²** support |
 
-- **Checks:** 0 mm³ interference between parts and hardware; X-stop contact only on the plate (both builds, same stops as rev 3).
-- **Part cooling (CFD, ±10 %, vs rev 3):** bed r 1–5 mm 6.02 vs 6.56 m/s, r 5–10 mm 7.18 vs 6.71; heatsink fins 5.37 vs 3.10.
-- **Material:** PETG-HS; cover prints without supports, the duct needs a little.
-- **Open test-fit risks:** MGN12H thread depth for M3×8, M3×25 source, belt grabbers are held by the plate notch only; the toolhead is 27 mm longer at the front.
+- **Checks:** `0 / 6` part-part collisions (`0.000 mm³`), `0 / 44` part-hardware collisions (`0.000 mm³`), `17 / 17` driver access corridors (`Ø5.8 mm`) clear, airtight duct shells, `hex_plate` solely hits X stops at `X ±156.50` (`300`) / `±106.50` (`200`).
+- **Material:** PETG-HS; total `56.41 cm³` across 4 parts (down from `83.17 cm³` on the box toolhead + grabbers); reprint duct in ASA if needed.
+- **Open test-fit risks:** remove both M12 jam nuts before fitting in the `-27.0` clamp; open top/bottom cover has no internal heatsink shroud (watch cold-end temp on long high-temp prints); `M3×8` engagement in `MGN12H` is `3.0 mm` into `3.5 mm` blind holes.
 
 ## Key numbers
 
@@ -41,27 +42,27 @@ Frame coordinates: (0, 0) is the centre of the 420 × 400 mm internal frame, and
 
 | Parameter | Value | Notes |
 |---|---|---|
-| Frame (Rev 20.6) | 2020, top: **2× 440 Y running through the corners** + 2× 420 X between; bottom: 2× 420 X + 2× 400 Y between the uprights; **4× 400 mm** full-height uprights; outer 460 × 440 × 420 (X sized so the nozzle spans the 310 mm bed plate) | Z motors hang 25 mm below the frame (65 mm feet): **Z travel ≈ 301 mm** |
+| Frame (Rev 20.6) | 2020, top: **2× 440 Y running through the corners** + 2× 420 X between; bottom: 2× 420 X + 2× 400 Y between the uprights; **4× 400 mm** full-height uprights; outer 460 × 440 × 420 (X sized so the nozzle spans the 310 mm bed plate) | Z motors hang 25 mm below the frame (65 mm feet): **Z travel ≈ 299 mm** |
 | X beam | 2020, **420 mm** (internal width; shorter and the X-joint T-nuts lose engagement) | Bottom face 19.85 mm above the frame top |
-| Rails | 1× 375 mm X (15 holes), 2× 350 mm Y (MGN12H) | Y rails at Y **−160..+190** (Rev 19: 4.5 mm forward so the Rear Inlet clears the rear stepper mounts) |
-| Belt plane | Y −20.89, belt A at Z +5, belt B at Z +15 | GT2, 6 teeth per end clamped |
-| Nozzle reach | X −155.25..+155.27, Y −167.89..+126.21 (**310.5 × 294.1 mm**) | Hard stops at X ±156.25 (X stop blocks, 8.55 mm of X rail left) and Y_nozzle +126.71 |
+| Rails | 1× 375 mm X (15 holes), 2× 350 mm Y (MGN12H) | Y rails at Y **−160..+190** (Rev 19: 4.5 mm forward so the toolhead clears the rear stepper mounts) |
+| Belt plane | Y −20.89, belt A at Z +5, belt B at Z +15 | GT2, captured directly between `hex_plate` & `hex_clamp` |
+| Nozzle reach | X −155.25..+155.27, Y −167.89..+126.21 (**310.5 × 294.1 mm**) | Hard stops at X ±156.50 (X stop blocks, 8.3 mm of X rail left) and Y_nozzle +126.71 |
 | Nozzle datum (toolhead frame) | X 0, Y −34.64, Z −30.5 (Volcano tip) | 10.65 mm below the frame top |
-| M12 probe offset | `x_offset: -28.0`, `y_offset: -20.36` | Probe reach X −183.25..+127.27, Y −188.25..+105.85 |
-| Part cooling | Box duct (E34M1 Dual Horns + a chamber fed by the 5015 on the right) | Nozzle tip 0.96 mm below the duct outlets |
+| M12 probe offset | `x_offset: -27.0`, `y_offset: -1.0` | Probe reach X −182.25..+128.27, Y −168.89..+125.21 (bed X ≤ 278.0, Y ≤ 293.5) |
+| Part cooling | Hex-clamp Bambu-style U-duct (`hex_duct`) fed by 5015 on the right | Nozzle tip 0.96 mm below the duct's lower faces |
 | Belt length change across the workspace | ±0.0039 mm | 25 poses |
-| Sim audits | **0 / 406** collision pairs · **0 / 18** blocked fasteners · **27 / 27** screw lengths · insertion sweeps clear · X/Y stop contact order OK · **0 / 25** gantry poses | Gantry audit of the earlier E34M1 toolhead ([`sim/report.json`](sim/report.json)); the box toolhead's checks are in [`docs/toolhead_box.md`](docs/toolhead_box.md) |
+| Sim audits | **0 / 6** part pairs · **0 / 44** hardware pairs · **17 / 17** fastener corridors · X/Y stop contact order OK | Hex-clamp audit ([`docs/toolhead_hex.md`](docs/toolhead_hex.md)); legacy gantry sweep in [`sim/report.json`](sim/report.json) |
 
 ### Bed placement (300 × 300 bed)
 
-The nozzle sits 34.64 mm forward of the beam centre and the +Y stop sits forward (rear inlet of the duct), so Y reach is 294.1 mm:
+The nozzle sits 34.64 mm forward of the beam centre and the +Y stop sits forward (rear stepper mounts), so Y reach is 294.1 mm:
 
 | Option | Bed corners (frame) | Nozzle coverage | Notes |
 |---|---|---|---|
 | A — frame-centred | X ±150, Y ±150 | 300 × 276.2 (23.8 mm short at the rear) | |
 | **B — shifted 17.8 mm forward (recommended)** | X ±150, Y −167.8..+132.2 | **300 × 294** (rear ≈ 6 mm strip unreachable) | Z axis is built for this (`Y_BED_CENTER = -17.8`) |
 
-The probe can't reach the right ≈ 23 mm or the rear ≈ 21 mm of the bed, so `bed_mesh` extrapolates there.
+The probe can't reach the right ≈ 22 mm or the rear ≈ 6.5 mm of the bed, so `bed_mesh` extrapolates slightly there (`mesh_max: 275, 290`).
 
 ## Klipper reference config
 
@@ -69,9 +70,9 @@ The probe can't reach the right ≈ 23 mm or the rear ≈ 21 mm of the bed, so `
 
 ```ini
 [stepper_x]
-position_min: -6.25          # -X stop (frame X -156.25) is 6.25 mm left of bed X 0
+position_min: -6.25          # -X stop (frame X -156.5) is 6.25 mm left of bed X 0
 position_endstop: -6.25
-position_max: 305.0          # 1.27 mm shy of the +X stop (frame X +156.27)
+position_max: 305.0          # ~1.5 mm shy of the +X stop (frame X +156.5)
 homing_retract_dist: 0       # sensorless (TMC2209 StallGuard)
 
 [stepper_y]
@@ -83,23 +84,30 @@ homing_retract_dist: 0
 [stepper_z]
 endstop_pin: probe:z_virtual_endstop
 position_min: -2.0           # allows PROBE_CALIBRATE / TESTZ
-position_max: 298            # ~301 mm of bed travel (Z holders + bed holder v6, cad/z_fit_sim.py)
+position_max: 294            # ~299 mm of bed travel (Z holders + bed holder v6, cad/z_fit_sim.py)
 
 [safe_z_home]
-home_xy_position: 178, 170.36  # puts the M12 probe (-28.0, -20.36) at the bed centre (150, 150); klipper/printer.cfg does the same move in its _HOME_Z macro
+home_xy_position: 177, 151   # puts the M12 probe (-27.0, -1.0) near the bed centre (150, 150); klipper/printer.cfg does the same move in _HOME_Z
 speed: 100
 z_hop: 10
 z_hop_speed: 10
 
 [probe]
-x_offset: -28.0
-y_offset: -20.36
-# PROBE_CALIBRATE; set the M12 tip ~1.5-2.0 mm above the nozzle tip
+x_offset: -27.0
+y_offset: -1.0
+# PROBE_CALIBRATE; set the M12 tip ~1.5-2.0 mm above the nozzle tip (remove jam nuts before clamping)
 
 [bed_mesh]
 mesh_min: 10, 10
-mesh_max: 274, 271           # probe reach: bed X <= 277.0, Y <= 274.1
+mesh_max: 275, 290           # probe reach: bed X <= 278.0, Y <= 293.5
 probe_count: 5, 5
+
+[screws_tilt_adjust]
+screw1: 57, 31               # bed screw corners (30,30 / 270,30 / 270,270 / 30,270) + probe offset
+screw2: 297, 31
+screw3: 297, 271
+screw4: 57, 271
+screw_thread: CW-M4
 ```
 
 Nozzle wipe macro: [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg) (setup in [BUILD_KIT](BUILD_KIT.md) step 10; Rev 20.6: the narrower frame leaves no reachable strip left of the bed, so the brush is unsupported).
@@ -109,23 +117,21 @@ Nozzle wipe macro: [`klipper/clean_nozzle.cfg`](klipper/clean_nozzle.cfg) (setup
 The base build is complete without them. Accelerometer + input shaper, bed thermal cutoff, filament runout sensor, separate Z drivers with `Z_TILT_ADJUST`, direct drive: see [BUILD_KIT § Optional upgrades](BUILD_KIT.md#optional-upgrades-not-part-of-the-base-build).
 
 ## 200 mm bed variant
-A smaller build (214 mm MK2b-style bed, 360 × 340 frame) shares every printed part except `z_bed_holder_200.stl`. Cut lengths and BOM diff: [PARTS_LIST_200.md](PARTS_LIST_200.md). Klipper: `klipper/printer_200.cfg`. CAD/sim: `DARDEXY_VARIANT=200 python3 cad/mercury_simulate.py`.
+A smaller build (214 mm MK2b-style bed, 360 × 340 frame) shares every printed part except `z_bed_holder_200.stl`, `z_bottom_holder_200.stl`, and `z_top_holder_200.stl` (verified by `cad/variant_check.py`). Cut lengths and BOM diff: [PARTS_LIST_200.md](PARTS_LIST_200.md). Klipper: `klipper/printer_200.cfg`. CAD/sim: `DARDEXY_VARIANT=200 python3 cad/toolhead_hex_gantry.py`.
 
 ## Repository
 
 | Path | Contents |
 |---|---|
-| [`stl/toolhead_box/`](stl/toolhead_box/) | Build toolhead (box): print-oriented `*.stl`, plus `*_installed.stl` in assembly coordinates |
-| [`stl/toolhead/`](stl/toolhead/) | X/Y stops, optional shims and bushings, E34M1 belt grabbers |
-| [`stl/legacy/`](stl/legacy/) | Superseded toolheads: E34M1-based parts and rev 3 (`rev3_toolhead/`); reference only, do not print |
-| [`stl/toolhead/e34m1/`](stl/toolhead/e34m1/) | E34M1 parts (CC BY-NC-SA 4.0, © 2023 Jonathan Harper); only the belt grabber is used in the build. `LICENSE` |
+| [`stl/toolhead_hex/`](stl/toolhead_hex/) | Build toolhead (hex-clamp): print-oriented `hex_*.stl`, plus `*_installed.stl` in assembly coordinates |
+| [`stl/toolhead/`](stl/toolhead/) | X/Y stops, optional shims and bushings |
+| [`stl/legacy/`](stl/legacy/) | Superseded toolheads: E34M1-based parts, rev 3 (`rev3_toolhead/`), and box (`box_toolhead/`); reference only, do not print |
 | [`stl/zerog_m1_1/`](stl/zerog_m1_1/) | Stock ZeroG Mercury One.1 parts (front towers and X-joint bottoms in Flux-insert versions) |
 | [`stl/z_axis/`](stl/z_axis/), [`stl/enclosure/`](stl/enclosure/), [`dxf/enclosure/`](dxf/enclosure/) | Z axis, enclosure prints, laser-cut panels |
-| `cad/mercury_toolhead.py` / `cad/mercury_simulate.py` | Toolhead CAD / full verification (collisions, fastener access and screw lengths, insertion sweeps, stop contact order, gantry and belt sweeps) |
-| `cad/z_axis.py`, `cad/enclosure.py`, `cad/nozzle_brush.py`, `cad/prep_flux_hardware.py` | Z axis, enclosure, brush, Flux-insert X-joints and shims |
+| `cad/toolhead_hex.py` / `cad/toolhead_hex_gantry.py` | Hex-clamp toolhead CAD / full verification (collisions, fastener access and screw lengths, duct airtightness, X/Y stop contact) |
+| `cad/z_axis.py`, `cad/enclosure.py`, `cad/z_fit_sim.py`, `cad/z_clearance.py` | Z axis CAD & travel verification, enclosure, clearance checks |
 | `cad/printcheck.py` | Overhang/support check |
-| `cad/e34m1_import.py` | Copies and places the E34M1 parts from a clone of the E34M1 repo |
-| `cad/render_toolhead.py`, `cad/toolhead_check_dims.py` | Toolhead renders (from the viewer, via Playwright) and the assembly check drawing |
+| `cad/render_toolhead_hex.py` | Hex-clamp assembly render (`docs/img/toolhead_hex.png`) |
 
 ![verification](docs/img/mercury_verification.png)
 ![toolhead sections](docs/img/mercury_toolhead_sections.png)
@@ -134,12 +140,10 @@ A smaller build (214 mm MK2b-style bed, 360 × 340 frame) shares every printed p
 
 ```bash
 pip install manifold3d trimesh numpy scipy pillow matplotlib shapely networkx rtree
-git clone --depth 1 https://github.com/jon-harper/E34M1.git /tmp/E34M1
-pip install cadquery-ocp          # only for e34m1_import.py (5015 model)
-python3 cad/e34m1_import.py /tmp/E34M1   # stl/toolhead/e34m1/
-python3 cad/mercury_toolhead.py   # stl/toolhead/*.stl + build_info.json
-python3 cad/mercury_simulate.py   # must end "ALL CLEAR: True"; writes sim/report.json + docs/img renders
-python3 cad/printcheck.py stl/toolhead/*.stl
+python3 cad/toolhead_hex.py       # stl/toolhead_hex/*.stl + build_info.json
+python3 cad/toolhead_hex_gantry.py # collisions, duct airtightness, fastener corridors, X/Y stops
+python3 cad/printcheck.py stl/toolhead_hex/hex_*.stl
+python3 cad/z_fit_sim.py && python3 cad/z_clearance.py
 ```
 
 ### Build site and CAD viewer

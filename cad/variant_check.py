@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROBE = r"""
 import sys, json, tempfile
 sys.path.insert(0, %r)
-import z_axis, mercury_toolhead as T
+import z_axis, mercury_toolhead as T, toolhead_hex as H
 out = {}
 for n, (fn, rot) in z_axis.PRINT.items():
     t = z_axis.drop(z_axis.tm(fn().rotate(rot)))
@@ -24,6 +24,9 @@ P, installed, printed, info = T.build_all(tempfile.mkdtemp())
 for n, M in printed.items():
     t = T.to_trimesh(M)
     out["toolhead/" + n] = [round(t.volume, 1)] + t.extents.round(2).tolist()
+for n, M in H.build_all(write=False).items():
+    t = H._tm(H.drop_to_bed(M.rotate(H.ROT[n])))
+    out["toolhead_hex/" + n] = [round(t.volume, 1)] + t.extents.round(2).tolist()
 print("JSON" + json.dumps(out))
 """
 

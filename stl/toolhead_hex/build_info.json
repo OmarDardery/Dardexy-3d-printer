@@ -1,0 +1,90 @@
+{
+ "hex_plate": {
+  "vol_cm3": 26.28,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -22.0,
+    -20.45,
+    -6.0
+   ],
+   [
+    22.0,
+    16.6,
+    43.0
+   ]
+  ],
+  "print_extents": [
+   49.0,
+   37.0,
+   44.0
+  ]
+ },
+ "hex_clamp": {
+  "vol_cm3": 8.9,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -19.78,
+    -28.64,
+    -6.0
+   ],
+   [
+    19.78,
+    -20.55,
+    28.0
+   ]
+  ],
+  "print_extents": [
+   39.6,
+   34.0,
+   8.1
+  ]
+ },
+ "hex_cover": {
+  "vol_cm3": 13.48,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -35.2,
+    -49.5,
+    -18.5
+   ],
+   [
+    20.0,
+    -24.0,
+    49.4
+   ]
+  ],
+  "print_extents": [
+   55.2,
+   67.9,
+   25.5
+  ]
+ },
+ "hex_duct": {
+  "vol_cm3": 7.75,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -19.8,
+    -50.1,
+    -29.54
+   ],
+   [
+    36.8,
+    -13.5,
+    2.2
+   ]
+  ],
+  "print_extents": [
+   56.6,
+   36.6,
+   31.7
+  ]
+ },
+ "klipper_probe_offset": {
+  "x_offset": -27.0,
+  "y_offset": -1.0
+ }
+}
