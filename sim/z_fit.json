@@ -20,7 +20,7 @@
    35.5,
    "top holder (R)"
   ],
-  "carriage bolts (M5x16 + washers + nuts) (R)": [
+  "carriage bolts (+ washers + nuts) (R)": [
    53.8,
    "top holder (R)"
   ],
@@ -46,7 +46,7 @@
    46.9,
    "rod y+105 (R)"
   ],
-  "carriage bolts (M5x16 + washers + nuts) (R)": [
+  "carriage bolts (+ washers + nuts) (R)": [
    63.8,
    "rod y+105 (R)"
   ],
@@ -61,7 +61,7 @@
  },
  "riding_gaps_to_holder": {
   "bed hardware (springs, screws, knobs) (R)": 2.6,
-  "carriage bolts (M5x16 + washers + nuts) (R)": 0.2,
+  "carriage bolts (+ washers + nuts) (R)": 0.2,
   "bed plate": 12.5
  }
 }

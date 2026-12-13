@@ -12,6 +12,7 @@
       300,
       300
     ],
+    "car_bolt_mm": 104.7,
     "bed_holder_stl": "stl/z_axis/z_bed_holder.stl",
     "bed_carriage_stl": "stl/z_axis/z_bed_carriage.stl",
     "klipper_cfg": "klipper/printer.cfg",
@@ -22,7 +23,7 @@
       420.0
     ],
     "x_inner_mm": 210.0,
-    "z_rod_half_spacing_mm": 120.0,
+    "z_rod_half_spacing_mm": 104.7,
     "extrusion_2020_cuts_mm": {
       "top_Y_through_corners": 440.0,
       "top_X_between": 420.0,
@@ -105,6 +106,7 @@
       200,
       200
     ],
+    "car_bolt_mm": 88.5,
     "bed_holder_stl": "stl/z_axis/z_bed_holder_200.stl",
     "bed_carriage_stl": "stl/z_axis/z_bed_carriage_200.stl",
     "klipper_cfg": "klipper/printer_200.cfg",
@@ -115,7 +117,7 @@
       340.0
     ],
     "x_inner_mm": 160.0,
-    "z_rod_half_spacing_mm": 104.5,
+    "z_rod_half_spacing_mm": 88.5,
     "extrusion_2020_cuts_mm": {
       "top_Y_through_corners": 340.0,
       "top_X_between": 320.0,

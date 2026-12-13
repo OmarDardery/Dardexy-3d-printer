@@ -25,7 +25,7 @@ VARIANTS = {
     "300": {
         "label": "300 mm bed (Rev 20.6)",
         "dx": 0.0, "dy": 0.0,
-        "bed_plate_mm": [310, 310], "bed_hole_spacing_mm": 240.0, "print_area_mm": [300, 300],
+        "bed_plate_mm": [310, 310], "bed_hole_spacing_mm": 240.0, "print_area_mm": [300, 300], "car_bolt_mm": 104.7,
         "bed_holder_stl": "stl/z_axis/z_bed_holder.stl", "bed_carriage_stl": "stl/z_axis/z_bed_carriage.stl",
         "klipper_cfg": "klipper/printer.cfg",
         "upright_mm": 400.0,     # full-height uprights (floor to the underside of the top 2020): H = 380, Z travel ~299 (position_max 294)
@@ -33,7 +33,7 @@ VARIANTS = {
     "200": {
         "label": "200 mm bed (214 mm MK2b-style plate, 209 mm holes)",
         "dx": 100.0, "dy": 100.0,
-        "bed_plate_mm": [214, 214], "bed_hole_spacing_mm": 209.0, "print_area_mm": [200, 200],
+        "bed_plate_mm": [214, 214], "bed_hole_spacing_mm": 209.0, "print_area_mm": [200, 200], "car_bolt_mm": 88.5,
         "bed_holder_stl": "stl/z_axis/z_bed_holder_200.stl", "bed_carriage_stl": "stl/z_axis/z_bed_carriage_200.stl",
         "klipper_cfg": "klipper/printer_200.cfg",
         "upright_mm": 320.0,     # H = 300, Z travel ~219 (position_max 214)
@@ -68,7 +68,7 @@ def derived(n):
     return {
         "frame_outer_mm": [fx, fy, up + 20.0],
         "x_inner_mm": (fx - 40.0) / 2.0,                       # = X_INNER in z_axis.py
-        "z_rod_half_spacing_mm": v["bed_hole_spacing_mm"] / 2.0,
+        "z_rod_half_spacing_mm": v["car_bolt_mm"],          # rods line up with the steel plate's carriage bolts (= CAR_BOLT)
         "extrusion_2020_cuts_mm": {
             "top_Y_through_corners": fy, "top_X_between": fx - 40.0,
             "bottom_X_between_uprights": fx - 40.0, "bottom_Y_between_uprights": fy - 40.0,

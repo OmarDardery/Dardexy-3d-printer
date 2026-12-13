@@ -7,9 +7,9 @@ Select the variant with `DARDEXY_VARIANT=200` (CAD scripts and sim).
 ## Printed parts
 | Change | Part |
 |---|---|
-| **New** (replaces `z_bed_holder.stl` in batch 8, print 2×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): v7 holder for the Flux 214×214 steel carriage plate (rods 209 mm apart instead of 240; no bed caps) |
-| **New** (replace the 300 Z holders, print 2× each) | [`z_bottom_holder_200.stl`](stl/z_axis/z_bottom_holder_200.stl), [`z_top_holder_200.stl`](stl/z_axis/z_top_holder_200.stl): 235 mm long instead of 266 (two fit one plate side by side, so batches 9 and 10 print once). Batch 8: 4h 52m / 134 g ×2; batch 9: 6h 53m / 230 g; batch 10: 8h 32m / 284 g. Print total ~64.5 h, ~1.76 kg, 15 plates |
-| **New** (purchased, not printed) | 1× **Flux steel Y-axis carriage plate** for 214×214 bed (`SKU 26813`, **200 EGP**; replaces `SKU 26737`, 300 EGP). Bolts to both bed holders via its 4 existing diagonal arm slots (4× M5×16 + M5 fender washers + M5 nuts, zero drilling). Reference model (not printed, not in the zip): `stl/z_axis/z_bed_carriage_200.stl` |
+| **New** (replaces `z_bed_holder.stl` in batch 8, print 2×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): bed holder v8 for the Flux 214×214 steel carriage plate: towers 177 mm apart under the narrow ends of the plate's outer slots, M4 carriage bolts (no bed caps) |
+| **New** (replace the 300 Z holders, print 2× each) | [`z_bottom_holder_200.stl`](stl/z_axis/z_bottom_holder_200.stl), [`z_top_holder_200.stl`](stl/z_axis/z_top_holder_200.stl): 197 mm long instead of 235, rods 177 mm apart; the top holder's inner corners are rounded (R12) to clear the 214 plate's corners (two fit one plate side by side, so batches 9 and 10 print once). Batch 8: 3h 46m / 97 g ×2; batch 9: 6h 09m / 199 g; batch 10: 7h 29m / 246 g. Print total ~60.5 h, ~1.62 kg, 15 plates |
+| **New** (purchased, not printed) | 1× **Flux steel Y-axis carriage plate** for 214×214 bed (`SKU 26813`, **200 EGP**; replaces `SKU 26737`, 300 EGP). Bolts to both bed holders through the narrow ends of its 4 outer slots (Ø5.4, so 4× M4×20 + M4 fender washers + M4 washers + M4 nuts, zero drilling). Slot positions are scaled from Flux's drawing (±0.5 mm): check they are 177 mm apart. Reference model (not printed, not in the zip): `stl/z_axis/z_bed_carriage_200.stl` |
 | Unchanged | all other STLs: toolhead (`stl/toolhead_hex/`), X-joints, stops, bumpers, feet, 13 enclosure parts (`python3 cad/variant_check.py` proves it) |
 
 The thumb nut bears directly on the steel carriage plate's underside: Ø18 mm max.
@@ -57,4 +57,4 @@ Use [`klipper/printer_200.cfg`](klipper/printer_200.cfg) with the same `macros.c
 Gantry reach from the sim: nozzle X ±105.25, Y −117.89..76.21 (210.5 × 194.1 mm), so about 200 × 194 mm of printable area; the M12 probe (`-27.0 / -1.0`) reaches X ≤ 178.0, Y ≤ 193.5 in bed coordinates.
 
 ## Z clearance
-`DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): verified >= 2.5 mm (`bed holder - top holder: 4.5 mm`, `steel carriage - top holder: 3.0 mm`, `brass nut - top holder: 7.5 mm`). `cad/z_fit_sim.py`: no contact from Z −2 to 214, first contact at 219. Passes.
+`DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): verified >= 2.5 mm (`bed holder - top holder: 4.2 mm`, `steel carriage - top holder: 5.4 mm`, `brass nut - top holder: 7.5 mm`). `cad/z_fit_sim.py`: no contact from Z −2 to 214, first contact at 219. Passes.
