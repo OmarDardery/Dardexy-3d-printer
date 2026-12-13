@@ -66,9 +66,9 @@ def rules(v):
         # Z part placement (cad/z_axis.py placement())
         ("front edge <b>49.2 mm</b>", f"front edge <b>{v['pl']['holder_front_edge']:.1f} mm</b>"),
         ("rear edge <b>84.8 mm</b>", f"rear edge <b>{v['pl']['holder_rear_edge']:.1f} mm</b>"),
-        ("Checks: lead screw centre 182.2 mm from the front face, rods 62.2 mm from the front and 97.8 mm from the rear, X beam ends 48 mm from each side, bed edge 55 mm from the sides and 27.2 mm from the front.",
+        ("Checks: lead screw centre 182.2 mm from the front face, rods 62.2 mm from the front and 97.8 mm from the rear, bed edge 55 mm from the sides and 27.2 mm from the front.",
          f"Checks: lead screw centre {v['pl']['screw_from_front']:.1f} mm from the front face, rods {v['pl']['front_rod_from_front']:.1f} mm from the front and "
-         f"{v['pl']['rear_rod_from_rear']:.1f} mm from the rear, X beam ends 48 mm from each side, bed edge {v['pl']['bed_from_side']:.0f} mm from the sides and {v['pl']['bed_from_front']:.1f} mm from the front."),
+         f"{v['pl']['rear_rod_from_rear']:.1f} mm from the rear, bed edge {v['pl']['bed_from_side']:.0f} mm from the sides and {v['pl']['bed_from_front']:.1f} mm from the front."),
         # belts
         ("1782.6 mm", f"{n(v['belt_path'])} mm"),
         ("1.90 m", f"{v['belt_m']:.2f} m"),
@@ -143,15 +143,14 @@ def item_overrides(v):
         "2020, bottom Y": dict(spec=f"{bot_y} mm", source="make", note="Cut from 400"),
         "2020, X beam": dict(spec=f"{top_x} mm"),
         "MGN12 linear rail": dict(spec=f"1× {v['rail_x']} + 2× {v['rail_y']} mm"),
-        "2020, Z bed X beams": dict(spec="224 mm", note="Both from the spare 500; drill 2× Ø4.5 per beam on the centre line, 7.5 mm from each end"),
-        "2020 profile 500 mm, extra": dict(qty="0", note="Not needed: both 224 mm beams fit in the spare 500"),
+        "Steel Y-axis carriage plate": dict(spec="214 × 214 bed (209 × 209 holes); bolts via 4 existing diagonal arm slots (zero drilling)", sku="26813", unit=200, total=200, note="Replaces 2× 2020 bed X beams + 4× z_bed_cap"),
         "Frame foot, 65 mm": dict(batch=16),
-        "Bed insulation mat": dict(spec="3 mm cork or silicone, 214 × 214", note="Under the heated bed; the X beams sit 13 mm below it"),
-        "Z bed holder": dict(file="stl/z_axis/z_bed_holder_200.stl", used="Z · 200 mm holder, plate printed twice", batch=15),
+        "Bed insulation mat": dict(spec="3 mm cork or silicone, 214 × 214", note="Under the heated bed; the steel carriage plate sits 10 mm below it"),
+        "Z bed holder": dict(file="stl/z_axis/z_bed_holder_200.stl", used="Z · v7 200 mm holder, plate printed twice", batch=15),
         "Z bottom holder": dict(file="stl/z_axis/z_bottom_holder_200.stl", used="Z · 200 mm holder, both on one plate"),
         "Z top holder": dict(file="stl/z_axis/z_top_holder_200.stl", used="Z · 200 mm holder, both on one plate"),
         "M3×8 SHCS": dict(qty="48", buy="5 packs", used="Rails 31 · X-joints 8 · hex toolhead 7 · door catches 2"),
-        "M4×45 FHCS": dict(name="M3×45 FHCS", qty="4", source="buy", store="Counter", spec="Countersunk bed screws + springs + M3 thumb nuts (≤ Ø18 mm)", note="214 MK2b bed has Ø3.2 M3 holes"),
+        "M4×35 FHCS": dict(name="M3×35 FHCS", qty="4", source="buy", store="Counter", spec="Countersunk bed screws + springs + M3 thumb nuts (≤ Ø18 mm)", note="214 MK2b bed has Ø3.2 M3 holes"),
         "Heated bed": dict(spec=f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} M3 holes"),
         "PETG-HS filament": dict(qty="1.68 kg", buy="2 kg"),
     }
@@ -199,8 +198,8 @@ def apply(key, data):
             if it["name"].startswith("Acrylic panel, "):
                 w, h = panel[it["name"].split(", ", 1)[1]]
                 it.update(spec=f"{w} × {h} mm, 3 mm clear", file=it["file"].replace("dxf/enclosure/", "dxf/enclosure_200/"))
-    # 200 mm: batch 8 takes the 200 bed holder (×2); 9 and 10 hold both (shorter) holders on one plate. Sliced (OrcaSlicer 2.3.1, X1C).
-    swap = {8: (8, "Z bed holder ×2 (200 mm)", "Print twice · each plate: 1 holder + 2 bed caps · supports under the spine", "4h 38m", 97),
+    # 200 mm: batch 8 takes the 200 bed holder (×2); 9 and 10 hold both (shorter) holders on one plate.
+    swap = {8: (8, "Z bed holder ×2 (200 mm)", "Print twice · 1 v7 holder per plate · upright, 45°, supports under spine & pads", "~4h 30m", 112),
             9: (9, "Z bottom (200 mm)", "Both bottom holders on one plate", "8h 48m", 225),
             10: (10, "Z top (200 mm)", "Both top holders on one plate", "10h 56m", 278)}
     plates = [p for p in plates if p[0] not in swap] + [(swap[p[0]][0], swap[p[0]][1], "", swap[p[0]][3] or p[3], swap[p[0]][4] or p[4], swap[p[0]][2])
@@ -208,5 +207,5 @@ def apply(key, data):
     plates.sort(key=lambda p: p[0])
     bundles = [(n_, p, s, d + " · 300 mm set; swap in the three *_200.stl Z holders") for n_, p, s, d in bundles]
     notice = ("200 mm option: 214 mm plate, 209 mm holes, frame 360 × 340 mm. "
-              "Only the three Z holder STLs differ (bed, bottom and top holder; the 2020 X beams are cut to 224 mm); every other printed part is shared with the 300 mm build.")
+              "Only the three Z holder STLs differ (bed, bottom and top holder) and the steel Y-axis carriage plate switches to Flux SKU 26813; every other printed part is shared with the 300 mm build.")
     return ref, cfg, bom, guide, plates, bundles, notice

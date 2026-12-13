@@ -1,9 +1,10 @@
 """Z fit simulation: sweeps the bed through its whole travel and checks every moving Z part against everything fixed.
 
-Moving (rides with the bed): both bed holders, LM8LUU, brass nuts + M3 heads, 2020 bed beams (along X), bed caps, springs,
-knobs, bed screws, bed plate. Fixed: rods, lead screws, the v6 top and bottom holders, couplers,
-motors, the frame's 2020s (side, front/back, uprights). Pairs that are meant to touch (rod in LM8LUU,
-lead screw in the brass nut) are skipped; the rod and lead screw are checked against the printed holder instead.
+Moving (rides with the bed): both bed holders, LM8LUU, brass nuts + M3 heads, steel Y-axis carriage plate, M5x16
+carriage bolts + washers + nuts, bed springs, knobs, bed screws, bed plate. Fixed: rods, lead screws, the v6 top
+and bottom holders, couplers, motors, the frame's 2020s (side, front/back, uprights). Pairs that are meant to touch
+(rod in LM8LUU, lead screw in the brass nut) are skipped; the rod and lead screw are checked against the printed
+holder instead.
 
 For each Z (0 = bed top at the nozzle, every 2 mm to Klipper's position_max, then on to the first contact) it reports
 any overlap (exact mesh booleans, manifold3d) and the closest gaps at Z = 0 and Z = position_max.
@@ -27,7 +28,7 @@ FY_IN = (V.BASE["frame_y_out"] - v["dy"] - 40.0) / 2.0   # frame inner half-leng
 YC = Z.Y_BED_CENTER
 BED = v["bed_plate_mm"][0]
 KNOB_D = Z.KNOB_D
-SCREW_L = Z.BED_SCREW_L                   # M4x45 FHCS (200 build: M3x45 FHCS)
+SCREW_L = Z.BED_SCREW_L                   # M4x35 FHCS (200 build: M3x35 FHCS)
 cfg = open(os.path.join(ROOT, v["klipper_cfg"])).read()
 ZMAX = float(re.search(r"\[stepper_z\][^\[]*?position_max:\s*([\d.]+)", cfg, re.S).group(1))
 
@@ -42,22 +43,31 @@ def side_parts(s):
     mov, fix = {}, {}
     zc = ZC0
     mov["bed holder"] = Z.bed_holder().translate([0, 0, zc])
-    mov["bed beams (2020, along X)"] = Z.bed_beams().translate([0, 0, zc])
-    rt = zc + Z.RAIL_TOP
+    mov["steel carriage plate"] = Z.bed_carriage().translate([0, 0, zc])
+    pt = zc + Z.PLATE_TOP                                                                              # carriage top
+    fl = zc + Z.PLATE_Z[0]                                                                             # carriage underside
     hw = []
     for dy in (-R, R):
-        hw += [Z.bed_cap().translate([Z.BED_HOLE_U, dy, rt])]                                          # cap on the beam
-        hw += [Z.zcyl(Z.BED_HOLE_U, dy, rt + Z.CAP_T, rt + Z.CAP_T + 10.0, 9.0)]                      # spring
-        hw += [Z.zcyl(Z.BED_HOLE_U, dy, rt + Z.BED_ABOVE_ARM - SCREW_L, rt + Z.BED_ABOVE_ARM - 3, 4.0)]  # screw shank below the bed
-        fl = rt - Z.RAIL_W                                                                             # beam underside
-        hw += [Z.zcyl(Z.BED_HOLE_U, dy, fl - Z.KNOB_H, fl - 0.3, KNOB_D)]                              # thumb nut on the beam
-    mov["bed hardware (caps, springs, screws, knobs)"] = m3.Manifold.batch_boolean(hw, m3.OpType.Add)
+        hw += [Z.zcyl(Z.BED_HOLE_U, dy, pt + 0.1, pt + 10.0, 9.0)]                                     # spring
+        hw += [Z.zcyl(Z.BED_HOLE_U, dy, pt + Z.BED_ABOVE_ARM - SCREW_L, pt + Z.BED_ABOVE_ARM - 3, 4.0)]  # screw shank below bed
+        hw += [Z.zcyl(Z.BED_HOLE_U, dy, fl - Z.KNOB_H, fl - 0.3, KNOB_D)]                              # thumb nut under plate
+    mov["bed hardware (springs, screws, knobs)"] = m3.Manifold.batch_boolean(hw, m3.OpType.Add)
+    cb = []
+    zp0 = fl - Z.HB_PAD_T
+    for s_y in (-1, 1):
+        bu, by = Z.diag_pt(Z.PAD_BOLT_D, s_y)
+        cb += [Z.zcyl(bu, by, pt + 1.2, pt + 6.2, 8.5),                                                # M5x16 SHCS head
+               Z.zcyl(bu, by, pt + 0.1, pt + 1.2, 15.0),                                               # M5 fender washer on top
+               Z.zcyl(bu, by, pt - 16.0, pt + 1.2, 5.0),                                               # M5x16 shank (in 5.4 slot)
+               Z.zcyl(bu, by, zp0 - 1.2, zp0 - 0.2, 10.0),                                             # M5 washer under pad
+               Z.zhex(bu, by, zp0 - 5.2, zp0 - 1.2, 8.0)]                                              # M5 hex nut under pad
+    mov["carriage bolts (M5x16 + washers + nuts)"] = m3.Manifold.batch_boolean(cb, m3.OpType.Add)
     nut = (Z.zcyl(A, 0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE, zc + Z.HB_NUT_Z, 22.0)                         # flange
            + Z.zcyl(A, 0, zc + Z.HB_NUT_Z, zc + Z.HB_NUT_Z + 11.5, 10.2))                              # upper 11.5 mm barrel
     for k in range(4):
         a = np.radians(45 + 90 * k)
         u_s, y_s = A + (Z.NUT_PCD / 2) * np.cos(a), (Z.NUT_PCD / 2) * np.sin(a)
-        nut += Z.zcyl(u_s, y_s, zc + Z.HB_NUT_Z - Z.NUT_FLANGE - 3.0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE + 12.0, 5.5 if False else 3.0)
+        nut += Z.zcyl(u_s, y_s, zc + Z.HB_NUT_Z - Z.NUT_FLANGE - 3.0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE + 12.0, 3.0)
         nut += Z.zcyl(u_s, y_s, zc + Z.HB_NUT_Z - Z.NUT_FLANGE - 3.0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE, 5.5)
         nut += Z.zhex(u_s, y_s, zc + Z.HB_ZH - 4.0, zc + Z.HB_ZH - 1.6, Z.M3_NUT_AF)
     mov["brass nut + M3 heads"] = nut
@@ -85,7 +95,7 @@ def side_parts(s):
 # both sides in the right side's local frame: the left side is the mirror image in y and sits 2 * X_INNER - u away,
 # so a left part can only meet a right part through the bed (checked separately below)
 mov_R, fix_R = side_parts(1)
-bed = Z.box(Z.X_INNER - BED / 2, Z.X_INNER + BED / 2, -BED / 2, BED / 2, ZC0 + Z.RAIL_TOP + Z.BED_ABOVE_ARM - 3.0, ZC0 + Z.RAIL_TOP + Z.BED_ABOVE_ARM)
+bed = Z.box(Z.X_INNER - BED / 2, Z.X_INNER + BED / 2, -BED / 2, BED / 2, ZC0 + Z.PLATE_TOP + Z.BED_ABOVE_ARM - 3.0, ZC0 + Z.PLATE_TOP + Z.BED_ABOVE_ARM)
 mov_R["bed plate"] = bed            # bed spans both sides: u from X_INNER - BED/2 (centre at u = X_INNER)
 SKIP = {("brass nut + M3 heads (R)", "lead screw (R)")}
 
@@ -94,13 +104,24 @@ def vol(m):
     return m.volume() if hasattr(m, "volume") else m.get_volume()
 
 
+FIX_BB = {fn: fm.bounding_box() for fn, fm in fix_R.items()}
+MOV_BB = {mn: mm.bounding_box() for mn, mm in mov_R.items()}
+
+
 def overlaps(dz):
     hits = []
     for mn, mm in mov_R.items():
-        mt = mm.translate([0, 0, -dz])
+        mb = MOV_BB[mn]
+        mz0, mz1 = mb[2] - dz, mb[5] - dz
+        mt = None
         for fn, fm in fix_R.items():
             if (mn, fn) in SKIP:
                 continue
+            fb = FIX_BB[fn]
+            if mb[3] <= fb[0] or fb[3] <= mb[0] or mb[4] <= fb[1] or fb[4] <= mb[1] or mz1 <= fb[2] or fb[5] <= mz0:
+                continue
+            if mt is None:
+                mt = mm.translate([0, 0, -dz])
             iv = vol(mt ^ fm)
             if iv > 1e-3:
                 hits.append((mn, fn, round(iv, 2)))
@@ -121,7 +142,7 @@ def gaps(dz, n=60000):
     return out
 
 
-bed_top0 = ZC0 + Z.RAIL_TOP + Z.BED_ABOVE_ARM
+bed_top0 = ZC0 + Z.PLATE_TOP + Z.BED_ABOVE_ARM
 print(f"variant {V.name()}: bed top at Z=0 is {bed_top0:.2f} (nozzle {Z.NOZZLE_Z}); Klipper position_max {ZMAX:g}")
 assert abs(bed_top0 - Z.NOZZLE_Z) < 1e-6, "bed does not reach the nozzle"
 bad = []
@@ -146,11 +167,11 @@ for k in mov_R:
     print(f"  {k:52s} {g0[k][0]:5.1f} {g0[k][1]:28s} {g1[k][0]:5.1f} {g1[k][1]}")
 print(f"  rods / lead screw pass through the holder: radial gap {(Z.LM8LUU_D + 0.15 - Z.ROD_D) / 2:.2f} mm (rod in the LM8LUU bore, "
       f"no contact), {(Z.NUT_HOLE_D - 8.0) / 2:.2f} mm (lead screw in the nut hole)")
-# moving vs moving: bed hardware and the bed plate against the holder (they ride together)
+# moving vs moving: bed hardware, carriage bolts, and the bed plate against the holder (they ride together)
 ht = Z.tm(mov_R["bed holder (R)"])
 hp = cKDTree(trimesh.sample.sample_surface(ht, 80000, seed=3)[0])
 inner = {}
-for mn in ("bed hardware (caps, springs, screws, knobs) (R)", "bed plate"):
+for mn in ("bed hardware (springs, screws, knobs) (R)", "carriage bolts (M5x16 + washers + nuts) (R)", "bed plate"):
     iv = vol(mov_R[mn] ^ mov_R["bed holder (R)"])
     d = hp.query(trimesh.sample.sample_surface(Z.tm(mov_R[mn]), 80000, seed=4)[0])[0].min()
     inner[mn] = round(float(d), 1)

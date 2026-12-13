@@ -18,7 +18,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 5 | **Toolhead (hex-clamp):** `hex_plate`, `hex_clamp`, `hex_cover`, `hex_duct` (`stl/toolhead_hex/`; no E34M1 parts) | none (or minimal brim on duct) | *un-sliced* (~3h 30m / 62 g est.; prior box plate 4h 34m / 92 g) | ~62 g |
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none | 59m | 20 g |
 | 7 | Rear split-loom arm (1) | none | 49m | 17 g |
-| 8 | Z bed holder (1) + bed caps (2): **print twice** (upright, 45°) | normal (snug) under the spine | 4h 42m ×2 | 98 g ×2 |
+| 8 | Z bed holder v7 (1, for steel carriage plate): **print twice** (upright, 45°; no bed caps) | normal (snug) under spine & pads | *re-slice* (~5h / ~145 g ×2 est.) | ~145 g ×2 |
 | 9 | Z bottom holder (1): **print twice** (266 mm long: diagonal; top face down, lip up) | none | 5h 00m ×2 | 126 g ×2 |
 | 10 | Z top holder (1): **print twice** (diagonal; underside down, lip up) | none | 6h 12m ×2 | 155 g ×2 |
 | 11 | Frame foot (4, 65 mm tall), 20 % infill | none | 7h 06m | 192 g |
@@ -87,18 +87,19 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 2 | TR8x8 brass nut, **pitch 8** (not the 3duino pitch-2 nuts) | B02D67S1 | 30 | 60 |
 | 2 | 608ZZ bearing | B02D60S1 | 15 | 30 |
 | 2 | 5×8 mm flexible coupler | B03D33 | 50 | 100 |
+| 1 | Steel Y-axis carriage plate, 310×310 bed (200 mm: SKU `26813`, 200 EGP) | 26737 | 300 | 300 |
 
 **Fasteners**
 
 | Qty | Item | SKU | Unit | Total | Used for |
 |---:|---|---|---:|---:|---|
 | 50 | M3 spring T-nut | 27186 | 5 | 250 | rails 43 (50 per pack) |
-| 140 | M5 spring T-nut | B03D71 | 5 | 700 | gantry 20 (incl. X stop blocks 2, cable arm 2), Z 28, enclosure 70, spare 22 |
+| 140 | M5 spring T-nut | B03D71 | 5 | 700 | gantry 20 (incl. X stop blocks 2, cable arm 2), Z 20, enclosure 70, spare 30 |
 | 30 | M3 knurled insert 4.25 OD × 4 | 25583 | 4 | 120 | X-joints 6, front towers 2, hex toolhead 12, buy 30 for spares |
 | 2 packs | M5×60 SHCS, partially threaded (cut 12× 30 mm idler pins: 10 + 2 spare) | 24956 | 28 | 56 | idler pins, option B (default); options A/C in [BOM.md](BOM.md#idler-pins-pick-one-option) |
 | 1 pack | M5×50 SHCS | 24973 | 27 | 27 | stepper towers |
 | 1 pack | M5×20 SHCS | 23588 | 16 | 16 | tension towers 2 |
-| 4 packs | M5×12 SHCS | 24721 | 12 | 48 | X-joints 4, frame feet 8, cable arm 1, Z holders 12, Z beam cradles 8, bed-holder pinch 4 (37 needed) |
+| 3 packs | M5×12 SHCS | 24721 | 12 | 36 | X-joints 4, frame feet 8, cable arm 1, Z holders 12, bed-holder pinch 4 (29 needed) |
 | 3 packs | M5×10 SHCS | 24482 | 12 | 36 | Y bumpers 2, cable arm 1, enclosure 28 (31 needed) |
 | 5 packs | M5×8 SHCS | 24164 | 12 | 60 | tension plates 4, X stop blocks 2, enclosure 42 (48 needed) |
 | 6 packs | M3×8 SHCS | 25340 | 12 | 72 | rails 43, X-joints 8 (+ washers), hex toolhead 7, door catches 2 (60 needed; 200 mm: 5 packs) |
@@ -108,30 +109,31 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 6, Z 8 (brass nuts), enclosure 85 (99 needed) |
 | 4 packs | M3 flat washer | 25386 | 3 | 12 | toolhead, X-joint M3×8 washers 8–16, optional Z motors 8 |
 
-**Flux total ≈ 7,152 EGP**
+**Flux total ≈ 7,440 EGP** (200 mm: **7,328 EGP**)
 
 ### Other stores
 
 | Qty | Item | Store / SKU | Total |
 |---:|---|---|---:|
 | 5 m | GT2 6 mm open belt, **rubber** (not PU/steel) | 3duino.com, 45/m | 225 |
-| 40 | M5 washer 5.4 × 10 × **0.9 mm** (idler shims) | Uge-One B4-8-M5 | ≈ 23 |
+| 40 | M5 washer 5.4 × 10 × **0.9 mm** (idler shims 32 + Z carriage nuts 4 = 36 used) | Uge-One B4-8-M5 | ≈ 23 |
 | 4 | LM8LUU long linear bearing | Uge-One M11-2-LM8LUU-LONG | 400 |
 | 15 | M3×16 SHCS (tension towers 2, hex toolhead 9 [corners 4, heatsink 2, 4010 2, probe clamp 1], lid corners 4) | Ampere / LampaTronics counter | — |
 | 8 | M3×10 SHCS (Z motors, from the top of the bottom holder; 4 mm thread engagement) | counter | — |
 | 72 | M3×10 button head (enclosure, outside — door magnet strikes use M3×8) | counter | — |
 | 3 | M3×50 SHCS (hinge pins) | counter | — |
-| 4 | M4×45 FHCS countersunk + M4 thumb nut Ø30 mm max (bed screws; 200 build: M3×45 FHCS + M3 thumb nut Ø18 mm max) | counter | — |
+| 4 | M4×35 FHCS countersunk + M4 thumb nut Ø30 mm max (bed screws; stock HyperCube M4×35/M4×40 fits; 200 build: M3×35 FHCS + M3 thumb nut Ø18 mm max) | counter | — |
+| 4 | M5×16 SHCS + 4× M5 fender washer (~15 mm OD, top of steel carriage diagonal arm slots) | counter | — |
 | 1 | 3 mm cork or silicone insulation mat, 310 × 310 (under the heated bed; 200 build: 214 × 214) | counter | — |
 | 2 | 5–6 mm steel ball (one inside each 5×8 Z coupler to prevent spring windup) | counter / bearing shop | — |
 | 2 | 10 × 3 mm neodymium magnet (enclosure door) | Ampere / Uge-One counter | — |
 | 2 | Steel M5 flat washer (door catch) | counter | — |
-| 4 | M5 hex nut (Z bed-holder bearing pinch, 1 per tower) | counter | — |
+| 8 | M5 hex nut (Z bed-holder bearing pinch 4, Z steel carriage plate 4) | counter | — |
 | 14 | 2020 L corner bracket (frame joints: 8 bottom, 4 top uprights, 2 top-front X/Y) | counter / Flux | — |
 | 28 + 2 | M5×8 SHCS (2 per bracket) + M5×30 SHCS (2 top-rear tapped-end joints); 28 M5 T-nuts are in addition to the 140 above | counter / Flux | — |
 | 2 kg | PETG-HS | any | — |
 
-**Grand total ≈ 7,800 EGP** + acrylic + counter items + filament.
+**Grand total ≈ 8,088 EGP** (200 mm: **7,976 EGP**) + acrylic + counter items + filament.
 
 ### Check at the counter
 - **Idler pins (10 + 2 spare, 30 mm):** pick one option ([BOM.md](BOM.md#idler-pins-pick-one-option)): **A** 5×30 mm dowel pins (exact fit), **B** M5×60 cut down (default), or **C** M5 threaded rod cut to 30 mm (cheapest, slight play on the threads; an M5×30 bolt's head won't fit).
@@ -155,8 +157,8 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | **CR-10S dual-gear Bowden extruder** (with its NEMA17 motor, 1.75 mm) | Mounted outside the enclosure at the back (BUILD_KIT enclosure step 5), on any bracket you like: there is no printed mount in this repo. Klipper `[extruder]` is already set up for it (`rotation_distance 22.96`, `max_extrude_only_distance 100`, `pressure_advance 0.65`, motor `run_current 0.65`): re-calibrate E-steps and PA |
 | **PTFE tube**, 4 mm OD / 2 mm ID, ≈ 450 mm (the `BOWDEN=450` default in `klipper/macros.cfg`) + the extruder's own PC4 fitting | The toolhead end pushes into the CR-10 heatsink's own push-fit coupler through the open cover top; the tube passes the rear panel through the 12 mm PC4 grommet. Measure extruder outlet → grommet → cap with a slack loop and set `BOWDEN=` to that length (same length for the 200 mm build ± 50 mm) |
 | Mainboard (TMC2209/2226 in UART with DIAG wired for sensorless X/Y), PSU | |
-| Bed 310 × 310 + springs | check the 240 mm hole spacing; the screws become 4× M4×45 FHCS + M4 thumb nut Ø ≤ 30 mm (buy) |
-| HyperCube 2020 frame | Rev 20.6, all from the original kit (5 cuts). Top (Y through the corners): 2× 440 Y + **2× 440 cut to 420** X between. Bottom (between the full-height uprights): **2× 500 cut to 420** X + 2× 400 Y. 4× 400 uprights run from the floor to the top Y members. **1× 500 cut to 420 → X beam**; 1× 500 spare. Frame 460 × 440 × 420. The spare 500 becomes **one Z bed X beam (324 mm)**; **buy one more 2020 stick (500 mm, any ≥ 324 mm)** for the second beam (200 mm build: both 224 mm beams fit in the spare 500). Drill each beam 2× Ø4.5 vertically on the centre line, 42 mm from each end (200 build: 7.5 mm). |
+| Bed 310 × 310 + springs | check the 240 mm hole spacing; uses 4× M4×35 FHCS (or stock HyperCube M4×35/M4×40) + M4 thumb nut Ø ≤ 30 mm directly under the steel carriage plate |
+| HyperCube 2020 frame | Rev 20.6, all from the original kit (5 cuts). Top (Y through the corners): 2× 440 Y + **2× 440 cut to 420** X between. Bottom (between the full-height uprights): **2× 500 cut to 420** X + 2× 400 Y. 4× 400 uprights run from the floor to the top Y members. **1× 500 cut to 420 → X beam**; 1× 500 spare. Frame 460 × 440 × 420. No extra 2020 needed (the bed rides on the Flux steel Y-axis carriage plate). |
 
 Not reused: the old belts (2× 1,778 mm is too short for the 1,783 mm path + clamp ends).
 

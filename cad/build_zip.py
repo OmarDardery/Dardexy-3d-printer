@@ -1,6 +1,6 @@
 """Rebuild dist/hypercube_300v2_mercury_one1_stls.zip: docs, Klipper, sim reports, DXFs and only the STLs the build prints
 (plus the optional shims / bushing / Y endstop). Superseded parts (stl/legacy/), the non-Flux X-joint and tower variants,
-the tapped tension plates, the *_installed viewer copies and the aluminium beam models (z_bed_rail*) are left out.
+the tapped tension plates, the *_installed viewer copies and the steel carriage plate models (z_bed_carriage*) are left out.
 Usage: python3 cad/build_zip.py"""
 import os, zipfile
 
@@ -23,7 +23,7 @@ STL = ([f"stl/zerog_m1_1/{n}.stl" for n in ZG] +
        ["stl/toolhead_hex/build_info.json"] +
        [f"stl/toolhead/{n}.stl" for n in ("y_homing_bumper_left", "y_homing_bumper_right", "x_stop_block_left",
                                           "x_stop_block_right", "m5_idler_shims_x32", "idler_bushing_5to3_30mm_x8")] +
-       [f"stl/z_axis/{n}.stl" for n in ("z_bed_holder", "z_bed_holder_200", "z_bed_cap", "z_bottom_holder",
+       [f"stl/z_axis/{n}.stl" for n in ("z_bed_holder", "z_bed_holder_200", "z_bottom_holder",
                                          "z_bottom_holder_200", "z_top_holder", "z_top_holder_200", "frame_foot")] +
        sorted(f"stl/enclosure/{f}" for f in os.listdir(os.path.join(ROOT, "stl", "enclosure")) if f.endswith(".stl")))
 DXF = sorted(f"dxf/{d}/{f}" for d in ("enclosure", "enclosure_200") for f in os.listdir(os.path.join(ROOT, "dxf", d)))

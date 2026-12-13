@@ -7,18 +7,19 @@ Select the variant with `DARDEXY_VARIANT=200` (CAD scripts and sim).
 ## Printed parts
 | Change | Part |
 |---|---|
-| **New** (replaces `z_bed_holder.stl` in batch 8, print 2×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): rods 209 mm apart instead of 240 |
+| **New** (replaces `z_bed_holder.stl` in batch 8, print 2×) | [`stl/z_axis/z_bed_holder_200.stl`](stl/z_axis/z_bed_holder_200.stl): v7 holder for the Flux 214×214 steel carriage plate (rods 209 mm apart instead of 240; no bed caps) |
 | **New** (replace the 300 Z holders, print 2× each) | [`z_bottom_holder_200.stl`](stl/z_axis/z_bottom_holder_200.stl), [`z_top_holder_200.stl`](stl/z_axis/z_top_holder_200.stl): 235 mm long instead of 266 (two fit one plate side by side, so batches 9 and 10 print once; re-slice for latest bridge/chamfer fixes). Print total ~69.7 h, ~1.68 kg, 15 plates |
-| **New** (not printed) | 2× 2020 X beam, **224 mm** (was 324), both from the spare 500; drill 2× Ø4.5 vertically on the centre line **7.5 mm from each end** (209 mm apart). Reference model (not printed, not in the zip): `stl/z_axis/z_bed_rail_200.stl` |
-| Unchanged | all other STLs: toolhead (`stl/toolhead_hex/`), X-joints, stops, bumpers, bed caps, feet, 13 enclosure parts (`python3 cad/variant_check.py` proves it) |
+| **New** (purchased, not printed) | 1× **Flux steel Y-axis carriage plate** for 214×214 bed (`SKU 26813`, **200 EGP**; replaces `SKU 26737`, 300 EGP). Bolts to both bed holders via its 4 existing diagonal arm slots (4× M5×16 + M5 fender washers + M5 nuts, zero drilling). Reference model (not printed, not in the zip): `stl/z_axis/z_bed_carriage_200.stl` |
+| Unchanged | all other STLs: toolhead (`stl/toolhead_hex/`), X-joints, stops, bumpers, feet, 13 enclosure parts (`python3 cad/variant_check.py` proves it) |
 
-The thumb nut bears on the beam's underside: Ø18 mm max.
+The thumb nut bears directly on the steel carriage plate's underside: Ø18 mm max.
 
 ## Bed
 | Qty | Item |
 |---|---|
 | 1 | 214 × 214 mm MK2a/MK2b-style heated plate, 12/24 V (use 24 V), **4-hole 209 × 209 mm pattern, Ø3.2 holes** (check the listing: some are 3-point only) |
-| 4 | **M3 × 45 FHCS** countersunk bed screws + springs + M3 thumb nuts Ø ≤ 18 mm (replace M4: the bed holes are Ø3.2) |
+| 1 | Flux steel Y-axis carriage plate for 214 × 214 bed (**SKU 26813**, 200 EGP; saves 100 EGP vs 300 mm SKU 26737) |
+| 4 | **M3 × 35 FHCS** countersunk bed screws + springs + M3 thumb nuts Ø ≤ 18 mm (replace M4: the bed holes are Ø3.2) |
 
 ## Frame and motion (cuts from the same HyperCube 300 V2 stock)
 | Part | 300 mm | 200 mm |
@@ -39,9 +40,10 @@ The thumb nut bears on the beam's underside: Ø18 mm max.
 | Item | 300 | 200 |
 |---|---|---|
 | MGN12 rail 500 mm (3 in both) | cut 375 + 350 + 350 | cut 275 + 250 + 250, one per rail |
+| Steel Y-axis carriage plate | Flux SKU 26737 (300 EGP) | **Flux SKU 26813 (200 EGP)** |
 | Rail holes: M3×8 + M3 T-nut | 43 | **31** (M3×8 total 48, M3 T-nuts 31: 5 packs of M3×8) |
 | GT2 belt | 3.8 m used | **3.0 m** used; 5 m still fine |
-| Bed screws | 4× M4×45 FHCS | **4× M3×45 FHCS** + springs + M3 thumb nuts Ø ≤ 18 mm (counter) |
+| Bed screws | 4× M4×35 FHCS | **4× M3×35 FHCS** + springs + M3 thumb nuts Ø ≤ 18 mm (counter) |
 | Bed insulation mat | 1 (310 × 310) | **1 (214 × 214)** |
 | Acrylic | 1220 × 2440 sheet | same sheet (the 5 panels nest in a smaller area) |
 | Bowden PTFE | ≈ 450 mm | measure; 400..450 mm |
@@ -55,4 +57,4 @@ Use [`klipper/printer_200.cfg`](klipper/printer_200.cfg) with the same `macros.c
 Gantry reach from the sim: nozzle X ±105.25, Y −117.89..76.21 (210.5 × 194.1 mm), so about 200 × 194 mm of printable area; the M12 probe (`-27.0 / -1.0`) reaches X ≤ 178.0, Y ≤ 193.5 in bed coordinates.
 
 ## Z clearance
-`DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): verified >= 2.5 mm (`cad/z_clearance.py` checks bed holder, beams, and brass nut). `cad/z_fit_sim.py`: no contact from Z −2 to 214, first contact at 219. Passes.
+`DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): verified >= 2.5 mm (`bed holder - top holder: 4.5 mm`, `steel carriage - top holder: 3.0 mm`, `brass nut - top holder: 7.5 mm`). `cad/z_fit_sim.py`: no contact from Z −2 to 214, first contact at 219. Passes.

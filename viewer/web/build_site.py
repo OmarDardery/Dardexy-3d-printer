@@ -362,7 +362,7 @@ def home():
   <div class="panel"><h3>Guide phases</h3><ol class="timeline">{phases}</ol></div>
   <div style="display:grid;gap:20px">
     <div class="panel"><h3>Tools you need</h3><ul class="tools-list">{tools}</ul><p class="muted" style="font-size:14px">Plus a printer that can print PETG (the first plates build the rest) and a soldering iron for heat-set inserts.</p></div>
-    <div class="panel"><h3>Which size?</h3><p style="color:var(--fg-2);font-size:15px">The <b>300 mm</b> build is the reference. The <b>200 mm</b> option uses a 214 mm bed and a frame 100 mm smaller in X and Y; only the three Z holder STLs differ (bed, bottom and top holder) and the 2020 X beams are cut shorter.</p>
+    <div class="panel"><h3>Which size?</h3><p style="color:var(--fg-2);font-size:15px">The <b>300 mm</b> build is the reference. The <b>200 mm</b> option uses a 214 mm bed and a frame 100 mm smaller in X and Y; only the three Z holder STLs differ (bed, bottom and top holder) and the steel carriage plate switches to Flux SKU 26813.</p>
     <p style="font-size:14px"><a style="color:var(--accent);text-decoration:underline" href="{other_href}">Switch to {other} mm</a> · <a style="color:var(--accent);text-decoration:underline" href="{D.BLOB}{cfg}">{cfg}</a></p></div>
     <div class="panel"><h3>Questions or mistakes?</h3><p style="color:var(--fg-2);font-size:15px">Open an issue on <a style="color:var(--accent);text-decoration:underline" href="{D.REPO}">GitHub</a>. Press ⌘K / Ctrl+K to search parts and steps.</p></div>
   </div>
@@ -388,7 +388,7 @@ def viewer_page(dest):
         h = h.replace('src="./viewer.js"', f'src="{vdir}viewer.js"')
         h = h.replace("<title>3D viewer — Dardexy</title>", f"<title>3D model — Dardexy{'' if size == '300' else ' (200 mm bed)'}</title>")
         banner = "" if size == "300" else ('\n<div class="size-notice" role="status"><b>200 mm bed option.</b> The 3D model below is the 300 mm build. '
-                                           'The 200 mm variant is the same except for shorter X/Y, 224 mm bed beams, and the three 200 mm Z holders; its own model is not built yet.</div>')
+                                           'The 200 mm variant is the same except for shorter X/Y, the 214 mm steel carriage plate (Flux SKU 26813), and the three 200 mm Z holders; its own model is not built yet.</div>')
         h = h.replace("<body>", f'<body class="viewer" data-root="{pre}" data-size="{size}">\n' + header(pre, "viewer/").replace('href="#main"', 'href="#cad-viewer"') + banner)
         return h.replace("</body>", footer(pre) + "\n</body>")
 
