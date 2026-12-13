@@ -11,10 +11,10 @@ Verification: [`cad/toolhead_hex_gantry.py`](../cad/toolhead_hex_gantry.py) (run
 |---|---|---:|---|
 | `hex_plate` | MGN12H top deck (`4× M3×8`, raised `Z=38.0` `Ø7.4` washer-friendly counterbores = `3.0 mm` into `3.5 mm` blind holes) + front belt-backing wall (`Y -20.20`) with belt tracks, X-stop faces (`X ±22`), and **5 inserts** (4 corners + 1 center) | 26.28 cm³ | On its `+X` side (`[0, 90, 0]`), **0.0 mm²** support |
 | `hex_clamp` | Hexagonal clamp over the belts (`X ±19.8`), interlocking GT2 teeth + `0.18 mm` squeeze per end, recessed center `M3×8` (`0, 10`), and **2 inserts** for the CR-10 heatsink (`±7, 19.5`) | 8.90 cm³ | Flat on its front face (`[90, 0, 0]`), **0.0 mm²** support |
-| `hex_cover` | Plain `40 × 50 mm` 3-sided box (`X -20..20, Z -2..48, Y_F -49.5`), **open top & bottom**, no internal heatsink shroud/funnel. Rear flanges share the 4 clamp corner screws. Front `4010` (**2 inserts**), left vents + flush `M12` probe block (`-27.0, -35.64`), right `5015` intake (**1 upper-rear ear insert**) + duct mount (**2 lower-front inserts**) | 13.48 cm³ | Flat on its `4010` front face (`[90, 0, 0]`), **2.2 mm²** bed / **8.6 mm²** model |
+| `hex_cover` | Plain `40 × 50 mm` 3-sided box (`X -20..20, Z -2..48, Y_F -49.5`), **open top & bottom**, no internal heatsink shroud/funnel. Rear flanges share the 4 clamp corner screws. Front `4010` (**2 inserts**), left vents + flush `M12` probe block (`-27.0, -35.64`), right `5015` intake (**1 upper-rear ear insert**) + duct mount (**2 lower-front inserts**) | 13.01 cm³ | Flat on its `4010` front face (`[90, 0, 0]`), **2.8 mm²** bed / **8.6 mm²** model |
 | `hex_duct` | Bambu-style hollow U-duct screwed to the cover's right face (`2× M3×8`), top collar seals the `5015` outlet, self-supporting 45° riser & gabled U-plenum wrapping left/rear/right around the Volcano + sock (`0.96 mm` above nozzle tip) | 7.75 cm³ | Upright on flat bottom (`[0, 0, 0]`), **0.0 mm²** bed / **0.0 mm²** model |
 
-Total printed volume: **56.41 cm³** across 4 parts (down from 83.17 cm³ on the box toolhead + belt grabbers).
+Total printed volume: **55.94 cm³** across 4 parts (down from 83.17 cm³ on the box toolhead + belt grabbers).
 
 ## Heat-set inserts (12 toolhead / 20 build total)
 
@@ -61,6 +61,6 @@ Probe center `(-27.0, -35.64)`, nozzle `(0.0, -34.64, -30.5)` -> offsets **`x_of
 
 ## Not done / test-fit notes
 
-- Not yet printed, test-fitted, or sliced in Batch 5 (`PARTS_LIST` Batch 5 still reflects the prior box-toolhead plate time until re-sliced).
+- Sliced in Batch 5 (2h 37m / 54 g, no supports), but not yet printed or test-fitted.
 - Remove both hex jam nuts from the M12 probe (`19.6 mm` across corners) before inserting into the flush `-27.0` clamp block.
 - The open-top/open-bottom 40×50 box relies on the `4010` air crossing the CR-10 fins directly without an internal shroud/funnel; check cold-end temperature during long high-temp prints and add an internal baffle if needed.

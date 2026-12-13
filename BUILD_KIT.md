@@ -11,7 +11,7 @@ Toolhead (hex-clamp, own 4-part design, see [docs/toolhead_hex.md](docs/toolhead
 ## 1. Before you start
 - Print the batches in order ([PARTS_LIST §1](PARTS_LIST.md#1-print-bambu-x1c-petg-hs-textured-pei)); each holds the parts for the next stage.
 - **Frame (Rev 20.6):** 460 × 440 × 420 outside (420 × 400 internal; X sized so the nozzle spans the 310 mm bed plate), all from the original kit (4× 500, 4× 440, 6× 400 — 5 cuts, one 500 spare, no aluminium bought). **Top layer (Mercury):** 2× **440 Y members run through the corners** (kit 440s), 2× **420 X members** between them (2× kit 440s cut by 20). **Bottom layer:** 2× **420 X members** (2× 500s cut by 80) and 2× **400 Y members** (kit 400s), both fitted between the uprights. **Uprights:** 4× **400** (kit 400s) run full height from the floor to the underside of the top Y members. **X beam:** 420 (1× 500 cut by 80). One 500 is spare. Re-tap the cut ends if your joints screw into the profile ends; top-rear corners **must** use tapped-end blind joints (no internal corner L-brackets, since the Y bumpers reach `Y +199.85`). With the Z motors hanging below the frame, Z travel is ≈ 299 mm (`position_max: 294`; 200 build 214). Square the frame (equal diagonals) before fitting anything.
-- **Material:** everything prints in **PETG-HS**; `hex_plate`, `hex_clamp`, and `hex_duct` need **0 mm²** supports, and `hex_cover` needs only tiny edge support (`2.2 mm²` bed / `8.6 mm²` model). Fit the silicone sock on the Volcano block and run the 7a heat check. If the duct's outlets droop, reprint it in ASA.
+- **Material:** everything prints in **PETG-HS**; `hex_plate`, `hex_clamp`, and `hex_duct` need **0 mm²** supports, and `hex_cover` needs only tiny edge support (`2.8 mm²` bed / `8.6 mm²` model). Fit the silicone sock on the Volcano block and run the 7a heat check. If the duct's outlets droop, reprint it in ASA.
 
 ---
 
@@ -105,10 +105,44 @@ Fix the bottom holder first, set the rods in its pockets and use them to line up
 Do these in order, with the PSU switched off until step 3 is done.
 
 1. **Fresh Klipper deploy.** On the homeserver run `sudo ./klipper-deploy.sh --fresh --restart` ([homeserver](https://github.com/OmarDardery/homeserver) repo; `--fresh` drops the old HyperCube SAVE_CONFIG block, kept in `deploy-backups/`). A fresh config has no `z_offset`, so add a temporary `z_offset: 1.0` under `[probe]` (see the header of [`klipper/printer.cfg`](klipper/printer.cfg); 200 mm build: `printer_200.cfg`), delete it again after step 5.
-2. **Probe voltage divider.** The M12 probe runs from 24 V but the board's `PC14` is 3.3 V logic. With a multimeter, measure the probe's signal wire to GND idle and triggered (hold metal under it). If it can exceed 3.3 V, put a divider between the signal wire and `PC14` (for 24 V, about 68 kΩ in series plus 10 kΩ to GND gives 3.1 V) or use the board's probe-port supply, and remove the `^` pull-up on `PC14` if the divider supplies the level. Confirm with `QUERY_PROBE` (open, then triggered) before any homing.
+2. **Probe wiring.** Wire the M12 probe as in [M12 probe wiring](#m12-probe-wiring) below: meter the probe first, then connect its signal to `PC14` through a BAT85 diode. Confirm with `QUERY_PROBE` (open, then triggered) before any homing.
 3. **Measure the bed resistance** with a multimeter, cold, leads disconnected: power is 24² / R = 576 / R. It must stay under the MOSFET (25 A, 600 W at 24 V) and the PSU (300 mm: LRS-600-24, 25 A; 200 mm: LRS-350-24, 14.6 A, with about 5 A for everything else). If the 300 mm bed is above 500 W, upgrade the PSU and MOSFET first. Check the MOSFET input polarity, fuse the PSU feed, and confirm the 4010, 5015 and board fan are 24 V parts.
 4. **Dry checks, unpowered heaters:** every motor moves the correct way for X, Y and Z (flip `dir_pin` `!` if not; CoreXY A/B move X and Y together); belts tensioned equally; both Z screws level; thermistors read room temperature; probe triggers and releases; a manual hand on the PSU switch for the first homing.
 5. **`G28` and `PROBE_CALIBRATE`.** Tune sensorless `driver_SGTHRS` on X and Y until each axis stops on its printed stop, then home Z and run `PROBE_CALIBRATE` (probe tip 1.5-2.0 mm above the nozzle tip beforehand), `SAVE_CONFIG`, and delete the temporary `z_offset: 1.0`. Then `PID_CALIBRATE` for the extruder (250 °C) and bed, and `BED_MESH_CALIBRATE`.
+
+## M12 probe wiring
+
+The reused M12 probe is a 6–36 V NPN probe that runs on 24 V, but the board's probe input `PC14` is a 3.3 V microcontroller pin. An inductive probe's signal can sit at about its supply voltage ([Voron electrical docs](https://docs.vorondesign.com/build/electrical/)), so never wire the signal straight to `PC14`. Use one BAT85 Schottky diode (30 V, DO-35) in the signal line.
+
+**How it works:** when the probe is idle, the diode blocks the 24 V side, and Klipper's pull-up (`^` in `pin: ^!PC14`) holds `PC14` at 3.3 V. When the probe triggers, its NPN output pulls the signal to ground, current flows from `PC14` through the diode and the probe to ground, and `PC14` reads low. The config in `klipper/printer.cfg` and `printer_200.cfg` already has `pin: ^!PC14`, so no config change is needed.
+
+**Where each wire goes** (SKR Mini E3 V3 **Z-PROBE** header, pins top to bottom: `PC14`, GND, `PA1`, 5 V, GND, per [TH3D's SKR Mini E3 V3 pinout](https://tickets.th3dstudio.com/help-guides/article/skr-e3-mini-v3-0v3-0-1-pinout)):
+
+| Probe wire (usual colour; check the label on the barrel) | Goes to |
+|---|---|
+| Brown, + supply | 24 V: the PSU `V+` or the board's 24 V power input terminal (not a fan or heater output, those are switched) |
+| Blue, − supply | GND pin of the Z-PROBE header (pin 2), so the probe and board share ground |
+| Black, signal (NPN output) | BAT85 **banded end (cathode)**; the BAT85's other end goes to the Z-PROBE header's `PC14` pin (pin 1) |
+
+```
+ PSU V+ 24 V ─────────────── brown  ┐
+                                    │  M12 NPN probe
+ Z-PROBE pin 2 (GND) ─────── blue   ┤
+                                    │
+ Z-PROBE pin 1 (PC14) ──►|── black  ┘
+                     BAT85: band (cathode) on the probe side
+```
+
+Solder the diode inline near the board end, cover it with heatshrink, and leave `PA1` and the header's 5 V pin unused. The band always faces the probe, never the board ([Voron electrical docs](https://docs.vorondesign.com/build/electrical/)).
+
+**Meter it before connecting to the board:**
+1. **Probe alone:** power the probe from 24 V (brown +, blue −) with the black wire not connected to anything. Measure black to blue: once with nothing under the tip, once with a steel part under it (the probe's LED should light). Triggered must read below about 1 V. If triggered reads near 24 V and idle reads near 0 V, it is a PNP probe: stop, because the diode method does not work for PNP.
+2. **Diode:** on diode range, red lead on the plain end and black lead on the band reads about 0.2–0.4 V; reversed reads open. A BAT85 drops about 0.24 V at 0.1 mA and blocks up to 30 V ([MCC BAT85 datasheet](https://www.mccsemi.com/pdf/Products/BAT85(DO-35).pdf)), so the 24 V supply leaves it plenty of margin.
+3. **On the board, heaters off, before homing:** measure `PC14` (header pin 1) to GND (pin 2). Idle must read about 3.3 V and never more. Triggered must read below about 0.8 V. Then run `QUERY_PROBE` twice in the Klipper console: `open` with nothing under the tip, `TRIGGERED` with steel under it.
+
+**If you have no BAT85:** a 1N4148 works the same way and is rated 75 V or more, but its higher drop gives a less clean low level, so check the triggered reading in step 3 is still under about 0.8 V. Do not use a resistor divider (68 kΩ + 10 kΩ) unless step 1 shows the idle signal sits at the supply voltage: a divider only works if the probe has its own internal pull-up, and then the `^` must be removed from `pin:`.
+
+**Normally open caveat:** this probe is NO, so a broken signal wire reads as "not triggered" and the nozzle can drive into the bed. Keep a hand on the PSU switch for the first Z homes, and re-run `QUERY_PROBE` after any toolhead service.
 
 ## Optional upgrades (not part of the base build)
 

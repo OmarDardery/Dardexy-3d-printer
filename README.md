@@ -10,7 +10,7 @@ Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 ×
 |---|---|
 | [PARTS_LIST.md](PARTS_LIST.md) | Everything to print (14 print batches, part orientations and supports) and to buy (priced Cairo list) |
 | [BUILD_KIT.md](BUILD_KIT.md) | Assembly: gantry, toolhead, Z axis, enclosure |
-| [Before first power-up](BUILD_KIT.md#before-first-power-up) | Fresh Klipper deploy, probe voltage divider, bed resistance, PROBE_CALIBRATE |
+| [Before first power-up](BUILD_KIT.md#before-first-power-up) | Fresh Klipper deploy, [M12 probe wiring](BUILD_KIT.md#m12-probe-wiring) (BAT85 diode), bed resistance, PROBE_CALIBRATE |
 | [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 20.6) |
 
 **[Build site: 3D model, guide, BOM](https://omardardery.github.io/Dardexy-3d-printer/)** · [Guide](https://omardardery.github.io/Dardexy-3d-printer/guide/) · [BOM](https://omardardery.github.io/Dardexy-3d-printer/bom/) · [Exploded motor mounts](https://omardardery.github.io/Dardexy-3d-printer/#motors) · [Exploded front tensioners](https://omardardery.github.io/Dardexy-3d-printer/#tensioners)
@@ -29,11 +29,11 @@ The build toolhead (it replaces the box toolhead, now in `stl/legacy/box_toolhea
 |---|---|
 | `hex_plate` | MGN12H deck (`4× M3×8` in raised `Z=38.0` Ø7.4 bores), belt tracks on front wall (`Y -20.20`), X-stop faces (`X ±22`), **5 inserts** (4 corners + center); `26.28 cm³`, **0 mm²** support |
 | `hex_clamp` | Hexagonal clamp over the belts (`X ±19.8`) with interlocking GT2 teeth, recessed center `M3×8`, **2 heatsink inserts** (`±7, 19.5`); `8.90 cm³`, **0 mm²** support |
-| `hex_cover` | Plain `40×50` 3-sided box (open top & bottom, no internal shroud): `4010` front (`2× M3×16` diagonal), `5015` right (`1× M3×20`), flush `M12` probe left (`1× M3×16 + nut`), `hex_duct` mount (`2× M3×8`), shares 4 clamp corner `M3×16`s; **5 inserts**; `13.48 cm³`, `2.2 / 8.6 mm²` support |
+| `hex_cover` | Plain `40×50` 3-sided box (open top & bottom, no internal shroud): `4010` front (`2× M3×16` diagonal), `5015` right (`1× M3×20`), flush `M12` probe left (`1× M3×16 + nut`), `hex_duct` mount (`2× M3×8`), shares 4 clamp corner `M3×16`s; **5 inserts**; `13.01 cm³`, `2.8 / 8.6 mm²` support |
 | `hex_duct` | Bambu-style hollow U-duct (`2× M3×8` right face) with top 5015 collar and gabled U-plenum around the Volcano + sock (`0.96 mm` above nozzle); `7.75 cm³`, **0 mm²** support |
 
 - **Checks:** `0 / 6` part-part collisions (`0.000 mm³`), `0 / 44` part-hardware collisions (`0.000 mm³`), `17 / 17` driver access corridors (`Ø5.8 mm`) clear, airtight duct shells, `hex_plate` solely hits X stops at `X ±156.50` (`300`) / `±106.50` (`200`).
-- **Material:** PETG-HS; total `56.41 cm³` across 4 parts (down from `83.17 cm³` on the box toolhead + grabbers); reprint duct in ASA if needed.
+- **Material:** PETG-HS; total `55.94 cm³` across 4 parts (down from `83.17 cm³` on the box toolhead + grabbers); reprint duct in ASA if needed.
 - **Open test-fit risks:** remove both M12 jam nuts before fitting in the `-27.0` clamp; open top/bottom cover has no internal heatsink shroud (watch cold-end temp on long high-temp prints); `M3×8` engagement in `MGN12H` is `3.0 mm` into `3.5 mm` blind holes.
 
 ## Key numbers

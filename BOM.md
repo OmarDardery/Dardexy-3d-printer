@@ -94,7 +94,7 @@ The gantry has **10 idler pins**, each 5 mm x 30 mm: front towers 2, stepper mou
 | CR-10 heatsink + coupler, bimetal heatbreak, Volcano block + 0.4 CHT nozzle, silicone sock | 1 | 1 |  | reuse | stock |  |  |
 | Heater cartridge 50 W 24 V | 1 | 1 |  | reuse | stock |  |  |
 | NTC 100K thermistor, metal-cased | 1 | 1 | Generic 3950 | reuse | stock |  |  |
-| M12 inductive probe | 1 | 1 | must be 6-36 V NPN NO, powered from 24 V; PC14 is 3.3 V logic, so use a divider or the probe port supply: check before powering; remove jam nuts before clamping | reuse | stock |  | UNVERIFIED wiring |
+| M12 inductive probe | 1 | 1 | must be 6-36 V NPN NO, powered from 24 V; signal into PC14 (3.3 V) through a BAT85 diode, band toward the probe ([BUILD_KIT: M12 probe wiring](BUILD_KIT.md#m12-probe-wiring)); remove jam nuts before clamping | reuse | stock |  | meter the probe's type and signal levels before wiring (NPN/PNP not yet checked on the real probe) |
 | 4010 fan (heatsink) | 1 | 1 | must be 24 V (board fan outputs are 24 V) | reuse | stock |  |  |
 | 5015 blower | 1 | 1 | must be 24 V (board fan outputs are 24 V) | reuse | stock |  |  |
 | CR-10S dual-gear Bowden extruder + NEMA17 | 1 | 1 | outside enclosure, rear; no printed mount in repo | reuse | stock |  | needs a bracket |
@@ -108,6 +108,7 @@ The gantry has **10 idler pins**, each 5 mm x 30 mm: front towers 2, stepper mou
 | PSU 24 V | 1 | 1 | 300 mm: Mean Well LRS-600-24 (25 A, 600 W); 200 mm: LRS-350-24 (14.6 A, 350 W). See sizing below | buy | Ampere: LRS-350-24 1,750 EGP in stock; ask Ampere/Flux for LRS-600-24 (price not found) | 1750 (200 mm only) | external, not in enclosure; totals exclude the 300 mm PSU |
 | Heated bed 310x310 24 V (200 mm: 214 MK2b 24 V) | 1 | 1 | 300: 240x240 M4 holes; 200: 209x209 M3 holes | reuse / buy | stock |  |  |
 | External bed MOSFET module 25 A | 1 | 1 | 12-50 V, 70x45x29 mm; board bed output (PC9) drives its input, PSU feeds the bed through it | buy | Flux Electronix B04D09 | 200 | in stock 9 Dec 2026; confirm bed current < 25 A |
+| BAT85 Schottky diode (30 V, DO-35) | 1 | 1 | probe signal to PC14, band toward the probe ([BUILD_KIT](BUILD_KIT.md#m12-probe-wiring)); 1N4148 also works | buy | counter |  | buy 2 (1 spare) |
 | Heavy wire 14 AWG (PSU to MOSFET to bed), red + black | ~2 m each | ~2 m each | bed leads carry the full bed current | buy | counter |  |  |
 | Mains cord, switch/inlet, fuse, wire, ferrules, sleeving, zip ties | 1 set | 1 set |  | MISSING |  |  | not documented anywhere |
 | USB cable board to host | 1 | 1 | host = NixOS homeserver | MISSING |  |  |  |
@@ -118,14 +119,14 @@ The gantry has **10 idler pins**, each 5 mm x 30 mm: front towers 2, stepper mou
 |---|---:|---:|---|---|---|---:|---|
 | Bed insulation mat, 3 mm cork or silicone | 1 | 1 | under the heated bed (300 mm: 310 x 310; 200 mm: 214 x 214) | buy | counter |  | no SKU |
 | Neodymium magnet 10x3 mm | 2 | 2 | door | buy | Ampere / Uge-One |  | enclosure optional |
-| PETG-HS filament | 2 kg | 2 kg | 1.74 kg est. (200 mm: 1.68 kg; hex toolhead un-sliced) | buy | any |  |  |
+| PETG-HS filament | 2 kg | 2 kg | 1.88 kg sliced (200 mm: 1.76 kg) | buy | any |  |  |
 | Acrylic 3 mm clear 1220x2440 + laser cutting | 1 | 1 | 5 DXF panels in dxf/enclosure(_200) | buy | laser shop |  | enclosure optional |
 
 ## Print
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| 14 print batches (~72.5 h est., 17 plates, ~1.74 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 (batch 5 hex toolhead un-sliced) | print |  |  |  |
+| 14 print batches (~69.0 h, 17 plates, ~1.88 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
 
 ## Totals (EGP, priced items only)
 

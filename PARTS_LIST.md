@@ -5,7 +5,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 ## 1. Print (Bambu X1C, PETG-HS, Textured PEI)
 
 **How to print:**
-- Print the sliced plates as they are (open the `.3mf` in Bambu Studio or OrcaSlicer: X1C, 0.4 nozzle, PETG HS, Textured PEI at 70 °C), or slice the STLs of each batch ([`stl/`](stl/), or [`dist/hypercube_300v2_mercury_one1_stls.zip`](dist/hypercube_300v2_mercury_one1_stls.zip)) yourself with the settings below. **Note:** Batch 5 holds the prior box toolhead plate; slice the 4 hex-clamp STLs in `stl/toolhead_hex/` directly until Batch 5 is re-sliced. The profiles in [`orca/`](orca/) are for printing **on** the finished Dardexy, not for these parts.
+- Print the sliced plates as they are (open the `.3mf` in Bambu Studio or OrcaSlicer: X1C, 0.4 nozzle, PETG HS, Textured PEI at 70 °C), or slice the STLs of each batch ([`stl/`](stl/), or [`dist/hypercube_300v2_mercury_one1_stls.zip`](dist/hypercube_300v2_mercury_one1_stls.zip)) yourself with the settings below. The profiles in [`orca/`](orca/) are for printing **on** the finished Dardexy, not for these parts.
 - Print the batches in order: each one holds the parts for the next build stage.
 
 
@@ -15,22 +15,22 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 2 | Stepper mount bottom L/R + top L/R (4) | none | 4h 07m | 83 g |
 | 3 | Front tower L/R, Flux-insert version (2), front tension plate (2) | none | 2h 06m | 49 g |
 | 4 | X-joint bottom L/R, Flux-insert version (2), X-joint top L/R (2), idler spacers 8/9/10 mm (3 sets), flange spacer pair (1) | none | 3h 05m | 58 g |
-| 5 | **Toolhead (hex-clamp):** `hex_plate`, `hex_clamp`, `hex_cover`, `hex_duct` (`stl/toolhead_hex/`; no E34M1 parts) | none (or minimal brim on duct) | *un-sliced* (~3h 30m / 62 g est.; prior box plate 4h 34m / 92 g) | ~62 g |
+| 5 | **Toolhead (hex-clamp):** `hex_plate`, `hex_clamp`, `hex_cover`, `hex_duct` (`stl/toolhead_hex/`; no E34M1 parts) | none (auto brim) | 2h 37m | 54 g |
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none | 59m | 20 g |
 | 7 | Rear split-loom arm (1) | none | 49m | 17 g |
-| 8 | Z bed holder v7 (1, for steel carriage plate): **print twice** (upright, 45°; no bed caps) | normal (snug) under spine & pads | *re-slice* (~5h / ~145 g ×2 est.) | ~145 g ×2 |
-| 9 | Z bottom holder (1): **print twice** (266 mm long: diagonal; top face down, lip up) | none | 5h 00m ×2 | 126 g ×2 |
-| 10 | Z top holder (1): **print twice** (diagonal; underside down, lip up) | none | 6h 12m ×2 | 155 g ×2 |
+| 8 | Z bed holder v7 (1, for steel carriage plate): **print twice** (upright, 45°; no bed caps) | normal (snug) under spine & pads | 6h 16m ×2 | 171 g ×2 |
+| 9 | Z bottom holder (1): **print twice** (266 mm long: diagonal; top face down, lip up) | none | 3h 53m ×2 | 126 g ×2 |
+| 10 | Z top holder (1): **print twice** (diagonal; underside down, lip up) | none | 4h 41m ×2 | 154 g ×2 |
 | 11 | Frame foot (4, 65 mm tall), 20 % infill | none | 7h 06m | 192 g |
 | 12 *(optional, phase 2)* | Enclosure side gusset (8), front gusset (2), 20 % infill | none | 6h 19m | 189 g |
 | 13 *(optional, phase 2)* | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2), 20 % infill | none | 7h 43m | 214 g |
 | 14 *(optional, phase 2)* | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1), 20 % infill | none | 3h 52m | 94 g |
 
-Batches 1–4 and 6–14 were sliced in OrcaSlicer 2.3.1 (Bambu X1C 0.4 profile, PETG HS, Textured PEI at 70 °C, auto brim) and are in `final_plates/300/` and `final_plates/200/`; slice `stl/toolhead_hex/` manually for Batch 5 and re-slice Batches 8–10 for the latest Z holders.
+All batches are sliced in OrcaSlicer 2.3.1 (Bambu X1C 0.4 profile, PETG HS, Textured PEI at 70 °C, auto brim) and go in `final_plates/300/` and `final_plates/200/`. Batches 5 and 8–10 were re-sliced for Rev 20.6 with the Orca command line and its stock X1C presets (0.20 mm Standard, Generic PETG HF, 4 walls, 5 top/bottom layers, 40 % gyroid). Their weights match the older plates within about 1 g, but the time estimates can differ by up to about 20 % from the GUI-sliced plates, so treat print times as estimates.
 
 **Batches 12–14 are the enclosure (about 17.9 h, 497 g). PETG does not need it, so print it later, once the printer runs.**
 
-**Total ≈ 72.5 h and ~1.74 kg PETG-HS, 17 plates** (batches 8–10 printed twice; batch 5 hex toolhead estimated at 56.4 cm³). 200 mm build: ~69.7 h, ~1.68 kg, 15 plates ([PARTS_LIST_200](PARTS_LIST_200.md)).
+**Total ≈ 69.0 h and ~1.88 kg PETG-HS, 17 plates** (batches 8–10 printed twice; without the enclosure ≈ 51.1 h and ~1.39 kg). 200 mm build: ~64.5 h, ~1.76 kg, 15 plates ([PARTS_LIST_200](PARTS_LIST_200.md)).
 
 **Z holders v6:** one bottom + one top block per side replace the 4 rod holders, motor mount and lead-screw top holder. They are a rectangle with a zigzag truss inside and 0.2 mm sacrificial print bridges; the 266 mm length only fits the 256 mm X1C plate diagonally, one per plate (200 build: 235 mm, two fit side by side).
 
@@ -50,7 +50,7 @@ Batches 1–4 and 6–14 were sliced in OrcaSlicer 2.3.1 (Bambu X1C 0.4 profile,
 |---|:---:|---:|---|
 | `toolhead_hex/hex_plate.stl` | 1 | 26.3 cm³ | MGN12H carrier plate (`Z=38` Ø7.4 washer-friendly bores) + belt-backing wall with 5 inserts; print on `+X` side, **0 mm²** support |
 | `toolhead_hex/hex_clamp.stl` | 1 | 8.9 cm³ | Hexagonal GT2 belt clamp over the belts with 2 heatsink inserts; print on front face, **0 mm²** support |
-| `toolhead_hex/hex_cover.stl` | 1 | 13.5 cm³ | Plain 40×50 3-sided box (open top/bottom): 4010 front, flush M12 probe left, 5015 + duct mount right, 5 inserts; print on fan face, **2.2 mm²** bed / **8.6 mm²** model |
+| `toolhead_hex/hex_cover.stl` | 1 | 13.0 cm³ | Plain 40×50 3-sided box (open top/bottom): 4010 front, flush M12 probe left, 5015 + duct mount right, 5 inserts; print on fan face, **2.8 mm²** bed / **8.6 mm²** model |
 | `toolhead_hex/hex_duct.stl` | 1 | 7.8 cm³ | Bambu-style U-duct bolted to cover right face, top blower collar; prints upright, **0 mm²** support |
 | `toolhead/y_homing_bumper_left/right.stl` | 1 + 1 | 9.2 cm³ | Inboard side face on the bed, no supports |
 | `toolhead/x_stop_block_left/right.stl` | 1 + 1 | 2.8 cm³ | Outer face on the bed, slot key up, no supports |
