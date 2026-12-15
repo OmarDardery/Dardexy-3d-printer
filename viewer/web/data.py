@@ -23,7 +23,7 @@ REFERENCE = [
     ("Klipper limits", "X −6.25 … 305 · Y 0 … 294.5 · Z 294"),
     ("Probe offset", "x −27.0 · y −1.0"),
     ("Printing", "PETG-HS · 0.20 mm · 4 walls · 40 % gyroid · 245 °C / 70 °C"),
-    ("Print time", "~65.5 h · ~1.74 kg · 17 plates (batches 8–10 ×2)"),
+    ("Print time", "~69.7 h · ~1.69 kg · 17 plates (batches 8–10 ×2)"),
 ]
 
 KLIPPER_CFG = """# Dardexy reference config (Rev 20.6), bed option B (shifted 17.8 mm forward)
@@ -216,7 +216,7 @@ BOM = [
         printed("Magnet catch", 2, EN + "enc_magnet_catch.stl", 14, "Enclosure", ENC),
         printed("PC4 grommet", 1, EN + "enc_pc4_grommet.stl", 14, "Enclosure", ENC),
         printed("Cable grommet", 1, EN + "enc_cable_grommet.stl", 14, "Enclosure", ENC),
-        item("PETG-HS filament", "1.74 kg", "", "buy", "Any", buy="2 kg"),
+        item("PETG-HS filament", "1.69 kg", "", "buy", "Any", buy="2 kg"),
     ]},
     {"id": "enclosure", "title": "Enclosure (optional)", "items": [
         item("Acrylic panel, left side", "1", "496 × 570 mm, 3 mm clear", "make", "Laser-cut shop", file="dxf/enclosure/panel_side_left.dxf", tag=ENC),
@@ -325,9 +325,9 @@ PLATES = [
     (5, "Toolhead", "", "2h 37m", 54, "Hex-clamp toolhead (hex_plate, hex_clamp, hex_cover, hex_duct) · no supports"),
     (6, "Stops", "", "59m", 20, "Y bumpers, X stop blocks"),
     (7, "Extras", "", "49m", 17, "Split-loom arm"),
-    (8, "Z bed holder ×2", "", "4h 41m", 121, "Print twice · 1 v8 holder per plate · upright, 45°, supports under spine & pads"),
-    (9, "Z bottom ×2", "", "3h 47m", 116, "Print twice · one bottom holder per plate, straight, top face down"),
-    (10, "Z top ×2", "", "4h 35m", 143, "Print twice · one top holder per plate, straight, underside down"),
+    (8, "Z bed holder ×2", "", "5h 19m", 103, "Print twice · 1 v8 holder per plate · upside down on its pads, 45°, tree supports under the spine"),
+    (9, "Z bottom ×2", "", "4h 23m", 113, "Print twice · one bottom holder per plate, straight, top face down"),
+    (10, "Z top ×2", "", "5h 27m", 140, "Print twice · one top holder per plate, straight, underside down"),
     (11, "Feet", "", "7h 06m", 192, "Feet ×4 (65 mm) · 20 % infill"),
     (12, "Enclosure A", "", "6h 19m", 189, "Side + front gussets · 20 % infill"),
     (13, "Enclosure B", "", "7h 43m", 214, "Rear gussets, hinges, handles · 20 % infill"),

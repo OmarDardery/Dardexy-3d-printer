@@ -98,7 +98,7 @@ def rules(v):
         ("2020 420 beam", f"2020 {top_x} beam"),
         ("MGN12 375", f"MGN12 {v['rail_x']}"),
         # plates: batch 8 takes the 200 bed holder (still ×2); 9 and 10 hold both 200 holders on one plate
-        ("~65.5 h · ~1.74 kg · 17 plates (batches 8–10 ×2)", "~60.5 h · ~1.62 kg · 15 plates (batch 8 ×2)"),
+        ("~69.7 h · ~1.69 kg · 17 plates (batches 8–10 ×2)", "~64.8 h · ~1.59 kg · 15 plates (batch 8 ×2)"),
         # bed holder v8 on the Flux 214 plate: rods 177 mm apart, M4 carriage bolts (cad/z_axis.py CAR_BOLT 88.5)
         ("should be 209.4 mm apart", "should be 177 mm apart"),
         ("M5×20 + M5 fender washers", "M4×20 + M4 fender washers"),
@@ -158,7 +158,7 @@ def item_overrides(v):
         "M3×8 SHCS": dict(qty="48", buy="5 packs", used="Rails 31 · X-joints 8 · hex toolhead 7 · door catches 2"),
         "M4×35 FHCS": dict(name="M3×35 FHCS", qty="4", source="buy", store="Counter", spec="Countersunk bed screws + springs + M3 thumb nuts (≤ Ø18 mm)", note="214 MK2b bed has Ø3.2 M3 holes"),
         "Heated bed": dict(spec=f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} M3 holes"),
-        "PETG-HS filament": dict(qty="1.62 kg", buy="2 kg"),
+        "PETG-HS filament": dict(qty="1.59 kg", buy="2 kg"),
         "M5×20 SHCS": dict(name="M4×20 SHCS", used="Z steel carriage plate to the bed-holder pads (4 slot ends, Ø5.4)"),
         "M5 fender washer": dict(name="M4 fender washer", spec="~12 mm OD", used="Top of the steel carriage plate's slots under the M4×20 heads (+ 4× M4 washer + M4 nut under the pads)"),
     }
@@ -207,9 +207,9 @@ def apply(key, data):
                 w, h = panel[it["name"].split(", ", 1)[1]]
                 it.update(spec=f"{w} × {h} mm, 3 mm clear", file=it["file"].replace("dxf/enclosure/", "dxf/enclosure_200/"))
     # 200 mm: batch 8 takes the 200 bed holder (×2); 9 and 10 hold both (shorter) holders on one plate.
-    swap = {8: (8, "Z bed holder ×2 (200 mm)", "Print twice · 1 v8 holder per plate · upright, 45°, supports under spine & pads", "3h 46m", 97),
-            9: (9, "Z bottom (200 mm)", "Both bottom holders on one plate", "6h 09m", 199),
-            10: (10, "Z top (200 mm)", "Both top holders on one plate", "7h 29m", 246)}
+    swap = {8: (8, "Z bed holder ×2 (200 mm)", "Print twice · 1 v8 holder per plate · upside down on its pads, 45°, tree supports under the spine", "4h 22m", 82),
+            9: (9, "Z bottom (200 mm)", "Both bottom holders on one plate", "7h 32m", 199),
+            10: (10, "Z top (200 mm)", "Both top holders on one plate", "9h 13m", 246)}
     plates = [p for p in plates if p[0] not in swap] + [(swap[p[0]][0], swap[p[0]][1], "", swap[p[0]][3] or p[3], swap[p[0]][4] or p[4], swap[p[0]][2])
                                                         for p in data.PLATES if p[0] in swap]
     plates.sort(key=lambda p: p[0])

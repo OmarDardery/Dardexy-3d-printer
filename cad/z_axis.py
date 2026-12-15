@@ -17,7 +17,7 @@ Printed parts (one side; x2 for both sides):
                         nut under it, 4x M3x12 upward into deep nut traps); one arm per tower runs inward to a flat
                         pad under the Flux steel plate's carriage bolt at the narrow end of an outer slot (1x M5x20,
                         200 build M4x20, + fender washer + nut per corner, zero drilling). M5x12 + nut pinch per
-                        tower. Prints upright at 45 deg with snug supports under spine/pads.
+                        tower. Prints upside down (plate pads on the bed) at 45 deg with tree supports under the spine.
   z_bed_carriage    x1  (reference, not printed) Flux Electronix steel Y-axis carriage plate (SKU 26737 for 310x310 /
                         SKU 26813 for 214x214), 2.5 mm (214 plate: 3 mm assumed) steel X-plate with 4 bed-screw corners and slots;
                         M4x35 FHCS (200: M3x35 FHCS) down through bed, spring and plate into thumb nut underneath.
@@ -364,8 +364,8 @@ def bed_holder():
         y = s * R
         m -= zcyl(A, y, zb - 1, zh + 1, LM8LUU_D + 0.15)                     # LM8LUU bore
         m -= box(A - 25, A, y - 0.75, y + 0.75, zb - 1, zh + 1)              # pinch slot
-        m -= _tear_y(HB_PINCH_U, y - 9, y + 9, zm, M5)                       # M5x12 pinch
-        m -= _tear_y(HB_PINCH_U, y + 4, y + 9, zm, M5_HEAD)
+        m -= _tear_y(HB_PINCH_U, y - 9, y + 9, zm, M5, down=True)            # M5x12 pinch (holder prints upside down)
+        m -= _tear_y(HB_PINCH_U, y + 4, y + 9, zm, M5_HEAD, down=True)
         m -= m3.Manifold.cylinder(6, M5_NUT_AF / math.sqrt(3), M5_NUT_AF / math.sqrt(3), 6).rotate([0, 0, 30]) \
             .rotate([-90, 0, 0]).translate([HB_PINCH_U, y - 9, zm])           # nut trap (-y)
         b0, b1 = (bu - V8_BOLT_PLAY, y), (bu + V8_BOLT_PLAY, y)
@@ -456,7 +456,8 @@ def drop(t):
 PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
     "z_bottom_holder": (bottom_holder, [180, 0, 0]),     # top face on the bed, lip up
     "z_top_holder": (top_holder, [0, 0, 0]),              # underside on the bed (608 + rod pockets open onto it), lip up
-    "z_bed_holder": (bed_holder, [0, 0, 45]),             # upright, towers on the bed (snug supports under spine/arms); 45 deg fits 256 mm X1C plate
+    "z_bed_holder": (bed_holder, [180, 0, 45]),           # upside down: the two plate pads on the bed, short tree supports under the spine
+                                                          # (upright on the tower ends, its 35-55 mm supports got knocked over); 45 deg fits 256 mm X1C plate
     "frame_foot": (frame_foot, [0, 0, 0]),
 }
 

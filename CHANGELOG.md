@@ -2,6 +2,12 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`docs/toolhead_hex.md`](docs/toolhead_hex.md), [`sim/z_fit.json`](sim/z_fit.json), [`sim/z_fit_200.json`](sim/z_fit_200.json).
 
+## Print fixes: Z holders re-sliced, bed holder upside down (2026-12-15)
+- **Why (omar: "Bed holder keeps on failing"):** batch 8 printed the bed holder upright on its two tower ends (about 480 mm² on the plate) with snug supports 35 mm tall under the spine and 55 mm under the pads, at 150 mm/s and 10,000 mm/s². The thin support walls were knocked over partway up.
+- **`z_bed_holder` prints upside down (`cad/z_axis.py`):** `z_bed_holder.stl` and `z_bed_holder_200.stl` are now stored standing on the two flat pads (985 mm² on the plate; 200 build 802 mm²), rotated 45° on the plate. Organic tree supports (25° overhang, 5 mm branches) carry the spine and tower ends; the tallest support is now **22 mm** (was 55). The M5 pinch-screw teardrops point the other way so they stay self-supporting. Geometry is otherwise unchanged.
+- **Batches 8–10 re-sliced for both builds (omar: only the bed, bottom and top holders)** with the scripts in [`cad/slicing/`](cad/slicing/): acceleration 5000 mm/s², supports 80 mm/s (interface 60), avoid crossing walls, 8 mm brim on the bed holder. Checked with `check_plate.py`: every part inside the plate, supports only on batch 8. 300: B8 `5h 19m / 103 g` ×2, B9 `4h 23m / 113 g` ×2, B10 `5h 27m / 140 g` ×2; total ≈ **69.7 h, 1.69 kg**. 200: B8 `4h 22m / 82 g` ×2, B9 `7h 32m / 199 g`, B10 `9h 13m / 246 g`; total ≈ **64.8 h, 1.59 kg**. Other batches unchanged.
+- **Checks:** `z_fit_sim.py` and `z_clearance.py` PASS on both builds, `variant_check.py` OK.
+
 ## Bed holder v8 for the Flux 214 plate, 200 build (2026-12-13)
 - **Same design on the 214 plate (omar: "do the 200 build"):** measured the Flux 214 Y-axis carriage plate (SKU `26813`) from Flux's drawing: `208 × 208` corner holes are dimensioned; the rest is scaled (±0.5 mm) and the thickness is assumed `3.0 mm`. Its carriage bolts go through the narrow ends (`Ø5.4`, so M4) of its 4 outer teardrop slots at `(±88.5, ±88.5)`; those are closer in than the bed's 209 × 209 screws, so the bearings follow them.
 - **`z_bed_holder` v8 on the 200 build (`cad/z_axis.py`):** one `bed_holder()` now serves both builds (`BIG = BED_HOLE > 220`, `CAR_BOLT = 104.7 / 88.5`); v7 removed. 200: rods `177 mm` apart (were `209`), `14 mm` pads with a `±1.5 mm` M4 slot, `87.4 cm³` (support area `2,983 mm²`). Thumb nuts `Ø18` max on the 200 build.
