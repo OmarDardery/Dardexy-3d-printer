@@ -1,4 +1,4 @@
-"""Slice one plate with the OrcaSlicer 2.3.1 CLI (X1C 0.4, Generic PETG HF @BBL X1C on Textured PEI 70 C).
+"""Slice one plate with the OrcaSlicer 2.3.1 CLI (X1C 0.4, Generic PETG HF @BBL X1C at 240 C nozzle, on Textured PEI 70 C).
 usage: slice_plate.py OUT.gcode.3mf INFILL SUPPORT(none|snug|tree) STL[@rotZ][@flip] ...
 Env: BRIM=width in mm for an outer-only brim (unset = auto brim, 0 = no brim). Print fixes (2026-12-15), sliced for speed: inner walls and infill at 10000 mm/s2,
 supports at 80 mm/s, travel avoids crossing walls, tree (organic) supports for the bed holder.

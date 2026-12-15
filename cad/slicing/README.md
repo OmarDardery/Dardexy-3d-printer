@@ -1,6 +1,6 @@
 # Slicing the print plates
 
-These scripts make the sliced plates for both builds (Bambu X1C, 0.4 nozzle, Generic PETG HF, Textured PEI at 70 °C) with the OrcaSlicer 2.3.1 command line.
+These scripts make the sliced plates for both builds (Bambu X1C, 0.4 nozzle, Generic PETG HF with the nozzle at 240 °C (stock 220), Textured PEI at 70 °C) with the OrcaSlicer 2.3.1 command line.
 
 - `slice_all.sh [OUT_DIR]`: slices the Z holder plates (batches 8–10) into `OUT_DIR/300` and `OUT_DIR/200` (default `build/plates`). Set `ORCA` to the OrcaSlicer binary; needs `xvfb-run` and Python with `trimesh` and `numpy`.
 - `slice_plate.py OUT INFILL SUPPORT STL[@rotZ][@flip] ...`: one plate. `SUPPORT` is `none`, `snug` or `tree`; `BRIM=0` turns the brim off, `BRIM=8` gives an 8 mm outer brim, unset is Orca's auto brim; `ARR=0` centres a single part instead of auto-arranging.
