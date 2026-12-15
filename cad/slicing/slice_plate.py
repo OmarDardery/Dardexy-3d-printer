@@ -18,6 +18,8 @@ proc.update({
     "line_width": "0.4", "outer_wall_line_width": "0.4", "inner_wall_line_width": "0.4",
     "sparse_infill_line_width": "0.4", "internal_solid_infill_line_width": "0.4",
     "top_surface_line_width": "0.4", "initial_layer_line_width": "0.5", "support_line_width": "0.4",
+    # Orca-only keys default to "100%"; Bambu Studio reads that as 100 mm and refuses the 3mf, so give them in mm
+    "skeleton_infill_line_width": "0.4", "skin_infill_line_width": "0.4",
     "enable_support": "1" if sup != "none" else "0",
     "support_type": "tree(auto)" if sup == "tree" else "normal(auto)",
     "support_style": "organic" if sup == "tree" else "snug",

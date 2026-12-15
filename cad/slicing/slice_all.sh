@@ -1,7 +1,7 @@
 #!/bin/bash
 # Slice the Z holder plates (batches 8-10) for the 300 and 200 builds, as shipped on 2026-12-15. The STLs are already in print orientation (the bed holder is stored upside down).
 # usage: ORCA=/path/to/OrcaSlicer cad/slicing/slice_all.sh [OUT_DIR]   (needs xvfb-run, python3 with trimesh + numpy)
-# Then check each plate:  python3 cad/slicing/check_plate.py OUT_DIR/*/*.3mf
+# Then check each plate:  python3 cad/slicing/check_plate.py OUT_DIR/*/*.3mf && python3 cad/slicing/check_widths.py OUT_DIR/*/*.3mf
 set -e
 D=$(cd "$(dirname "$0")" && pwd); R=$(cd "$D/../.." && pwd)
 A=$R/stl/z_axis
