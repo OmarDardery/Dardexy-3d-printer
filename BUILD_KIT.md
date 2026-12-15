@@ -66,7 +66,7 @@ Per side, in one line along Y on the inner face of the left/right 2020s: **8 mm 
 | **Steel Y-axis carriage plate** (Flux SKU `26737` for 300 mm, SKU `26813` for 200 mm), not printed: 1 per printer, 2.5 mm steel X-plate (214 plate: 3 mm assumed) spanning both bed holders and riding with the bed; zero drilling required | — | 1 | 4× M5×20 + M5 fender washer + M5 washer + M5 hex nut (200: M4×20 + M4 fender washer + M4 washer + M4 nut) through the narrow ends of the plate's 4 outer slots into the printed pads; 4× (M4×35 FHCS + spring + thumb nut; 200 build: M3×35 FHCS) |
 | `frame_foot` (**65 mm** tall L-foot: the Z motors hang 25 mm below the frame) | — | 4 | 2× M5×12 + T-nut (58 mm deep counterbore from below; poke out the 0.2 mm print bridge; needs a ≥ 65 mm long 4 mm hex key) |
 
-Prints: batches 8–11 in [PARTS_LIST](PARTS_LIST.md) (300 build: batches 8–10 twice; 200 build: two 197 mm holders fit one plate in batches 9 and 10).
+Prints: batches 8–11 in [PARTS_LIST](PARTS_LIST.md) (300 build: batches 8 and 9 twice, both top holders on one plate in batch 10; 200 build: two 197 mm holders fit one plate in batches 9 and 10).
 
 **Checked:** only the bed holder's spine and pads need supports. With the bed at its highest point (nozzle on the bed), the bed holder clears the top holder by **6.2 mm** (200 build **4.2 mm**) and the steel carriage plate clears it by **34.2 mm** (200 build **5.4 mm**) (`python3 cad/z_clearance.py`; `PLATE_TOP = 13.5` is the carriage plate top). `python3 cad/z_fit_sim.py` sweeps the bed, steel carriage plate, carriage bolts, springs, bed screws, brass nuts + M3 heads/nuts, and knobs through the whole travel on both builds (every 2 mm, exact mesh booleans) against the rods, lead screw, top and bottom holders, coupler, motor and frame: no contact from −2 to 294 mm (200 build 214 mm), first contact going down at 299 mm (200 build 219 mm), 4 mm margin below `position_max` (`sim/z_fit.json`, `sim/z_fit_200.json`). The top holder stays under the top 2020; the toolhead never goes lower than −30.5.
 
@@ -224,7 +224,7 @@ Numbers from [`cad/variants.py`](cad/variants.py) and [`sim/report_200.json`](si
 | Y bumpers / stepper-tower front face | Y +199.85 / +195 | **Y +149.85 / +145** (everything at the rear moves 50 mm forward; the Y-plus stop contact is at beam Y 111.35) |
 | Belt (step 9) | 1.90 m per loop | **1.50 m** per loop (path 1.383 m); both loops use 3.0 m of the 5 m |
 | Z rods / lead screws (Z section) | 370 / ≈ 344 | **290 / ≈ 264**; Z travel ≈ 219 mm (`position_max: 214`, first contact at 219) |
-| Printed Z parts | `z_bed_holder`, `z_bottom_holder`, `z_top_holder` ×2 | **`z_bed_holder_200`, `z_bottom_holder_200`, `z_top_holder_200` ×2** (batches 8–10; two 235 mm holders fit one plate) |
+| Printed Z parts | `z_bed_holder`, `z_bottom_holder`, `z_top_holder` ×2 | **`z_bed_holder_200`, `z_bottom_holder_200`, `z_top_holder_200` ×2** (batches 8–10; two 197 mm holders fit one plate) |
 | Steel Y-axis carriage plate | Flux SKU `26737` (310×310 bed, 300 EGP) | **Flux SKU `26813`** (214×214 bed, 200 EGP); M4 carriage bolts through the narrow ends of its 4 outer slots, rods 177 mm apart |
 | Bed | 310 × 310 plate, **M4 × 35 FHCS** screws, 240 mm holes, thumb nuts up to Ø 22 mm | 214 × 214 plate, **M3 × 35 FHCS** screws, 209 mm holes, thumb nuts up to Ø 18 mm |
 | Acrylic | `dxf/enclosure/` | `dxf/enclosure_200/` (sides 396 × 490, rear 378 × 490, door 377 × 488, lid 384 × 396) |

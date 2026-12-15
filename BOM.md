@@ -119,14 +119,14 @@ The gantry has **10 idler pins**, each 5 mm x 30 mm: front towers 2, stepper mou
 |---|---:|---:|---|---|---|---:|---|
 | Bed insulation mat, 3 mm cork or silicone | 1 | 1 | under the heated bed (300 mm: 310 x 310; 200 mm: 214 x 214) | buy | counter |  | no SKU |
 | Neodymium magnet 10x3 mm | 2 | 2 | door | buy | Ampere / Uge-One |  | enclosure optional |
-| PETG-HS filament | 2 kg | 2 kg | 1.69 kg sliced (200 mm: 1.59 kg) | buy | any |  |  |
+| PETG-HS filament | 2 kg | 2 kg | 1.52 kg sliced (200 mm: 1.44 kg) | buy | any |  |  |
 | Acrylic 3 mm clear 1220x2440 + laser cutting | 1 | 1 | 5 DXF panels in dxf/enclosure(_200) | buy | laser shop |  | enclosure optional |
 
 ## Print
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| 14 print batches (~69.7 h, 17 plates, ~1.69 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
+| 14 print batches (~56.0 h, 16 plates, ~1.52 kg) | 14 | see PARTS_LIST_200 | STL lists in PARTS_LIST.md section 1 | print |  |  |  |
 
 ## Totals (EGP, priced items only)
 

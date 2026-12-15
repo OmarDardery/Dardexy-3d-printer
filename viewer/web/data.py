@@ -23,7 +23,7 @@ REFERENCE = [
     ("Klipper limits", "X −6.25 … 305 · Y 0 … 294.5 · Z 294"),
     ("Probe offset", "x −27.0 · y −1.0"),
     ("Printing", "PETG-HS · 0.20 mm · 4 walls · 40 % gyroid · 245 °C / 70 °C"),
-    ("Print time", "~69.7 h · ~1.69 kg · 17 plates (batches 8–10 ×2)"),
+    ("Print time", "~56.0 h · ~1.52 kg · 16 plates (batches 8–9 ×2)"),
 ]
 
 KLIPPER_CFG = """# Dardexy reference config (Rev 20.6), bed option B (shifted 17.8 mm forward)
@@ -201,7 +201,7 @@ BOM = [
         printed("Rear split-loom arm", 1, ZG + "RearSplitloomArm_V1-1-0.stl", 7, "Wiring"),
         printed("Z bed holder", 2, ZA + "z_bed_holder.stl", 8, "Z · v8 · plate printed twice · bolts to the Flux 310 steel plate's slot ends"),
         printed("Z bottom holder", 2, ZA + "z_bottom_holder.stl", 9, "Z · one per plate · rods + motor"),
-        printed("Z top holder", 2, ZA + "z_top_holder.stl", 10, "Z · one per plate · rods + 608"),
+        printed("Z top holder", 2, ZA + "z_top_holder.stl", 10, "Z · both on one plate · rods + 608"),
         printed("Frame foot, 65 mm", 4, ZA + "frame_foot.stl", 11, "Frame"),
         printed("Enclosure side gusset", 8, EN + "enc_gusset_side.stl", 12, "Enclosure", ENC),
         printed("Enclosure front gusset", 2, EN + "enc_gusset_front.stl", 12, "Enclosure", ENC),
@@ -216,7 +216,7 @@ BOM = [
         printed("Magnet catch", 2, EN + "enc_magnet_catch.stl", 14, "Enclosure", ENC),
         printed("PC4 grommet", 1, EN + "enc_pc4_grommet.stl", 14, "Enclosure", ENC),
         printed("Cable grommet", 1, EN + "enc_cable_grommet.stl", 14, "Enclosure", ENC),
-        item("PETG-HS filament", "1.69 kg", "", "buy", "Any", buy="2 kg"),
+        item("PETG-HS filament", "1.52 kg", "", "buy", "Any", buy="2 kg"),
     ]},
     {"id": "enclosure", "title": "Enclosure (optional)", "items": [
         item("Acrylic panel, left side", "1", "496 × 570 mm, 3 mm clear", "make", "Laser-cut shop", file="dxf/enclosure/panel_side_left.dxf", tag=ENC),
@@ -236,7 +236,7 @@ TOOLS = ["Hex keys 1.5–4 mm", "Soldering iron (inserts)", "Saw + file (2020)",
 # each step: title, body (HTML), optional tip / warn, parts list
 GUIDE = [
     {"id": "prepare", "title": "Prepare", "time": "1 week", "summary": "Print the plates, buy the parts and check the critical ones at the counter.", "steps": [
-        {"title": "Print the batches in order", "body": "Print the sliced plates (Bambu X1C, PETG-HS, Textured PEI at 70 °C) or slice each batch's STLs yourself with 4 walls, 5 top/bottom layers and 40 % infill (20 % for the feet and the enclosure). The <code>orca/</code> profiles are for printing on the finished Dardexy. Every batch holds the parts for the next stage, so you can start building while the rest prints.", "parts": ["Batches 1–11", "2 kg PETG-HS"], "tip": "Batches 8–10 (Z bed holder, bottom holder, top holder) print twice. Batches 12–14 are only for the enclosure."},
+        {"title": "Print the batches in order", "body": "Print the sliced plates (Bambu X1C, PETG-HS, Textured PEI at 70 °C) or slice each batch's STLs yourself with 4 walls, 5 top/bottom layers and 40 % infill (20 % for the feet and the enclosure; the Z holders in batches 8–10 are sliced for speed with 0.28 mm layers, 3 walls and 20 % crosshatch). The <code>orca/</code> profiles are for printing on the finished Dardexy. Every batch holds the parts for the next stage, so you can start building while the rest prints.", "parts": ["Batches 1–11", "2 kg PETG-HS"], "tip": "Batches 8 and 9 (Z bed holder, bottom holder) print twice; batch 10 holds both top holders. Batches 12–14 are only for the enclosure."},
         {"title": "Buy the hardware", "body": "Almost everything comes from Flux Electronix, so order it in one go to share shipping. The belt, shim washers and LM8LUU bearings come from 3duino and Uge-One.", "parts": ["BOM: Motion", "BOM: Fasteners"]},
         {"title": "Check at the counter", "body": "<ul><li><b>Idler pins</b> (pick one): <b>A</b> 5×30 mm dowel pins, exact fit; <b>B</b> (default) M5×60 with ≥ 30 mm smooth shank, 8.8 grade (12.9 is very hard to cut), ≥ 12 bolts total; <b>C</b> M5 threaded rod cut to 30 mm, cheapest but with slight play on the threads.</li><li><b>20T idler</b>: confirm 20 teeth and an internal bearing.</li><li><b>Shim washers</b>: 0.9–1.0 mm thick.</li><li><b>Belt</b>: rubber GT2, not the PU steel-core belt.</li></ul>", "warn": "Flux's M5 washers (25384) are 1.25 mm and won't fit the idler pockets."},
     ]},
@@ -325,9 +325,9 @@ PLATES = [
     (5, "Toolhead", "", "2h 37m", 54, "Hex-clamp toolhead (hex_plate, hex_clamp, hex_cover, hex_duct) · no supports"),
     (6, "Stops", "", "59m", 20, "Y bumpers, X stop blocks"),
     (7, "Extras", "", "49m", 17, "Split-loom arm"),
-    (8, "Z bed holder ×2", "", "5h 19m", 103, "Print twice · 1 v8 holder per plate · upside down on its pads, 45°, tree supports under the spine"),
-    (9, "Z bottom ×2", "", "4h 23m", 113, "Print twice · one bottom holder per plate, straight, top face down"),
-    (10, "Z top ×2", "", "5h 27m", 140, "Print twice · one top holder per plate, straight, underside down"),
+    (8, "Z bed holder ×2", "", "3h 16m", 78, "Print twice · 1 v8 holder per plate · upside down on its pads, 45°, tree supports under the spine"),
+    (9, "Z bottom ×2", "", "2h 22m", 86, "Print twice · one bottom holder per plate, straight, top face down"),
+    (10, "Z top", "", "5h 21m", 213, "Both top holders on one plate, straight, underside down"),
     (11, "Feet", "", "7h 06m", 192, "Feet ×4 (65 mm) · 20 % infill"),
     (12, "Enclosure A", "", "6h 19m", 189, "Side + front gussets · 20 % infill"),
     (13, "Enclosure B", "", "7h 43m", 214, "Rear gussets, hinges, handles · 20 % infill"),

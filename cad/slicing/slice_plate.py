@@ -1,6 +1,6 @@
 """Slice one plate with the OrcaSlicer 2.3.1 CLI (X1C 0.4, Generic PETG HF @BBL X1C on Textured PEI 70 C).
 usage: slice_plate.py OUT.gcode.3mf INFILL SUPPORT(none|snug|tree) STL[@rotZ][@flip] ...
-Env: BRIM=width in mm for an outer-only brim (unset = auto brim, 0 = no brim). Print fixes (2026-12-15): acceleration capped at 5000,
+Env: BRIM=width in mm for an outer-only brim (unset = auto brim, 0 = no brim). Print fixes (2026-12-15), sliced for speed: inner walls and infill at 10000 mm/s2,
 supports at 80 mm/s, travel avoids crossing walls, tree (organic) supports for the bed holder.
 Prints plate time and filament grams read back from the sliced 3mf."""
 import json, os, subprocess, sys, tempfile, zipfile, re, shutil
@@ -10,11 +10,17 @@ out, infill, sup, *stls = sys.argv[1:]
 proc = json.load(open(f"{SL}/process_base.json"))
 proc.update({
     "name": f"Dardexy parts {infill} {sup}", "print_settings_id": f"Dardexy parts {infill} {sup}",
-    "wall_loops": "4", "top_shell_layers": "5", "bottom_shell_layers": "5",
-    "sparse_infill_density": infill,
+    # sliced for speed: 0.28 mm layers, 3 walls, 4 top/bottom, crosshatch infill (density from the command line)
+    "layer_height": "0.28", "initial_layer_print_height": "0.2",
+    "wall_loops": "3", "top_shell_layers": "4", "bottom_shell_layers": "4",
+    "sparse_infill_density": infill, "sparse_infill_pattern": "crosshatch",
     "brim_type": {None: "auto_brim", "0": "no_brim"}.get(os.environ.get("BRIM"), "outer_only"), "brim_width": os.environ.get("BRIM", "5"),
-    "default_acceleration": "5000", "inner_wall_acceleration": "5000", "sparse_infill_acceleration": "5000",
-    "travel_acceleration": "5000", "support_speed": "80", "support_interface_speed": "60", "reduce_crossing_wall": "1",
+    # stock 10000 for inner walls and infill; outer walls 5000. With supports on, everything else (supports, travel)
+    # stays at 5000 and supports at 80 mm/s, so the tree supports are not knocked over.
+    "outer_wall_acceleration": "5000", "inner_wall_acceleration": "10000", "sparse_infill_acceleration": "10000",
+    "internal_solid_infill_acceleration": "100%",
+    "default_acceleration": "5000" if sup != "none" else "10000", "travel_acceleration": "5000" if sup != "none" else "10000",
+    "support_speed": "80", "support_interface_speed": "60", "reduce_crossing_wall": "1",
     "line_width": "0.4", "outer_wall_line_width": "0.4", "inner_wall_line_width": "0.4",
     "sparse_infill_line_width": "0.4", "internal_solid_infill_line_width": "0.4",
     "top_surface_line_width": "0.4", "initial_layer_line_width": "0.5", "support_line_width": "0.4",
