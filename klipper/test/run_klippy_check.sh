@@ -12,7 +12,7 @@ work="$(mktemp -d)"
 python3 -m venv "$work/venv" && "$work/venv/bin/pip" -q install cffi greenlet jinja2 pyserial numpy
 fail=0
 # variant name : max reachable X Y Z
-for v in "printer.cfg 300 290 294" "printer_200.cfg 200 190 214"; do
+for v in "printer.cfg 310 290 294" "printer_200.cfg 200 190 214"; do
   set -- $v
   cp "$cfgdir"/*.cfg "$work"/
   sed -i "s#/dev/klipper-mcu#/tmp/mcu#; s#/srv/printer_data/gcodes#/tmp#" "$work/$1"

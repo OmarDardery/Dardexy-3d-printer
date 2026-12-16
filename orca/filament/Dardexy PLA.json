@@ -1,92 +1,92 @@
 {
   "type": "filament",
-  "name": "Dardexy PETG HS",
+  "name": "Dardexy PLA",
   "from": "User",
   "instantiation": "true",
   "setting_id": "",
   "filament_type": [
-    "PETG"
+    "PLA"
   ],
   "filament_vendor": [
-    "Patron"
+    "Generic"
   ],
   "filament_diameter": [
     "1.75"
   ],
   "filament_density": [
-    "1.27"
+    "1.24"
   ],
   "filament_flow_ratio": [
-    "0.96"
+    "0.98"
   ],
   "filament_max_volumetric_speed": [
-    "12"
+    "18"
   ],
   "nozzle_temperature": [
-    "245"
+    "220"
   ],
   "nozzle_temperature_initial_layer": [
-    "245"
+    "220"
   ],
   "nozzle_temperature_range_low": [
-    "230"
+    "190"
   ],
   "nozzle_temperature_range_high": [
-    "265"
+    "240"
   ],
   "hot_plate_temp": [
-    "80"
+    "60"
   ],
   "hot_plate_temp_initial_layer": [
-    "80"
+    "60"
   ],
   "textured_plate_temp": [
-    "80"
+    "60"
   ],
   "textured_plate_temp_initial_layer": [
-    "80"
+    "60"
   ],
   "cool_plate_temp": [
-    "70"
+    "40"
   ],
   "cool_plate_temp_initial_layer": [
-    "70"
+    "40"
   ],
   "eng_plate_temp": [
-    "80"
+    "60"
   ],
   "eng_plate_temp_initial_layer": [
-    "80"
+    "60"
   ],
   "fan_min_speed": [
-    "30"
+    "100"
   ],
   "fan_max_speed": [
-    "50"
+    "100"
   ],
   "close_fan_the_first_x_layers": [
-    "3"
+    "1"
   ],
   "full_fan_speed_layer": [
-    "0"
+    "3"
   ],
   "overhang_fan_speed": [
-    "80"
+    "100"
   ],
   "overhang_fan_threshold": [
     "50%"
   ],
   "slow_down_layer_time": [
-    "8"
+    "4"
   ],
   "slow_down_min_speed": [
     "20"
   ],
   "enable_pressure_advance": [
-    "0"
+    "1"
   ],
   "pressure_advance": [
-    "0.65"
+    "0.5"
   ],
   "filament_retraction_length": [
     "nil"
@@ -102,8 +102,8 @@
     "; filament end gcode"
   ],
   "filament_settings_id": [
-    "Dardexy PETG HS"
+    "Dardexy PLA"
   ],
   "version": "1.9.0.0",
-  "notes": "ALL temps/flow/fan are GUESSES for Patron PETG HS. Tune flow, max volumetric speed, then PA via Klipper (printer.cfg 0.65, Bowden) (enable_pressure_advance off: Klipper owns PA). Use a silicone sock on the Volcano block."
+  "notes": "Generic PLA on the Volcano + Bowden hotend. ALL GUESSES until docs/CALIBRATION.md is done: 220 C (Volcano at high flow likes it hotter than 205-210), flow ratio 0.98, max volumetric speed 18 mm^3/s (set 10-20 % under the Orca max-flow test result), PA 0.5 (Bowden PLA is usually 0.3-0.7: run the Orca PA test). Layer time 4 s keeps small parts cool."
 }
