@@ -20,7 +20,7 @@
     "0.96"
   ],
   "filament_max_volumetric_speed": [
-    "12"
+    "14"
   ],
   "nozzle_temperature": [
     "245"
@@ -83,7 +83,7 @@
     "20"
   ],
   "enable_pressure_advance": [
-    "0"
+    "1"
   ],
   "pressure_advance": [
     "0.65"
@@ -105,5 +105,5 @@
     "Dardexy PETG HS"
   ],
   "version": "1.9.0.0",
-  "notes": "ALL temps/flow/fan are GUESSES for Patron PETG HS. Tune flow, max volumetric speed, then PA via Klipper (printer.cfg 0.65, Bowden) (enable_pressure_advance off: Klipper owns PA). Use a silicone sock on the Volcano block."
+  "notes": "Patron PETG HS on the Volcano + Bowden hotend. Measured: PA 0.65 (Orca PA pattern, 28 Nov). GUESS until docs/CALIBRATION.md is done: temperature 245, flow ratio 0.96, max volumetric speed 14 mm^3/s (set it 10-20 % under the Orca max-flow test result). This profile sends PA to Klipper (enable_pressure_advance on); the printer.cfg value is only the fallback. Use a silicone sock on the Volcano block."
 }
