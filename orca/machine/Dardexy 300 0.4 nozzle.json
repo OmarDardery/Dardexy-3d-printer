@@ -11,34 +11,34 @@
     "0.4"
   ],
   "printable_area": [
-    "0x0",
-    "300x0",
-    "300x294",
-    "0x294"
+    "0x2",
+    "300x2",
+    "300x290",
+    "0x290"
   ],
   "printable_height": "294",
   "bed_exclude_area": [],
   "gcode_flavor": "klipper",
   "machine_max_acceleration_extruding": [
-    "3500"
+    "7000"
   ],
   "machine_max_acceleration_travel": [
-    "3500"
+    "7000"
   ],
   "machine_max_acceleration_x": [
-    "3500"
+    "7000"
   ],
   "machine_max_acceleration_y": [
-    "3500"
+    "7000"
   ],
   "machine_max_acceleration_z": [
     "150"
   ],
   "machine_max_speed_x": [
-    "350"
+    "250"
   ],
   "machine_max_speed_y": [
-    "350"
+    "250"
   ],
   "machine_max_speed_z": [
     "15"
@@ -105,10 +105,17 @@
   "before_layer_change_gcode": "",
   "printing_by_object_gcode": "",
   "default_filament_profile": [
-    "Dardexy PETG HS"
+    "Dardexy Patron PETG HS"
   ],
   "default_print_profile": "Dardexy 0.20mm Standard",
   "printer_settings_id": "Dardexy 300 0.4 nozzle",
   "version": "1.9.0.0",
-  "notes": "Print area and height are clipped to the Klipper travel (printer.cfg: Y max 294.5, Z max 294; 200 mm: X 205, Y 194.5, Z max 214; height kept at Klipper Z max 294 / 214). GUESS values: retraction (3.5 mm matches END_PRINT/PAUSE retract), clearances. Bowden. Klipper limits mirror printer.cfg."
+  "notes": "Limits mirror printer.cfg / printer_200.cfg (250 mm/s, 7000 mm/s^2, tuned 2026-12-16). emit_machine_limits_to_gcode is off: Klipper's own config is the limit, Orca only uses these for time estimates. 300: print area X 0-300, Y 2-290 (Klipper Y min 2, Y max 290), height = Klipper Z max 294. 200: X 205, Y 194, Z 214. Retraction 3.5 mm @ 40 mm/s is the Bowden starting point: run the Orca retraction test (docs/CALIBRATION.md step 14) and put the result here.",
+  "emit_machine_limits_to_gcode": "0",
+  "wipe": [
+    "1"
+  ],
+  "wipe_distance": [
+    "1.5"
+  ]
 }

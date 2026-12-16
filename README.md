@@ -66,6 +66,8 @@ The probe can't reach the right ≈ 22 mm or the rear ≈ 6.5 mm of the bed, so 
 
 ## Klipper reference config
 
+> The running config is [`klipper/printer.cfg`](klipper/printer.cfg): it follows the printer as it is today (HyperCube frame and carrier, X/Y homing at the + stops, probe −40/0) and is tuned for 250 mm/s and 7000 mm/s². Calibrate it with [docs/CALIBRATION.md](docs/CALIBRATION.md). The block below is the Rev 20.6 geometry target for the finished build.
+>
 > Measure your real −X and +Y stop positions against the bed's front-left corner before printing near the edges. The values below are for bed option B (Rev 20.6 frame).
 
 ```ini
