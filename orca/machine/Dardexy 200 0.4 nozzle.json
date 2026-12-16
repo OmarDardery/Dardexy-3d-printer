@@ -117,5 +117,6 @@
   ],
   "wipe_distance": [
     "1.5"
-  ]
+  ],
+  "default_bed_type": "High Temp Plate"
 }

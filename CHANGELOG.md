@@ -2,6 +2,13 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`docs/toolhead_hex.md`](docs/toolhead_hex.md), [`sim/z_fit.json`](sim/z_fit.json), [`sim/z_fit_200.json`](sim/z_fit_200.json).
 
+## OrcaSlicer bundle and test project (2026-12-16)
+- **omar's ask:** "Make the orca profile a 3mf which imports the printer, process, and filament profiles as a bundle."
+- **`orca/bundle/`:** `Dardexy 300.orca_printer` and `Dardexy 200.orca_printer` (File > Import > Import Configs: one printer, all four processes, both filaments), and `Dardexy 300 test cube.3mf` / `Dardexy 200 test cube.3mf` (20 mm cube on `0.20mm Standard` + `Patron PETG HS`, High Temp Plate). Import the bundle, then open the project; it selects the imported presets by name. Current Orca drops embedded presets that inherit from nothing, so the 3mf alone shows the settings as project presets you can save.
+- **`orca/build_bundle.py`** builds all four from the JSONs (standard-library Python; the 3mf is exported by the OrcaSlicer CLI so it holds Orca's own full settings) and with `--check` slices every printer × process × filament and both projects. `orca/shell.nix` gives Python and OrcaSlicer.
+- **Fixes found by slicing with OrcaSlicer 2.5.3:** `gcode_label_objects` was `"firmware"`, which Orca does not accept and replaced with off; now `"1"` in every process, so object labels really are on. Both printers now set `default_bed_type` High Temp Plate; Orca was defaulting to Cool Plate and sending bed 70 °C (PETG) and 40 °C (PLA) instead of 80 / 60 °C.
+- **Checks:** `build_bundle.py --check` passes: 16 combinations plus 2 projects slice with no warnings, right nozzle temperature and PA, object labels present, no arcs; projects send `BED_TEMP=80`. Rebuilding gives byte-identical files. Not tried in the Orca GUI.
+
 ## Klipper and OrcaSlicer tuned for 250 mm/s and 7000 mm/s² (2026-12-16)
 - **omar's ask:** best, repeatable quality at 250 mm/s and 7000 mm/s², as fast as possible without losing quality, ready for 17 Dec.
 - **`klipper/printer.cfg` follows the running printer:** live X/Y pins, X and Y home at their + stops (`310` / `290`), probe `−40 / 0` on the current carrier (`REV20.6` notes keep the hex-toolhead values), `max_velocity 250`, `max_accel 7000`, `minimum_cruise_ratio 0.5`, `square_corner_velocity 5`. X/Y drivers: 32 microsteps, `interpolate: False`, spreadCycle, `run_current 0.98`, `homing_speed 20`. Bed mesh 7 × 7 over `15,15 – 265,280`; screws-tilt points moved for the −40 probe; `max_extrude_only_distance 120`. `printer_200.cfg` gets the same motion and driver settings.

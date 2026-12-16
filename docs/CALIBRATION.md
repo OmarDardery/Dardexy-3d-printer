@@ -17,7 +17,7 @@ Written for the printer as it runs today (HyperCube 300 V2 frame, X and Y homing
 1. Copy `klipper/printer.cfg`, `klipper/macros.cfg` and `klipper/adxl_pico.cfg` to the printer's config folder (your usual `klipper-deploy.sh` from the homeserver repo, **without** `--fresh`, so PID and `z_offset` stay).
 2. `[mcu] serial` is `/dev/klipper-mcu`. If that alias is not set up on the homeserver, put back the by-id path you used before: `/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0`.
 3. `FIRMWARE_RESTART`. Mainsail should show no config error.
-4. In OrcaSlicer: File > Import > Import Configs, select every JSON in `orca/machine`, `orca/filament` and `orca/process`. Replace the old ones when asked.
+4. In OrcaSlicer: File > Import > Import Configs, pick `orca/bundle/Dardexy 300.orca_printer` (printer, every process and both filaments in one file). Replace the old ones when asked. Then open `orca/bundle/Dardexy 300 test cube.3mf`: it should come up on `Dardexy 300 0.4 nozzle`, `0.20mm Standard`, `Patron PETG HS`, High Temp Plate, with no "modified" mark.
 
 What changed from the config you ran on 16 Dec:
 
