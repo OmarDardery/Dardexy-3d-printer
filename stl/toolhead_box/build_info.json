@@ -1,12 +1,12 @@
 {
  "box_plate": {
-  "vol_cm3": 41.01,
+  "vol_cm3": 26.71,
   "watertight": true,
   "installed_bounds": [
    [
     -22.0,
-    -28.64,
-    -1.2
+    -20.2,
+    -7.0
    ],
    [
     22.0,
@@ -15,55 +15,76 @@
    ]
   ],
   "print_extents": [
-   44.2,
-   45.2,
+   50.0,
+   36.8,
    44.0
   ]
  },
- "box_cover": {
-  "vol_cm3": 24.26,
+ "box_clamp": {
+  "vol_cm3": 12.75,
   "watertight": true,
   "installed_bounds": [
    [
-    -37.25,
-    -75.5,
-    -18.0
+    -32.0,
+    -28.64,
+    -7.0
    ],
    [
-    25.3,
-    -19.5,
-    50.39
+    32.0,
+    -20.2,
+    27.0
    ]
   ],
   "print_extents": [
-   62.5,
-   68.4,
-   56.0
+   64.0,
+   34.0,
+   8.4
+  ]
+ },
+ "box_cover": {
+  "vol_cm3": 15.2,
+  "watertight": true,
+  "installed_bounds": [
+   [
+    -38.5,
+    -78.64,
+    -22.0
+   ],
+   [
+    25.5,
+    -28.64,
+    39.0
+   ]
+  ],
+  "print_extents": [
+   64.0,
+   61.0,
+   50.0
   ]
  },
  "box_duct": {
-  "vol_cm3": 17.86,
+  "vol_cm3": 6.66,
   "watertight": true,
   "installed_bounds": [
    [
-    -34.5,
-    -52.5,
-    -29.56
+    -8.0,
+    -62.0,
+    -29.8
    ],
    [
-    40.6,
-    6.0,
-    3.0
+    37.0,
+    -21.5,
+    -9.0
    ]
   ],
   "print_extents": [
-   75.1,
-   32.6,
-   58.5
+   20.8,
+   40.5,
+   45.0
   ]
  },
  "klipper_probe_offset": {
-  "x_offset": -28.0,
-  "y_offset": -20.36
+  "x_offset": -30.5,
+  "y_offset": -1.36
  }
 }

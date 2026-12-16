@@ -1,4 +1,4 @@
-"""Gantry checks for the box toolhead experiment (toolhead_box.py), with the rev 3 toolhead as reference:
+"""Gantry checks for the box toolhead (toolhead_box.py), with the rev 3 toolhead as reference:
 X-stop contact order, rear (+Y) reach against the rear stepper mounts / motors, front towers at the front limit,
 and the Y carriages / Y rails / frame tops under the side parts. Run per build: DARDEXY_VARIANT=200 python3 ..."""
 import os, sys
@@ -15,14 +15,15 @@ ZF = -19.85
 DY_CAR = 4.05
 side_parts, side_hw = S.build_all(write=False), S.hardware_box()
 keep = ("blower5015", "fan4010", "heatsink", "volcano_block", "probe_body", "carriage")
-side = union(list(side_parts.values()) + [side_hw[k] for k in keep])
+keep_box = keep + ("probe_nuts",)
+side = union(list(side_parts.values()) + [side_hw[k] for k in keep_box])
 op, oh = own_parts(), own_hw()
 own = union(list(op.values()) + [oh[k] for k in keep])
 xj = load_real_stock_xjoints()
 sm = load_real_stepper_mounts(P.FRAME_X_OUT, P.FRAME_Y_OUT)
 ft = union(list(load_real_front_towers(X_YRAIL, P.FRAME_Y_OUT).values()))
 x_motor, y_motor = X_YRAIL - 20.0, P.FRAME_Y_OUT / 2.0 + 8.0
-named = dict(side_parts); named.update({k: side_hw[k] for k in ("blower5015", "fan4010", "probe_body")})
+named = dict(side_parts); named.update({k: side_hw[k] for k in ("blower5015", "fan4010", "probe_body", "probe_nuts")})
 
 def yframe(sgn, y_beam):
     """Y carriage (MGN12H on the Y rail), the Y rail and the 2020 frame top under it, near the beam end."""
