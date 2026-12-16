@@ -15,7 +15,7 @@
   "sparse_infill_pattern": "crosshatch",
   "seam_position": "aligned",
   "reduce_infill_retraction": "1",
-  "gcode_label_objects": "firmware",
+  "gcode_label_objects": "1",
   "exclude_object": "1",
   "enable_arc_fitting": "0",
   "resolution": "0.012",
