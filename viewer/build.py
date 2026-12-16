@@ -356,11 +356,9 @@ def build(destination):
             mesh.apply_translation([-X_YRAIL if name == "StopL" else X_YRAIL, 0, -19.85])
         meshes[name] = pack(mesh)
 
-    for name, stem in (("OwnPlate", "box_plate"), ("OwnShroud", "box_cover"), ("OwnDuct", "box_duct")):
-        # box toolhead (docs/toolhead_box.md): plate, cover, duct; the duct's horn outlets derive from the E34M1
+    for name, stem in (("OwnPlate", "box_plate"), ("OwnClamp", "box_clamp"), ("OwnShroud", "box_cover"), ("OwnDuct", "box_duct")):
+        # box toolhead v2 (docs/toolhead_box.md): plate, hex belt clamp, cover, duct
         meshes[name] = pack(trimesh.load_mesh(REPO / "stl" / "toolhead_box" / f"{stem}_installed.stl"))
-    for name in ("e34m1_belt_grabbers",):   # stock E34M1 belt grabbers (Jonathan Harper, CC BY-NC-SA 4.0), placed
-        meshes[name] = pack(trimesh.load_mesh(Path(E34M1_DIR) / "installed" / f"{name}.stl"))
 
     # fans and probe where the box toolhead holds them (the hotend and carriage are unchanged)
     fy, fz = BOX.Y_F, BOX.FAN_ZC

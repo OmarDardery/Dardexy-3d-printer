@@ -205,7 +205,7 @@ def _duct_solids(g):
     pl = box(PL["x0"] + g, PL["x1"] - g, PL["y0"] + g, PL["y1"] - g, D_Z0 + g, PL["z1"] - g)
     legs = []
     for L, ztop in ((FL, -16.0), (RL, -9.0)):
-        legs.append(box(LEG_X0 + g, PL["x0"] + 1.0, L["y0"] + g, L["y1"] - g, D_Z0 + g, top_in - g))
+        legs.append(box(LEG_X0 + g, PL["x0"] + 1.0 + g, L["y0"] + g, L["y1"] - g, D_Z0 + g, top_in - g))
         legs.append(box(LEG_X0 + g, X_R - W - 0.3 - g, L["y0"] + g, L["y1"] - g, D_Z0 + g, ztop - g))
     rear_up = box(X_R - W - 1.0, X_R, RL["y0"] + g, RL["y1"] - g, D_Z0 + g, -9.0 - g)   # rear leg: no wall above
     return union([pl, rear_up] + legs)
@@ -259,8 +259,8 @@ def _tm(M):
     return t if t.is_watertight else to_trimesh(M)
 
 
-# print orientations: plate on its side, clamp on its front face, cover on its fan face, duct on its flange face
-ROT = {"box_plate": [0, 90, 0], "box_clamp": [90, 0, 0], "box_cover": [90, 0, 0], "box_duct": [0, -90, 0]}
+# print orientations: plate on its side, clamp on its front face, cover on its fan face, duct upright (bottom on the bed)
+ROT = {"box_plate": [0, 90, 0], "box_clamp": [90, 0, 0], "box_cover": [90, 0, 0], "box_duct": [0, 0, 0]}
 
 
 def build_all(write=True):

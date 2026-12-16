@@ -39,7 +39,7 @@ The thumb nut bears on the beam's underside: Ø18 mm max.
 | Item | 300 | 200 |
 |---|---|---|
 | MGN12 rail 500 mm (3 in both) | cut 375 + 350 + 350 | cut 275 + 250 + 250, one per rail |
-| Rail holes: M3×8 + M3 T-nut | 43 | **31** (M3×8 total 53, M3 T-nuts 33: the 300 packs are plenty) |
+| Rail holes: M3×8 + M3 T-nut | 43 | **31** (M3×8 total 51, M3 T-nuts 33: the 300 packs are plenty) |
 | GT2 belt | 3.8 m used | **3.0 m** used; 5 m still fine |
 | M3×40 | 0 | **4** bed screws (Flux 25236, 1 pack) |
 | Bed screws | 4× M4×40 | replaced by the 4× M3×40 above |
@@ -51,8 +51,8 @@ The thumb nut bears on the beam's underside: Ø18 mm max.
 Sides 396 × 490, rear 378 × 490, door 377 × 488, lid 384 × 396 (300: 496 × 570, 478 × 570, 477 × 568, 484 × 496).
 
 ## Klipper
-Use [`klipper/printer_200.cfg`](klipper/printer_200.cfg) with the same `macros.cfg`: X −6.25..205, Y 0..194.5, Z 0..218, mesh 10,10 .. 174,171, bed centre 100,100.
-Gantry reach from the sim: nozzle X ±105.25, Y −117.89..76.21 (210.5 × 194.1 mm), so about 200 × 194 mm of printable area; the M12 probe reaches X ≤ 177.0, Y ≤ 174.1 in bed coordinates.
+Use [`klipper/printer_200.cfg`](klipper/printer_200.cfg) with the same `macros.cfg`: X −6.25..205, Y 0..194.5, Z 0..218, mesh 10,10 .. 171,190, bed centre 100,100.
+Gantry reach from the sim: nozzle X ±105.25, Y −117.89..76.21 (210.5 × 194.1 mm), so about 200 × 194 mm of printable area; the M12 probe reaches X ≤ 174.5, Y ≤ 193.1 in bed coordinates.
 
 ## Z clearance
 `DARDEXY_VARIANT=200 python3 cad/z_clearance.py` (bed at the nozzle): the bed holder clears the top holder by 4.2 mm and the X beams by 4.0 mm (300 build: 3.5 / 4.0). `cad/z_fit_sim.py`: no contact from Z 0 to 218, first contact at 221. Passes.

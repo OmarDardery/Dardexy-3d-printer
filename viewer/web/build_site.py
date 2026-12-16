@@ -103,7 +103,7 @@ def footer(pre):
     man = f'<a href="{pre}manual/">Manual</a> · ' if MANUAL else ""
     return f"""<footer class="footer">
   <div class="footer-legal"><p><b>Dardexy</b> {E(D.REV)} · open-source CoreXY printer · <a href="{o}guide/">Guide</a> · <a href="{o}bom/">BOM</a> · <a href="{o}viewer/">3D model</a> · {man}<a href="{D.REPO}">Source</a> · <a href="{D.BLOB}CHANGELOG.md">Changelog</a></p>
-  <p class="muted">Toolhead belt grabbers and duct derive from E34M1 © 2023 Jonathan Harper, CC BY-NC-SA 4.0 (own parts under the same licence). ZeroG Mercury One.1 by ZeroG Design.</p></div>
+  <p class="muted">Own toolhead parts CC BY-NC-SA 4.0 (earlier toolheads used E34M1 © 2023 Jonathan Harper parts; the box v2 uses none). ZeroG Mercury One.1 by ZeroG Design.</p></div>
 </footer>
 <div class="kbar" data-kbar hidden>
   <div class="kbar-backdrop" data-kbar-close></div>
@@ -353,7 +353,7 @@ def home():
 </div></div>
 <div class="wrap"><div class="banner" role="note"><details><summary><b>Not yet test-printed.</b> The toolhead is verified in CAD and airflow simulation only; expect a fit iteration on the first print.</summary>
   <ul>
-    <li><b>Toolhead:</b> the own 3-part box toolhead (carrier plate, 3-face cover, fan duct) is the build toolhead in the guide, BOM and 3D model. Details and CFD results are in <a href="{D.BLOB}docs/toolhead_box.md">docs/toolhead_box.md</a>. It reuses the E34M1 belt grabbers and Dual Horns duct shapes (Jonathan Harper, CC BY-NC-SA 4.0).</li>
+    <li><b>Toolhead:</b> the own box toolhead v2 (carrier plate, hex belt clamp, open 3-wall cover, side-mounted duct) is the build toolhead in the guide, BOM and 3D model. Details and CFD results are in <a href="{D.BLOB}docs/toolhead_box.md">docs/toolhead_box.md</a>. Earlier versions reused E34M1 parts (Jonathan Harper, CC BY-NC-SA 4.0).</li>
     <li><b>Acceptance tests:</b> the last guide phase covers the fit check before real prints.</li>
     <li><b>Verified in simulation:</b> collisions, screw lengths and belt length come from the CAD sim in the repo.</li>
   </ul></details></div></div>

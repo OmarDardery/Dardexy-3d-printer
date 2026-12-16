@@ -63,7 +63,7 @@
   ]
  },
  "box_duct": {
-  "vol_cm3": 6.66,
+  "vol_cm3": 6.65,
   "watertight": true,
   "installed_bounds": [
    [
@@ -78,9 +78,9 @@
    ]
   ],
   "print_extents": [
-   20.8,
+   45.0,
    40.5,
-   45.0
+   20.8
   ]
  },
  "klipper_probe_offset": {

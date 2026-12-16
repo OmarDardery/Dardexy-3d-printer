@@ -1,6 +1,6 @@
 # Bill of materials (single list)
 
-Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIST.md](PARTS_LIST.md), [PARTS_LIST_200.md](PARTS_LIST_200.md), [BUILD_KIT.md](BUILD_KIT.md). Toolhead = box toolhead, 3 printed parts (final build). Prices EGP, Cairo, Dec 2026. **MISSING** = not in any earlier list.
+Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIST.md](PARTS_LIST.md), [PARTS_LIST_200.md](PARTS_LIST_200.md), [BUILD_KIT.md](BUILD_KIT.md). Toolhead = box toolhead v2, 4 printed parts (final build). Prices EGP, Cairo, Dec 2026. **MISSING** = not in any earlier list.
 
 ## Frame
 
@@ -40,20 +40,19 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| M3x8 SHCS | 61 | 49 | rails 43 (200: 31), X-joints 8, box toolhead 8 (carriage 4, cover 4), door catches 2 | buy | Flux Electronix 25340 (12/pack: 6 packs, 200 mm: 5) | 72 | 200 mm: 60 |
-| M3x12 SHCS | 4 | 4 | handles 4 | buy | Flux Electronix 25683 (1 pack) | 12 |  |
+| M3x8 SHCS | 59 | 47 | rails 43 (200: 31), X-joints 8, box toolhead 6 (carriage 4, duct 2), door catches 2 | buy | Flux Electronix 25340 (12/pack: 6 packs, 200 mm: 5) | 72 | 200 mm: 60 |
+| M3x12 SHCS | 5 | 5 | handles 4, belt clamp 1 | buy | Flux Electronix 25683 (1 pack) | 12 |  |
 | M3x10 SHCS | 8 | 8 | Z motors 8 (from the top of the bottom holder) | buy | counter |  |  |
-| M3x16 SHCS | 11 | 11 | 4010 2, probe clamp 1, lid corners 4, heatsink 2, tension towers 2 | buy | Ampere / LampaTronics counter |  | pack size unconfirmed; need 11 |
-| M3x20 SHCS | 16 | 16 | Z brass nuts 8, stepper towers 6, 5015 2 | buy | Flux Electronix 25151 (2 packs) | 28 |  |
+| M3x16 SHCS | 14 | 14 | 4010 2, belt clamp 4, lid corners 4, heatsink 2, tension towers 2 | buy | Ampere / LampaTronics counter |  | pack size unconfirmed; need 14 |
+| M3x20 SHCS | 15 | 15 | Z brass nuts 8, stepper towers 6, 5015 1 | buy | Flux Electronix 25151 (2 packs) | 28 |  |
 | M3x30 SHCS | 6 | 6 | X-joint tops 6 | buy | Flux Electronix 24966 | 18 |  |
-| M3x25 SHCS | 2 | 2 | box duct to cover floor | buy | counter (or cut 2 spare M3x30) |  |  |
 | M3x40 SHCS | 0 | 4 | own toolhead needs none; 200 mm bed screws only | buy | Flux Electronix 25236 | 25 | 300 mm: skip. 200 mm: 1 pack, check >=4 |
 | M3x50 SHCS | 3 | 3 | hinge pins | buy | counter |  |  |
 | M3x10 button head | 72 | 72 | enclosure panels (door magnet strikes use M3x8) | buy | counter |  |  |
-| M3 hex nut | 99 | 99 | enclosure 85, Z 8 (brass nuts), gantry/toolhead 6 | buy | Flux Electronix 24566 (15 packs) | 75 |  |
+| M3 hex nut | 98 | 98 | enclosure 85, Z 8 (brass nuts), gantry 5 | buy | Flux Electronix 24566 (15 packs) | 75 |  |
 | M3 flat washer | 21 | 21 | toolhead, X-joint bottoms 8-16, optional Z motors 8 | buy | Flux Electronix 25386 (4 packs) | 12 | 21-37 depending on options |
 | M3 spring T-nut | 43 | 31 | rails | buy | Flux Electronix 27186 (50) | 250 |  |
-| M3 insert 4.25 OD x 4 | 20 | 20 | X-joints 6, front towers 2, box toolhead 12 (plate 6: heatsink 2, cover 4; cover 6: 4010 2, 5015 2, duct 2); buy 30 | buy | Flux Electronix 25583 | 120 |  |
+| M3 insert 4.25 OD x 4 | 20 | 20 | X-joints 6, front towers 2, box toolhead 12 (plate 5: belt clamp; clamp 2: heatsink; cover 5: 4010 2, 5015 1, duct 2); buy 30 | buy | Flux Electronix 25583 | 120 |  |
 | M5x8 SHCS | 48 | 48 | enclosure 42, tension plates 4, X stops 2 | buy | Flux Electronix 24164 (5 packs) | 60 |  |
 | M5x10 SHCS | 31 | 31 | enclosure 28, Y bumpers 2, cable arm 1 | buy | Flux Electronix 24482 (3 packs) | 36 |  |
 | M5x12 SHCS | 37 | 37 | feet 8, X-joints 4, cable arm 1, Z holders 12, Z bed beam cradles 8, bed-holder pinch 4 | buy | Flux Electronix 24721 (4 packs) | 48 |  |
@@ -89,9 +88,8 @@ The gantry has **10 idler pins**, each 5 mm x 30 mm: front towers 2, stepper mou
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| Box toolhead: plate, cover, duct | 3 | 3 | stl/toolhead_box/ | print |  |  | replaces rev 3 (stl/legacy/rev3_toolhead/); not yet printed or test-fitted |
-| E34M1 belt grabber (print) | 2 | 2 | stl/toolhead/e34m1/print/e34m1_belt_grabber.stl, CC BY-NC-SA 4.0 | print |  |  | held by plate notches, no screws |
-| M3x20 (5015 to cover) | 2 | 2 | 5015 ears on the cover's right face | buy | counted in M3x20 above |  |  |
+| Box toolhead v2: plate, belt clamp, cover, duct | 4 | 4 | stl/toolhead_box/ | print |  |  | replaces rev 3 (stl/legacy/rev3_toolhead/); not yet printed or test-fitted |
+| M3x20 (5015 to cover) | 1 | 1 | 5015 rear ear on the cover's right face (front ear on a peg) | buy | counted in M3x20 above |  |  |
 | CR-10 heatsink + coupler, bimetal heatbreak, Volcano block + 0.4 CHT nozzle, silicone sock | 1 | 1 |  | reuse | stock |  |  |
 | Heater cartridge 50 W 24 V | 1 | 1 |  | reuse | stock |  |  |
 | NTC 100K thermistor, metal-cased | 1 | 1 | Generic 3950 | reuse | stock |  |  |

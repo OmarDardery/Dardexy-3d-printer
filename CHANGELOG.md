@@ -2,6 +2,13 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`sim/report.json`](sim/report.json).
 
+## Box toolhead v2: belt clamp, open cover, side duct (2026-12-16)
+- **Toolhead (omar):** 4 printed parts. The plate's front face now stops just behind the belts; a **hex belt clamp** (5× M3, belts between the screws, toothed channels) holds the belt ends and carries the heatsink; the **cover** is a plain 3-wall box (40 × 50, no top, bottom or shroud) with the 4010 in front, the 5015 + duct on the right and a grille + M12 probe block on the left; the **duct** screws sideways onto the right face. E34M1 belt grabbers dropped. [docs/toolhead_box.md](docs/toolhead_box.md).
+- **Klipper (both configs):** probe `x_offset: -30.5`, `y_offset: -1.36` (were -28.0 / -20.36); `mesh_max` 271, 290 (200: 171, 190); probe over bed centre at 180.5, 151.36 (200: 130.5, 101.36).
+- **Hardware:** inserts 20 (toolhead 12: plate 5, clamp 2, cover 5); M3×8 61 → 59 (200: 49 → 47), M3×12 4 → 5, M3×16 11 → 14, M3×20 16 → 15, M3×25 dropped, M3 nuts 98.
+- **Batch 5 re-sliced:** 3h 33m / 68 g (was 4h 34m / 92 g); overnight plate n1 7h 22m / 155 g.
+- **Checks:** 0 mm³ overlaps; X-stop contact unchanged on both builds; cover clears the front frame top by 2 mm.
+
 ## Box toolhead is the build toolhead (2026-12-12)
 - **Toolhead:** the 3-part box toolhead (`cad/toolhead_box.py`, [docs/toolhead_box.md](docs/toolhead_box.md); plate, 3-face cover, duct) replaces rev 3 in the guide, BOM, parts list, site, 3D viewer, manual, zip and print plates. Rev 3's STLs moved to `stl/legacy/rev3_toolhead/`; `docs/toolhead_own.md` is marked superseded.
 - **Klipper (both configs):** probe `x_offset: -28.0`, `y_offset: -20.36` (were -26.5 / -12.36); `safe_z_home` 178, 170.36 (200: 128, 120.36); `mesh_max` 274, 271 (200: 174, 171).
