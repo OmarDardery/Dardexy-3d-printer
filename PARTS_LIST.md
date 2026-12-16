@@ -18,21 +18,23 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 5 | **Toolhead (hex-clamp):** `hex_plate`, `hex_clamp`, `hex_cover`, `hex_duct` (`stl/toolhead_hex/`; no E34M1 parts) | none (auto brim) | 2h 37m | 54 g |
 | 6 | Y homing bumper L/R (2), X stop block L/R (2) | none | 59m | 20 g |
 | 7 | Rear split-loom arm (1) | none | 49m | 17 g |
-| 8 | Z bed holder v8 (1, bolts to the Flux 310 steel plate): **print twice** (upright, 45°) | normal (snug) under spine & pads | 4h 41m ×2 | 121 g ×2 |
-| 9 | Z bottom holder (1): **print twice** (235 mm long, straight; top face down, lip up) | none | 3h 47m ×2 | 116 g ×2 |
-| 10 | Z top holder (1): **print twice** (235 mm long, straight; underside down, lip up) | none | 4h 35m ×2 | 143 g ×2 |
+| 8 | Z bed holder v8 (1, bolts to the Flux 310 steel plate): **print twice** (upside down: the two pads on the plate, 45°) | tree supports under the spine (≤ 22 mm tall), 8 mm brim | 3h 16m ×2 | 78 g ×2 |
+| 9 | Z bottom holder (1): **print twice** (235 mm long, straight; top face down, lip up) | none | 2h 22m ×2 | 86 g ×2 |
+| 10 | Z top holders (2, both on one plate): **print once** (235 mm long, straight; underside down, lip up) | 8 mm brim | 5h 21m | 213 g |
 | 11 | Frame foot (4, 65 mm tall), 20 % infill | none | 7h 06m | 192 g |
 | 12 *(optional, phase 2)* | Enclosure side gusset (8), front gusset (2), 20 % infill | none | 6h 19m | 189 g |
 | 13 *(optional, phase 2)* | Rear gusset (4), rear standoff (4), hinge side/door (3+3), handle (2), 20 % infill | none | 7h 43m | 214 g |
 | 14 *(optional, phase 2)* | Side standoff (8), corner bracket (4), lid corner (4), magnet catch (2), PC4 grommet (1), cable grommet (1), 20 % infill | none | 3h 52m | 94 g |
 
-All batches are sliced in OrcaSlicer 2.3.1 (Bambu X1C 0.4 profile, PETG HS, Textured PEI at 70 °C, auto brim) and go in `final_plates/300/` and `final_plates/200/`. Batches 5 and 8–10 were re-sliced for Rev 20.6 with the Orca command line and its stock X1C presets (0.20 mm Standard, Generic PETG HF, 4 walls, 5 top/bottom layers, 40 % gyroid). Their weights match the older plates within about 1 g, but the time estimates can differ by up to about 20 % from the GUI-sliced plates, so treat print times as estimates.
+All batches are sliced in OrcaSlicer 2.3.1 (Bambu X1C 0.4 profile, PETG HS, Textured PEI at 70 °C, auto brim) and go in `final_plates/300/` and `final_plates/200/`. Batch 5 was re-sliced for Rev 20.6, with the Orca command line and its stock X1C presets (0.20 mm Standard, Generic PETG HF, 4 walls, 5 top/bottom layers, 40 % gyroid). Batches 8–10 were re-sliced for speed on 2026-12-15 with the nozzle at 240 °C (the stock 220 °C is too cool for the fast walls): 0.28 mm layers (0.2 mm first layer), 3 walls, 4 top/bottom layers, 20 % crosshatch; the scripts are in [`cad/slicing/`](cad/slicing/). Time estimates can differ by up to about 20 % from the GUI-sliced plates, so treat print times as estimates.
+
+**Batches 8–10 (Z holders), print settings:** inner walls and infill at 10000 mm/s² (outer wall 5000), supports 80 mm/s (interface 60), avoid crossing walls. The bed holder plate keeps the default and travel acceleration at 5000 mm/s² so the tree supports stay standing. The bed holder prints **upside down**, standing on its two flat pads (985 mm² on the plate; 200 build 802 mm²), rotated 45°, with an 8 mm brim and organic tree supports (25° overhang) under the spine and the tower ends, at most 22 mm tall. It used to print upright on its two tower ends with snug supports up to 55 mm tall, and the supports got knocked over mid-print. A few small tree tips go into the four M3 nut pockets around the brass nut: pick them out before fitting the nuts. The bottom and top holders print flat with no supports; the plates with two holders (300 top holders, both 200 plates) get Orca's auto brim.
 
 **Batches 12–14 are the enclosure (about 17.9 h, 497 g). PETG does not need it, so print it later, once the printer runs.**
 
-**Total ≈ 65.5 h and ~1.74 kg PETG-HS, 17 plates** (batches 8–10 printed twice; without the enclosure ≈ 47.6 h and ~1.25 kg). 200 mm build: ~60.5 h, ~1.62 kg, 15 plates ([PARTS_LIST_200](PARTS_LIST_200.md)).
+**Total ≈ 56.0 h and ~1.52 kg PETG-HS, 16 plates** (batches 8 and 9 printed twice; without the enclosure ≈ 38.1 h and ~1.03 kg). 200 mm build: ~53.7 h, ~1.44 kg, 15 plates ([PARTS_LIST_200](PARTS_LIST_200.md)).
 
-**Z holders v6:** one bottom + one top block per side replace the 4 rod holders, motor mount and lead-screw top holder. They are a rectangle with a zigzag truss inside and 0.2 mm sacrificial print bridges; 235 mm long on the 300 build (rods 209.4 mm apart, bed holder v8), one per plate, and 197 mm on the 200 build (rods 177 mm apart), two side by side.
+**Z holders v6:** one bottom + one top block per side replace the 4 rod holders, motor mount and lead-screw top holder. They are a rectangle with a zigzag truss inside and 0.3 mm sacrificial print bridges (at least one layer at 0.28 mm); 235 mm long on the 300 build (rods 209.4 mm apart, bed holder v8), bottom holders one per plate and both top holders on one plate, and 197 mm on the 200 build (rods 177 mm apart), two side by side.
 
 **Material:**
 - All parts are PETG-HS. Fit the silicone sock on the Volcano block and do the BUILD_KIT 7a heat check. If the duct's outlets droop, reprint it in ASA.

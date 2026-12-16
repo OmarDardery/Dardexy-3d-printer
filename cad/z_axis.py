@@ -7,17 +7,17 @@ carriage plate's bolt points; 200 build: 177 = the Flux 214 plate's bolt points)
 
 Printed parts (one side; x2 for both sides):
   z_bottom_holder   x1  v6: 12 mm block on top of the bottom side 2020 (rectangle outline, zigzag truss inside), clip lip +
-                        45-deg key on the 2020's inner face, 3x M5x12 + T-nut from the top (0.2 mm print bridges), 2 blind
+                        45-deg key on the 2020's inner face, 3x M5x12 + T-nut from the top (0.3 mm print bridges), 2 blind
                         rod pockets (4 mm floor), NEMA17 under it in a 3 mm recess (4x M3x10 from the top, 4 mm thread
-                        in motor, Ø7.4 washer counterbores + 0.2 mm print bridges)
+                        in motor, Ø7.4 washer counterbores + 0.3 mm print bridges)
   z_top_holder      x1  v6: 18 mm block under the top side 2020, same layout with the 608ZZ pocket (45-deg cone + Ø10.5
-                        through-bore above so the screw never jams); 3x M5x12 + T-nut from below (0.2 mm bridges).
+                        through-bore above so the screw never jams); 3x M5x12 + T-nut from below (0.3 mm bridges).
                         The rods (370 mm / 200 build 290) are captured between the pockets (1.0 mm axial play)
   z_bed_holder      x1  bed holder v8 (both builds). Two LM8LUU towers joined at the top by a 10 mm spine (TR8x8 brass
                         nut under it, 4x M3x12 upward into deep nut traps); one arm per tower runs inward to a flat
                         pad under the Flux steel plate's carriage bolt at the narrow end of an outer slot (1x M5x20,
                         200 build M4x20, + fender washer + nut per corner, zero drilling). M5x12 + nut pinch per
-                        tower. Prints upright at 45 deg with snug supports under spine/pads.
+                        tower. Prints upside down (plate pads on the bed) at 45 deg with tree supports under the spine.
   z_bed_carriage    x1  (reference, not printed) Flux Electronix steel Y-axis carriage plate (SKU 26737 for 310x310 /
                         SKU 26813 for 214x214), 2.5 mm (214 plate: 3 mm assumed) steel X-plate with 4 bed-screw corners and slots;
                         M4x35 FHCS (200: M3x35 FHCS) down through bed, spring and plate into thumb nut underneath.
@@ -161,15 +161,15 @@ def _clip_lip(z0, z1, zkey, chamfer_sign):
 
 def bottom_holder():
     """Bottom-local (z = 0 on top of the bottom side 2020, which spans u -20..0, z -20..0). One 12 mm block per side on
-    top of the 2020: 3x M5x12 down into T-nuts (0.2 mm print bridges), clip lip + 45-deg key, 2 blind rod pockets (4 mm
-    floor), and NEMA17 in a 3 mm recess (4x M3x10 from top: 4 mm in motor, Ø7.4 counterbore + 0.2 mm bridges). Prints top face down."""
+    top of the 2020: 3x M5x12 down into T-nuts (0.3 mm print bridges), clip lip + 45-deg key, 2 blind rod pockets (4 mm
+    floor), and NEMA17 in a 3 mm recess (4x M3x10 from top: 4 mm in motor, Ø7.4 counterbore + 0.3 mm bridges). Prints top face down."""
     A, R, ye, T = AXIS_U, ROD_DY, HOLDER_YE, HB_TB
     m = _ext_z(_smooth(_rect(-20, HOLDER_U1_BOT, -ye, ye), 5.0, 0), 0, T) + _clip_lip(-LIP_H, 0.01, -10.0, +1)
     pads = [_circ(-10, y, 18) for y in _holder_screw_y()] + [_circ(A, y, 22) for y in (-R, R)] + \
         [_smooth(_rect(A - NEMA_SQ / 2 - 4, HOLDER_U1_BOT, -NEMA_SQ / 2 - 4, NEMA_SQ / 2 + 4), 4, 0)]
     m -= _truss_cut(-20, HOLDER_U1_BOT, pads, 0, T)
     for y in _holder_screw_y():
-        m -= zcyl(-10, y, -1, 5.8, M5)                              # 0.2 mm sacrificial bridge
+        m -= zcyl(-10, y, -1, 5.7, M5)                              # 0.3 mm sacrificial bridge (>= 1 layer at 0.2 or 0.28 mm)
         m -= zcyl(-10, y, 6.0, T + 1, 10.0)                        # M5x12 head, 6 mm of block under it
     for y in (-R, R):
         m -= zcyl(A, y, ROD_FLOOR, T + 1, ROD_D + 0.1)              # blind rod pocket (8 mm deep)
@@ -178,14 +178,14 @@ def bottom_holder():
     for du in (-1, 1):
         for dy in (-1, 1):
             u, y = A + du * NEMA_HOLE / 2, dy * NEMA_HOLE / 2
-            m -= zcyl(u, y, -1, MOTOR_FACE + 5.8, M3)               # 0.2 mm bridge; 4.0 mm engagement into NEMA17
+            m -= zcyl(u, y, -1, MOTOR_FACE + 5.7, M3)               # 0.3 mm bridge; 4.0 mm engagement into NEMA17
             m -= zcyl(u, y, MOTOR_FACE + 6.0, T + 1, 7.4)           # M3x10 head, 6 mm under head, fits M3 washer
     return m
 
 
 def top_holder():
     """Top-local (z = 0 at the underside of the top side 2020, which spans u -20..0, z 0..20). One 18 mm block per side
-    under the 2020: 3x M5x12 up into T-nuts (0.2 mm print bridges), clip lip + 45-deg key, 2 blind rod pockets (5 mm roof)
+    under the 2020: 3x M5x12 up into T-nuts (0.3 mm print bridges), clip lip + 45-deg key, 2 blind rod pockets (5 mm roof)
     and 608ZZ pocket with a 45-deg cone into a Ø10.5 through-bore. Prints underside down (lip up)."""
     A, R, ye, T = AXIS_U, ROD_DY, HOLDER_YE, HB_TT
     outline = _smooth(_rect(-20, HOLDER_U1_TOP, -ye, ye), 5.0, 0)
@@ -199,7 +199,7 @@ def top_holder():
     pads = [_circ(-10, y, 18) for y in _holder_screw_y()] + [_circ(A, y, 22) for y in (-R, R)] + [_circ(A, 0, 34)]
     m -= _truss_cut(-20, HOLDER_U1_TOP, pads, -T, 0)
     for y in _holder_screw_y():
-        m -= zcyl(-10, y, -5.8, 1, M5)                              # 0.2 mm sacrificial bridge
+        m -= zcyl(-10, y, -5.7, 1, M5)                              # 0.3 mm sacrificial bridge (>= 1 layer at 0.2 or 0.28 mm)
         m -= zcyl(-10, y, -T - 1, -6.0, 10.0)                      # M5x12 from below, 6 mm of block under the head
     for y in (-R, R):
         m -= zcyl(A, y, -T - 1, -ROD_ROOF, ROD_D + 0.1)             # blind rod pocket (13 mm deep)
@@ -364,8 +364,8 @@ def bed_holder():
         y = s * R
         m -= zcyl(A, y, zb - 1, zh + 1, LM8LUU_D + 0.15)                     # LM8LUU bore
         m -= box(A - 25, A, y - 0.75, y + 0.75, zb - 1, zh + 1)              # pinch slot
-        m -= _tear_y(HB_PINCH_U, y - 9, y + 9, zm, M5)                       # M5x12 pinch
-        m -= _tear_y(HB_PINCH_U, y + 4, y + 9, zm, M5_HEAD)
+        m -= _tear_y(HB_PINCH_U, y - 9, y + 9, zm, M5, down=True)            # M5x12 pinch (holder prints upside down)
+        m -= _tear_y(HB_PINCH_U, y + 4, y + 9, zm, M5_HEAD, down=True)
         m -= m3.Manifold.cylinder(6, M5_NUT_AF / math.sqrt(3), M5_NUT_AF / math.sqrt(3), 6).rotate([0, 0, 30]) \
             .rotate([-90, 0, 0]).translate([HB_PINCH_U, y - 9, zm])           # nut trap (-y)
         b0, b1 = (bu - V8_BOLT_PLAY, y), (bu + V8_BOLT_PLAY, y)
@@ -456,7 +456,8 @@ def drop(t):
 PRINT = {   # name -> (builder, rotation for printing [deg about x, y, z])
     "z_bottom_holder": (bottom_holder, [180, 0, 0]),     # top face on the bed, lip up
     "z_top_holder": (top_holder, [0, 0, 0]),              # underside on the bed (608 + rod pockets open onto it), lip up
-    "z_bed_holder": (bed_holder, [0, 0, 45]),             # upright, towers on the bed (snug supports under spine/arms); 45 deg fits 256 mm X1C plate
+    "z_bed_holder": (bed_holder, [180, 0, 45]),           # upside down: the two plate pads on the bed, short tree supports under the spine
+                                                          # (upright on the tower ends, its 35-55 mm supports got knocked over); 45 deg fits 256 mm X1C plate
     "frame_foot": (frame_foot, [0, 0, 0]),
 }
 

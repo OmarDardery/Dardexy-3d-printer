@@ -98,14 +98,14 @@ def rules(v):
         ("2020 420 beam", f"2020 {top_x} beam"),
         ("MGN12 375", f"MGN12 {v['rail_x']}"),
         # plates: batch 8 takes the 200 bed holder (still ×2); 9 and 10 hold both 200 holders on one plate
-        ("~65.5 h · ~1.74 kg · 17 plates (batches 8–10 ×2)", "~60.5 h · ~1.62 kg · 15 plates (batch 8 ×2)"),
+        ("~56.0 h · ~1.52 kg · 16 plates (batches 8–9 ×2)", "~53.7 h · ~1.44 kg · 15 plates (batch 8 ×2)"),
         # bed holder v8 on the Flux 214 plate: rods 177 mm apart, M4 carriage bolts (cad/z_axis.py CAR_BOLT 88.5)
         ("should be 209.4 mm apart", "should be 177 mm apart"),
         ("M5×20 + M5 fender washers", "M4×20 + M4 fender washers"),
         ("into M5 washers + M5 hex nuts underneath", "into M4 washers + M4 hex nuts underneath"),
         ("four M5×20 carriage bolts", "four M4×20 carriage bolts"),
         ("thumb nut (Ø22 max)", "thumb nut (Ø18 max)"),
-        ("Batches 8–10 (Z bed holder, bottom holder, top holder) print twice.", "Batch 8 (200 mm Z bed holder) prints twice; batches 9 and 10 hold both 200 mm holders on one plate."),
+        ("Batches 8 and 9 (Z bed holder, bottom holder) print twice; batch 10 holds both top holders.", "Batch 8 (200 mm Z bed holder) prints twice; batches 9 and 10 hold both 200 mm holders on one plate."),
         ("Batch 9 ×2", "Batch 9"),
         ("Batch 10 ×2", "Batch 10"),
         # enclosure
@@ -158,7 +158,7 @@ def item_overrides(v):
         "M3×8 SHCS": dict(qty="48", buy="5 packs", used="Rails 31 · X-joints 8 · hex toolhead 7 · door catches 2"),
         "M4×35 FHCS": dict(name="M3×35 FHCS", qty="4", source="buy", store="Counter", spec="Countersunk bed screws + springs + M3 thumb nuts (≤ Ø18 mm)", note="214 MK2b bed has Ø3.2 M3 holes"),
         "Heated bed": dict(spec=f"{v['bed']} × {v['bed']}, {v['hole']} × {v['hole']} M3 holes"),
-        "PETG-HS filament": dict(qty="1.62 kg", buy="2 kg"),
+        "PETG-HS filament": dict(qty="1.44 kg", buy="2 kg"),
         "M5×20 SHCS": dict(name="M4×20 SHCS", used="Z steel carriage plate to the bed-holder pads (4 slot ends, Ø5.4)"),
         "M5 fender washer": dict(name="M4 fender washer", spec="~12 mm OD", used="Top of the steel carriage plate's slots under the M4×20 heads (+ 4× M4 washer + M4 nut under the pads)"),
     }
@@ -207,9 +207,9 @@ def apply(key, data):
                 w, h = panel[it["name"].split(", ", 1)[1]]
                 it.update(spec=f"{w} × {h} mm, 3 mm clear", file=it["file"].replace("dxf/enclosure/", "dxf/enclosure_200/"))
     # 200 mm: batch 8 takes the 200 bed holder (×2); 9 and 10 hold both (shorter) holders on one plate.
-    swap = {8: (8, "Z bed holder ×2 (200 mm)", "Print twice · 1 v8 holder per plate · upright, 45°, supports under spine & pads", "3h 46m", 97),
-            9: (9, "Z bottom (200 mm)", "Both bottom holders on one plate", "6h 09m", 199),
-            10: (10, "Z top (200 mm)", "Both top holders on one plate", "7h 29m", 246)}
+    swap = {8: (8, "Z bed holder ×2 (200 mm)", "Print twice · 1 v8 holder per plate · upside down on its pads, 45°, tree supports under the spine", "2h 51m", 63),
+            9: (9, "Z bottom (200 mm)", "Both bottom holders on one plate", "4h 00m", 152),
+            10: (10, "Z top (200 mm)", "Both top holders on one plate", "4h 36m", 183)}
     plates = [p for p in plates if p[0] not in swap] + [(swap[p[0]][0], swap[p[0]][1], "", swap[p[0]][3] or p[3], swap[p[0]][4] or p[4], swap[p[0]][2])
                                                         for p in data.PLATES if p[0] in swap]
     plates.sort(key=lambda p: p[0])
