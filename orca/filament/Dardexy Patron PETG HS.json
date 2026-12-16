@@ -1,6 +1,6 @@
 {
   "type": "filament",
-  "name": "Dardexy PETG HS",
+  "name": "Dardexy Patron PETG HS",
   "from": "User",
   "instantiation": "true",
   "setting_id": "",
@@ -14,13 +14,13 @@
     "1.75"
   ],
   "filament_density": [
-    "1.27"
+    "1.26"
   ],
   "filament_flow_ratio": [
     "0.96"
   ],
   "filament_max_volumetric_speed": [
-    "14"
+    "16"
   ],
   "nozzle_temperature": [
     "245"
@@ -29,10 +29,10 @@
     "245"
   ],
   "nozzle_temperature_range_low": [
-    "230"
+    "220"
   ],
   "nozzle_temperature_range_high": [
-    "265"
+    "260"
   ],
   "hot_plate_temp": [
     "80"
@@ -71,10 +71,10 @@
     "0"
   ],
   "overhang_fan_speed": [
-    "80"
+    "90"
   ],
   "overhang_fan_threshold": [
-    "50%"
+    "25%"
   ],
   "slow_down_layer_time": [
     "8"
@@ -102,8 +102,8 @@
     "; filament end gcode"
   ],
   "filament_settings_id": [
-    "Dardexy PETG HS"
+    "Dardexy Patron PETG HS"
   ],
   "version": "1.9.0.0",
-  "notes": "Patron PETG HS on the Volcano + Bowden hotend. Measured: PA 0.65 (Orca PA pattern, 28 Nov). GUESS until docs/CALIBRATION.md is done: temperature 245, flow ratio 0.96, max volumetric speed 14 mm^3/s (set it 10-20 % under the Orca max-flow test result). This profile sends PA to Klipper (enable_pressure_advance on); the printer.cfg value is only the fallback. Use a silicone sock on the Volcano block."
+  "notes": "Patron PETG HS (Egypt) on the Volcano + Bowden hotend. Published (Makers Electronics product page, 16 Dec 2026; no Patron datasheet found): nozzle 220-260 C, bed 75-90 C, print speed 40-300 mm/s, density 1.26 g/cm3, dry 60 C for 8 h, HDT 69 C. Measured here: PA 0.65 (Orca PA pattern, 28 Nov). GUESSES until docs/CALIBRATION.md is done: 245 C (upper-middle of the range, a Volcano at high flow needs the heat), bed 80 C, flow ratio 0.96, max volumetric speed 16 mm^3/s (no published figure: run the Orca max-flow test and set this 10-20 % under the result), fan 30-50 % with 90 % on overhangs. This profile sends PA to Klipper; the printer.cfg value is only the fallback."
 }

@@ -105,11 +105,17 @@
   "before_layer_change_gcode": "",
   "printing_by_object_gcode": "",
   "default_filament_profile": [
-    "Dardexy PLA"
+    "Dardexy Patron PETG HS"
   ],
   "default_print_profile": "Dardexy 0.20mm Standard",
   "printer_settings_id": "Dardexy 200 0.4 nozzle",
   "version": "1.9.0.0",
   "notes": "Limits mirror printer.cfg / printer_200.cfg (250 mm/s, 7000 mm/s^2, tuned 2026-12-16). emit_machine_limits_to_gcode is off: Klipper's own config is the limit, Orca only uses these for time estimates. 300: print area X 0-300, Y 2-290 (Klipper Y min 2, Y max 290), height = Klipper Z max 294. 200: X 205, Y 194, Z 214. Retraction 3.5 mm @ 40 mm/s is the Bowden starting point: run the Orca retraction test (docs/CALIBRATION.md step 14) and put the result here.",
-  "emit_machine_limits_to_gcode": "0"
+  "emit_machine_limits_to_gcode": "0",
+  "wipe": [
+    "1"
+  ],
+  "wipe_distance": [
+    "1.5"
+  ]
 }

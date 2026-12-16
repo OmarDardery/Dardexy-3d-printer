@@ -111,11 +111,11 @@ This step decides how much of the 7000 mm/s² is usable without ringing. Until i
 
 ## 10. Temperature (OrcaSlicer: Calibration > Temperature)
 
-PETG 260 → 230, PLA 230 → 200. Pick the coolest band with good layer bonding, clean bridges and no stringing. Filament profile: Nozzle temperature.
+Patron PETG HS 260 → 225 (published range 220–260 °C), PLA 230 → 200. Dry the PETG first (60 °C, 8 h). Pick the coolest band with good layer bonding, clean bridges and no stringing. Filament profile: Nozzle temperature.
 
 ## 11. Max volumetric speed (Calibration > Max flowrate)
 
-Watch where the walls turn rough or thin. Set `Max volumetric speed` in the filament profile **10–20 % below** that value. This one number sets how fast inner walls and infill really go: Orca slows any feature that would need more plastic than this. Currently a guess: PETG 14, PLA 18 mm³/s.
+Watch where the walls turn rough or thin. Set `Max volumetric speed` in the filament profile **10–20 % below** that value. This one number sets how fast inner walls and infill really go: Orca slows any feature that would need more plastic than this. Currently a guess: Patron PETG HS 16 (no published figure), PLA 18 mm³/s.
 
 ## 12. Pressure advance (Calibration > Pressure advance > Pattern)
 
@@ -140,7 +140,8 @@ Everything here was written without access to the printer:
 - `driver_SGTHRS 85` was tuned at homing speed 40; at 20 it may need a new value (step 2).
 - Probe offset −40/0 and the screw positions came from your 15 Dec measurement and the bed drawing, not measured on the printer.
 - Print area in Orca assumes the bed's left edge is at Klipper X 0.
-- PETG max flow 14 and all PLA numbers are starting guesses.
+- Patron PETG HS: temperature 245, bed 80, flow ratio 0.96, max flow 16 and fan are guesses; only the 220–260 °C and 75–90 °C ranges, density and drying are published (retailer page, see `orca/README.md`). All PLA numbers are starting guesses.
+- Wipe 1.5 mm, overhang speeds and elephant-foot 0.15 mm are common starting values, not measured on this printer.
 - The Orca JSON keys were checked against OrcaSlicer's current source, and the Klipper config passes the offline `klipper/test/run_klippy_check.sh`, but neither was loaded on your machine.
 
 ## Improvements, in order of value

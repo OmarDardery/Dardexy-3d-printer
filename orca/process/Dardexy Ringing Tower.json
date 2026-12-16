@@ -50,5 +50,8 @@
   "default_jerk": "0",
   "bridge_acceleration": "2000",
   "sparse_infill_acceleration": "7000",
-  "internal_solid_infill_acceleration": "7000"
+  "internal_solid_infill_acceleration": "7000",
+  "precise_outer_wall": "1",
+  "enable_overhang_speed": "0",
+  "overhang_1_4_speed": "0"
 }
