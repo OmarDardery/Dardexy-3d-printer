@@ -57,7 +57,23 @@ The mesh now reaches the bed's rear; it misses about 26 mm on the right (X).
 ## CFD
 OpenFOAM kOmegaSST, 1000 iterations, same fans (5015 1.4 L/s, 4010 1.5 L/s) and mesh settings as the v1 run; no heat transfer, about ±10 %.
 
-{{CFDTABLE}}
+| Metric (m/s) | v1 box | v2 (this) | Change |
+|---|---|---|---|
+| Bed, r 1-5 mm round the nozzle | 6.02 | 11.55 | +92 % |
+| Bed, r 5-10 mm | 7.18 | 13.66 | +90 % |
+| Front quadrant | 6.88 | 13.22 | +92 % |
+| Back quadrant | 5.51 | 11.17 | +103 % |
+| Left quadrant | 7.65 | 17.34 | +127 % |
+| Right quadrant | 7.58 | 10.20 | +35 % |
+| Air between the heatsink fins | 5.37 | 0.80 | -85 % |
+| Heatsink 3 mm shell | 3.79 | 1.75 | -54 % |
+| Heater block 2 mm shell | 3.67 | 4.41 | +20 % |
+
+Part cooling about doubles: the legs' outlets sit low (2-5 mm above the bed) and aim straight at the tip, where v1 blew down from the horns. Left is stronger than right because the U is open on the probe side.
+
+**Heatsink air drops by about 85 %.** With no shroud and an open top and bottom, most of the 4010's air goes round the heatsink instead of through the fins (v1 had a closed funnel). The CFD has no heat transfer, so it can't say whether that is enough to stop heat creep; with PETG and a CR-10 heatsink it is the main risk to check on the first print. A simple fix if needed: a thin printed baffle from the fan ring to the heatsink's front face (no inserts).
+
+The CFD also caught a CAD defect before this run: the legs' inner cut ended 0.2 mm short of the plenum's, leaving a skin that sealed the plenum off from the legs. Fixed (leg cut now overlaps the plenum by 1 mm); batch 5 re-sliced, same time and weight.
 
 ![CFD slices](img/toolhead_box_cfd.png)
 
@@ -66,3 +82,4 @@ OpenFOAM kOmegaSST, 1000 iterations, same fans (5015 1.4 L/s, 4010 1.5 L/s) and 
 - Belt-end grip in the clamp channels and the MGN12H thread depth for M3×8 need a test fit.
 - The 5015 breathes air that has crossed the heatsink, a few °C above room air. The CFD forces both fans' flow; it does not model the fans' curves.
 - The 5015 has one screw; the upper ear sits on a peg.
+- Heatsink airflow is about 85 % lower than v1 (no funnel): watch for heat creep / clogs on the first long print.

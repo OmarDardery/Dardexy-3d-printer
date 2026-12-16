@@ -8,6 +8,7 @@ Current state: [README](README.md). Verification numbers for the current revisio
 - **Hardware:** inserts 20 (toolhead 12: plate 5, clamp 2, cover 5); M3×8 61 → 59 (200: 49 → 47), M3×12 4 → 5, M3×16 11 → 14, M3×20 16 → 15, M3×25 dropped, M3 nuts 98.
 - **Batch 5 re-sliced:** 3h 33m / 68 g (was 4h 34m / 92 g); overnight plate n1 7h 22m / 155 g.
 - **Checks:** 0 mm³ overlaps; X-stop contact unchanged on both builds; cover clears the front frame top by 2 mm.
+- **CFD vs v1:** part cooling about 2× (bed r 1–5 mm 11.6 vs 6.0 m/s); air through the heatsink fins about −85 % (0.8 vs 5.4 m/s, open box, no funnel): check for heat creep.
 
 ## Box toolhead is the build toolhead (2026-12-12)
 - **Toolhead:** the 3-part box toolhead (`cad/toolhead_box.py`, [docs/toolhead_box.md](docs/toolhead_box.md); plate, 3-face cover, duct) replaces rev 3 in the guide, BOM, parts list, site, 3D viewer, manual, zip and print plates. Rev 3's STLs moved to `stl/legacy/rev3_toolhead/`; `docs/toolhead_own.md` is marked superseded.

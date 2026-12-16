@@ -31,7 +31,7 @@ The build toolhead (it replaces rev 3, `cad/toolhead_own.py`, whose STLs are now
 | `box_duct` | Bambu-style: screws sideways onto the right face (2× M3×8); legs in front of and behind the Volcano block blow at the nozzle; open on the probe side |
 
 - **Checks:** 0 mm³ interference between parts and hardware; X-stop contact only on the plate (both builds, same stops as before).
-- **Part cooling (CFD, ±10 %):** {{CFD}}
+- **Part cooling (CFD, ±10 %):** about 2x v1 at the nozzle (bed r 1-5 mm 11.6 vs 6.0 m/s, r 5-10 mm 13.7 vs 7.2), but air through the heatsink fins drops about 85 % (0.8 vs 5.4 m/s) because the open box has no funnel: check for heat creep on the first print
 - **Material:** PETG-HS; clamp, cover and duct print with little or no support.
 - **Open test-fit risks:** MGN12H thread depth for M3×8, belt-end grip in the clamp channels, the clamp's middle screw sits between the belts with 0.5 mm to each belt.
 
