@@ -24,7 +24,7 @@ STL = ([f"stl/zerog_m1_1/{n}.stl" for n in ZG] +
        [f"stl/toolhead/{n}.stl" for n in ("y_homing_bumper_left", "y_homing_bumper_right", "x_stop_block_left",
                                           "x_stop_block_right", "m5_idler_shims_x32", "idler_bushing_5to3_30mm_x8")] +
        [f"stl/z_axis/{n}.stl" for n in ("z_bed_holder", "z_bed_holder_200", "z_bottom_holder",
-                                         "z_bottom_holder_200", "z_top_holder", "z_top_holder_200", "frame_foot")] +
+                                         "z_bottom_holder_200", "z_top_holder", "z_top_holder_200", "z_rod_spacers", "frame_foot")] +
        sorted(f"stl/enclosure/{f}" for f in os.listdir(os.path.join(ROOT, "stl", "enclosure")) if f.endswith(".stl")))
 DXF = sorted(f"dxf/{d}/{f}" for d in ("enclosure", "enclosure_200") for f in os.listdir(os.path.join(ROOT, "dxf", d)))
 

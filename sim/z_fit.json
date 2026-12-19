@@ -2,10 +2,10 @@
  "variant": "300",
  "position_max": 294.0,
  "contact_free_sweep": true,
- "first_contact_z": 299.0,
+ "first_contact_z": 304.0,
  "first_contact": [
-  "bed holder (R)",
-  "bottom holder (R)"
+  "brass nut + M3 heads (R)",
+  "coupler (R)"
  ],
  "gaps_z0": {
   "bed holder (R)": [
@@ -13,30 +13,34 @@
    "top holder (R)"
   ],
   "steel carriage plate (R)": [
-   34.2,
+   34.6,
    "top holder (R)"
   ],
   "bed hardware (springs, screws, knobs) (R)": [
-   35.5,
+   36.2,
    "top holder (R)"
   ],
   "carriage bolts (+ washers + nuts) (R)": [
-   53.8,
+   53.9,
    "top holder (R)"
   ],
   "brass nut + M3 heads (R)": [
-   7.5,
+   8.9,
    "top holder (R)"
   ],
+  "LM8LUU bearings (hang under the v9 holder) (R)": [
+   0.2,
+   "rod y+105 (R)"
+  ],
   "bed plate": [
-   12.7,
+   12.8,
    "top holder (R)"
   ]
  },
  "gaps_zmax": {
   "bed holder (R)": [
-   4.9,
-   "bottom holder (R)"
+   15.9,
+   "coupler (R)"
   ],
   "steel carriage plate (R)": [
    45.5,
@@ -47,12 +51,16 @@
    "rod y+105 (R)"
   ],
   "carriage bolts (+ washers + nuts) (R)": [
-   63.8,
-   "rod y+105 (R)"
+   59.1,
+   "bottom holder (R)"
   ],
   "brass nut + M3 heads (R)": [
-   5.4,
+   9.4,
    "coupler (R)"
+  ],
+  "LM8LUU bearings (hang under the v9 holder) (R)": [
+   0.2,
+   "rod y+105 (R)"
   ],
   "bed plate": [
    21.0,
@@ -62,6 +70,6 @@
  "riding_gaps_to_holder": {
   "bed hardware (springs, screws, knobs) (R)": 2.6,
   "carriage bolts (+ washers + nuts) (R)": 0.2,
-  "bed plate": 12.5
+  "bed plate": 24.5
  }
 }

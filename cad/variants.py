@@ -74,7 +74,7 @@ def derived(n):
             "bottom_X_between_uprights": fx - 40.0, "bottom_Y_between_uprights": fy - 40.0,
             "uprights_full_height": up, "x_beam": fx - 40.0},
         "mgn12_rail_cuts_mm": {"x_rail": BASE["x_rail"] - dx, "y_rail_each": BASE["y_rail"] - dy},
-        "z_rod_cut_mm": h - 10.0, "z_leadscrew_cut_mm": h - 36.0, "z_h_frame_mm": h,
+        "z_rod_cut_mm": h - 5.0, "z_rod_cut_range_mm": [h - 12.0, h + 4.0], "z_leadscrew_cut_mm": h - 30.0, "z_leadscrew_cut_range_mm": [h - 32.0, h - 20.0], "z_h_frame_mm": h,
         "belt_path_m": round(belt_path, 3), "belt_cut_per_loop_m": round(BASE["belt_cut_m"] - 2 * (dx + dy) / 1000.0, 2),
     }
 

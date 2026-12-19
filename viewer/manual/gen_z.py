@@ -167,22 +167,22 @@ def side_block(s):
         z0, z1 = ZB + R0, ZB + R1
         cyl(f"{P}_rod{k}", V(rx, ry, (z0 + z1) / 2), [[8, -(z1 - z0) / 2, (z1 - z0) / 2]], 0, [dict(scene=sc, order=2 + k, type="in", frm=V(0, 0, 140))], cls="metal")
     # --- bed holder
-    sc = scene(f"Z7.{P}", f"Bed holder, {nm}", "Assemble before fitting the carriage plate/bed: slide an LM8LUU into each tower and pinch gently with 1 × M5×12 + nut from the side. Drop 4 × M3 nuts into the deep spine traps from above, "
-               "and bolt the TR8x8 brass nut <b>under</b> the spine with <b>4 × M3×12 upward from below</b> (tips stop 1.5 mm under the spine top).",
+    sc = scene(f"Z7.{P}", f"Bed holder, {nm}", "Assemble before fitting the carriage plate/bed. The holder is one flat 12 mm plate: push an LM8LUU up from below into each bore until it sits against the 1.5 mm lip (only its top 10.5 mm is held, the rest hangs below) and pinch gently with 1 × M3×16 + nut through the ear. Drop 4 × M3 nuts into the deep spine traps from above, "
+               "and bolt the TR8x8 brass nut <b>under</b> the plate with <b>4 × M3×12 upward from below</b>.",
                camp(0, 0, 0, [-s * 240, -280, 40]), L2W(s, 30, 0, -40, ZC), "Holder slides freely on both rods.")
     stl(f"{P}_bh", "bed_holder", s, (0, 0), ZC, [dict(scene=sc, order=0, type="in", frm=V(-s * 0, 0, 0))])
     zm = (Z.HB_ZB + Z.HB_ZH) / 2
     for k, dy in enumerate((-Z.ROD_DY, Z.ROD_DY)):
         bx, by, _ = L2W(s, Z.AXIS_U, dy, 0, 0)
         cyl(f"{P}_lm8_{k}", V(bx, by, ZC + zm), [[15, -22.5, 22.5]], 8, [dict(scene=sc, order=1 + k, type="in", frm=V(-s * 60, 0, 0))], cls="steel")
-        screw(f"{P}_bh_m5p_{k}", s, (Z.HB_PINCH_U, dy + 4.0, zm), (0, -1, 0), ZC, "M5×12", sc, 3 + 2 * k)
-        nut(f"{P}_bh_m5pn_{k}", s, (Z.HB_PINCH_U, dy - 7.0, zm), (0, 1, 0), ZC, sc, 3 + 2 * k)
+        screw(f"{P}_bh_m5p_{k}", s, (Z.HB_PINCH_U, dy + 5.0, Z.HB_PINCH_Z), (0, -1, 0), ZC, "M3×16", sc, 3 + 2 * k)
+        nut(f"{P}_bh_m5pn_{k}", s, (Z.HB_PINCH_U, dy - 7.0, Z.HB_PINCH_Z), (0, 1, 0), ZC, sc, 3 + 2 * k)
     nx_, ny_, _ = L2W(s, Z.AXIS_U, 0, 0, 0)
     zn = Z.HB_NUT_Z
     cyl(f"{P}_brass", V(nx_, ny_, ZC + zn - 1.75 + 5.75), [[22, -1.75, 1.75], [10.2, 1.75, 13.25]], 8, [dict(scene=sc, order=8, type="in", frm=V(0, 0, -50))], cls="gold")
     for q, (uu, yy) in enumerate(((24.3, -5.7), (24.3, 5.7), (35.7, -5.7), (35.7, 5.7))):
         screw(f"{P}_bh_m316{q}", s, (uu, yy, zn - Z.NUT_FLANGE), (0, 0, 1), ZC, "M3×12", sc, 9 + q, dist=30)
-        nut(f"{P}_bh_m316n{q}", s, (uu, yy, Z.HB_ZH - 4.0), (0, 0, -1), ZC, sc, 9 + q)
+        nut(f"{P}_bh_m316n{q}", s, (uu, yy, Z.HB_NUTTRAP_Z + 1.2), (0, 0, -1), ZC, sc, 9 + q)
     # --- steel carriage plate bolts (the plate itself goes in the common scene Z8, after both holders)
     pt = Z.PLATE_TOP
     zp0 = Z.PLATE_Z[0] - Z.HB_PAD_T
@@ -196,10 +196,10 @@ def side_block(s):
             [dict(scene="Z8", order=2 + q, type="in", frm=V(0, 0, -30))],
             segs=[[8.0 / math.sqrt(3) * 2, -2.0, 2.0]], hole=5.0, cls="steel", hex=True)
     # --- top holder (v6: one block under the top 2020) + 608
-    sc = scene(f"Z9.{P}", f"Top holder and 608, {nm}", "Poke out the 0.2 mm bridges over the M5 bores and press the 608ZZ into the holder's 45° pocket (it opens downward). Slide 3 T-nuts into the top side 2020's "
+    sc = scene(f"Z9.{P}", f"Top holder and 608, {nm}", "Poke out the 0.2 mm bridges over the M5 bores and press the 608ZZ into the holder's 45° pocket (it opens downward). Drop an M3 nut into each rod's slot from the top. Slide 3 T-nuts into the top side 2020's "
                "<b>bottom</b> slot, lift the holder over the rod ends and the lead screw, hook its 45° chamfered lip over the inner face and fit 3 × M5×12 from below. "
-               "The rods have 1.0 mm axial play between the pockets (no pinch screws). " + HOLDER_POS, camp(0, 0, 0, [-s * 260, -330, -60]), L2W(s, 15, 0, -10, ZT),
-               "Screw spins freely in the 608; both rods captured with ~1 mm axial float.")
+               f"The rod holes are open: a rod from {Z.ROD_L_MIN:.0f} to {Z.ROD_L_MAX:.0f} mm fits (top from 8 mm below to 8 mm above the holder; push it down from above). Pinch each rod with 1 × M3×{10 if Z.BIG else 8} from the holder's end. " + HOLDER_POS, camp(0, 0, 0, [-s * 260, -330, -60]), L2W(s, 15, 0, -10, ZT),
+               "Screw spins freely in the 608; both rods sit on their bottom floors and are pinched.")
     stl(f"{P}_top", "top_holder", s, (0, 0), ZT, [dict(scene=sc, order=1, type="in", frm=V(0, 0, -60))])
     cyl(f"{P}_608", V(ux, uy, ZT - Z.HB_TT + 3.5), [[22, -3.5, 3.5]], 8, [dict(scene=sc, order=0, type="in", frm=V(0, 0, -50))], cls="steel")
     for q, yy in enumerate(ys):
@@ -239,7 +239,7 @@ scene("Z10", "Align and tighten", "Line everything up with the rods, then tighte
 sc = "Z11"
 scene("Z11", "Bed on the carriage plate", f"Drop 4 × {Z.BED_SCREW}×35 FHCS countersunk down through the bed corner holes, springs and the steel carriage plate's corner holes, "
       f"and fit a thumb nut (Ø{Z.KNOB_D:.0f} mm max) directly under the steel plate to set the level. Tighten the four {CS} carriage bolts once the bed is centred. "
-      f"The bed top sits {Z.BED_ABOVE_ARM:.1f} mm above the steel plate (3 mm bed + 10 mm spring).", V(700, -700, ZC + 220), V(0, YC, ZC + 20), f"Bed top {Z.BED_ABOVE_ARM:.1f} mm above the carriage plate.")
+      f"The bed top sits {Z.BED_ABOVE_ARM:.1f} mm above the steel plate (springs; at least 20.9 mm for the bed to reach the nozzle).", V(700, -700, ZC + 220), V(0, YC, ZC + 20), f"Bed top {Z.BED_ABOVE_ARM:.1f} mm above the carriage plate.")
 bz = ZC + Z.PLATE_TOP + Z.BED_ABOVE_ARM
 obj("bed", "box", V(0, YC, bz - 1.5), [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [dict(scene="Z11", order=0, type="in", frm=V(0, 0, 120))], dims=[310, 310, 3], cls="dim")
 q = 0
@@ -251,10 +251,10 @@ for s in (-1, 1):
         obj(f"spring{q}", "cyl", V(p[0], p[1], pad + 5), [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [dict(scene="Z11", order=1, type="in", frm=V(0, 0, 60))], segs=[[9, -5, 5]], hole=4.5, cls="steel")
         fl = ZC + Z.PLATE_Z[0]                          # steel carriage underside
         obj(f"knob{q}", "cyl", V(p[0], p[1], fl - Z.KNOB_H / 2), [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [dict(scene="Z11", order=2, type="in", frm=V(0, 0, -60))], segs=[[Z.KNOB_D, -Z.KNOB_H / 2, Z.KNOB_H / 2]], hole=4.0, cls="dark")
-        obj(f"m4_{q}", "screw", V(p[0], p[1], bz), axes_z(V(0, 0, -1), (1, 0, 0)), [dict(scene="Z11", order=3, type="in", frm=V(0, 0, 40), spin=4)], spec="M4×35")
+        obj(f"m4_{q}", "screw", V(p[0], p[1], bz), axes_z(V(0, 0, -1), (1, 0, 0)), [dict(scene="Z11", order=3, type="in", frm=V(0, 0, 40), spin=4)], spec=("M4×40" if Z.BIG else "M3×40"))
 scene("Z12", "Level the two sides", "Both Z motors share one driver. With them unpowered, turn each lead screw by hand until the bed is level side to side, then power on. Note: TR8×8 lead screws can back-drive slowly when motors are unpowered.",
       V(0, -800, ZC + 120), V(0, YC, ZC + 20), "Bed level side to side.")
-scene("Z13", "Z travel", "Bed travel is about 299 mm (Klipper <code>position_max: 294</code>, first contact at 299). At the top the bed holder clears the top holder by 6.2 mm and the steel carriage plate by 34.2 mm; the carriage plate and knobs ride with the bed. At the bottom the bed holder stops above the bottom holder.",
+scene("Z13", "Z travel", "Bed travel is about 304 mm on the 300 build, 223 mm on the 200 build (Klipper <code>position_max: 294</code> / <code>214</code>). At the top the flat bed holder clears the top holder by 6.2 mm (200: 6.7 mm) and the steel carriage plate by 34.5 mm (200: 6.6 mm); the carriage plate and knobs ride with the bed. At the bottom the bed holder stops above the bottom holder.",
       V(900, -900, 450), V(0, 0, 300), "6.2 mm top clearance, 4.9 mm bottom margin.")
 for o in objs:                       # the whole bed assembly rides up 0..320 mm in Z13
     if o["id"].startswith(("bed", "L_bh", "R_bh", "L_lm8", "R_lm8", "L_brass", "R_brass", "spring", "knob", "m4_")) and not o["id"].startswith("bed_ghost"):

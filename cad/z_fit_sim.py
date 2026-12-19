@@ -65,8 +65,11 @@ def side_parts(s):
         u_s, y_s = A + (Z.NUT_PCD / 2) * np.cos(a), (Z.NUT_PCD / 2) * np.sin(a)
         nut += Z.zcyl(u_s, y_s, zc + Z.HB_NUT_Z - Z.NUT_FLANGE - 3.0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE + 12.0, 3.0)
         nut += Z.zcyl(u_s, y_s, zc + Z.HB_NUT_Z - Z.NUT_FLANGE - 3.0, zc + Z.HB_NUT_Z - Z.NUT_FLANGE, 5.5)
-        nut += Z.zhex(u_s, y_s, zc + Z.HB_ZH - 4.0, zc + Z.HB_ZH - 1.6, Z.M3_NUT_AF)
+        nut += Z.zhex(u_s, y_s, zc + Z.HB_NUTTRAP_Z, zc + Z.HB_NUTTRAP_Z + 2.4, Z.M3_NUT_AF)
     mov["brass nut + M3 heads"] = nut
+    mov["LM8LUU bearings (hang under the v9 holder)"] = m3.Manifold.batch_boolean(
+        [Z.zcyl(A, dy, zc + Z.HB_ZB, zc + Z.HB_ZH, Z.LM8LUU_D) - Z.zcyl(A, dy, zc + Z.HB_ZB - 1, zc + Z.HB_ZH + 1, Z.ROD_D + 0.5)
+         for dy in (-R, R)], m3.OpType.Add)
     # fixed
     fix["top holder"] = Z.top_holder().translate([0, 0, ZT])
     fix["bottom holder"] = Z.bottom_holder().translate([0, 0, ZBOT])
