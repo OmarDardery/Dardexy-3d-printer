@@ -1,0 +1,88 @@
+{
+ "model": "OpenFOAM v1912 simpleFoam kOmegaSST, steady, ~1.6 M cells, 800 iterations; 5015 forced at 1.4 L/s; bed 0.5 mm below the tip; cover and 4010 not modelled; no heat. Script: cad/cfd_duct.py",
+ "units": "m/s except slot_flow_L_s and slot_share_pct",
+ "rev_B": {
+  "bed_r1_5": 16.06,
+  "bed_r5_10": 14.99,
+  "front": 11.68,
+  "back": 20.72,
+  "left": 12.0,
+  "right": 16.34,
+  "block_shell_1mm": 4.15,
+  "slot_flow_L_s": {
+   "left": 0.165,
+   "right": 0.553,
+   "rear": 0.142
+  },
+  "slot_share_pct": {
+   "left": 19.1,
+   "right": 64.3,
+   "rear": 16.6
+  },
+  "cells": 1619770,
+  "iterations": 800.0
+ },
+ "rev_C1_slots_1.8_1.5_1.6_20deg": {
+  "bed_r1_5": 13.92,
+  "bed_r5_10": 14.68,
+  "front": 14.26,
+  "back": 12.9,
+  "left": 13.83,
+  "right": 17.2,
+  "block_shell_1mm": 4.64,
+  "slot_flow_L_s": {
+   "left": 0.206,
+   "right": 0.463,
+   "rear": 0.319
+  },
+  "slot_share_pct": {
+   "left": 20.8,
+   "right": 46.9,
+   "rear": 32.3
+  },
+  "cells": 1607622,
+  "iterations": 800.0
+ },
+ "rev_C2_slots_2.0_1.0_1.2_20deg": {
+  "bed_r1_5": 13.77,
+  "bed_r5_10": 17.15,
+  "front": 17.79,
+  "back": 15.3,
+  "left": 16.39,
+  "right": 16.79,
+  "block_shell_1mm": 5.15,
+  "slot_flow_L_s": {
+   "left": 0.451,
+   "right": 0.35,
+   "rear": 0.209
+  },
+  "slot_share_pct": {
+   "left": 44.7,
+   "right": 34.7,
+   "rear": 20.7
+  },
+  "cells": 1606452,
+  "iterations": 800.0
+ },
+ "rev_C_final_slots_1.7_1.1_1.3_25deg": {
+  "bed_r1_5": 18.05,
+  "bed_r5_10": 20.21,
+  "front": 19.82,
+  "back": 18.06,
+  "left": 19.41,
+  "right": 22.09,
+  "block_shell_1mm": 5.33,
+  "slot_flow_L_s": {
+   "left": 0.379,
+   "right": 0.429,
+   "rear": 0.255
+  },
+  "slot_share_pct": {
+   "left": 35.6,
+   "right": 40.4,
+   "rear": 24.0
+  },
+  "cells": 1606570,
+  "iterations": 800.0
+ }
+}

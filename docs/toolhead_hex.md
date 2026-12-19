@@ -12,27 +12,47 @@ Verification: [`cad/toolhead_hex_gantry.py`](../cad/toolhead_hex_gantry.py) (run
 | `hex_plate` | MGN12H top deck (`4× M3×8`, raised `Z=38.0` `Ø7.4` washer-friendly counterbores = `3.0 mm` into `3.5 mm` blind holes) + front belt-backing wall (`Y -20.20`) with belt tracks, X-stop faces (`X ±22`), and **5 inserts** (4 corners + 1 center) | 26.28 cm³ | On its `+X` side (`[0, 90, 0]`), **0.0 mm²** support |
 | `hex_clamp` | Hexagonal clamp over the belts (`X ±19.8`), interlocking GT2 teeth + `0.18 mm` squeeze per end, recessed center `M3×8` (`0, 10`), and **2 inserts** for the CR-10 heatsink (`±7, 19.5`) | 8.90 cm³ | Flat on its front face (`[90, 0, 0]`), **0.0 mm²** support |
 | `hex_cover` | Plain `40 × 50 mm` 3-sided box (`X -20..20, Z -2..48, Y_F -49.5`), **open top & bottom**, no internal heatsink shroud/funnel. Rear flanges share the 4 clamp corner screws. Front `4010` (**2 inserts**), left vents + flush `M12` probe block (`-27.0, -35.64`), right `5015` intake (**1 upper-rear ear insert**) + duct mount (**2 lower-front inserts**) | 13.01 cm³ | Flat on its `4010` front face (`[90, 0, 0]`), **2.8 mm²** bed / **8.6 mm²** model |
-| `hex_duct` | **Rev B** (see below). Bambu-style hollow U-duct screwed to the cover's right face (`2× M3×8`), top collar seals the `5015` outlet, self-supporting 45° riser & gabled U-plenum wrapping left/rear/right around the Volcano + sock (`0.96 mm` above the real nozzle tip, `Z -34.5`) | 8.97 cm³ | Upright on flat bottom (`[0, 0, 0]`), **0.0 mm²** bed / **0.0 mm²** model |
+| `hex_duct` | **Rev C** (see below). U-duct designed from scratch, screwed to the cover's right face (`2× M3×8`); top collar seals the `5015` outlet; lofted riser; tapered U-plenum with a 45° roof wrapping left/rear/right around the Volcano + sock (`0.96 mm` above the real nozzle tip, `Z -34.5`); 3 CFD-tuned slots at 25° | 8.16 cm³ | Upright on flat bottom (`[0, 0, 0]`), **0.0 mm²** bed / **0.0 mm²** model |
 
-Total printed volume: **57.16 cm³** across 4 parts (down from 83.17 cm³ on the box toolhead + belt grabbers).
+Total printed volume: **56.35 cm³** across 4 parts (down from 83.17 cm³ on the box toolhead + belt grabbers).
 
-## hex_duct rev B (2026-12-19)
+## hex_duct rev C (2026-12-19, designed from scratch)
 
-The fitted hotend sits **4.0 mm lower** than the CAD datum: the whole Volcano block (with sock) and the nozzle moved down, so the tip is at `Z -34.5` instead of `-30.5`. Rev A left the duct about 5 mm above the tip, blowing at the block. Rev B keeps the mount and the blower, so nothing else changes. In CAD, `HEX_TIP_Z` in `cad/toolhead_hex.py` holds the real height (the shared `P.NOZZLE_TIP_Z` stays `-30.5` for the legacy toolheads).
+The fitted hotend sits **4.0 mm lower** than the CAD datum: the whole Volcano block (with sock) and the nozzle moved down, so the tip is at `Z -34.5`. In CAD, `HEX_TIP_Z` in `cad/toolhead_hex.py` holds the real height (the shared `P.NOZZLE_TIP_Z` stays `-30.5` for the legacy toolheads). Rev C keeps only the `2× M3×8` mount and the 5015 collar; the rest is new:
 
-| | Rev A | Rev B |
-|---|---|---|
-| Mount, `2× M3×8` at `(Y, Z)` `(-46.5, -9.0)`, `(-39.5, -14.5)` | yes | **same** |
-| 5015 collar (`X 20–35.3`, `Y -44.3…-23.7`, `Z 0`) | yes | **same** |
-| Plenum floor / roof | `-29.54` / `-20.50` | `-33.54` / `-21.50` (0.96 mm above the real tip, 3 mm below the cover's duct boss) |
-| Plenum height / arm cross-section | 9.0 mm / ~33 mm² | 12.0 mm / ~51 mm² |
-| Outlets | 3 slots, 2.2 mm tall, ~114 mm² total (more than the arms feed, so the far slot starves) | 3 slots, 1.6 mm tall: sides `17 × 1.6`, rear `16 × 1.6`, ~80 mm² total (below each arm's feed, so the plenum pressurises and the slots blow evenly) |
-| Aim | ~38° down, at ~5 mm below the tip | ~20° down, at ~1.5 mm below the tip, passing under the block bottom (`Z -30.5`) |
-| Volume | 7.75 cm³ | 8.97 cm³ |
+- **Riser:** a loft through rounded-rectangle stations from the blower outlet down into a lobe over the U's right-rear corner. Every face is at 45° or less, and it stays clear of the belts, the plate and both duct-screw driver corridors.
+- **U-plenum:** one outline with rounded corners. The arms taper from 9.3 mm to 6.5 mm wide toward their front ends, so the air speed stays even along each slot. The floor is `0.96 mm` above the real tip, and the walls go up to `Z -25` and then close in a 45° pitched roof. The front of the U stays open, so the nozzle stays visible.
+- **Outlets:** three slots in the U's inner faces, angled **25° down**: left `1.7 mm`, right `1.1 mm`, rear `1.3 mm` tall (sides `16.5 mm` long, rear `16 mm`). The heights were tuned with CFD: the blower enters on the right, so the right slot is the smallest.
+- **Print:** upright on its floor, **0 mm²** support, `8.16 cm³`. Clearances: block `3.75 mm` each side, M12 probe body `1.2 mm`.
 
-The front of the U stays open, so the nozzle stays visible. Clearances: block `3.75 mm` each side, M12 probe body `1.2 mm`, belts `0.62 mm` (all as in rev A). The airtightness check now reads the port positions from `duct_ports()` in `cad/toolhead_hex.py`.
+### CFD: rev B against rev C
 
-The probe tip still goes 1.5–2.0 mm above the real nozzle tip: if it was set against the old height, set it again and run `PROBE_CALIBRATE`. Rev B has not been printed yet.
+The CFD script is [`cad/cfd_duct.py`](../cad/cfd_duct.py), and every run's numbers are in [`sim/hex_duct_cfd.json`](../sim/hex_duct_cfd.json).
+
+**Setup:** OpenFOAM v1912, `simpleFoam` kOmegaSST, steady, about 1.6 M cells (0.25 mm round the slots and the nozzle), 800 iterations. The model includes the duct, the Volcano block, the nozzle, the M12 probe and a stand-in for the 5015 body. The 5015 is forced at 1.4 L/s, the same assumption as the earlier toolhead CFD, and its fan curve is not modelled. The bed is a wall 0.5 mm below the tip. The cover and the 4010 are not modelled, and there is no heat transfer.
+
+| Metric (m/s, air layer 0.25–1.25 mm above the bed) | Rev B | Rev C | Change |
+|---|---:|---:|---:|
+| r 1–5 mm round the nozzle | 16.1 | 18.1 | +12 % |
+| r 5–10 mm | 15.0 | 20.2 | +35 % |
+| Front quadrant | 11.7 | 19.8 | +70 % |
+| Back quadrant | 20.7 | 18.1 | −13 % |
+| Left quadrant | 12.0 | 19.4 | +62 % |
+| Right quadrant | 16.3 | 22.1 | +35 % |
+| Weakest / strongest quadrant | 0.56 | 0.82 | more even |
+| Heater block, 1 mm shell | 4.2 | 5.3 | +28 % |
+| Slot flow share left / right / rear | 19 / 64 / 17 % | 36 / 40 / 24 % | |
+
+**Intermediate runs:** C1 had slots 1.8 / 1.5 / 1.6 at 20° and shares of 21 / 47 / 32 %, with r 1–5 at 13.9. C2 had slots 2.0 / 1.0 / 1.2 at 20° and shares of 45 / 35 / 21 %, with r 1–5 at 13.8. Moving to 25° (C3, this rev C) put the jets into the area under the nozzle.
+
+**Limits:**
+- The final residuals are p `2e-5` and k `2e-2`. The jets are not fully steady, so treat differences under about 10 % as noise.
+- The model compares duct designs. The absolute speeds depend on the assumed fan flow and the 0.5 mm bed gap.
+- More air now reaches the heater block (+28 %). Keep the silicone sock on, and check that the heater holds temperature at 100 % fan.
+
+![CFD: rev B against rev C](img/hex_duct_cfd.png)
+
+**Probe:** the probe tip still goes 1.5–2.0 mm above the real nozzle tip. If it was set against the old height, set it again and run `PROBE_CALIBRATE`. Rev C has not been printed yet.
 
 ## Heat-set inserts (12 toolhead / 20 build total)
 

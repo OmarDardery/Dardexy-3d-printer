@@ -79,23 +79,6 @@ DUCT_HOLES = [(-46.5, -9.0), (-39.5, -14.5)]   # (y, z) on X = 20.0 (clear of co
 HEX_TIP_DROP = 4.0
 HEX_TIP_Z = P.NOZZLE_TIP_Z - HEX_TIP_DROP      # -34.5
 DUCT_Z0 = HEX_TIP_Z + 0.96                     # -33.54: plenum floor 0.96 mm above the nozzle tip
-DUCT_Z1 = -21.5                                # plenum roof (3.0 mm below the cover's duct boss at Z -18.5)
-DUCT_W = 1.5                                   # duct wall
-OUT_H = 1.6                                    # outlet slot height (3 slots ~= 80 mm2, below each arm's ~50 mm2 x 2 feed)
-OUT_DROP = 0.95                                # slot centre drops 0.95 over the 2.65 mm channel (~20 deg down)
-OUT_Y = (-41.0, -24.0)                         # side slot span (nozzle Y -34.64)
-OUT_BX = 8.0                                   # rear slot half-width
-
-
-def duct_ports():
-    """Plug boxes for the duct's inlet and 3 outlet slots (used by the airtightness check)."""
-    z0 = DUCT_Z0
-    return {
-        "inlet": box(19.9, 36.0, -45.0, -23.0, -0.2, 2.5),
-        "out_l": box(-12.2, -10.3, OUT_Y[0] - 0.5, OUT_Y[1] + 0.5, z0 + 0.3, z0 + 3.3),
-        "out_r": box(10.3, 12.2, OUT_Y[0] - 0.5, OUT_Y[1] + 0.5, z0 + 0.3, z0 + 3.3),
-        "out_b": box(-OUT_BX - 0.5, OUT_BX + 0.5, -23.7, -21.8, z0 + 0.3, z0 + 3.3),
-    }
 
 
 def blower():
@@ -270,79 +253,129 @@ def build_cover():
 
 
 # ----------------------------------------------------------------------------------------------- 4. hex_duct
+# Rev C (2026-12-19), designed from scratch around the real hotend (tip Z -34.5). Kept from rev A/B: the 2x M3x8
+# mount on the cover's right face and the 5015 collar. Everything else is new:
+#  - riser: a loft through rounded-rectangle stations (every face <= 45 deg) from the blower down into a lobe at
+#    the right-rear corner of the U;
+#  - U-plenum: one 2D footprint with rounded corners, arms that taper toward their dead ends (constant air speed
+#    along each slot), and a 45 deg pitched roof made by insetting the footprint layer by layer (no supports);
+#  - outlets: slots in the U's inner faces angled down at a spot below the tip, sized from the CFD runs.
+DUCT_SLOT_ANGLE = 25.0                         # deg below horizontal
+DUCT_SLOTS = {"left": 1.7, "right": 1.1, "rear": 1.3}   # slot heights (mm); see docs/toolhead_hex.md CFD
+DUCT_SLOT_Y = (-43.0, -26.5)                   # side slot span
+DUCT_SLOT_X = 8.0                              # rear slot half-width
+DUCT_ARM_IN = 10.5                             # inner faces of the arms (block X +-6.75)
+DUCT_REAR_IN = -23.5                           # inner face of the rear crossover (block rear Y -27.89)
+DUCT_SPRING = -25.0                            # outer walls go vertical up to here, then a 45 deg roof
+DUCT_DZ = 0.25                                 # roof layer step
+
+
+def _footprint():
+    """Outer 2D outline of the U-plenum (rounded corners, arms tapering to 6.5 mm at the front)."""
+    a, r = DUCT_ARM_IN, DUCT_REAR_IN
+    pts = [(-17.0, -45.0), (-a, -45.0), (-a, r), (a, r), (a, -45.0), (17.0, -45.0),
+           (19.8, -24.0), (19.8, -13.5), (-19.8, -13.5), (-19.8, -24.0)]
+    cs = m3.CrossSection([pts], m3.FillRule.NonZero) if hasattr(m3, "FillRule") else m3.CrossSection([pts])
+    if cs.area() <= 0:
+        cs = m3.CrossSection([pts[::-1]])
+    return cs.offset(-2.5).offset(2.5).offset(1.5).offset(-1.5)     # round convex R2.5, concave R1.5
+
+
+def _stack(cs_at, z0, z1):
+    """Union of thin extrusions of cs_at(z) from z0 up to z1 (stops when the section vanishes)."""
+    layers, z = [], z0
+    while z < z1 - 1e-6:
+        dz = min(DUCT_DZ, z1 - z)
+        cs = cs_at(z + dz)
+        if cs.is_empty() or cs.area() < 0.05:
+            break
+        layers.append(cs.extrude(dz).translate([0, 0, z]))
+        z += dz
+    return union(layers)
+
+
+def _rr(x0, x1, y0, y1, z0, z1, r=2.0):
+    """Rounded-rectangle slab (vertical edges rounded r)."""
+    r = min(r, (x1 - x0) / 2 - 0.01, (y1 - y0) / 2 - 0.01)
+    return hull([zcyl(x, y, z0, z1, 2 * r, 32) for x in (x0 + r, x1 - r) for y in (y0 + r, y1 - r)])
+
+
+def _loft(stations, inset=0.0):
+    """Hull consecutive rounded-rect stations (x0, x1, y0, y1, z), each 0.01 thick."""
+    sl = [_rr(x0 + inset, x1 - inset, y0 + inset, y1 - inset, z - 0.01, z) for x0, x1, y0, y1, z in stations]
+    return union([hull([a, b]) for a, b in zip(sl, sl[1:])])
+
+
+def duct_ports():
+    """Plug boxes for the duct's inlet and 3 outlet slots (used by the airtightness check)."""
+    z0 = DUCT_Z0
+    a = DUCT_ARM_IN
+    return {
+        "inlet": box(19.9, 36.0, -45.0, -23.0, -0.2, 2.5),
+        "out_l": box(-a - 1.7, -a + 0.2, DUCT_SLOT_Y[0] - 0.5, DUCT_SLOT_Y[1] + 0.5, z0 + 0.1, z0 + 3.6),
+        "out_r": box(a - 0.2, a + 1.7, DUCT_SLOT_Y[0] - 0.5, DUCT_SLOT_Y[1] + 0.5, z0 + 0.1, z0 + 3.6),
+        "out_b": box(-DUCT_SLOT_X - 0.5, DUCT_SLOT_X + 0.5, DUCT_REAR_IN - 0.2, DUCT_REAR_IN + 1.7, z0 + 0.1, z0 + 3.6),
+    }
+
+
 def build_duct():
-    """Rev B (2026-12-19) Bambu-style hollow U-duct for the real hotend height (tip Z -34.5, block 4 mm lower).
+    """hex_duct rev C: rebuilt U duct for the real hotend (see the notes above DUCT_SLOT_ANGLE)."""
+    Z0, W_D = DUCT_Z0, 1.6
+    F = _footprint()
+    zs_o, zs_i = DUCT_SPRING, DUCT_SPRING - 0.66          # 0.66 = keeps 1.6 mm wall normal to the 45 deg roof
+    plen_o = _stack(lambda z: F.offset(-max(0.0, z - zs_o)), Z0, -15.0)
+    plen_i = _stack(lambda z: F.offset(-W_D - max(0.0, z - zs_i)), Z0 + W_D, -15.0)
 
-    Same mount (2x M3x8 into the cover's right-face inserts) and same 5015 collar as rev A. The U-plenum sits
-    0.96 mm above the real tip and is 12.0 mm tall (rev A: 9.0) so each arm feeds ~50 mm2 into a 1.6 mm slot
-    (~27 mm2); the 3 slots total ~80 mm2, so pressure builds in the plenum and the far (left) slot is not starved.
-    The slots point ~20 deg down at a spot ~1.5 mm below the tip, under the block. Front of the U stays open.
-    Prints upright on its flat floor with no supports.
-    """
-    Z0, Z1, W_D = DUCT_Z0, DUCT_Z1, DUCT_W
-    # 5015 outlet outer frame (X 20..35, Y -44.0..-24.0, Z=0); collar captures outlet with 0.3 mm fit + 1.5 mm walls
+    # 5015 collar (unchanged): outlet frame X 20..35.3, Y -44.3..-23.7 at Z 0, 0.3 mm fit, 1.5 mm walls
     cx0, cx1 = B_X0, B_X0 + 15.3
-    cy0, cy1 = B_YMAX - 20.0 - 0.3, B_YMAX + 0.3  # -44.3 .. -23.7 (rear wall -22.2 clears belts -21.58!)
-    collar_outer = box(cx0, cx1 + W_D, cy0 - W_D, cy1 + W_D, -0.5, 2.2)
+    cy0, cy1 = B_YMAX - 20.0 - 0.3, B_YMAX + 0.3
+    collar_outer = box(cx0, cx1 + 1.5, cy0 - 1.5, cy1 + 1.5, -0.5, 2.2)
     collar_inner = box(cx0 - 0.1, cx1, cy0, cy1, -0.02, 2.5)
-    collar_wall = collar_outer - collar_inner
 
-    # Riser: 3 hulled stages, every outer and inner face <= 45 deg from vertical, from the collar (Z 0) down
-    # into the plenum's right-rear corner; stays in front of belts/plates (Y <= -22.2) above Z -6.5.
-    riser_low = hull([box(18.0, 28.5, -33.0, -15.0, Z0, Z1),
-                      box(20.0, 33.0, -32.5, -18.0, -15.5, -14.5)])
-    riser_mid = hull([box(20.0, 33.0, -32.5, -18.0, -15.5, -14.5),
-                      box(20.0, cx1 + W_D, -38.5, cy1 + W_D, -8.0, -7.0)])
-    riser_top = hull([box(20.0, cx1 + W_D, -38.5, cy1 + W_D, -8.0, -7.0),
-                      box(cx0, cx1 + W_D, cy0 - W_D, cy1 + W_D, -1.0, 0.0)])
-    riser_outer = union([riser_low, riser_mid, riser_top])
+    # Riser loft: collar -> narrowing throat (stays in front of the plate/belts above Z -6.5 and clear of both
+    # duct-screw driver corridors) -> lobe over the U's right-rear corner, down to the plenum floor.
+    st = [(20.0, 36.8, -45.8, -22.2, 0.0),
+          (20.0, 35.5, -38.0, -22.2, -7.8),
+          (20.0, 33.0, -34.0, -19.5, -15.0),
+          (14.0, 29.0, -32.0, -15.0, -24.0),
+          (14.0, 29.0, -32.0, -15.0, Z0 + 0.01)]
+    riser_o = union([_loft(st), hull([box(20.0, 36.8, -45.8, -22.2, -0.51, 0.0),
+                                      _rr(20.0, 35.5, -38.0, -22.2, -7.81, -7.8)])])   # sharp top under the collar
+    st_i = [(x0, x1, y0, y1, z) for x0, x1, y0, y1, z in st]
+    st_i[0] = (20.0 + W_D, 36.8 - W_D, -45.8 + W_D, -22.2 - W_D, 0.6)       # opens into the collar
+    st_i[-1] = st_i[-1][:4] + (Z0 + W_D,)
+    riser_i = union([_loft([(a + W_D, b - W_D, c + W_D, d - W_D, z) for a, b, c, d, z in st_i[1:]]),
+                     hull([_rr(20.0 + W_D, 36.8 - W_D, -45.8 + W_D, -22.2 - W_D, -0.01, 0.6),
+                           _rr(20.0 + W_D, 35.5 - W_D, -38.0 + W_D, -22.2 - W_D, -7.81, -7.8)])])
 
-    in_low = union([
-        box(15.0, 22.0, -33.0 + W_D, -15.0 - W_D, Z0 + W_D, Z1 - W_D - 1.2),   # riser -> right arm / rear crossover
-        hull([box(18.0 + W_D, 28.5 - W_D, -33.0 + W_D, -15.0 - W_D, Z0 + W_D, Z1 - W_D),
-              box(20.0 + W_D, 33.0 - W_D, -32.5 + W_D, -18.0 - W_D, -15.5, -14.5)]),
-    ])
-    in_mid = hull([box(20.0 + W_D, 33.0 - W_D, -32.5 + W_D, -18.0 - W_D, -15.5, -14.5),
-                   box(20.0 + W_D, cx1, -38.5 + W_D, cy1, -8.0, -7.0)])
-    in_top = hull([box(20.0 + W_D, cx1, -38.5 + W_D, cy1, -8.0, -7.0),
-                   box(cx0 + W_D, cx1 - W_D, cy0, cy1 - W_D, -1.0, 0.5)])
-    riser_inner = union([in_low, in_mid, in_top])
-
-    # U-plenum outer shell: right arm, rear crossover, left arm (Volcano + sock X +-6.75, Y -49.89..-27.89;
-    # left arm keeps 1.2 mm from the M12 probe body at X -21)
-    arm_l_o = box(-19.8, -10.5, -43.5, -13.5, Z0, Z1)
-    arm_r_o = box(10.5, 19.8, -43.5, -13.5, Z0, Z1)
-    rear_o = box(-19.8, 19.8, -23.5, -13.5, Z0, Z1)
-    # Mounting flange: vertical strip at X 20..22.8 from the plenum floor up to both inserts, nothing at X < 20
-    # above Z -19.5 (cover duct boss)
+    # Mounting flange (as rev A/B): vertical strip at X 20..22.8 down to the floor, nothing at X < 20 above Z -19.5
     flange = union([
         hull([box(20.0, 22.8, y - 3.6, y + 3.6, z - 3.6, z + 3.6),
-              box(20.0, 22.8, -44.0, -35.5, Z0, Z1 + 0.5),
-              box(17.5, 20.2, -43.5, -35.5, Z0, Z1)])
+              box(20.0, 22.8, -44.0, -35.5, Z0, -21.0),
+              box(16.0, 20.2, -43.5, -35.5, Z0, -23.0)])
         for y, z in DUCT_HOLES
     ]) - box(-20.0, 20.0, -52.0, -34.0, -19.5, 10.0)
-    M = union([collar_wall, riser_outer, arm_l_o, arm_r_o, rear_o, flange])
 
-    # Hollow channels with a 45 deg gabled roof (no internal supports)
-    def gable(x0, x1, y0, y1, zb, zt):
-        inset = min((x1 - x0) / 2.0 - 0.6, (y1 - y0) / 2.0 - 0.6, 3.0)
-        return union([box(x0, x1, y0, y1, zb, zt - inset),
-                      hull([box(x0, x1, y0, y1, zt - inset - 0.01, zt - inset),
-                            box(x0 + inset, x1 - inset, y0 + inset, y1 - inset, zt - 0.01, zt)])])
+    M = union([collar_outer, plen_o, riser_o, flange]) - collar_inner
 
-    arm_l_i = gable(-19.8 + W_D, -10.5 - W_D, -43.5 + W_D, -13.5 - W_D, Z0 + W_D, Z1 - W_D)
-    arm_r_i = gable(10.5 + W_D, 19.8 - W_D, -43.5 + W_D, -13.5 - W_D, Z0 + W_D, Z1 - W_D)
-    rear_i = gable(-19.8 + W_D, 19.8 - W_D, -23.5 + W_D, -13.5 - W_D, Z0 + W_D, Z1 - W_D)
+    # Outlet slots: entry on the plenum floor, exit on the U's inner face, dropping at DUCT_SLOT_ANGLE
+    t = math.tan(math.radians(DUCT_SLOT_ANGLE))
+    a, rin = DUCT_ARM_IN, DUCT_REAR_IN
+    e = W_D + 1.2                                              # channel length through the wall (+ lip into the void)
+    slots = []
+    for side, sx in (("left", -1), ("right", 1)):
+        h = DUCT_SLOTS[side]
+        lo = Z0 + W_D                                           # entry bottom = plenum floor
+        ex_lo = lo - e * t
+        slots.append(hull([box(*sorted([sx * (a + e), sx * (a + e - 0.1)]), *DUCT_SLOT_Y, lo, lo + h),
+                           box(*sorted([sx * (a - 0.2), sx * (a + 0.01)]), *DUCT_SLOT_Y, ex_lo, ex_lo + h)]))
+    h = DUCT_SLOTS["rear"]
+    lo = Z0 + W_D
+    ex_lo = lo - e * t
+    slots.append(hull([box(-DUCT_SLOT_X, DUCT_SLOT_X, rin + e - 0.1, rin + e, lo, lo + h),
+                       box(-DUCT_SLOT_X, DUCT_SLOT_X, rin - 0.2, rin + 0.01, ex_lo, ex_lo + h)]))
 
-    # 1.6 mm outlet slots through the inner walls, angled ~20 deg down (entry at the plenum floor, exit lower)
-    e0, e1 = Z0 + W_D, Z0 + W_D + OUT_H                   # entry (inside, on the floor)
-    x0, x1 = e0 - OUT_DROP, e1 - OUT_DROP                 # exit (inner face of the U)
-    y0, y1 = OUT_Y
-    out_l = hull([box(-13.2, -12.0, y0, y1, e0, e1), box(-10.6, -10.4, y0, y1, x0, x1)])
-    out_r = hull([box(12.0, 13.2, y0, y1, e0, e1), box(10.4, 10.6, y0, y1, x0, x1)])
-    out_b = hull([box(-OUT_BX, OUT_BX, -22.0, -20.8, e0, e1), box(-OUT_BX, OUT_BX, -23.6, -23.4, x0, x1)])
-
-    holes = [riser_inner, arm_l_i, arm_r_i, rear_i, out_l, out_r, out_b, collar_inner]
+    holes = [plen_i, riser_i, collar_inner] + slots
     for y, z in DUCT_HOLES:
         holes += [T.teardrop_x(y, z, 19.5, 24.0, P.M3_CLEAR_D, up_z=+1.0),
                   xcyl(y, z, 22.8, 32.0, 6.4)]           # flat mounting seat at X=22.8 + driver access

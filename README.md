@@ -30,10 +30,10 @@ The build toolhead (it replaces the box toolhead, now in `stl/legacy/box_toolhea
 | `hex_plate` | MGN12H deck (`4× M3×8` in raised `Z=38.0` Ø7.4 bores), belt tracks on front wall (`Y -20.20`), X-stop faces (`X ±22`), **5 inserts** (4 corners + center); `26.28 cm³`, **0 mm²** support |
 | `hex_clamp` | Hexagonal clamp over the belts (`X ±19.8`) with interlocking GT2 teeth, recessed center `M3×8`, **2 heatsink inserts** (`±7, 19.5`); `8.90 cm³`, **0 mm²** support |
 | `hex_cover` | Plain `40×50` 3-sided box (open top & bottom, no internal shroud): `4010` front (`2× M3×16` diagonal), `5015` right (`1× M3×20`), flush `M12` probe left (`1× M3×16 + nut`), `hex_duct` mount (`2× M3×8`), shares 4 clamp corner `M3×16`s; **5 inserts**; `13.01 cm³`, `2.8 / 8.6 mm²` support |
-| `hex_duct` | Rev B: Bambu-style hollow U-duct (`2× M3×8` right face, same mount and 5015 collar) with a 12 mm gabled U-plenum around the Volcano + sock (`0.96 mm` above the real nozzle tip at `Z -34.5`) and three 1.6 mm slots aimed ~20° down at the tip; `8.97 cm³`, **0 mm²** support |
+| `hex_duct` | Rev C, designed from scratch (`2× M3×8` right face, same mount and 5015 collar): lofted riser, tapered U-plenum with a 45° roof round the Volcano + sock (`0.96 mm` above the real nozzle tip at `Z -34.5`), 3 CFD-tuned slots at 25°. In CFD it is +12 % faster under the nozzle than rev B and far more even round it ([CFD](docs/toolhead_hex.md#cfd-rev-b-against-rev-c)); `8.16 cm³`, **0 mm²** support |
 
 - **Checks:** `0 / 6` part-part collisions (`0.000 mm³`), `0 / 44` part-hardware collisions (`0.000 mm³`), `17 / 17` driver access corridors (`Ø5.8 mm`) clear, airtight duct shells, `hex_plate` solely hits X stops at `X ±156.50` (`300`) / `±106.50` (`200`).
-- **Material:** PETG-HS; total `57.16 cm³` across 4 parts (down from `83.17 cm³` on the box toolhead + grabbers); reprint duct in ASA if needed.
+- **Material:** PETG-HS; total `56.35 cm³` across 4 parts (down from `83.17 cm³` on the box toolhead + grabbers); reprint duct in ASA if needed.
 - **Open test-fit risks:** remove both M12 jam nuts before fitting in the `-27.0` clamp; open top/bottom cover has no internal heatsink shroud (watch cold-end temp on long high-temp prints); `M3×8` engagement in `MGN12H` is `3.0 mm` into `3.5 mm` blind holes.
 
 ## Key numbers

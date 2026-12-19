@@ -2,6 +2,12 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`docs/toolhead_hex.md`](docs/toolhead_hex.md), [`sim/z_fit.json`](sim/z_fit.json), [`sim/z_fit_200.json`](sim/z_fit_200.json).
 
+## hex_duct rev C: designed from scratch, CFD-tuned (2026-12-19)
+- **omar's ask:** "Design the duct from scratch"; chose the rebuilt U duct with a CFD comparison against rev B.
+- **`hex_duct` rev C (`cad/toolhead_hex.py`):** only the `2× M3×8` mount and the 5015 collar are kept. Lofted riser through rounded stations into a right-rear lobe. One U outline with rounded corners and arms tapering 9.3 → 6.5 mm. 45° pitched roof built by insetting the outline layer by layer. Three slots angled 25° down: left 1.7, right 1.1, rear 1.3 mm. `8.16 cm³`, 0 mm² support.
+- **CFD (new `cad/cfd_duct.py`, OpenFOAM v1912, results in `sim/hex_duct_cfd.json`):** against rev B, bed air speed is +12 % at r 1–5 mm and +35 % at r 5–10 mm. The weakest quadrant rises from 11.7 to 18.1 m/s, and the slot shares go from 19 / 64 / 17 % (L / R / rear) to 36 / 40 / 24 %. The heater-block shell gets +28 % air. Two intermediate runs (C1, C2) set the slot sizes and angle. Residuals are p 2e-5 and k 2e-2, so treat differences under about 10 % as noise.
+- **Checks:** `toolhead_hex_gantry.py` PASS on 300 and 200 (0 / 6 part pairs, 0 / 44 hardware pairs, airtight duct with all 4 ports connected, 17 / 17 corridors). `printcheck.py`: 0 mm² support. Not printed.
+
 ## hex_duct rev B for the real hotend height (2026-12-19)
 - **omar's ask:** "The nozzle turned out to be 4mm lower. Make a good duct, same current mount and blower hole." The whole Volcano block and sock dropped 4 mm; the tip is at `Z -34.5`.
 - **`hex_duct` rev B (`cad/toolhead_hex.py`):** same `2× M3×8` mount and 5015 collar. Plenum floor `-33.54` (0.96 mm above the real tip), plenum 12 mm tall (was 9), riser 4 mm longer with every slope at 45° or less. Outlets are now 1.6 mm slots, ~80 mm² total (was ~114 mm², more than the arms could feed), aimed ~20° down at ~1.5 mm below the tip and under the block. `8.97 cm³` (was `7.75`), 0 mm² support. `hex_plate`, `hex_clamp` and `hex_cover` unchanged.
