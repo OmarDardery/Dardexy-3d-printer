@@ -2,6 +2,11 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`docs/toolhead_hex.md`](docs/toolhead_hex.md), [`sim/z_fit.json`](sim/z_fit.json), [`sim/z_fit_200.json`](sim/z_fit_200.json).
 
+## hex_duct rev C sliced for the X1C (2026-12-19)
+- **omar's ask:** "Slice the duct for x1c petg hs."
+- **`dist/x1c/hex_duct_X1C_PETG-HS.gcode.3mf`:** OrcaSlicer 2.5.3, stock X1C 0.4 / 0.20 mm Standard / Generic PETG HF @BBL X1C with Patron PETG HS 245 °C nozzle and 80 °C Textured PEI bed. 4 walls, 5 top / 5 bottom, 40 % gyroid, no supports. Prints upright: **1 h 26 m (model 1 h 19 m), 10.1 g**, 179 layers, no slicer warnings.
+- **New `orca/slice_x1c.py`:** flattens Orca's BBL presets, including the template files that hold the real X1C start G-code, and slices any STL the same way.
+
 ## hex_duct rev C: designed from scratch, CFD-tuned (2026-12-19)
 - **omar's ask:** "Design the duct from scratch"; chose the rebuilt U duct with a CFD comparison against rev B.
 - **`hex_duct` rev C (`cad/toolhead_hex.py`):** only the `2× M3×8` mount and the 5015 collar are kept. Lofted riser through rounded stations into a right-rear lobe. One U outline with rounded corners and arms tapering 9.3 → 6.5 mm. 45° pitched roof built by insetting the outline layer by layer. Three slots angled 25° down: left 1.7, right 1.1, rear 1.3 mm. `8.16 cm³`, 0 mm² support.

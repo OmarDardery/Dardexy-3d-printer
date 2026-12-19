@@ -59,3 +59,11 @@ Patron (Egypt) has no datasheet online that I could find. The only published num
 
 For comparison, "high speed" PETG from other brands (Bambu PETG HF) is printed around 240–250 °C, and on a stock Bambu hotend reaches roughly 20–25 mm³/s; the Volcano is lower, which is why 16 is the starting point.
 
+
+## Printing parts on a Bambu Lab X1C
+
+`orca/slice_x1c.py` slices repo STLs for a stock X1 Carbon (0.4 nozzle, 0.20 mm Standard) using OrcaSlicer's own BBL presets (real X1C start G-code), with 4 walls, 5 top / 5 bottom, 40 % gyroid, no supports, Textured PEI, and Patron PETG HS temperatures (245 / 80 °C) on the Generic PETG HF base:
+
+    nix-shell -p orca-slicer python3 --run "python3 orca/slice_x1c.py dist/x1c/NAME.gcode.3mf stl/.../part.stl"
+
+Sliced files are in `dist/x1c/`. Send them from Bambu Studio or OrcaSlicer (Print plate / Send).
