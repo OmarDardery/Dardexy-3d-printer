@@ -21,7 +21,7 @@ The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STE
 
 ## Toolhead (hex-clamp, 4 printed parts)
 
-The build toolhead (it replaces the box toolhead, now in `stl/legacy/box_toolhead/`, and rev 3 in `stl/legacy/rev3_toolhead/`). Details and CAD checks: [`docs/toolhead_hex.md`](docs/toolhead_hex.md), generator [`cad/toolhead_hex.py`](cad/toolhead_hex.py), gantry check [`cad/toolhead_hex_gantry.py`](cad/toolhead_hex_gantry.py), STLs [`stl/toolhead_hex/`](stl/toolhead_hex/). **Zero E34M1 printed parts required; not yet printed or test-fitted.** The nozzle stays at `(0, -34.64, -30.5)`; the probe moves to `(-27.0, -35.64)`, so Klipper offsets are `x_offset: -27.0`, `y_offset: -1.0`.
+The build toolhead (it replaces the box toolhead, now in `stl/legacy/box_toolhead/`, and rev 3 in `stl/legacy/rev3_toolhead/`). Details and CAD checks: [`docs/toolhead_hex.md`](docs/toolhead_hex.md), generator [`cad/toolhead_hex.py`](cad/toolhead_hex.py), gantry check [`cad/toolhead_hex_gantry.py`](cad/toolhead_hex_gantry.py), STLs [`stl/toolhead_hex/`](stl/toolhead_hex/). **Zero E34M1 printed parts required; not yet printed or test-fitted.** The nozzle stays at X/Y `(0, -34.64)`; the real tip is at `Z -34.5` (the Volcano block sits 4 mm lower than the original `-30.5` datum, measured 2026-12-19); the probe moves to `(-27.0, -35.64)`, so Klipper offsets are `x_offset: -27.0`, `y_offset: -1.0`.
 
 ![hex-clamp toolhead](docs/img/toolhead_hex.png)
 
@@ -30,10 +30,10 @@ The build toolhead (it replaces the box toolhead, now in `stl/legacy/box_toolhea
 | `hex_plate` | MGN12H deck (`4× M3×8` in raised `Z=38.0` Ø7.4 bores), belt tracks on front wall (`Y -20.20`), X-stop faces (`X ±22`), **5 inserts** (4 corners + center); `26.28 cm³`, **0 mm²** support |
 | `hex_clamp` | Hexagonal clamp over the belts (`X ±19.8`) with interlocking GT2 teeth, recessed center `M3×8`, **2 heatsink inserts** (`±7, 19.5`); `8.90 cm³`, **0 mm²** support |
 | `hex_cover` | Plain `40×50` 3-sided box (open top & bottom, no internal shroud): `4010` front (`2× M3×16` diagonal), `5015` right (`1× M3×20`), flush `M12` probe left (`1× M3×16 + nut`), `hex_duct` mount (`2× M3×8`), shares 4 clamp corner `M3×16`s; **5 inserts**; `13.01 cm³`, `2.8 / 8.6 mm²` support |
-| `hex_duct` | Bambu-style hollow U-duct (`2× M3×8` right face) with top 5015 collar and gabled U-plenum around the Volcano + sock (`0.96 mm` above nozzle); `7.75 cm³`, **0 mm²** support |
+| `hex_duct` | Rev B: Bambu-style hollow U-duct (`2× M3×8` right face, same mount and 5015 collar) with a 12 mm gabled U-plenum around the Volcano + sock (`0.96 mm` above the real nozzle tip at `Z -34.5`) and three 1.6 mm slots aimed ~20° down at the tip; `8.97 cm³`, **0 mm²** support |
 
 - **Checks:** `0 / 6` part-part collisions (`0.000 mm³`), `0 / 44` part-hardware collisions (`0.000 mm³`), `17 / 17` driver access corridors (`Ø5.8 mm`) clear, airtight duct shells, `hex_plate` solely hits X stops at `X ±156.50` (`300`) / `±106.50` (`200`).
-- **Material:** PETG-HS; total `55.94 cm³` across 4 parts (down from `83.17 cm³` on the box toolhead + grabbers); reprint duct in ASA if needed.
+- **Material:** PETG-HS; total `57.16 cm³` across 4 parts (down from `83.17 cm³` on the box toolhead + grabbers); reprint duct in ASA if needed.
 - **Open test-fit risks:** remove both M12 jam nuts before fitting in the `-27.0` clamp; open top/bottom cover has no internal heatsink shroud (watch cold-end temp on long high-temp prints); `M3×8` engagement in `MGN12H` is `3.0 mm` into `3.5 mm` blind holes.
 
 ## Key numbers
@@ -47,9 +47,9 @@ Frame coordinates: (0, 0) is the centre of the 420 × 400 mm internal frame, and
 | Rails | 1× 375 mm X (15 holes), 2× 350 mm Y (MGN12H) | Y rails at Y **−160..+190** (Rev 19: 4.5 mm forward so the toolhead clears the rear stepper mounts) |
 | Belt plane | Y −20.89, belt A at Z +5, belt B at Z +15 | GT2, captured directly between `hex_plate` & `hex_clamp` |
 | Nozzle reach | X −155.25..+155.27, Y −167.89..+126.21 (**310.5 × 294.1 mm**) | Hard stops at X ±156.50 (X stop blocks, 8.3 mm of X rail left) and Y_nozzle +126.71 |
-| Nozzle datum (toolhead frame) | X 0, Y −34.64, Z −30.5 (Volcano tip) | 10.65 mm below the frame top |
+| Nozzle datum (toolhead frame) | X 0, Y −34.64, Z −30.5 (design datum); real tip on the hex toolhead Z −34.5 | 10.65 mm below the frame top at the datum (14.65 mm at the real tip) |
 | M12 probe offset | `x_offset: -27.0`, `y_offset: -1.0` | Probe reach X −182.25..+128.27, Y −168.89..+125.21 (bed X ≤ 278.0, Y ≤ 293.5) |
-| Part cooling | Hex-clamp Bambu-style U-duct (`hex_duct`) fed by 5015 on the right | Nozzle tip 0.96 mm below the duct's lower faces |
+| Part cooling | Hex-clamp Bambu-style U-duct (`hex_duct`) fed by 5015 on the right | Real nozzle tip (Z −34.5) 0.96 mm below the duct's lower faces |
 | Belt length change across the workspace | ±0.0039 mm | 25 poses |
 | Sim audits | **0 / 6** part pairs · **0 / 44** hardware pairs · **17 / 17** fastener corridors · X/Y stop contact order OK | Hex-clamp audit ([`docs/toolhead_hex.md`](docs/toolhead_hex.md)); legacy gantry sweep in [`sim/report.json`](sim/report.json) |
 

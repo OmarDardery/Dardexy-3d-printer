@@ -63,13 +63,13 @@
   ]
  },
  "hex_duct": {
-  "vol_cm3": 7.75,
+  "vol_cm3": 8.97,
   "watertight": true,
   "installed_bounds": [
    [
     -19.8,
     -50.1,
-    -29.54
+    -33.54
    ],
    [
     36.8,
@@ -80,7 +80,7 @@
   "print_extents": [
    56.6,
    36.6,
-   31.7
+   35.7
   ]
  },
  "klipper_probe_offset": {

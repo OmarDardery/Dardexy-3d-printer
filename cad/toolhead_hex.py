@@ -12,10 +12,12 @@ Four printed parts (12 heat-set inserts total: plate 5, clamp 2, cover 5):
              Right: 5015 intake/vents + 1 upper-rear ear insert (1x M3x20) + 2 lower-front duct inserts (2x M3x8).
              Rear internal flanges share the 4x M3x16 clamp corner screws.
   hex_duct   Bambu-style hollow U-duct screwed to the right face (2x M3x8), top collar captures the 5015 outlet,
-             sloped self-supporting riser feeds left/right arms and rear crossover around the nozzle tip (-30.5).
+             sloped self-supporting riser feeds left/right arms and rear crossover around the nozzle tip.
+             Rev B (2026-12-19): the real hotend sits 4.0 mm lower (tip Z -34.5); plenum lowered and made taller.
 
 No E34M1 parts are printed in this toolhead (5015 reference STL is used read-only for clearances/ear positions).
-Same installed frame as mercury_toolhead.py (X0 = nozzle, Y0 = beam centre, -Y front, Z0 = beam bottom). Nozzle unchanged.
+Same installed frame as mercury_toolhead.py (X0 = nozzle, Y0 = beam centre, -Y front, Z0 = beam bottom).
+Nozzle X/Y unchanged; tip Z is HEX_TIP_Z (-34.5), 4.0 mm below the shared P.NOZZLE_TIP_Z.
 Usage: python3 cad/toolhead_hex.py -> stl/toolhead_hex/
 """
 import json
@@ -71,6 +73,29 @@ PRB_PINCH_Y, PRB_PINCH_Z = -45.5, -9.0
 
 # ---- Bambu-style U-duct on right face (2x M3x8)
 DUCT_HOLES = [(-46.5, -9.0), (-39.5, -14.5)]   # (y, z) on X = 20.0 (clear of cover bottom-right driver and duct riser)
+
+# ---- Real hotend height (measured 2026-12-19): the whole Volcano block + nozzle sit 4.0 mm lower than the shared
+# P.NOZZLE_TIP_Z datum. Heatsink, cover, clamp and duct mount are unchanged; only the hex toolhead uses this value.
+HEX_TIP_DROP = 4.0
+HEX_TIP_Z = P.NOZZLE_TIP_Z - HEX_TIP_DROP      # -34.5
+DUCT_Z0 = HEX_TIP_Z + 0.96                     # -33.54: plenum floor 0.96 mm above the nozzle tip
+DUCT_Z1 = -21.5                                # plenum roof (3.0 mm below the cover's duct boss at Z -18.5)
+DUCT_W = 1.5                                   # duct wall
+OUT_H = 1.6                                    # outlet slot height (3 slots ~= 80 mm2, below each arm's ~50 mm2 x 2 feed)
+OUT_DROP = 0.95                                # slot centre drops 0.95 over the 2.65 mm channel (~20 deg down)
+OUT_Y = (-41.0, -24.0)                         # side slot span (nozzle Y -34.64)
+OUT_BX = 8.0                                   # rear slot half-width
+
+
+def duct_ports():
+    """Plug boxes for the duct's inlet and 3 outlet slots (used by the airtightness check)."""
+    z0 = DUCT_Z0
+    return {
+        "inlet": box(19.9, 36.0, -45.0, -23.0, -0.2, 2.5),
+        "out_l": box(-12.2, -10.3, OUT_Y[0] - 0.5, OUT_Y[1] + 0.5, z0 + 0.3, z0 + 3.3),
+        "out_r": box(10.3, 12.2, OUT_Y[0] - 0.5, OUT_Y[1] + 0.5, z0 + 0.3, z0 + 3.3),
+        "out_b": box(-OUT_BX - 0.5, OUT_BX + 0.5, -23.7, -21.8, z0 + 0.3, z0 + 3.3),
+    }
 
 
 def blower():
@@ -246,18 +271,24 @@ def build_cover():
 
 # ----------------------------------------------------------------------------------------------- 4. hex_duct
 def build_duct():
-    """Bambu-style hollow U-duct screwed to hex_cover's right face (X=20.0), printing flat upright on Z=-29.54."""
-    Z0, Z1 = -29.54, -20.50                        # U-plenum vertical span (0.96 mm above nozzle tip -30.50)
+    """Rev B (2026-12-19) Bambu-style hollow U-duct for the real hotend height (tip Z -34.5, block 4 mm lower).
+
+    Same mount (2x M3x8 into the cover's right-face inserts) and same 5015 collar as rev A. The U-plenum sits
+    0.96 mm above the real tip and is 12.0 mm tall (rev A: 9.0) so each arm feeds ~50 mm2 into a 1.6 mm slot
+    (~27 mm2); the 3 slots total ~80 mm2, so pressure builds in the plenum and the far (left) slot is not starved.
+    The slots point ~20 deg down at a spot ~1.5 mm below the tip, under the block. Front of the U stays open.
+    Prints upright on its flat floor with no supports.
+    """
+    Z0, Z1, W_D = DUCT_Z0, DUCT_Z1, DUCT_W
     # 5015 outlet outer frame (X 20..35, Y -44.0..-24.0, Z=0); collar captures outlet with 0.3 mm fit + 1.5 mm walls
     cx0, cx1 = B_X0, B_X0 + 15.3
     cy0, cy1 = B_YMAX - 20.0 - 0.3, B_YMAX + 0.3  # -44.3 .. -23.7 (rear wall -22.2 clears belts -21.58!)
-    W_D = 1.5
     collar_outer = box(cx0, cx1 + W_D, cy0 - W_D, cy1 + W_D, -0.5, 2.2)
     collar_inner = box(cx0 - 0.1, cx1, cy0, cy1, -0.02, 2.5)
     collar_wall = collar_outer - collar_inner
 
-    # Two-stage <=45 deg right vertical riser: solid 1.5 mm walls on all 4 sides from Z=0 down to Z=-20.5,
-    # keeping Z >= -6.5 strictly in front of belts/plates (Y <= -22.2) and sloping clear of both duct drivers.
+    # Riser: 3 hulled stages, every outer and inner face <= 45 deg from vertical, from the collar (Z 0) down
+    # into the plenum's right-rear corner; stays in front of belts/plates (Y <= -22.2) above Z -6.5.
     riser_low = hull([box(18.0, 28.5, -33.0, -15.0, Z0, Z1),
                       box(20.0, 33.0, -32.5, -18.0, -15.5, -14.5)])
     riser_mid = hull([box(20.0, 33.0, -32.5, -18.0, -15.5, -14.5),
@@ -267,7 +298,7 @@ def build_duct():
     riser_outer = union([riser_low, riser_mid, riser_top])
 
     in_low = union([
-        box(15.0, 22.0, -33.0 + W_D, -15.0 - W_D, Z0 + W_D, Z1 - W_D - 1.2),
+        box(15.0, 22.0, -33.0 + W_D, -15.0 - W_D, Z0 + W_D, Z1 - W_D - 1.2),   # riser -> right arm / rear crossover
         hull([box(18.0 + W_D, 28.5 - W_D, -33.0 + W_D, -15.0 - W_D, Z0 + W_D, Z1 - W_D),
               box(20.0 + W_D, 33.0 - W_D, -32.5 + W_D, -18.0 - W_D, -15.5, -14.5)]),
     ])
@@ -277,11 +308,13 @@ def build_duct():
                    box(cx0 + W_D, cx1 - W_D, cy0, cy1 - W_D, -1.0, 0.5)])
     riser_inner = union([in_low, in_mid, in_top])
 
-    # U-plenum outer shell: right arm, rear crossover, left arm (around Volcano sock X +-6.75, Y -49.89..-27.89)
+    # U-plenum outer shell: right arm, rear crossover, left arm (Volcano + sock X +-6.75, Y -49.89..-27.89;
+    # left arm keeps 1.2 mm from the M12 probe body at X -21)
     arm_l_o = box(-19.8, -10.5, -43.5, -13.5, Z0, Z1)
     arm_r_o = box(10.5, 19.8, -43.5, -13.5, Z0, Z1)
     rear_o = box(-19.8, 19.8, -23.5, -13.5, Z0, Z1)
-    # Mounting flange anchored from arm_r_o bottom Z0 (-29.54), strictly X >= 20.0 above Z=-19.5
+    # Mounting flange: vertical strip at X 20..22.8 from the plenum floor up to both inserts, nothing at X < 20
+    # above Z -19.5 (cover duct boss)
     flange = union([
         hull([box(20.0, 22.8, y - 3.6, y + 3.6, z - 3.6, z + 3.6),
               box(20.0, 22.8, -44.0, -35.5, Z0, Z1 + 0.5),
@@ -290,7 +323,7 @@ def build_duct():
     ]) - box(-20.0, 20.0, -52.0, -34.0, -19.5, 10.0)
     M = union([collar_wall, riser_outer, arm_l_o, arm_r_o, rear_o, flange])
 
-    # Hollow U-channel interior with 45 deg gabled roof (top flat narrows to <= 3 mm, zero internal supports!)
+    # Hollow channels with a 45 deg gabled roof (no internal supports)
     def gable(x0, x1, y0, y1, zb, zt):
         inset = min((x1 - x0) / 2.0 - 0.6, (y1 - y0) / 2.0 - 0.6, 3.0)
         return union([box(x0, x1, y0, y1, zb, zt - inset),
@@ -301,13 +334,13 @@ def build_duct():
     arm_r_i = gable(10.5 + W_D, 19.8 - W_D, -43.5 + W_D, -13.5 - W_D, Z0 + W_D, Z1 - W_D)
     rear_i = gable(-19.8 + W_D, 19.8 - W_D, -23.5 + W_D, -13.5 - W_D, Z0 + W_D, Z1 - W_D)
 
-    # U-shaped angled air outlets aimed toward nozzle tip (0, -34.64, -30.5)
-    out_l = hull([box(-13.0, -11.5, -41.0, -24.0, Z0 + W_D + 0.2, Z0 + W_D + 2.8),
-                  box(-10.55, -10.4, -41.0, -24.0, Z0 + 0.5, Z0 + 2.7)])
-    out_r = hull([box(11.5, 13.0, -41.0, -24.0, Z0 + W_D + 0.2, Z0 + W_D + 2.8),
-                  box(10.4, 10.55, -41.0, -24.0, Z0 + 0.5, Z0 + 2.7)])
-    out_b = hull([box(-9.0, 9.0, -22.8, -21.0, Z0 + W_D + 0.2, Z0 + W_D + 2.8),
-                  box(-9.0, 9.0, -23.6, -23.4, Z0 + 0.5, Z0 + 2.7)])
+    # 1.6 mm outlet slots through the inner walls, angled ~20 deg down (entry at the plenum floor, exit lower)
+    e0, e1 = Z0 + W_D, Z0 + W_D + OUT_H                   # entry (inside, on the floor)
+    x0, x1 = e0 - OUT_DROP, e1 - OUT_DROP                 # exit (inner face of the U)
+    y0, y1 = OUT_Y
+    out_l = hull([box(-13.2, -12.0, y0, y1, e0, e1), box(-10.6, -10.4, y0, y1, x0, x1)])
+    out_r = hull([box(12.0, 13.2, y0, y1, e0, e1), box(10.4, 10.6, y0, y1, x0, x1)])
+    out_b = hull([box(-OUT_BX, OUT_BX, -22.0, -20.8, e0, e1), box(-OUT_BX, OUT_BX, -23.6, -23.4, x0, x1)])
 
     holes = [riser_inner, arm_l_i, arm_r_i, rear_i, out_l, out_r, out_b, collar_inner]
     for y, z in DUCT_HOLES:
@@ -320,8 +353,9 @@ def build_duct():
 def hardware_hex():
     return {
         "heatsink": box(-10.0, 10.0, HS_FRONT, HS_BACK, *HS_Z),
-        "volcano_block": box(-6.75, 6.75, -49.89, -27.89, -26.5, -4.5),     # real front-clocked Volcano + 1 mm sock
-        "nozzle": zcyl(NX, NY, P.NOZZLE_TIP_Z, -25.5, 7.0),
+        # real front-clocked Volcano + 1 mm sock, 4.0 mm lower than the shared datum (measured 2026-12-19)
+        "volcano_block": box(-6.75, 6.75, -49.89, -27.89, -26.5 - HEX_TIP_DROP, -4.5 - HEX_TIP_DROP),
+        "nozzle": zcyl(NX, NY, HEX_TIP_Z, HEX_TIP_Z + 5.0, 7.0),
         "fan4010": box(-20.0, 20.0, Y_F - 10.0, Y_F, FAN_ZC - 20.0, FAN_ZC + 20.0),
         "blower5015": blower(),
         "carriage": box(-22.7, 22.7, -13.5, 13.5, 23.0, 33.0),
@@ -330,8 +364,8 @@ def hardware_hex():
         "belts": union([box(min(s * 22.0, s * 200.0), max(s * 22.0, s * 200.0), -21.58, -20.20, z, z + 6.0)
                         for s in (-1, 1) for z in (2.0, 12.0)]),
         "ptfe": zcyl(NX, NY, HS_Z[1], 70.0, 4.0),
-        "probe_body": zcyl(PRB_X, PRB_Y, P.NOZZLE_TIP_Z + P.PROBE_TIP_ABOVE_NOZZLE,
-                           P.NOZZLE_TIP_Z + P.PROBE_TIP_ABOVE_NOZZLE + 72.0, 12.0),
+        "probe_body": zcyl(PRB_X, PRB_Y, HEX_TIP_Z + P.PROBE_TIP_ABOVE_NOZZLE,
+                           HEX_TIP_Z + P.PROBE_TIP_ABOVE_NOZZLE + 72.0, 12.0),
     }
 
 

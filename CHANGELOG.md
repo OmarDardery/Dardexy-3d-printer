@@ -2,6 +2,13 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`docs/toolhead_hex.md`](docs/toolhead_hex.md), [`sim/z_fit.json`](sim/z_fit.json), [`sim/z_fit_200.json`](sim/z_fit_200.json).
 
+## hex_duct rev B for the real hotend height (2026-12-19)
+- **omar's ask:** "The nozzle turned out to be 4mm lower. Make a good duct, same current mount and blower hole." The whole Volcano block and sock dropped 4 mm; the tip is at `Z -34.5`.
+- **`hex_duct` rev B (`cad/toolhead_hex.py`):** same `2× M3×8` mount and 5015 collar. Plenum floor `-33.54` (0.96 mm above the real tip), plenum 12 mm tall (was 9), riser 4 mm longer with every slope at 45° or less. Outlets are now 1.6 mm slots, ~80 mm² total (was ~114 mm², more than the arms could feed), aimed ~20° down at ~1.5 mm below the tip and under the block. `8.97 cm³` (was `7.75`), 0 mm² support. `hex_plate`, `hex_clamp` and `hex_cover` unchanged.
+- **Hardware model:** new `HEX_TIP_Z = -34.5`; the Volcano block, nozzle and probe reference in `hardware_hex()` and the manual's toolhead scene use it. The shared `P.NOZZLE_TIP_Z` stays `-30.5`, so legacy toolheads and the Z sims are unchanged.
+- **Checks:** `toolhead_hex_gantry.py` PASS on 300 and 200 (`0 / 6` part pairs, `0 / 44` hardware pairs, airtight duct with all 4 ports connected, `17 / 17` corridors, X contact `±156.50` / `±106.50`). `printcheck.py`: 0 mm² support. Clearances: block 3.75 mm, probe body 1.2 mm. Not printed.
+- **Not changed:** Z travel. With the tip 4 mm lower, the bed's lowest point relative to the nozzle is probably 4 mm less: the CAD margin to first contact (`299` vs `position_max 294`) would shrink to about 1 mm. Check the real Z travel before raising prints near full height.
+
 ## OrcaSlicer bundle and test project (2026-12-16)
 - **omar's ask:** "Make the orca profile a 3mf which imports the printer, process, and filament profiles as a bundle."
 - **`orca/bundle/`:** `Dardexy 300.orca_printer` and `Dardexy 200.orca_printer` (File > Import > Import Configs: one printer, all four processes, both filaments), and `Dardexy 300 test cube.3mf` / `Dardexy 200 test cube.3mf` (20 mm cube on `0.20mm Standard` + `Patron PETG HS`, High Temp Plate). Import the bundle, then open the project; it selects the imported presets by name. Current Orca drops embedded presets that inherit from nothing, so the 3mf alone shows the settings as project presets you can save.

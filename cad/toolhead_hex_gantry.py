@@ -36,12 +36,7 @@ for a, A in parts.items():
             ok = False
 
 print("-- 2b. duct airtightness & 4-port airflow connectivity")
-ps_duct = {
-    "inlet": box(19.9, 36.0, -45.0, -23.0, -0.2, 2.5),
-    "out_l": box(-12.2, -10.3, -41.5, -23.5, -29.2, -25.0),
-    "out_r": box(10.3, 12.2, -41.5, -23.5, -29.2, -25.0),
-    "out_b": box(-9.5, 9.5, -23.7, -21.8, -29.2, -25.0),
-}
+ps_duct = H.duct_ports()
 
 
 def shells(m):

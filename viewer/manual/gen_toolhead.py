@@ -80,7 +80,7 @@ def box(oid, c, dims, acts, color):
     obj(oid, "box", W(*c), I, acts, dims=dims, color=color)
 
 
-nx, ny, tip = P.NOZZLE_X, P.NOZZLE_Y, P.NOZZLE_TIP_Z
+nx, ny, tip = P.NOZZLE_X, P.NOZZLE_Y, H.HEX_TIP_Z   # real hotend: block + nozzle 4 mm below the shared datum
 hf, hb = P.hs_y
 YF, ZB = H.Y_F, H.Z_B
 IN = lambda sc, o, f=V(0, 0, 0): [dict(scene=sc, order=o, type="in", frm=f)]
