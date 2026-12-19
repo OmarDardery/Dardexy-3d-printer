@@ -4,7 +4,7 @@ Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 ×
 - 3× MGN12H rails and the stock ZeroG printed towers and X-joints.
 - Sensorless X/Y homing with auto-squaring hard stops.
 - An own 4-part hex-clamp toolhead (below) for the existing **CR-10 heatsink + bimetal + Volcano** hotend: 4010 on the front, 5015 on the right feeding a Bambu-style U-duct, flush M12 probe clamp on the left; Bowden.
-- A new two-sided Z axis and an acrylic enclosure.
+- A new two-sided Z axis (flat 12 mm bed holder on the Flux steel plate, top holder with open rod holes so rod length is forgiving) and an acrylic enclosure.
 
 | Doc | Use it for |
 |---|---|
@@ -42,7 +42,7 @@ Frame coordinates: (0, 0) is the centre of the 420 × 400 mm internal frame, and
 
 | Parameter | Value | Notes |
 |---|---|---|
-| Frame (Rev 20.6) | 2020, top: **2× 440 Y running through the corners** + 2× 420 X between; bottom: 2× 420 X + 2× 400 Y between the uprights; **4× 400 mm** full-height uprights; outer 460 × 440 × 420 (X sized so the nozzle spans the 310 mm bed plate) | Z motors hang 25 mm below the frame (65 mm feet): **Z travel ≈ 299 mm** |
+| Frame (Rev 20.6) | 2020, top: **2× 440 Y running through the corners** + 2× 420 X between; bottom: 2× 420 X + 2× 400 Y between the uprights; **4× 400 mm** full-height uprights; outer 460 × 440 × 420 (X sized so the nozzle spans the 310 mm bed plate) | Z motors hang 25 mm below the frame (65 mm feet): **Z travel ≈ 304 mm** |
 | X beam | 2020, **420 mm** (internal width; shorter and the X-joint T-nuts lose engagement) | Bottom face 19.85 mm above the frame top |
 | Rails | 1× 375 mm X (15 holes), 2× 350 mm Y (MGN12H) | Y rails at Y **−160..+190** (Rev 19: 4.5 mm forward so the toolhead clears the rear stepper mounts) |
 | Belt plane | Y −20.89, belt A at Z +5, belt B at Z +15 | GT2, captured directly between `hex_plate` & `hex_clamp` |
@@ -86,7 +86,7 @@ homing_retract_dist: 0
 [stepper_z]
 endstop_pin: probe:z_virtual_endstop
 position_min: -2.0           # allows PROBE_CALIBRATE / TESTZ
-position_max: 294            # ~299 mm of bed travel (Z holders + bed holder v6, cad/z_fit_sim.py)
+position_max: 294            # ~304 mm of bed travel (top holder v7 + flat bed holder v9, cad/z_fit_sim.py)
 
 [safe_z_home]
 home_xy_position: 177, 151   # puts the M12 probe (-27.0, -1.0) near the bed centre (150, 150); klipper/printer.cfg does the same move in _HOME_Z

@@ -44,5 +44,25 @@ for mn, mp in moving.items():
         d = tree.query(fp)[0].min()
         print(f"  {mn} - {fn_}: {d:.1f} mm")
         ok &= d >= 2.5
-print("PASS (>= 2.5 mm)" if ok else "FAIL")
+# v7 open rod holes: the longest rod / lead screw (ROD_POKE_MAX above the top holder) vs the toolhead passing over them
+from mercury_toolhead import ToolheadParams as _THP
+_TP = _THP()
+col = Z.X_INNER - Z.AXIS_U - (Z.ROD_D + 0.1) / 2 - _TP.X_STOP_NOZZLE_X   # toolhead x (nozzle frame) over the column edge
+lows = []
+for f in ("hex_cover", "hex_duct", "hex_plate", "hex_clamp"):
+    t = trimesh.load(os.path.join(Z.ROOT, "stl", "toolhead_hex", f + "_installed.stl"))
+    for sg in (-1, 1):           # +X stop: right side over the right rods; -X stop: left side over the left rods
+        v = t.vertices[sg * t.vertices[:, 0] >= col]
+        if len(v):
+            lows.append(v[:, 2].min())
+    # faces crossing the column edge are covered: the sampled surface below
+    p = trimesh.sample.sample_surface(t, 200000, seed=1)[0]
+    for sg in (-1, 1):
+        q = p[sg * p[:, 0] >= col]
+        if len(q):
+            lows.append(q[:, 2].min())
+gap = min(lows) - (Z.Z_TOP_UNDERSIDE + Z.ROD_POKE_MAX)
+print(f"  toolhead over the rods/screw - longest rod ({Z.ROD_L_MAX:.0f}) top: {gap:.1f} mm")
+ok &= gap >= 1.5
+print("PASS (>= 2.5 mm, rod top >= 1.5 mm)" if ok else "FAIL")
 sys.exit(0 if ok else 1)

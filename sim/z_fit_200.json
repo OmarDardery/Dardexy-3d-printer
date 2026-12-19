@@ -2,66 +2,74 @@
  "variant": "200",
  "position_max": 214.0,
  "contact_free_sweep": true,
- "first_contact_z": 219.0,
+ "first_contact_z": 223.0,
  "first_contact": [
-  "bed holder (R)",
-  "bottom holder (R)"
+  "brass nut + M3 heads (R)",
+  "coupler (R)"
  ],
  "gaps_z0": {
   "bed holder (R)": [
-   4.2,
+   6.7,
    "top holder (R)"
   ],
   "steel carriage plate (R)": [
-   5.4,
+   6.8,
    "top holder (R)"
   ],
   "bed hardware (springs, screws, knobs) (R)": [
-   8.6,
+   11.2,
    "top holder (R)"
   ],
   "carriage bolts (+ washers + nuts) (R)": [
-   21.6,
+   21.8,
    "top holder (R)"
   ],
   "brass nut + M3 heads (R)": [
-   7.5,
+   9.3,
    "top holder (R)"
   ],
+  "LM8LUU bearings (hang under the v9 holder) (R)": [
+   0.2,
+   "rod y+88 (R)"
+  ],
   "bed plate": [
-   11.1,
+   11.0,
    "top holder (R)"
   ]
  },
  "gaps_zmax": {
   "bed holder (R)": [
-   4.9,
-   "bottom holder (R)"
+   15.4,
+   "coupler (R)"
   ],
   "steel carriage plate (R)": [
    13.7,
-   "rod y+88 (R)"
+   "rod y-88 (R)"
   ],
   "bed hardware (springs, screws, knobs) (R)": [
    17.1,
-   "rod y+88 (R)"
+   "rod y-88 (R)"
   ],
   "carriage bolts (+ washers + nuts) (R)": [
    31.5,
-   "rod y+88 (R)"
+   "rod y-88 (R)"
   ],
   "brass nut + M3 heads (R)": [
-   5.4,
+   8.9,
    "coupler (R)"
+  ],
+  "LM8LUU bearings (hang under the v9 holder) (R)": [
+   0.2,
+   "rod y-88 (R)"
   ],
   "bed plate": [
    19.0,
-   "rod y-88 (R)"
+   "rod y+88 (R)"
   ]
  },
  "riding_gaps_to_holder": {
-  "bed hardware (springs, screws, knobs) (R)": 6.6,
+  "bed hardware (springs, screws, knobs) (R)": 5.5,
   "carriage bolts (+ washers + nuts) (R)": 0.2,
-  "bed plate": 13.0
+  "bed plate": 25.0
  }
 }
