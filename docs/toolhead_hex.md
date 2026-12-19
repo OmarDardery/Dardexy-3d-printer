@@ -52,6 +52,10 @@ The CFD script is [`cad/cfd_duct.py`](../cad/cfd_duct.py), and every run's numbe
 
 ![CFD: rev B against rev C](img/hex_duct_cfd.png)
 
+**Fit check against a photo of the printed toolhead (old duct fitted, 2026-12-19):** a camera model fitted to 5 known points (fan screws, cover notches, probe pinch screw; 4 px RMS) overlays the CAD on the photo. The sock bottom measures `Z -30.6` (CAD `-30.5`), which confirms the 4 mm lower block. The old duct's arm bottoms measure `-30.0` / `-29.9` (CAD `-29.54`), so the mount puts the duct where the CAD says. Rev C uses the same mount.
+
+![Fit check](img/hex_duct_fit_check.jpg)
+
 **Probe:** the probe tip still goes 1.5–2.0 mm above the real nozzle tip. If it was set against the old height, set it again and run `PROBE_CALIBRATE`. Rev C has not been printed yet.
 
 ## Heat-set inserts (12 toolhead / 20 build total)
