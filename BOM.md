@@ -53,7 +53,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | M3 spring T-nut | 43 | 31 | rails (+2 brush optional) | buy | Flux Electronix 27186 (50) | 250 |  |
 | M3 insert 4.25 OD x 4 | 20 | 20 | X-joints 6, front towers 2, hex toolhead 12 (plate 5, clamp 2, cover 5: 4010 2, duct 2, 5015 1); buy 30 | buy | Flux Electronix 25583 | 120 |  |
 | M5x8 SHCS | 48 | 48 | enclosure 42, tension plates 4, X stops 2 | buy | Flux Electronix 24164 (5 packs) | 60 |  |
-| M5x10 SHCS | 34 | 34 | enclosure 28, Y bumpers 2, cable arm 1, drag chain start 3 (optional) | buy | Flux Electronix 24482 (3 packs) | 36 |  |
+| M5x10 SHCS | 33 | 33 | enclosure 28, Y bumpers 2, cable arm 1, drag chain start 2 (optional) | buy | Flux Electronix 24482 (3 packs) | 36 |  |
 | M5x12 SHCS | 25 | 25 | feet 8, X-joints 4, cable arm 1, Z holders 12 | buy | Flux Electronix 24721 (3 packs) | 36 |  |
 | M5x25 SHCS (200 mm: M4x25) | 4 | 4 | Z steel carriage plate to the flat bed-holder pads (4 slots; 12 mm pad) | buy | counter |  |  |
 | M5 fender washer (~15 mm OD; 200 mm: M4, ~12 mm OD) | 4 | 4 | top of steel carriage plate slots under the carriage bolt heads | buy | counter |  |  |
@@ -61,7 +61,7 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 | M5x20 SHCS | 2 | 2 | tension towers 2 | buy | Flux Electronix 23588 (1 pack) | 16 |  |
 | M5x50 SHCS | 4 | 4 | stepper towers | buy | Flux Electronix 24973 | 27 |  |
 | Idler pins, option B (default): M5x60 SHCS, partially threaded | 12 | 12 | cut to 30 mm pins from the smooth shank (head and thread cut off); 10 pins + 2 spare | buy | Flux Electronix 24956 (2 packs) | 56 | options A/C below |
-| M5 spring T-nut | 113 | 113 | enclosure 70, Z 20, gantry 20, drag chain start 3 (optional) (buy 140) | buy | Flux Electronix B03D71 | 700 |  |
+| M5 spring T-nut | 112 | 112 | enclosure 70, Z 20, gantry 20, drag chain start 2 (optional) (buy 140) | buy | Flux Electronix B03D71 | 700 |  |
 | M5 steel washer | 2 | 2 | door catch | buy | counter |  |  |
 | M4x40 FHCS + M4 thumb nut (bed screws; springs reused) | 4 | - | countersunk bed levelling through springs and steel carriage plate; thumb nut Ø22 mm max | buy | counter |  | stock HyperCube M4x40; M4x35 is too short with the bed ~25 mm over the plate |
 | M3x40 FHCS + spring + thumb nut (200 mm bed) | - | 4 | countersunk bed levelling through springs and steel carriage plate; thumb nuts up to 18 mm dia | buy | counter |  |  |
