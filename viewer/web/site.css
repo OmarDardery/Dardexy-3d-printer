@@ -1,29 +1,36 @@
-/* Dardexy site — Geist, hairlines, grids. Theme: system by default, [data-theme] overrides. */
+/* Dardexy site — Omar El-Dardery brand: cream and navy, Newsreader + Geist, hairlines, grids. Theme: system by default, [data-theme] overrides. */
 @font-face { font-family: "Geist"; src: url("fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/Newsreader-Variable.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
+  /* Omar El-Dardery brand kit: cream light theme (default), navy dark theme. */
   color-scheme: light dark;
-  --bg: light-dark(#ffffff, #0c0e12);
-  --bg-2: light-dark(#f7f8fa, #12151b);
-  --bg-3: light-dark(#eef0f3, #1a1e26);
-  --fg: light-dark(#0b0d12, #eceef2);
-  --fg-2: light-dark(#454b57, #b9bfca);
-  --muted: light-dark(#5f6672, #97a0ad);
-  --line: light-dark(#e6e9ee, #222731);
-  --line-2: light-dark(#d3d8df, #323946);
-  --blue: light-dark(#0b63ce, #5aa9ff);
+  --bg: light-dark(#F7F2E8, #0B1724);        /* page */
+  --bg-2: light-dark(#FFFCF6, #112940);      /* surface: cards, inputs */
+  --bg-3: light-dark(#EEE5D3, #1B3350);      /* beige: strips, hovers, code */
+  --fg: light-dark(#112940, #F4EEE1);        /* ink */
+  --fg-2: light-dark(#2C4058, #E6DCC8);
+  --muted: light-dark(#4B5A69, #D3C8B2);
+  --line: light-dark(#DED3BE, #263F57);
+  --line-2: light-dark(#CDBFA5, #34506F);
+  --blue: light-dark(#285DCB, #8EB8FF);      /* Blueprint blue: links, focus, the period */
   --accent: var(--blue);
-  --on-accent: light-dark(#ffffff, #06121f);
-  --green: light-dark(#0a7a3d, #3ecf8e);
-  --amber: light-dark(#b45309, #f5a524);
-  --red: light-dark(#d4111f, #ff6166);
-  --purple: light-dark(#7c3aed, #a78bfa);
-  --grid: light-dark(rgba(0,0,0,.06), rgba(255,255,255,.07));
-  --shadow: light-dark(0 1px 2px rgba(0,0,0,.04), 0 0 0 1px rgba(255,255,255,.02));
-  --shadow-lg: light-dark(0 20px 50px -20px rgba(0,0,0,.18), 0 30px 80px -30px rgba(0,0,0,.9));
-  --r: 10px;
+  --on-accent: light-dark(#FFFCF6, #0B1724);
+  --green: light-dark(#2F6B3A, #8FD18F);     /* success */
+  --amber: light-dark(#8A5A00, #F2C66B);     /* warning */
+  --red: light-dark(#CE2029, #FF6B6B);       /* error text; fire-engine red only means error */
+  --red-fill: #CE2029;
+  --purple: light-dark(#5A4A8A, #C2B6EE);    /* printed-part tag */
+  --panel: light-dark(#112940, #1B3350);     /* the one navy panel per page */
+  --on-panel: #F4EEE1;
+  --grid: light-dark(rgba(17,41,64,.07), rgba(244,238,225,.07));
+  --shadow: none;
+  --shadow-lg: none;
+  --r: 12px;
+  --r-lg: 24px;
   --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Newsreader", Georgia, "Times New Roman", serif;
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -415,3 +422,32 @@ a.sku.file svg { width: 13px; height: 13px; }
 
 @media (max-width: 640px) { .bom-table tr { row-gap: 0; } .bom-table .c-store { padding-top: 2px; } }
 .code-bar { flex-wrap: wrap; gap: 4px; } .code-bar div { flex-wrap: wrap; }
+
+
+/* ------------------------------------------------------------------ brand layer
+   Omar El-Dardery kit: Newsreader for h1/h2 and the name, Geist for the rest,
+   pill buttons and badges, 1px borders, no shadows or glass, blue only for
+   things you can click and the period after the name. */
+h1, h2 { font-family: var(--display); font-weight: 500; letter-spacing: -.02em; line-height: 1.08; }
+.hero h1 { letter-spacing: -.025em; }
+.page-head h1, .phase-head h2, .home-sec > h2 { letter-spacing: -.02em; }
+h3 { font-weight: 600; letter-spacing: -.01em; }
+.brand-name { font: 500 21px/1 var(--display); letter-spacing: -.02em; }
+.brand-dot { color: var(--accent); }
+.logo-mark { color: var(--fg); }
+.logo-dot { fill: var(--accent); }
+
+.topbar { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.toolbar { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.kbar-backdrop { backdrop-filter: none; background: light-dark(rgba(17,41,64,.35), rgba(5,12,20,.7)); }
+.kbar-panel, .nav { box-shadow: none; }
+.toggle span::after { box-shadow: 0 0 0 1px var(--line-2); }
+
+.btn { border-radius: 99px; }
+.btn-primary { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.btn-primary:hover { background: color-mix(in srgb, var(--fg) 88%, var(--bg)); }
+.kbar-btn, .icon-btn { border-radius: 99px; }
+
+.hero-art, .path-card, .panel, .start-card { border-radius: var(--r-lg); }
+.hero-art { background: var(--bg-2); }
+.path-card:hover { transform: none; }

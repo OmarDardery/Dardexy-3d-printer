@@ -19,7 +19,7 @@ camera.up.set(0, 0, 1);
 scene.add(new T.HemisphereLight(0xffffff, 0x6b7b8f, 1.9));
 const key = new T.DirectionalLight(0xffffff, 2.2); key.position.set(400, -600, 900); scene.add(key);
 const fill = new T.DirectionalLight(0xffffff, .7); fill.position.set(-500, 500, 200); scene.add(fill);
-const floor = new T.GridHelper(2400, 24, 0x94a3b8, 0xcbd5e1);
+const floor = new T.GridHelper(2400, 24, 0xb9a98a, 0xded3be);
 floor.rotation.x = Math.PI / 2; floor.material.transparent = true; floor.material.opacity = .45; scene.add(floor);
 
 const mat = (c, extra = {}) => new T.MeshStandardMaterial({ color: c, roughness: .5, metalness: .25, transparent: true, ...extra });
