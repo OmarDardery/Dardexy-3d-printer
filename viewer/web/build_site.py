@@ -39,7 +39,7 @@ ICON = {
 }
 LOGO = ('<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11.3 6.5v13L16 29 4.7 22.5v-13z" '
         'fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 3v13m0 0l11.3-6.5M16 16L4.7 9.5" '
-        'fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" opacity=".55"/><circle cx="16" cy="22" r="2.2" fill="currentColor"/></svg>')
+        'fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" opacity=".55"/><circle class="logo-dot" cx="16" cy="22" r="2.2" fill="currentColor"/></svg>')
 
 THEME_BOOT = ("<script>(function(){try{var t=localStorage.getItem('dx-theme');if(t==='light'||t==='dark')"
               "document.documentElement.dataset.theme=t}catch(e){}})()</script>")
@@ -56,6 +56,9 @@ def head(title, desc, pre):
 <title>{E(title)}</title>
 <link rel="icon" href="{pre}assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{pre}assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{pre}assets/fonts/Newsreader-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#F7F2E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1724" media="(prefers-color-scheme: dark)">
 {THEME_BOOT}
 <link rel="stylesheet" href="{pre}assets/site.css">
 <script type="module" src="{pre}assets/site.js"></script>
@@ -85,7 +88,7 @@ def header(pre, active):
     return f"""<a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="{own(pre)}">{LOGO}<span>Dardexy</span><span class="brand-rev">{E(D.REV)}</span></a>
+    <a class="brand" href="{own(pre)}">{LOGO}<span class="brand-name">Dardexy<span class="brand-dot">.</span></span><span class="brand-rev">{E(D.REV)}</span></a>
     <nav class="nav" aria-label="Main">{links}</nav>
     <div class="topbar-actions">
       {size_switch(pre, active)}
@@ -435,6 +438,8 @@ def build(dest: Path):
     g = VIEWER / "node_modules" / "geist" / "dist" / "fonts"
     shutil.copyfile(g / "geist-sans" / "Geist-Variable.woff2", assets / "fonts" / "Geist-Variable.woff2")
     shutil.copyfile(g / "geist-mono" / "GeistMono-Variable.woff2", assets / "fonts" / "GeistMono-Variable.woff2")
+    nr = VIEWER / "node_modules" / "@fontsource-variable" / "newsreader" / "files"
+    shutil.copyfile(nr / "newsreader-latin-wght-normal.woff2", assets / "fonts" / "Newsreader-Variable.woff2")
     shutil.copyfile(HERE / "site.css", assets / "site.css")
     shutil.copyfile(HERE / "favicon.svg", assets / "favicon.svg")
     for hero in ("hero-light.webp", "hero-dark.webp"):
