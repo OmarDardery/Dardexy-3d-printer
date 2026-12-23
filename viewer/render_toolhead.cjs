@@ -16,7 +16,7 @@ server.listen(0, async () => {
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: 2 });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  const canvas = page.locator('#cad-viewer canvas');
+  const canvas = page.locator('[data-viewer] canvas');
   async function view(name, { camera = 'iso', explode = 0, drag = null, zoom = 125 }) {
     await page.goto('about:blank'); await page.goto(url); await page.waitForTimeout(2500);
     await page.evaluate(([cam, e, z]) => {
