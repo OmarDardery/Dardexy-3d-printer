@@ -19,7 +19,7 @@ REFERENCE = [
     ("Belts", "2 loops × 1.90 m (path 1782.6 mm), A at Z +5, B at Z +15"),
     ("Z", "Rod–screw–rod per side, 2 printed holders · rods 4× 375 mm · screws 2× 350 mm"),
     ("Bed", "310 × 310, 240 × 240 holes, centred 17.8 mm forward"),
-    ("Toolhead", "Own 4-part hex-clamp · CR-10 + Volcano · 4010 front · 5015 right · M12 probe"),
+    ("Toolhead", "Hex-clamp, 4 printed parts · CR-10 + Volcano · 4010 front · 5015 right · M12 probe"),
     ("Klipper limits", "X −6.25 … 305 · Y 0 … 294.5 · Z 294"),
     ("Probe offset", "x −27.0 · y −1.0"),
     ("Printing", "PETG-HS · 0.20 mm · 4 walls · 40 % gyroid · 245 °C / 70 °C"),
@@ -267,7 +267,7 @@ GUIDE = [
         {"title": "X-joints and X beam", "body": "X-joint bottoms on the Y carriages (8× M3×8 with <b>1–2 M3 flat washers under each head</b> so screws clamp without bottoming in 3.5 mm blind MGN12H holes), the 420 beam into the joints (M5×12), tops with M3×30. Then the 375 X rail on the beam (M3×8 + T-nuts) and its carriage.", "parts": ["Batch 4", "2020 420 beam", "MGN12 375"]},
         {"title": "Stops", "body": "Y homing bumpers on the Y members, braced on the stepper towers' front face (Y +195). X stop blocks on the <b>front face of the X beam</b>, 1× M5×8 + T-nut each, outer end 3.5 mm in from the X-joint.", "parts": ["Batch 6"], "warn": "Don't use M5×10 on the stop blocks: it runs 7 mm into the slot and may bottom."},
     ]},
-    {"id": "toolhead", "title": "Toolhead", "time": "3 h", "summary": "Own 4-part hex-clamp toolhead: carrier plate, hex belt clamp, plain 40×50 three-sided cover (4010 front, 5015 right, flush M12 probe clamp left) and Bambu-style U-duct, with the CR-10 + Volcano hotend. Zero E34M1 parts printed.", "steps": [
+    {"id": "toolhead", "title": "Toolhead", "time": "3 h", "summary": "Four printed parts hold the CR-10 heatsink, the Volcano hotend, both fans and the probe.", "steps": [
         {"title": "Inserts first", "body": "Press <b>12 M3 heat-set inserts</b> into the printed pockets with the iron, square to the face: <code>hex_plate</code> 5 (4 corners + center), <code>hex_clamp</code> 2 (heatsink) and <code>hex_cover</code> 5 (4010 2, duct 2, 5015 ear 1). <a href=\"https://github.com/OmarDardery/Dardexy-3d-printer/blob/main/docs/toolhead_hex.md\">docs/toolhead_hex.md</a> lists every part.", "parts": ["Batch 5", "Inserts ×12", "M3 nut ×1"]},
         {"title": "Plate onto the carriage and hex belt clamp", "body": "Bolt <code>hex_plate</code> onto the X MGN12H carriage (4× M3×8 in raised Z=38.0 Ø7.4 washer-friendly bores; 3.0 mm engagement into 3.5 mm blind holes). Seat both GT2 belt loops in the plate tracks, place <code>hex_clamp</code> over them, and tighten the recessed center <b>1× M3×8</b> first.", "parts": ["hex_plate", "hex_clamp"], "tip": "The center M3×8 holds belt tension even when you remove the cover and hotend for service."},
         {"title": "Hotend and cover", "body": "Bolt the CR-10 heatsink onto the front of <code>hex_clamp</code> with 2× M3×16; <b>clock the asymmetric Volcano block with its cartridge/thermistor end facing forward (−Y)</b> and fit the silicone sock. Slide <code>hex_cover</code> over the heatsink and clamp, then fasten all 4 corners through cover + clamp into the plate inserts with <b>4× M3×16</b>.", "parts": ["CR-10 hotend", "hex_cover"]},
@@ -336,13 +336,59 @@ PLATES = [
 ]
 
 BUNDLES = [
-    ("All STLs", "dist/hypercube_300v2_mercury_one1_stls.zip", "6.8 MB", "Print-oriented STLs + acrylic DXFs"),
+    ("All STLs", "dist/hypercube_300v2_mercury_one1_stls.zip", "6.9 MB", "Print-oriented STLs + acrylic DXFs"),
 ]
 
-OTHER_FILES = [
-    ("Acrylic panels (DXF)", TREE + "dxf/enclosure", "5 panels, one 1220 × 2440 sheet"),
-    ("Reference config", "../files/dardexy_reference.cfg", "Klipper starting point"),
-    ("Toolhead report", BLOB + "docs/toolhead_hex.md", "Hex-clamp CAD & checks"),
-    ("Sim report", BLOB + "sim/report.json", "Every verification number"),
-    ("CAD source", TREE + "cad", "Python CAD + simulation"),
+# --------------------------------------------------------------------------- pictures (web/img, drawn by web/render)
+# guide phase -> (picture, alt text, caption). Swap the toolhead here and in GUIDE when its design changes, then
+# redraw with `npm run pictures`.
+PHASE_PIC = {
+    "frame": ("stage-frame", "The bare aluminium frame: four uprights joined at the top and bottom", "Finished phase: the bare frame"),
+    "z": ("stage-z", "The frame with feet, two printed holders per side, rods, lead screws and the bed", "New in this phase: the blue parts, rods, screws and bed"),
+    "gantry": ("stage-gantry", "The printer with rails, rear motor mounts, front towers and the X beam added on top", "New in this phase: the blue parts on top, rails and X beam"),
+    "toolhead": ("toolhead", "The toolhead pulled apart: fan, cover, belt clamp, carrier plate, blower and duct", "Front fan, cover, belt clamp and carrier plate, with the blower and its duct on the right"),
+    "belts": ("belts", "The gantry from above with both belt loops drawn in", "Seen from above: belt A in cream, belt B in blue"),
+}
+# picture shown beside each phase in the home page's build sequence (kept until the next one)
+STAGE_PICS = [("frame", "stage-frame"), ("z", "stage-z"), ("gantry", "stage-gantry"), ("toolhead", "stage-toolhead"), ("belts", "stage-belts")]
+
+# guide step -> scene of the animated manual (viewer/manual) that shows the same work
+STEP_SCENE = {
+    "frame-1": "F2", "frame-2": "F5", "frame-3": "F4", "frame-4": "F3",
+    "z-1": "Z1", "z-2": "Z2", "z-4": "Z3", "z-5": "Z7.L", "z-6": "Z9.L", "z-7": "Z12",
+    "toolhead-1": "T1.1", "toolhead-2": "T2", "toolhead-3": "T4", "toolhead-4": "T6", "toolhead-5": "T9",
+    "electronics-1": "E2", "electronics-2": "E8", "electronics-3": "E7", "powerup-2": "E6",
+}
+
+# --------------------------------------------------------------------------- what is proven and what is not
+# Sources: klipper/printer.cfg (header and motion-limit notes), docs/CALIBRATION.md, docs/toolhead_hex.md,
+# CHANGELOG.md, PARTS_LIST.md. Move a line to another list when its state changes.
+STATUS_DATE = "23 December 2026"
+STATUS = [
+    ("Works on the printer", "ok", [
+        ("The printer runs today", "It still has the original HyperCube 300 V2 frame and an older toolhead carrier. The conversion to this design is in progress."),
+        ("X and Y home without switches", "Both axes stop against the frame at their far ends. Travel was measured on 15 and 16 December."),
+        ("220 mm/s at 8,000 and 9,000 mm/s²", "Passed the skipped-step test on 16 December. 300 mm/s at 3,000 mm/s² skipped."),
+    ]),
+    ("Checked in CAD, not built", "cad", [
+        ("Toolhead", "No collisions between its parts or hardware, and a driver reaches every screw. Not printed or test-fitted, so expect to adjust the fit once."),
+        ("Z axis", "The bed travels from −2 to 294 mm without touching anything. The newest holders are not printed yet."),
+        ("Frame, 200 mm size and enclosure", "Sizes and clearances pass the checks in the repo. None of the three has been built."),
+    ]),
+    ("Still open", "open", [
+        ("250 mm/s at 7,000 mm/s²", "This is the target in the Klipper config. It still has to pass the calibration checklist, and input shaping is not tuned."),
+        ("Print times for plates 6, 8 and 10", "Estimates, because those plates have not been sliced again since their parts changed."),
+        ("Mains wiring", "The power cord, switch, fuse and wire are not specified yet."),
+    ]),
+]
+
+# --------------------------------------------------------------------------- downloads (home page)
+# (name, repo path or URL, what it is, True = direct download). {size} is the bed size.
+FILES = [
+    ("All STL files", "dist/hypercube_300v2_mercury_one1_stls.zip", "Every printed part, already turned for printing, plus the acrylic drawings. ZIP, 6.9 MB.", True),
+    ("Klipper config", "klipper/{cfg}", "The full printer.cfg for the {size} mm size.", True),
+    ("OrcaSlicer profiles", "orca/bundle/Dardexy {size}.orca_printer", "Printer, print settings and filaments in one file: File, Import, Import Configs.", True),
+    ("Acrylic panels", "dxf/{enc}", "Five DXF files for the optional enclosure, cut from one sheet.", False),
+    ("Calibration checklist", "docs/CALIBRATION.md", "What to run after the build, in order, and what a good result looks like.", False),
+    ("CAD source", "cad", "The Python that generates the parts and runs the checks.", False),
 ]

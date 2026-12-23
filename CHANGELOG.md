@@ -2,6 +2,15 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`docs/toolhead_hex.md`](docs/toolhead_hex.md), [`sim/z_fit.json`](sim/z_fit.json), [`sim/z_fit_200.json`](sim/z_fit_200.json).
 
+## Build site redesigned (2026-12-23)
+- **omar's ask:** "Redesign the website."
+- **Home:** the real CAD machine on navy, what you reuse / buy / print, a build sequence that adds each stage to the picture as you scroll, front and top views to scale (drawn from the variant numbers), a list of what is proven on the printer and what is only checked in CAD, and the downloads.
+- **Guide:** one phase at a time with its own picture, one action per line, large tick boxes, finished steps fold away, previous / next bar at the bottom on phones, "Keep screen on", links to the matching animated step. Old links (`#z-3`) and saved ticks still work.
+- **Parts (`/bom/`):** a picture of every printed part, printed parts grouped by plate, optional grouping by store. Fixed on the 200 mm size: bed holders and feet pointed at plates 15 and 16, which do not exist, and the 214 mm bed was listed as reused.
+- **3D model and manual:** larger view, keyboard control, brand colours; the manual now links back to the site and its controls no longer cover the text on phones.
+- **Pictures:** `viewer/web/render/` draws them from `assembly.json` (`npm run pictures`). The three.js scene moved from `viewer.js` to `model.js` so the 3D page and the pictures share it.
+- **Fixed links:** the README's exploded views pointed at the old root page.
+
 ## Flat bed holder v9, open top holder v7, rod spacers (2026-12-19)
 - **omar's asks:** "Make the top holder's rod holes open, not capped, so that it's forgiving for inaccurate rod lengths and easier to get the rods installed. Make spacers and helper tools as well." Helper tools became measurements ("just some measurements to guide the user on where to put the stuff"). Then: "make [the bed holder] just flat, all on the same level … The LM8LUU holder shouldn't encapsulate it fully, it should just hold its upper part. So the holder all in all is the same thickness all around." The springs lift the bed "about an inch" over the carriage plate, and the top holder stays where it is.
 - **`z_top_holder` v7 (`cad/z_axis.py`):** rod holes go straight through (0.8 mm lead-in chamfers both ends), so rods drop in from above after both holders are bolted. Any rod from **368 to 384 mm** fits (200 build **288–304**): its top ends between 8 mm inside and 8 mm above the holder. One M3 pinch screw per rod from the holder's end (`M3×10`, 200 build `M3×8`) into an M3 nut dropped into a slot from the top. Thickness **18 → 12 mm**: the 608 pocket's 45° cone now runs out through the top. Without that, the flat bed holder would stop the bed 4 mm short of the nozzle with a 25 mm spring gap.

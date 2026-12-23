@@ -53,9 +53,13 @@ def main(dest):
     out.mkdir(parents=True, exist_ok=True)
     blob = json.dumps(dict(parts=parts, scenes=scenes, objects=objects), separators=(",", ":")).replace("</", "<\\/")
     html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dardexy 3D build manual</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><style>{(HERE / 'manual.css').read_text()}</style></head><body>
-<canvas id="c"></canvas><div id="barwrap"><div id="bar"></div></div>
-<div id="wip">Work in progress: Frame and Z axis are done; the toolhead and the mainboard (a schematic draft) are drafts. The XY gantry is still to come.</div><nav id="toc"><h1>Dardexy build manual</h1></nav><div id="card"></div><main id="scenes"></main>
+<meta name="color-scheme" content="dark"><meta name="description" content="Animated assembly steps for the Dardexy printer: frame, Z axis, and drafts of the toolhead and electronics.">
+<title>Dardexy animated manual</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><style>{(HERE / 'manual.css').read_text()}</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header id="top"><a class="brand" href="../">Dardexy<i>.</i></a><a href="../guide/">Build guide</a></header>
+<nav id="toc" aria-label="Steps"><h1>Animated manual</h1><p>The frame and Z axis are finished. Toolhead and mainboard are drafts, and the gantry is still missing.</p></nav>
+<section id="card" aria-label="Current step"><div id="text" aria-live="polite"></div><div id="ctl"></div></section><main id="scenes"></main>
+<noscript><p id="nojs">This page needs JavaScript. The <a href="../guide/">build guide</a> works without it.</p></noscript>
 <script id="manual-data" type="application/json">{blob}</script><script type="module" src="./manual.js"></script></body></html>"""
     assets = HERE / "_assets"
     if assets.exists():
