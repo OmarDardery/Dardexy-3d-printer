@@ -11,7 +11,7 @@ Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 ×
 | [PARTS_LIST.md](PARTS_LIST.md) | Everything to print (14 print batches, part orientations and supports) and to buy (priced Cairo list) |
 | [BUILD_KIT.md](BUILD_KIT.md) | Assembly: gantry, toolhead, Z axis, enclosure |
 | [Before first power-up](BUILD_KIT.md#before-first-power-up) | Fresh Klipper deploy, [M12 probe wiring](BUILD_KIT.md#m12-probe-wiring) (BAT85 diode), bed resistance, PROBE_CALIBRATE |
-| [docs/drag_chain.md](docs/drag_chain.md) | Optional 3-part drag chain from the toolhead to the rear 2020 (replaces the split-loom arm) |
+| [docs/drag_chain.md](docs/drag_chain.md) | Optional drag chain (Open Drag Chain 22.5 + an L start and a toolhead mount), cables out through the back (replaces the split-loom arm) |
 | [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 20.6) |
 
 **[Build site](https://omardardery.github.io/Dardexy-3d-printer/)** · [3D model](https://omardardery.github.io/Dardexy-3d-printer/viewer/) · [Guide](https://omardardery.github.io/Dardexy-3d-printer/guide/) · [Parts](https://omardardery.github.io/Dardexy-3d-printer/bom/) · [Exploded motor mounts](https://omardardery.github.io/Dardexy-3d-printer/viewer/#motors) · [Exploded front tensioners](https://omardardery.github.io/Dardexy-3d-printer/viewer/#tensioners)

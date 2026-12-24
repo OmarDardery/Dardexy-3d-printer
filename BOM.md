@@ -40,15 +40,15 @@ Generated view of [BOM.csv](BOM.csv). Source of truth for quantities: [PARTS_LIS
 
 | Item | Qty 300 | Qty 200 | Spec | Source | Store / SKU | EGP | Notes |
 |---|---:|---:|---|---|---|---:|---|
-| M3x8 SHCS | 60 | 52 | rails 43 (200: 31), X-joints 8, hex toolhead 7 (carriage 4, clamp center 1, duct 2), door catches 2, 200 mm: Z rod pinch 4 | buy | Flux Electronix 25340 (12/pack: 6 packs, 200 mm: 5) | 72 | 200 mm: 60 |
-| M3x12 SHCS | 14 | 14 | handles 4, Z brass nuts 8 (upward into the flat bed holder's nut traps), drag chain end holder 2 (optional, replace 2 carriage M3x8) | buy | Flux Electronix 25683 (2 packs) | 24 |  |
+| M3x8 SHCS | 60 | 52 | rails 43 (200: 31), X-joints 8, hex toolhead 7 (carriage 4, clamp center 1, duct 2), door catches 2, drag chain end pieces 4 (optional), 200 mm: Z rod pinch 4 | buy | Flux Electronix 25340 (12/pack: 6 packs, 200 mm: 5) | 72 | 200 mm: 60 |
+| M3x12 SHCS | 14 | 14 | handles 4, Z brass nuts 8 (upward into the flat bed holder's nut traps) | buy | Flux Electronix 25683 (2 packs) | 24 |  |
 | M3x10 SHCS | 12 | 8 | Z motors 8 (from the top of the bottom holder; 4 mm thread engagement), Z rod pinch 4 (200 mm: M3x8, counted there) | buy | counter |  |  |
-| M3x16 SHCS | 19 | 19 | hex toolhead 9 (cover/clamp corners 4, heatsink 2, 4010 2, probe clamp 1), lid corners 4, tension towers 2, Z bed-holder bearing pinch 4 | buy | Ampere / LampaTronics counter |  | pack size unconfirmed; need 19 |
+| M3x16 SHCS | 19 | 19 | hex toolhead 9 (cover/clamp corners 4, heatsink 2, 4010 2, probe clamp 1), lid corners 4, tension towers 2, Z bed-holder bearing pinch 4, drag chain mount 2 (optional) | buy | Ampere / LampaTronics counter |  | pack size unconfirmed; need 21 |
 | M3x20 SHCS | 7 | 7 | stepper towers 6, 5015 1 | buy | Flux Electronix 25151 (1 pack) | 14 |  |
 | M3x30 SHCS | 6 | 6 | X-joint tops 6 | buy | Flux Electronix 24966 | 18 |  |
 | M3x50 SHCS | 3 | 3 | hinge pins | buy | counter |  |  |
 | M3x10 button head | 72 | 72 | enclosure panels (door magnet strikes use M3x8) | buy | counter |  |  |
-| M3 hex nut | 107 | 107 | enclosure 85, Z 16 (brass nuts 8, bearing pinch 4, rod pinch 4), gantry/toolhead 6 | buy | Flux Electronix 24566 (15 packs) | 75 |  |
+| M3 hex nut | 107 | 107 | enclosure 85, Z 16 (brass nuts 8, bearing pinch 4, rod pinch 4), gantry/toolhead 6, drag chain end pieces 4 (optional) | buy | Flux Electronix 24566 (15 packs) | 75 |  |
 | M3 flat washer | 21 | 21 | toolhead, X-joint bottoms 8-16, optional Z motors 8 | buy | Flux Electronix 25386 (4 packs) | 12 | 21-37 depending on options |
 | M3 spring T-nut | 43 | 31 | rails (+2 brush optional) | buy | Flux Electronix 27186 (50) | 250 |  |
 | M3 insert 4.25 OD x 4 | 20 | 20 | X-joints 6, front towers 2, hex toolhead 12 (plate 5, clamp 2, cover 5: 4010 2, duct 2, 5015 1); buy 30 | buy | Flux Electronix 25583 | 120 |  |
@@ -136,7 +136,7 @@ The gantry has **10 idler pins**, each 5 mm x 30 mm: front towers 2, stepper mou
 | Other stores (belt 225, shims ~23, LM8LUU 400) | 648 | 648 | same |
 | Grand total | 8,088 | 7,976 | 200 mm build saves 100 EGP on the steel carriage plate and 12 EGP on M3x8 |
 | Not priced (200 mm only) | | | 214 MK2b 24 V bed, 4× M3x40 FHCS + springs + M3 thumb nuts (replace the reused 310 bed kit) |
-| Not priced (both) | | | M3x16 (19), M3x10 SHCS (Z motors 8 + rod pinch 4), M3x10 button, M3x50, M4x40 FHCS, M5x25 (4; 200 mm: M4x25 + M4 washers/nuts), M5 fender washers (4), M5 nuts (4), M5 steel washers (2), 5-6 mm coupler balls, magnets, acrylic, filament, electronics marked MISSING |
+| Not priced (both) | | | M3x16 (21), M3x10 SHCS (Z motors 8 + rod pinch 4), M3x10 button, M3x50, M4x40 FHCS, M5x25 (4; 200 mm: M4x25 + M4 washers/nuts), M5 fender washers (4), M5 nuts (4), M5 steel washers (2), 5-6 mm coupler balls, magnets, acrylic, filament, electronics marked MISSING |
 
 ## Bed MOSFET wiring and Klipper
 
