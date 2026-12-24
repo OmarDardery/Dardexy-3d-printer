@@ -14,7 +14,7 @@ Converts a **HyperCube 300 V2** (Rev 20.6 frame: 420 × 400 mm internal / 460 ×
 | [docs/drag_chain.md](docs/drag_chain.md) | Optional 3-part drag chain from the toolhead to the rear 2020 (replaces the split-loom arm) |
 | [CHANGELOG.md](CHANGELOG.md) | Design history (Rev 3 → Rev 20.6) |
 
-**[Build site: 3D model, guide, BOM](https://omardardery.github.io/Dardexy-3d-printer/)** · [Guide](https://omardardery.github.io/Dardexy-3d-printer/guide/) · [BOM](https://omardardery.github.io/Dardexy-3d-printer/bom/) · [Exploded motor mounts](https://omardardery.github.io/Dardexy-3d-printer/#motors) · [Exploded front tensioners](https://omardardery.github.io/Dardexy-3d-printer/#tensioners)
+**[Build site](https://omardardery.github.io/Dardexy-3d-printer/)** · [3D model](https://omardardery.github.io/Dardexy-3d-printer/viewer/) · [Guide](https://omardardery.github.io/Dardexy-3d-printer/guide/) · [Parts](https://omardardery.github.io/Dardexy-3d-printer/bom/) · [Exploded motor mounts](https://omardardery.github.io/Dardexy-3d-printer/viewer/#motors) · [Exploded front tensioners](https://omardardery.github.io/Dardexy-3d-printer/viewer/#tensioners)
 
 The viewer places all 12 stock ZeroG gantry STLs from the [ZeroG Mercury 235 STEP assembly](https://github.com/ZeroGDesign/docs/blob/gh-pages/docs/assets/stl/m1_1/mercury_235_assembly.zip). The **Printer** tab shows the whole Rev 20.6 machine: frame, both Z sides (real printed STLs, motors under the bottom holders), 65 mm feet and the 310 mm bed on its Flux steel Y-axis carriage plate, with a **Bed Z** slider (0–294 mm). It simulates both CoreXY belts in 3D (belt A at Z +5, belt B at Z +15), with a `Play path` animation. Purchased hardware is schematic.
 
@@ -151,9 +151,18 @@ python3 cad/z_fit_sim.py && python3 cad/z_clearance.py
 
 ### Build site and CAD viewer
 
-GitHub Actions builds the site from the checked-in CAD: the 3D model at the root, `/guide/` and `/bom/` (`viewer/web/`, data in `viewer/web/data.py`). To publish it from `main`, set **Settings → Pages → Source** to **GitHub Actions** and run the **CAD viewer** workflow.
+GitHub Actions builds the site from the checked-in CAD: home page, `/guide/`, `/bom/` (parts), `/viewer/` (3D model) and `/manual/` (animated steps), plus the same pages for the 200 mm size under `/200/`. Text, parts, steps, downloads and the "what is proven" list are data in [`viewer/web/data.py`](viewer/web/data.py). To publish it from `main`, set **Settings → Pages → Source** to **GitHub Actions** and run the **CAD viewer** workflow.
 
 ```bash
 cd viewer && python3 -m pip install -r requirements.txt && npm ci && npm run build
 python3 -m http.server --directory site 3000
 ```
+
+The pictures in `viewer/web/img/` are drawn from the same CAD and checked in, so the build does not need a browser. After a part changes, redraw them (needs Playwright with Chromium) and commit the result:
+
+```bash
+npm run build && npm run pictures                      # everything, a few minutes
+npm run pictures -- hero toolhead stage-toolhead parts/hex_cover   # only what a toolhead change touches
+```
+
+To swap the toolhead on the site: its parts in `viewer/build.py`, the `toolhead` phase, `PHASE_PIC` and `STEP_SCENE` in `viewer/web/data.py`, then the pictures. The build stops if a named picture or manual step is missing.

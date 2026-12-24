@@ -19,14 +19,14 @@ camera.up.set(0, 0, 1);
 scene.add(new T.HemisphereLight(0xffffff, 0x6b7b8f, 1.9));
 const key = new T.DirectionalLight(0xffffff, 2.2); key.position.set(400, -600, 900); scene.add(key);
 const fill = new T.DirectionalLight(0xffffff, .7); fill.position.set(-500, 500, 200); scene.add(fill);
-const floor = new T.GridHelper(2400, 24, 0x94a3b8, 0xcbd5e1);
+const floor = new T.GridHelper(2400, 24, 0x3a5676, 0x20405f);
 floor.rotation.x = Math.PI / 2; floor.material.transparent = true; floor.material.opacity = .45; scene.add(floor);
 
 const mat = (c, extra = {}) => new T.MeshStandardMaterial({ color: c, roughness: .5, metalness: .25, transparent: true, ...extra });
 const M = { alu: mat(0xdde3ea, { metalness: .15, roughness: .45 }), dim: mat(0xa3acb8, { metalness: .15 }),
   steel: mat(0x39424e, { metalness: .8, roughness: .35 }), bracket: mat(0x4a5565, { metalness: .5 }),
   tnut: mat(0xc9a227, { metalness: .7, roughness: .35 }), off: mat(0xd4707a, { metalness: .5 }), sock: mat(0x111418),
-  print: mat(0x3f8f86, { metalness: .05, roughness: .6 }), metal: mat(0xaab4c0, { metalness: .3 }), gold: mat(0xc9a227, { metalness: .6 }), dark: mat(0x232a33, { metalness: .2 }) };
+  print: mat(0x3f78ee, { metalness: .05, roughness: .6 }), metal: mat(0xaab4c0, { metalness: .3 }), gold: mat(0xc9a227, { metalness: .6 }), dark: mat(0x232a33, { metalness: .2 }) };
 const clsMat = c => M[c] || M.steel;
 
 // 2020 T-slot profile (centred, extruded along local z)
@@ -132,26 +132,34 @@ function pose(so, si, lp) {
 
 const stage = document.getElementById('scenes');
 const toc = document.getElementById('toc');
-const card = document.getElementById('card');
+const card = document.getElementById('card'), text = document.getElementById('text');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const go = (i, how = calm ? 'instant' : 'smooth') => sections[i] && scrollTo({ top: sections[i].offsetTop, behavior: how });
 const sections = scenes.map(s => { const el = document.createElement('section'); el.style.height = '100vh'; el.id = s.id; stage.append(el); return el; });
 const byPart = {};
-for (const p of parts) { const d = document.createElement('div'); d.className = 'part'; d.innerHTML = `<h3>${p.title}</h3><ol></ol>`; toc.append(d); byPart[p.id] = d.querySelector('ol'); }
+for (const p of parts) { const d = document.createElement('div'); d.className = 'part'; d.innerHTML = `<h2>${p.title}</h2><ol></ol>`; toc.append(d); byPart[p.id] = d.querySelector('ol'); }
 const tocItems = scenes.map((s, i) => {
-  const li = document.createElement('li'); li.innerHTML = `<a href="#${s.id}"><span>${s.id}</span> ${s.title}${s.repeat ? ` <em>×${s.repeat.length + 1}</em>` : ''}</a>`;
-  li.querySelector('a').onclick = e => { e.preventDefault(); scrollTo({ top: sections[i].offsetTop, behavior: 'smooth' }); };
+  const li = document.createElement('li'); li.innerHTML = `<a href="#${s.id}">${s.title}${s.repeat ? ` <em>×${s.repeat.length + 1}</em>` : ''}</a>`;
+  li.querySelector('a').onclick = e => { e.preventDefault(); go(i); };
   byPart[s.part].append(li); return li;
 });
 
 // playback: loop = lead-in, play, hold. Paused state lets the scrubber drive progress.
 const playLen = i => 2.2 + 1.3 * slots[i].size, HOLD = 1.6;
-const ctl = document.createElement('div'); ctl.id = 'ctl';
-ctl.innerHTML = '<button id="pp" title="Pause / play (space)">❚❚</button><input id="sc" type="range" min="0" max="1000" value="0">';
-document.body.append(ctl);
-const pp = ctl.querySelector('#pp'), sc = ctl.querySelector('#sc');
-let paused = false, t0 = performance.now(), lpFix = 0;
-const setPaused = v => { paused = v; pp.textContent = v ? '▶' : '❚❚'; if (!v) t0 = performance.now() - lpFix * playLen(cur) * 1000; };
-pp.onclick = () => setPaused(!paused);
-addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); setPaused(!paused); } });
+const icon = d => `<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const PLAY = icon('M5 3v10l8-5z'), PAUSE = icon('M5.500 3v10M10.500 3v10');
+document.getElementById('ctl').innerHTML = `<button id="prev" aria-label="Previous step">${icon('M10 3L5 8l5 5')}</button><button id="pp"></button>
+  <input id="sc" type="range" min="0" max="1000" value="0" aria-label="Position in this step"><button id="next" aria-label="Next step">${icon('M6 3l5 5-5 5')}</button>`;
+const [prev, pp, sc, next] = ['prev', 'pp', 'sc', 'next'].map(id => document.getElementById(id));
+let paused = calm, t0 = performance.now(), lpFix = calm ? 1 : 0;   // with reduced motion a step opens finished and still
+const setPaused = v => { paused = v; pp.innerHTML = v ? PLAY : PAUSE; pp.setAttribute('aria-label', v ? 'Play this step' : 'Pause'); if (!v) t0 = performance.now() - (lpFix >= 1 ? 0 : lpFix) * playLen(cur) * 1000; };
+pp.onclick = () => { if (!paused) lpFix = sc.value / 1000; setPaused(!paused); };
+prev.onclick = () => go(cur - 1); next.onclick = () => go(cur + 1);
+addEventListener('keydown', e => {
+  if (/^(BUTTON|INPUT|A)$/.test(e.target.tagName)) return;        // those handle their own keys
+  if (e.code === 'Space') { e.preventDefault(); pp.click(); }
+  else if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1);
+});
 sc.oninput = () => { lpFix = sc.value / 1000; setPaused(true); };
 
 let cur = 0, last = -1, camP = null, camT = null;
@@ -163,15 +171,18 @@ function pick() {
 function render(now = performance.now()) {
   cur = pick();
   if (cur !== last) {
-    last = cur; t0 = now; lpFix = 0; if (paused) sc.value = 0;
+    last = cur; t0 = now; lpFix = calm && paused ? 1 : 0; if (paused) sc.value = lpFix * 1000;
+    prev.disabled = !cur; next.disabled = cur === scenes.length - 1;
+    history.replaceState(null, '', '#' + scenes[cur].id);
     tocItems.forEach((li, i) => li.classList.toggle('on', i === cur));
     tocItems[cur].scrollIntoView({ block: 'nearest' });
     const s = scenes[cur];
     const sc2 = Object.entries(s.counts).map(([k, v]) => `${v} × ${k}`).join(' · ');
-    card.innerHTML = `<small>${s.id} · ${parts.find(p => p.id === s.part).title}</small><h2>${s.title}</h2><p>${s.text}</p>` +
-      (sc2 ? `<p class="fast">Fasteners: ${sc2}</p>` : '') +
-      (s.repeat ? `<p class="rep">↻ Do this ×${s.repeat.length + 1} in total. Repeat at (pulsing parts): ${s.repeat.join('; ')}</p>` : '') +
-      (s.check ? `<p class="chk">✔ Check: ${s.check}</p>` : '');
+    text.scrollTop = 0;
+    text.innerHTML = `<small>${parts.find(p => p.id === s.part).title}, step ${scenes.filter(x => x.part === s.part).indexOf(s) + 1} of ${scenes.filter(x => x.part === s.part).length}</small><h2>${s.title}</h2><p>${s.text}</p>` +
+      (sc2 ? `<p class="fast"><b>Screws</b> ${sc2}</p>` : '') +
+      (s.repeat ? `<p class="rep">Do this ${s.repeat.length + 1} times in total. The pulsing parts show where: ${s.repeat.join('; ')}.</p>` : '') +
+      (s.check ? `<p class="chk"><b>Check</b> ${s.check}</p>` : '');
   }
   const L = playLen(cur);
   let lp;
@@ -182,10 +193,19 @@ function render(now = performance.now()) {
   const k = 1 - Math.exp(-(now - (render.prev || now)) / 1000 * 4.5); render.prev = now;
   camP.lerp(tv.set(...tgt.pos), k); camT.lerp(tv.set(...tgt.target), k);
   camera.position.copy(camP); camera.lookAt(camT);
-  document.getElementById('bar').style.width = ((cur + lp) / scenes.length * 100) + '%';
   renderer.render(scene, camera);
 }
-function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight;
+  // keep the subject in the part of the screen that the step list and the card leave free
+  const phone = innerWidth <= 900, h = card.offsetHeight;
+  camera.fov = phone ? 46 : 32;
+  camera.setViewOffset(innerWidth, innerHeight, phone ? 0 : -150 + 60, phone ? h / 2 - 20 : 0, innerWidth, innerHeight);
+}
 addEventListener('resize', resize);
+new ResizeObserver(resize).observe(card);
+setPaused(paused);
 resize();
+// ../guide links here with a step's id; it can also change while the page is open
+const fromHash = () => go(Math.max(0, idx[decodeURIComponent(location.hash.slice(1))] ?? cur), 'instant');
+addEventListener('hashchange', fromHash); if (location.hash) fromHash();
 (function loop(now) { render(now); requestAnimationFrame(loop); })(performance.now());

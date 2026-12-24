@@ -2,6 +2,14 @@
 
 Current state: [README](README.md). Verification numbers for the current revision: [`docs/toolhead_hex.md`](docs/toolhead_hex.md), [`sim/z_fit.json`](sim/z_fit.json), [`sim/z_fit_200.json`](sim/z_fit_200.json).
 
+## Build site redesigned (2026-12-23)
+- **omar's ask:** "Redesign the website."
+- **Home:** the real CAD machine on navy, what you reuse / buy / print, a build sequence that adds each stage to the picture as you scroll, front and top views to scale (drawn from the variant numbers), a list of what is proven on the printer and what is only checked in CAD, and the downloads.
+- **Guide:** one phase at a time with its own picture, one action per line, large tick boxes, finished steps fold away, previous / next bar at the bottom on phones, "Keep screen on", links to the matching animated step. Old links (`#z-3`) and saved ticks still work.
+- **Parts (`/bom/`):** a picture of every printed part, printed parts grouped by plate, optional grouping by store. Fixed on the 200 mm size: bed holders and feet pointed at plates 15 and 16, which do not exist, and the 214 mm bed was listed as reused.
+- **3D model and manual:** larger view, keyboard control, brand colours; the manual now links back to the site and its controls no longer cover the text on phones.
+- **Pictures:** `viewer/web/render/` draws them from `assembly.json` (`npm run pictures`). The three.js scene moved from `viewer.js` to `model.js` so the 3D page and the pictures share it.
+- **Fixed links:** the README's exploded views pointed at the old root page.
 ## Drag chain, 3 small parts (2026-12-20)
 - **omar's ask:** a drag chain "thru the back, where the motors are", with an end on the toolhead's top holder ("the two screws facing the back should be used to hold the end over the top of the toolhead holder"). After the first version (a long L start): "i want 3 small stls, start, end, and the chain which will be printed as much as it takes to get the length of the wires". Optional; it replaces the split-loom arm (batch 7b).
 - **`cad/drag_chain.scad` (OpenSCAD):** end (32 × 36 × 26 mm) on the `hex_plate` deck under the two rear carriage screws (`M3×12`, same 3.0 mm thread as the `M3×8`), top run at Z 50–64 leaving toward the back; snap-pin link (15 × 10 mm inside, 22 mm pitch, one-way bend up to about 65° per joint, stop about 1° short of straight the other way), print 18 or more; start bracket (52 × 24 × 40 mm) on top of the rear top X 2020 at the centre (`2× M5×10` + T-nuts), bottom run at Z 6–20. The loop hangs behind the printer. All three print without supports; the end's screw holes start with a 0.3 mm sacrificial layer (the first version had a ring printed in the air there).

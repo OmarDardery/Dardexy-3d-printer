@@ -3,106 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Interactive 3D model of Dardexy: Mercury One.1 gantry, own toolhead, Z axis and frame.">
-  <title>3D viewer — Dardexy</title>
+  <title>Dardexy 3D model</title>
   <link rel="stylesheet" href="./viewer.css">
   <script type="module" src="./viewer.js"></script>
 </head>
 <body>
-<main id="cad-viewer">
-  <header class="hc-header">
-    <div><h1>3D model</h1><p class="hc-sub">Interactive CAD of the printer. Switch views, explode the assembly, move the nozzle and play the CoreXY path.</p></div>
-    <div class="viz-row" role="group" aria-label="Assembly view">
-      <button type="button" class="btn" data-scene="tool" aria-pressed="false">Toolhead</button>
-      <button type="button" class="btn" data-scene="gantry" aria-pressed="true">Printer</button>
-      <button type="button" class="btn" data-scene="motors" aria-pressed="false">Motor mounts</button>
-      <button type="button" class="btn" data-scene="tensioners" aria-pressed="false">Tensioners</button>
+<!-- web/build_site.py puts the main element below into the site's own page -->
+<main id="main" data-viewer>
+  <div class="stage">
+    <canvas tabindex="0" role="img" aria-label="3D model of the printer. Arrow keys turn it, plus and minus zoom."></canvas>
+    <div class="stage-top">
+      <h1>3D model</h1>
+      <div class="views" role="group" aria-label="What to show">
+        <button type="button" data-scene="gantry" aria-pressed="true">Printer</button>
+        <button type="button" data-scene="tool" aria-pressed="false">Toolhead</button>
+        <button type="button" data-scene="motors" aria-pressed="false">Motor mounts</button>
+        <button type="button" data-scene="tensioners" aria-pressed="false">Tensioners</button>
+      </div>
     </div>
-  </header>
-  <div class="hc-body">
-  <div class="hc-left">
-  <div class="hc-stage" aria-label="Interactive three-dimensional assembly">
-    <canvas aria-label="Three-dimensional CAD model"></canvas>
-    <div class="hc-stage-label" aria-live="polite"></div>
-    <span class="hc-status text-small" role="status">Loading CAD…</span>
+    <p class="stage-status" role="status">Loading the model…</p>
+    <p class="stage-hint"><span class="mouse">Drag to turn, scroll to zoom, hold Shift to slide</span><span class="touch">Drag to turn, pinch to zoom</span></p>
   </div>
-  <div class="hc-understage text-small text-muted">
-    <span>Drag: orbit · Shift-drag: pan · Scroll: zoom</span>
-  </div>
-  </div>
-  <div class="hc-controls">
-    <label class="form-label" data-tool>Part
-      <select class="form-select" data-control="part">
-        <option value="">All toolhead parts</option>
-        <option value="OwnPlate">Carrier plate (hex-clamp)</option>
+  <div class="panel">
+    <p class="panel-label" data-label aria-live="polite"></p>
+    <button type="button" class="btn btn-primary" data-gantry data-control="play" aria-pressed="false" hidden>Run the belts</button>
+      <label class="field" data-tool>Part<select data-control="part">
+        <option value="">Whole toolhead</option>
+        <option value="OwnPlate">Carrier plate</option>
         <option value="OwnClamp">Hex belt clamp</option>
-        <option value="OwnShroud">Cover: 4010 front, 5015 right, probe left</option>
-        <option value="OwnDuct">Fan duct (Bambu-style U-duct)</option>
+        <option value="OwnShroud">Cover</option>
+        <option value="OwnDuct">Fan duct</option>
         <option value="hotend">CR-10 + Volcano hotend</option>
         <option value="fan">4010 heatsink fan</option>
         <option value="blower">5015 blower</option>
         <option value="probe">M12 probe</option>
-      </select>
-    </label>
-    <label class="form-label" data-side hidden>Side
-      <select class="form-select" data-control="side">
+      </select></label>
+      <label class="field" data-side hidden>Side<select data-control="side">
         <option value="Left">Left</option>
         <option value="Right">Right</option>
-      </select>
-    </label>
-    <label class="form-label" data-tension hidden>Part
-      <select class="form-select" data-control="tensionPart">
-        <option value="">All tensioner parts</option>
+      </select></label>
+      <label class="field" data-tension hidden>Part<select data-control="tensionPart">
+        <option value="">Whole tensioner</option>
         <option value="tower">Tower</option>
         <option value="plate">Tension plate</option>
         <option value="idler">Idler stack</option>
         <option value="screw">Adjuster hardware</option>
-      </select>
-    </label>
-    <label class="form-label" data-motor hidden>Part
-      <select class="form-select" data-control="motorPart">
-        <option value="">All motor mount parts</option>
+      </select></label>
+      <label class="field" data-motor hidden>Part<select data-control="motorPart">
+        <option value="">Whole mount</option>
         <option value="mount">Printed shells</option>
         <option value="motor">NEMA17 stepper</option>
         <option value="pulley">20T drive pulley</option>
         <option value="idler">F695 idler stacks</option>
-      </select>
-    </label>
-    <label class="form-label">Camera
-      <select class="form-select" data-control="camera">
-        <option value="iso">Isometric</option>
-        <option value="reverse">Rear isometric</option>
+      </select></label>
+      <label class="slide" data-explode><span>Pull apart <output data-read="explode"></output></span><input type="range" data-control="explode" min="0" max="100" value="0"></label>
+      <label class="slide" data-gantry hidden><span>Nozzle, left to right <output data-read="x"></output></span><input type="range" data-control="x" step="0.01" value="0"></label>
+      <label class="slide" data-gantry hidden><span>Nozzle, front to back <output data-read="y"></output></span><input type="range" data-control="y" step="0.01" value="-34.64"></label>
+      <label class="slide" data-gantry hidden><span>Bed below the nozzle <output data-read="z"></output></span><input type="range" data-control="z" min="0" max="294" step="1" value="60"></label>
+      <label class="field" >Look from<select data-control="camera">
+        <option value="iso">Front corner</option>
+        <option value="reverse">Rear corner</option>
         <option value="front">Front</option>
         <option value="right">Right</option>
         <option value="top">Top</option>
-        <option value="custom" hidden>Free orbit</option>
-      </select>
-    </label>
-    <label class="form-label" data-explode>Explode <output data-read="explode">0%</output>
-      <input class="form-range" type="range" data-control="explode" min="0" max="100" value="0">
-    </label>
-    <label class="form-label">Zoom <output data-read="zoom">100%</output>
-      <input class="form-range" type="range" data-control="zoom" min="50" max="320" value="100">
-    </label>
-    <label class="form-label" data-gantry hidden>Nozzle X <output data-read="x"></output>
-      <input class="form-range" type="range" data-control="x" step="0.01" value="0">
-    </label>
-    <label class="form-label" data-gantry hidden>Nozzle Y <output data-read="y"></output>
-      <input class="form-range" type="range" data-control="y" step="0.01" value="-34.64">
-    </label>
-    <label class="form-label" data-gantry hidden>Bed Z <output data-read="z"></output>
-      <input class="form-range" type="range" data-control="z" min="0" max="294" step="1" value="60">
-    </label>
-    <label class="form-label" data-gantry hidden>CoreXY sim
-      <button type="button" class="btn" data-control="play" aria-pressed="false" style="display:block;width:100%;margin-top:4px">Play path</button>
-    </label>
+        <option value="custom" hidden>Your own angle</option>
+      </select></label>
+      <label class="slide" ><span>Zoom <output data-read="zoom"></output></span><input type="range" data-control="zoom" min="50" max="320" value="100"></label>
+    <p class="panel-note" data-note></p>
+    <p class="panel-note"><a data-source href="https://github.com/OmarDardery/Dardexy-3d-printer">CAD source</a>. Bought parts such as motors and fans are simplified.</p>
   </div>
-  </div>
-  <footer class="hc-understage text-small text-muted">
-    <span data-note></span>
-    <a data-source href="https://github.com/OmarDardery/Dardexy-3d-printer">CAD source</a>
-  </footer>
 </main>
 </body>
 </html>

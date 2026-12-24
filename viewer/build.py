@@ -333,7 +333,7 @@ def printer_parts(meshes):
     bed_top = zc + Z.ARM_RISE + Z.BED_ABOVE_ARM
     groups["PZBed"].append(tm(Z.box(-155.0, 155.0, yc - 155.0, yc + 155.0, bed_top - 3.0, bed_top)))
     material = {"PZPrinted": "main", "PZCarriage": "clamp", "PZMetal": "bright", "PZMotors": "plastic",
-                "PZCarHw": "metal", "PZCarMetal": "bright", "PZFeet": "shroud", "PZBed": "plastic"}
+                "PZCarHw": "metal", "PZCarMetal": "bright", "PZFeet": "main", "PZBed": "plastic"}
     out = []
     for key, parts in groups.items():
         mesh = trimesh.util.concatenate(parts)
