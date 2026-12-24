@@ -18,6 +18,7 @@ The single list of everything to print and buy: gantry, toolhead, Z axis and enc
 | 5 | **Toolhead (hex-clamp):** `hex_plate`, `hex_clamp`, `hex_cover`, `hex_duct` (`stl/toolhead_hex/`; no E34M1 parts) | none (auto brim) | 2h 37m | 54 g |
 | 6 | Y homing bumper L/R (2), X stop block L/R (2), Z rod spacer set (`z_rod_spacers`, 12 discs; only needed for short rods) | none | ≈ 1h 09m | 21 g |
 | 7 | Rear split-loom arm (1) | none | 49m | 17 g |
+| 7b *(optional, instead of 7)* | **Drag chain** ([docs/drag_chain.md](docs/drag_chain.md), `stl/drag_chain/`): L start (1, arm top down), toolhead mount (1, pad top down). Chain from [Printables 220142](https://www.printables.com/model/220142) (22.5 size, download separately): 28 links, 1 female end, 1 male end | none | not sliced | ≈ 37 g for the 2 parts + ≈ 79 g chain (estimate) |
 | 8 | Z bed holder v9 (2, flat 12 mm, bolts to the Flux 310 steel plate): **both on one plate**, top face down | none | ≈ 4h 40m | ≈ 150 g |
 | 9 | Z bottom holder (1): **print twice** (235 mm long, straight; top face down, lip up) | none | 3h 47m ×2 | 116 g ×2 |
 | 10 | Z top holder v7 (1): **print twice** (235 mm long, 12 mm thick, straight; underside down, lip up) | none | ≈ 3h 15m ×2 | ≈ 101 g ×2 |
@@ -94,19 +95,19 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | Qty | Item | SKU | Unit | Total | Used for |
 |---:|---|---|---:|---:|---|
 | 50 | M3 spring T-nut | 27186 | 5 | 250 | rails 43 (50 per pack) |
-| 140 | M5 spring T-nut | B03D71 | 5 | 700 | gantry 20 (incl. X stop blocks 2, cable arm 2), Z 20, enclosure 70, spare 30 |
+| 140 | M5 spring T-nut | B03D71 | 5 | 700 | gantry 20 (incl. X stop blocks 2, cable arm 2), Z 20, enclosure 70, drag chain start 2 (optional), spare 28 |
 | 30 | M3 knurled insert 4.25 OD × 4 | 25583 | 4 | 120 | X-joints 6, front towers 2, hex toolhead 12, buy 30 for spares |
 | 2 packs | M5×60 SHCS, partially threaded (cut 12× 30 mm idler pins: 10 + 2 spare) | 24956 | 28 | 56 | idler pins, option B (default); options A/C in [BOM.md](BOM.md#idler-pins-pick-one-option) |
 | 1 pack | M5×50 SHCS | 24973 | 27 | 27 | stepper towers |
 | 1 pack | M5×20 SHCS | 23588 | 16 | 16 | tension towers 2 |
 | 3 packs | M5×12 SHCS | 24721 | 12 | 36 | X-joints 4, frame feet 8, cable arm 1, Z holders 12 (25 needed) |
-| 3 packs | M5×10 SHCS | 24482 | 12 | 36 | Y bumpers 2, cable arm 1, enclosure 28 (31 needed) |
+| 3 packs | M5×10 SHCS | 24482 | 12 | 36 | Y bumpers 2, cable arm 1, enclosure 28, drag chain start 2 (optional) (33 needed) |
 | 5 packs | M5×8 SHCS | 24164 | 12 | 60 | tension plates 4, X stop blocks 2, enclosure 42 (48 needed) |
-| 6 packs | M3×8 SHCS | 25340 | 12 | 72 | rails 43, X-joints 8 (+ washers), hex toolhead 7, door catches 2 (60 needed; 200 mm: 5 packs) |
-| 2 packs | M3×12 SHCS | 25683 | 12 | 24 | enclosure handles 4, Z brass nuts 8 (12 needed) |
+| 6 packs | M3×8 SHCS | 25340 | 12 | 72 | rails 43, X-joints 8 (+ washers), hex toolhead 7, door catches 2, drag chain end pieces 4 (optional) (64 needed; 200 mm: 5 packs) |
+| 2 packs | M3×12 SHCS | 25683 | 12 | 24 | enclosure handles 4, Z brass nuts 8, (12 needed) |
 | 1 pack | M3×20 SHCS | 25151 | 14 | 14 | stepper towers 6, 5015 1 (7 needed) |
 | 1 pack | M3×30 SHCS | 24966 | 18 | 18 | X-joint tops 6 |
-| 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 6, Z 16 (brass nuts 8, bed-holder pinch 4, rod pinch 4), enclosure 85 (107 needed) |
+| 15 packs | M3 hex nut | 24566 | 5 | 75 | gantry + toolhead 6, Z 16 (brass nuts 8, bed-holder pinch 4, rod pinch 4), enclosure 85, drag chain end pieces 4 (optional) (111 needed) |
 | 4 packs | M3 flat washer | 25386 | 3 | 12 | toolhead, X-joint M3×8 washers 8–16, optional Z motors 8 |
 
 **Flux total ≈ 7,440 EGP** (200 mm: **7,328 EGP**)
@@ -118,7 +119,7 @@ Prices are from the stores' online catalogs (3 Dec 2026) and may change.
 | 5 m | GT2 6 mm open belt, **rubber** (not PU/steel) | 3duino.com, 45/m | 225 |
 | 40 | M5 washer 5.4 × 10 × **0.9 mm** (idler shims 32 + Z carriage nuts 4 = 36 used) | Uge-One B4-8-M5 | ≈ 23 |
 | 4 | LM8LUU long linear bearing | Uge-One M11-2-LM8LUU-LONG | 400 |
-| 19 | M3×16 SHCS (tension towers 2, hex toolhead 9 [corners 4, heatsink 2, 4010 2, probe clamp 1], lid corners 4, Z bed-holder bearing pinch 4) | Ampere / LampaTronics counter | — |
+| 21 | M3×16 SHCS (tension towers 2, hex toolhead 9 [corners 4, heatsink 2, 4010 2, probe clamp 1], lid corners 4, Z bed-holder bearing pinch 4, drag chain mount 2 [optional]) | Ampere / LampaTronics counter | — |
 | 12 | M3×10 SHCS (Z motors 8, from the top of the bottom holder, 4 mm thread engagement; Z rod pinch 4 in the top holders, 200 build: M3×8) | counter | — |
 | 72 | M3×10 button head (enclosure, outside — door magnet strikes use M3×8) | counter | — |
 | 3 | M3×50 SHCS (hinge pins) | counter | — |
@@ -176,6 +177,7 @@ Details: [`docs/toolhead_hex.md`](docs/toolhead_hex.md). **12 M3 heat-set insert
 | 5015 → cover right face | 1× M3×20 through upper-rear ear into cover insert |
 | Duct → cover right face | 2× M3×8 into cover lower-front inserts |
 | M12 probe clamp | 1× M3×16 + 1 M3 nut across pinch lugs (bare M12 barrel, no jam nuts) |
+| Drag chain (optional) | toolhead mount: the two **rear** carriage screws become **M3×16** through the mount (same 3.0 mm thread); L start: 2× M5×10 + 2 M5 T-nuts in the rear slot of the rear top X 2020; each chain end piece: 2× M3×8 + 2 M3 nuts |
 
 ## 6. Fastener counts — gantry + toolhead
 
